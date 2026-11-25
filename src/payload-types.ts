@@ -989,6 +989,10 @@ export interface SiteSetting {
   heroHighlight?: string | null;
   heroSubtitle?: string | null;
   /**
+   * High-res aerial photo
+   */
+  heroImage?: (number | null) | Media;
+  /**
    * Replaces the animated skyline
    */
   heroVideo?: (number | null) | Media;
@@ -1017,6 +1021,7 @@ export interface SiteSettingsSelect<T extends boolean = true> {
   heroTitle?: T;
   heroHighlight?: T;
   heroSubtitle?: T;
+  heroImage?: T;
   heroVideo?: T;
   instagram?: T;
   facebook?: T;

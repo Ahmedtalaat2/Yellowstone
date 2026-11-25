@@ -27,12 +27,15 @@ export default async function Home() {
     projects = latest.docs
   }
   const heroVideo = typeof s.heroVideo === 'object' && s.heroVideo?.url ? s.heroVideo.url : null
+  const heroImage = mediaUrl(s.heroImage, 'hero') || (typeof s.heroImage === 'object' ? s.heroImage?.url : '') || ''
 
   return (
     <Shell transparent>
-      <section className="hero">
+      <section className={`hero${heroVideo || heroImage ? ' photo' : ''}`}>
         {heroVideo ? (
-          <video className="hero-video" src={heroVideo} autoPlay muted loop playsInline />
+          <video className="hero-video" src={heroVideo} poster={heroImage || undefined} autoPlay muted loop playsInline />
+        ) : heroImage ? (
+          <div className="hero-photo"><img src={heroImage} alt="منظر جوي لمشاريع سكنية في دبي" fetchPriority="high" /></div>
         ) : (
           <div className="hero-skyline"><Skyline /></div>
         )}

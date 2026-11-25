@@ -19,6 +19,11 @@ async function run() {
   const users = await payload.find({ collection: 'users', where: { email: { equals: email } } })
   const admin = users.docs[0] ?? (await payload.create({ collection: 'users', data: { email, password, name: 'Admin', role: 'admin' } }))
 
+  const settings = await payload.findGlobal({ slug: 'site-settings' })
+  if (!settings.heroImage) {
+    const hero = await payload.create({ collection: 'media', data: { alt: 'منظر جوي لمجتمع سكني في دبي - صورة توضيحية' }, filePath: path.join(dir, 'x00.jpg') })
+    await payload.updateGlobal({ slug: 'site-settings', data: { heroImage: hero.id } })
+  }
   if ((await payload.count({ collection: 'projects' })).totalDocs) {
     payload.logger.info('Demo content already exists, skipping.')
     process.exit(0)
