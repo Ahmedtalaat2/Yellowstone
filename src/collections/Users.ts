@@ -2,12 +2,21 @@ import type { CollectionConfig } from 'payload'
 
 export const Users: CollectionConfig = {
   slug: 'users',
-  admin: {
-    useAsTitle: 'email',
-  },
+  labels: { singular: { ar: 'مستخدم', en: 'User' }, plural: { ar: 'المستخدمين', en: 'Users' } },
+  admin: { useAsTitle: 'email', group: { ar: 'الإعدادات', en: 'Settings' } },
   auth: true,
   fields: [
-    // Email added by default
-    // Add more fields as needed
+    { name: 'name', type: 'text', label: { ar: 'الاسم', en: 'Name' } },
+    {
+      name: 'role',
+      type: 'select',
+      label: { ar: 'الصلاحية', en: 'Role' },
+      defaultValue: 'editor',
+      options: [
+        { label: { ar: 'مدير', en: 'Admin' }, value: 'admin' },
+        { label: { ar: 'محرر محتوى', en: 'Editor' }, value: 'editor' },
+        { label: { ar: 'مبيعات', en: 'Sales' }, value: 'sales' },
+      ],
+    },
   ],
 }

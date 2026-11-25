@@ -1,0 +1,30 @@
+import type { CollectionConfig } from 'payload'
+import { seoFields, slugField } from '../lib/slug'
+
+export const Areas: CollectionConfig = {
+  slug: 'areas',
+  labels: { singular: { ar: 'منطقة', en: 'Area' }, plural: { ar: 'المناطق', en: 'Areas' } },
+  admin: { useAsTitle: 'name', group: { ar: 'المحتوى', en: 'Content' }, defaultColumns: ['name', 'emirate', 'updatedAt'] },
+  access: { read: () => true },
+  fields: [
+    { name: 'name', type: 'text', required: true, localized: true, label: { ar: 'اسم المنطقة', en: 'Name' } },
+    {
+      name: 'emirate',
+      type: 'select',
+      defaultValue: 'dubai',
+      label: { ar: 'الإمارة', en: 'Emirate' },
+      options: [
+        { label: { ar: 'دبي', en: 'Dubai' }, value: 'dubai' },
+        { label: { ar: 'أبوظبي', en: 'Abu Dhabi' }, value: 'abu-dhabi' },
+        { label: { ar: 'الشارقة', en: 'Sharjah' }, value: 'sharjah' },
+        { label: { ar: 'رأس الخيمة', en: 'Ras Al Khaimah' }, value: 'rak' },
+        { label: { ar: 'عجمان', en: 'Ajman' }, value: 'ajman' },
+      ],
+    },
+    { name: 'image', type: 'upload', relationTo: 'media', label: { ar: 'صورة', en: 'Image' } },
+    { name: 'description', type: 'richText', localized: true, label: { ar: 'دليل المنطقة', en: 'Area guide' } },
+    seoFields,
+    slugField('name'),
+    { name: 'featured', type: 'checkbox', label: { ar: 'تظهر في الرئيسية', en: 'Show on home' }, admin: { position: 'sidebar' } },
+  ],
+}

@@ -1,0 +1,48 @@
+import type { GlobalConfig } from 'payload'
+
+export const SiteSettings: GlobalConfig = {
+  slug: 'site-settings',
+  label: { ar: 'إعدادات الموقع', en: 'Site settings' },
+  admin: { group: { ar: 'الإعدادات', en: 'Settings' } },
+  access: { read: () => true },
+  fields: [
+    {
+      type: 'tabs',
+      tabs: [
+        {
+          label: { ar: 'التواصل', en: 'Contact' },
+          fields: [
+            { name: 'phone', type: 'text', label: { ar: 'رقم التليفون', en: 'Phone' }, defaultValue: '+971 56 120 9110' },
+            { name: 'phone2', type: 'text', label: { ar: 'رقم تاني', en: 'Phone 2' }, defaultValue: '+971 55 637 5710' },
+            { name: 'whatsapp', type: 'text', label: { ar: 'رقم الواتساب (أرقام بس)', en: 'WhatsApp (digits only)' }, defaultValue: '971561209110' },
+            { name: 'email', type: 'email', label: { ar: 'الإيميل', en: 'Email' }, defaultValue: 'info@yellowstonedxb.ae' },
+            { name: 'address', type: 'text', localized: true, label: { ar: 'العنوان', en: 'Address' }, defaultValue: 'Citybank Tower، الدور 12، مكتب 1201، مدينة دبي الطبية' },
+            { name: 'hours', type: 'text', localized: true, label: { ar: 'مواعيد العمل', en: 'Hours' }, defaultValue: 'الإثنين - الجمعة 10 ص - 7 م · السبت والأحد 10 ص - 1 م' },
+            { name: 'reraNumber', type: 'text', label: { ar: 'رقم RERA / ORN', en: 'RERA / ORN number' } },
+          ],
+        },
+        {
+          label: { ar: 'الهيرو', en: 'Hero' },
+          fields: [
+            { name: 'heroTitle', type: 'text', localized: true, label: { ar: 'العنوان الكبير', en: 'Title' }, defaultValue: 'عقارك في الإمارات' },
+            { name: 'heroHighlight', type: 'text', localized: true, label: { ar: 'الجزء الدهبي من العنوان', en: 'Highlighted part' }, defaultValue: 'يبدأ من هنا' },
+            { name: 'heroSubtitle', type: 'textarea', localized: true, label: { ar: 'السطر اللي تحته', en: 'Subtitle' }, defaultValue: 'أحدث المشاريع من كبار المطوّرين، بخطط سداد مرنة وبيانات رسمية موثّقة.' },
+            { name: 'heroVideo', type: 'upload', relationTo: 'media', label: { ar: 'فيديو خلفية (اختياري)', en: 'Background video (optional)' }, admin: { description: { ar: 'لو رفعت فيديو MP4 هيظهر بدل خلفية المعالم المتحركة', en: 'Replaces the animated skyline' } } },
+          ],
+        },
+        {
+          label: { ar: 'السوشيال والتتبع', en: 'Social & tracking' },
+          fields: [
+            { name: 'instagram', type: 'text', defaultValue: 'https://www.instagram.com/yellowstone_dubai/' },
+            { name: 'facebook', type: 'text' },
+            { name: 'linkedin', type: 'text' },
+            { name: 'youtube', type: 'text' },
+            { name: 'tiktok', type: 'text' },
+            { name: 'gaId', type: 'text', label: 'Google Analytics 4 ID' },
+            { name: 'metaPixelId', type: 'text', label: 'Meta Pixel ID' },
+          ],
+        },
+      ],
+    },
+  ],
+}
