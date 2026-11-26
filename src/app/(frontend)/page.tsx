@@ -46,7 +46,7 @@ export default async function Home() {
             <h1 className="lux-title reveal d1">
               <span className="l1">{s.heroTitle || 'عقارك في الإمارات'}</span>
               <span className="l2">{s.heroHighlight || 'يبدأ من هنا'}</span>
-              <span className="acc" lang="en" dir="ltr"><small>with</small> full-service support</span>
+              
             </h1>
           </div>
           <SearchBar areas={areas.docs.map((a) => ({ slug: a.slug || '', name: a.name }))} />

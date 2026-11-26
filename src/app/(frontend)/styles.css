@@ -510,3 +510,17 @@ textarea.input { min-height: 110px; resize: vertical; }
   .hero-content.lux .search { padding: 6px; }
   .hero-content.lux .s-cell { padding: 6px 10px; }
 }
+
+/* hook centered */
+.hero-content.lux { justify-content: center; }
+.lux-top { justify-content: center; text-align: center; }
+.lux-title { align-items: center; text-align: center; }
+.hero-content.lux .search-wrap { align-self: center; }
+.hero-content.lux .s-popular { justify-content: center; }
+.lux-bottom { position: absolute; inset-inline: 0; bottom: clamp(18px, 4.5vh, 44px); }
+@media (max-width: 760px) {
+  .hero-content.lux { justify-content: space-between; }
+  .lux-bottom { position: static; }
+  .hero-content.lux .s-popular { justify-content: flex-start; }
+}
+.hero-content.lux .lux-top { align-items: center; }
