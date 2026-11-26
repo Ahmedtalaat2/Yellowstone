@@ -21,7 +21,8 @@
   --shadow: 0 24px 60px rgba(19, 27, 43, 0.10);
   --sage: #5B91A3;
   --blush: #CFEAE0;
-  --brand-gold: #D4AF37;
+  --brand-gold: #F2A900;
+  --brand-gold-2: #FFBC1F;
   --container: 1280px;
 }
 
@@ -563,3 +564,16 @@ textarea.input { min-height: 110px; resize: vertical; }
   .lux-stats > div::after { display: none; }
 }
 .lux-bottom { justify-content: flex-end; }
+
+/* brand yellow #F2A900 for the logo and key actions */
+.btn-primary { background: var(--brand-gold); color: var(--ink); font-weight: 700; }
+.btn-primary:hover { background: var(--brand-gold-2); box-shadow: 0 10px 30px rgba(242,169,0,.35); }
+.header-cta .btn-ghost { border-color: var(--brand-gold); background: var(--brand-gold); color: var(--ink); font-weight: 700; }
+.header-cta .btn-ghost:hover { background: var(--brand-gold-2); border-color: var(--brand-gold-2); }
+.nav a:hover, .nav a.active { color: var(--brand-gold); }
+.lux-cta { background: var(--brand-gold); color: var(--ink); font-weight: 700; }
+.lux-cta:hover { background: var(--brand-gold-2); }
+.s-go { background: var(--brand-gold); color: var(--ink); font-weight: 700; }
+.s-go:hover { background: var(--brand-gold-2); color: var(--ink); }
+.search-tabs button.on { box-shadow: inset 0 -3px 0 var(--brand-gold); }
+.s-pop-label::before { background: var(--brand-gold); box-shadow: 0 0 0 4px rgba(242,169,0,.22); }
