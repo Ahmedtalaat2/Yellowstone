@@ -42,7 +42,6 @@ export default async function Home() {
         <div className="hero-glow" />
         <div className="hero-shade" />
         <div className="container hero-content">
-          <div className="eyebrow reveal">Dubai · Abu Dhabi · UAE</div>
           <h1 className="reveal d1">
             {s.heroTitle || 'عقارك في الإمارات'}
             <span className="gold">{s.heroHighlight || 'يبدأ من هنا'}</span>

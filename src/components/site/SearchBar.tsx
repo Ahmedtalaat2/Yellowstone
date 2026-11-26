@@ -3,12 +3,40 @@ import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { useState } from 'react'
 import { IcSearch } from './Icons'
+import { Dropdown } from './Dropdown'
 
 const tabs = [
   { v: '', l: 'الكل' },
   { v: 'offplan', l: 'على الخارطة' },
   { v: 'ready', l: 'جاهز للسكن' },
   { v: 'rent', l: 'للإيجار' },
+]
+
+const typeOpts = [
+  { v: '', l: 'جميع الأنواع' },
+  { v: 'apartment', l: 'شقة' },
+  { v: 'villa', l: 'فيلا' },
+  { v: 'townhouse', l: 'تاون هاوس' },
+  { v: 'penthouse', l: 'بنتهاوس' },
+  { v: 'studio', l: 'استوديو' },
+  { v: 'commercial', l: 'تجاري' },
+]
+const bedOpts = [
+  { v: '', l: 'أي عدد' },
+  { v: '0', l: 'استوديو' },
+  { v: '1', l: 'غرفة واحدة' },
+  { v: '2', l: 'غرفتان' },
+  { v: '3', l: '3 غرف' },
+  { v: '4', l: '4 غرف' },
+  { v: '5', l: '5 غرف أو أكثر' },
+]
+const priceOpts = [
+  { v: '', l: 'أي سعر' },
+  { v: '1000000', l: '1,000,000 درهم' },
+  { v: '2000000', l: '2,000,000 درهم' },
+  { v: '3000000', l: '3,000,000 درهم' },
+  { v: '5000000', l: '5,000,000 درهم' },
+  { v: '10000000', l: '10,000,000 درهم' },
 ]
 
 export function SearchBar({ areas }: { areas: { slug: string; name: string }[] }) {
@@ -37,52 +65,19 @@ export function SearchBar({ areas }: { areas: { slug: string; name: string }[] }
         <div className="s-cell s-q">
           <IcSearch className="s-ic" />
           <div className="s-in">
-            <label htmlFor="q">الموقع أو المشروع</label>
-            <input id="q" name="q" list="areas-list" placeholder="مثال: دبي هيلز، دبي مارينا…" autoComplete="off" />
+            <label htmlFor="q" className="s-label">الموقع أو المشروع</label>
+            <input id="q" name="q" placeholder="ابحث باسم المنطقة أو المشروع" autoComplete="off" />
           </div>
-          <datalist id="areas-list">{areas.map((a) => <option key={a.slug} value={a.name} />)}</datalist>
         </div>
-        <div className="s-cell">
-          <label htmlFor="type">نوع العقار</label>
-          <select id="type" name="type" defaultValue="">
-            <option value="">جميع الأنواع</option>
-            <option value="apartment">شقة</option>
-            <option value="villa">فيلا</option>
-            <option value="townhouse">تاون هاوس</option>
-            <option value="penthouse">بنتهاوس</option>
-            <option value="studio">استوديو</option>
-            <option value="commercial">تجاري</option>
-          </select>
-        </div>
-        <div className="s-cell">
-          <label htmlFor="beds">غرف النوم</label>
-          <select id="beds" name="beds" defaultValue="">
-            <option value="">أي عدد</option>
-            <option value="0">استوديو</option>
-            <option value="1">غرفة واحدة</option>
-            <option value="2">غرفتان</option>
-            <option value="3">3 غرف</option>
-            <option value="4">4 غرف</option>
-            <option value="5">5 غرف أو أكثر</option>
-          </select>
-        </div>
-        <div className="s-cell">
-          <label htmlFor="max">السعر حتى</label>
-          <select id="max" name="max" defaultValue="">
-            <option value="">أي سعر</option>
-            <option value="1000000">1,000,000 درهم</option>
-            <option value="2000000">2,000,000 درهم</option>
-            <option value="3000000">3,000,000 درهم</option>
-            <option value="5000000">5,000,000 درهم</option>
-            <option value="10000000">10,000,000 درهم</option>
-          </select>
-        </div>
+        <Dropdown name="type" label="نوع العقار" options={typeOpts} />
+        <Dropdown name="beds" label="غرف النوم" options={bedOpts} />
+        <Dropdown name="max" label="السعر حتى" options={priceOpts} />
         <button className="s-go" type="submit"><IcSearch /> <span>ابحث</span></button>
       </form>
       {areas.length > 0 && (
         <div className="s-popular">
-          <span>الأكثر بحثاً:</span>
-          {areas.slice(0, 5).map((a) => <Link key={a.slug} href={`/areas/${a.slug}`}>{a.name}</Link>)}
+          <span className="s-pop-label">الأكثر بحثاً</span>
+          {areas.slice(0, 5).map((a) => <Link key={a.slug} href={`/areas/${a.slug}`} className="s-chip">{a.name}</Link>)}
         </div>
       )}
     </div>
