@@ -534,3 +534,8 @@ textarea.input { min-height: 110px; resize: vertical; }
   .s-go { padding: 0 28px; border-radius: 11px; font-size: 15px; min-height: 50px; }
   .search-tabs button { padding-block: 9px; }
 }
+
+/* soft luxury blur on hero photo */
+.hero-photo img { filter: blur(3px) saturate(1.05) brightness(.94); }
+.hero.photo .hero-shade { background: radial-gradient(60% 55% at 50% 45%, rgba(20,14,8,.28), rgba(20,14,8,0) 75%), linear-gradient(180deg, rgba(20,14,8,.38) 0%, rgba(20,14,8,.06) 24%, rgba(20,14,8,.06) 68%, rgba(20,14,8,.5) 100%); }
+@media (max-width: 760px) { .hero-photo img { filter: blur(2px) saturate(1.05) brightness(.94); } }
