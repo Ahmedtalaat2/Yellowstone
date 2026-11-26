@@ -3,13 +3,40 @@ import type { Project } from '@/payload-types'
 import { bedsLabel, formatPrice, mediaUrl, statusLabel, typeLabel, waLink } from '@/lib/format'
 import { IcBed, IcImages, IcKey, IcHome, IcPhone, IcPin, IcWhatsApp } from './Icons'
 
-export function ProjectCard({ p, whatsapp, phone }: { p: Project; whatsapp?: string | null; phone?: string | null }) {
+export function ProjectCard({ p, whatsapp, phone, variant }: { p: Project; whatsapp?: string | null; phone?: string | null; variant?: 'overlay' }) {
   const dev = typeof p.developer === 'object' ? p.developer : null
   const area = typeof p.area === 'object' ? p.area : null
   const img = mediaUrl(p.heroImage, 'card')
   const count = (p.gallery?.length ?? 0) + 1
   const types = (p.propertyTypes ?? []).map(typeLabel).filter(Boolean).join(' · ')
   const beds = bedsLabel(p.bedroomsMin, p.bedroomsMax)
+  if (variant === 'overlay') {
+    const bigImg = mediaUrl(p.heroImage, 'hero') || img
+    return (
+      <article className="ocard">
+        {bigImg && <img className="ocard-img" src={bigImg} alt={p.title} loading="lazy" />}
+        <div className="ocard-shade" />
+        <div className="ocard-top">
+          <div className="ocard-pills">
+            <span className="pill solid">{statusLabel(p.status)}</span>
+            <span className="pill line">مميز</span>
+          </div>
+          <span className="ocard-go" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M17 7 7 17M17 7H9M17 7v8" /></svg></span>
+        </div>
+        <div className="ocard-body">
+          <h3><Link href={`/projects/${p.slug}`} className="ocard-link">{p.title}</Link></h3>
+          {area && <div className="ocard-loc"><IcPin style={{ width: 15, height: 15 }} /> {area.name}{dev ? ` · ${dev.name}` : ''}</div>}
+          <div className="ocard-price">{p.startingPrice ? <><small>يبدأ من</small> {formatPrice(p.startingPrice)}</> : 'السعر عند الطلب'}</div>
+          <div className="ocard-meta">
+            {types && <span><IcHome style={{ width: 15, height: 15 }} />{types}</span>}
+            {beds && <span><IcBed style={{ width: 15, height: 15 }} />{beds}</span>}
+            {p.handover && <span><IcKey style={{ width: 15, height: 15 }} />التسليم {p.handover}</span>}
+            <span><IcImages style={{ width: 15, height: 15 }} />{count} صور</span>
+          </div>
+        </div>
+      </article>
+    )
+  }
   return (
     <article className="card">
       <Link href={`/projects/${p.slug}`} className="card-media">

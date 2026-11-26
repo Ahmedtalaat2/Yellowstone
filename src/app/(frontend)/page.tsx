@@ -63,7 +63,7 @@ export default async function Home() {
             <Link href="/projects" className="more">جميع المشاريع ←</Link>
           </div>
           {projects.length ? (
-            <div className="grid">{projects.map((p) => <ProjectCard key={p.id} p={p} whatsapp={s.whatsapp} phone={s.phone} />)}</div>
+            <div className="grid">{projects.map((p) => <ProjectCard key={p.id} variant="overlay" p={p} whatsapp={s.whatsapp} phone={s.phone} />)}</div>
           ) : (
             <div className="empty">لا توجد مشاريع منشورة بعد. أضف أول مشروع من لوحة التحكم.</div>
           )}

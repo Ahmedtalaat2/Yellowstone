@@ -598,3 +598,28 @@ textarea.input { min-height: 110px; resize: vertical; }
 .dd-val { font-size: 15px; }
 .s-in input { font-size: 15px; }
 @media (min-width: 761px) { .s-cell { padding-block: 12px; } }
+
+/* overlay project card (featured projects) */
+.ocard { position: relative; border-radius: 22px; overflow: hidden; aspect-ratio: 4 / 4.6; color: #fff; background: #262626; isolation: isolate; box-shadow: 0 18px 40px rgba(30,30,30,.12); transition: transform .35s, box-shadow .35s; }
+.ocard:hover { transform: translateY(-4px); box-shadow: 0 26px 60px rgba(30,30,30,.22); }
+.ocard-img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transition: transform .8s cubic-bezier(.22,.61,.36,1); z-index: -2; }
+.ocard:hover .ocard-img { transform: scale(1.06); }
+.ocard-shade { position: absolute; inset: 0; z-index: -1; background: linear-gradient(180deg, rgba(20,20,20,.35) 0%, rgba(20,20,20,0) 22%, rgba(20,20,20,0) 34%, rgba(20,20,20,.62) 58%, rgba(20,20,20,.94) 100%); }
+.ocard-top { position: absolute; top: 14px; inset-inline: 14px; display: flex; justify-content: space-between; align-items: flex-start; }
+.ocard-pills { display: flex; gap: 6px; flex-wrap: wrap; }
+.pill { font-size: 12px; font-weight: 600; padding: 5px 12px; border-radius: 999px; line-height: 1.4; }
+.pill.solid { background: var(--beige); color: var(--ink); }
+.pill.line { border: 1px solid rgba(255,255,255,.75); color: #fff; background: rgba(255,255,255,.08); backdrop-filter: blur(8px); }
+.ocard-go { width: 40px; height: 40px; border-radius: 50%; background: #fff; color: var(--ink); display: grid; place-items: center; transition: transform .3s, background .3s; }
+.ocard-go svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; transform: scaleX(-1); }
+.ocard:hover .ocard-go { transform: rotate(-12deg) scale(1.06); background: var(--beige); }
+.ocard-body { position: absolute; inset-inline: 0; bottom: 0; padding: 20px 20px 18px; }
+.ocard h3 { font-size: 20px; font-weight: 700; line-height: 1.35; margin-bottom: 6px; }
+.ocard-link { color: #fff; }
+.ocard-link::after { content: ''; position: absolute; inset: 0; z-index: 1; }
+.ocard-loc { display: flex; align-items: center; gap: 5px; font-size: 13.5px; color: rgba(255,255,255,.82); margin-bottom: 10px; }
+.ocard-price { font-size: 22px; font-weight: 700; margin-bottom: 12px; }
+.ocard-price small { font-size: 12px; font-weight: 500; opacity: .8; }
+.ocard-meta { display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 12.5px; color: rgba(255,255,255,.85); padding-top: 12px; border-top: 1px solid rgba(255,255,255,.22); }
+.ocard-meta span { display: inline-flex; align-items: center; gap: 6px; }
+@media (max-width: 760px) { .ocard { aspect-ratio: 4 / 4.4; } .ocard h3 { font-size: 18px; } .ocard-price { font-size: 20px; } }
