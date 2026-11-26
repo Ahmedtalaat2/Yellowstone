@@ -65,8 +65,8 @@ export function SearchBar({ areas }: { areas: { slug: string; name: string }[] }
         <div className="s-cell s-q">
           <IcSearch className="s-ic" />
           <div className="s-in">
-            <label htmlFor="q" className="s-label">الموقع</label>
-            <input id="q" name="q" placeholder="منطقة أو مشروع" autoComplete="off" />
+            <label htmlFor="q" className="s-label sr-only">الموقع</label>
+            <input id="q" name="q" placeholder="موقع المنطقة أو المشروع" autoComplete="off" />
           </div>
         </div>
         <Dropdown name="type" label="النوع" options={typeOpts} />

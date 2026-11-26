@@ -21,9 +21,9 @@ export function Dropdown({ name, label, options }: { name: string; label: string
 
   return (
     <div ref={ref} className={`s-cell dd${open ? ' open' : ''}`}>
-      <span className="s-label" id={`${name}-l`}>{label}</span>
+      <span className="s-label sr-only" id={`${name}-l`}>{label}</span>
       <button type="button" className="dd-btn" aria-haspopup="listbox" aria-expanded={open} aria-labelledby={`${name}-l`} onClick={() => setOpen(!open)}>
-        <span className="dd-val">{current?.l}</span>
+        <span className={`dd-val${val === '' ? ' ph' : ''}`}>{val === '' ? label : current?.l}</span>
         <svg className="dd-chev" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg>
       </button>
       <input type="hidden" name={name} value={val} />
