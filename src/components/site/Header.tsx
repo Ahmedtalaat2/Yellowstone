@@ -1,7 +1,7 @@
 'use client'
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Logo } from './Logo'
 import { IcMenu } from './Icons'
 
@@ -19,8 +19,14 @@ const links = [
 export function Header({ transparent = false }: { whatsapp?: string | null; transparent?: boolean }) {
   const [open, setOpen] = useState(false)
   const path = usePathname()
+  const [scrolled, setScrolled] = useState(false)
+  useEffect(() => {
+    const on = () => setScrolled(window.scrollY > 40)
+    on(); window.addEventListener('scroll', on, { passive: true })
+    return () => window.removeEventListener('scroll', on)
+  }, [])
   return (
-    <header className={`header${transparent ? ' transparent' : ''}`}>
+    <header className={`header${transparent ? ' transparent' : ''}${scrolled || open ? ' scrolled' : ''}`}>
       <div className="container header-in">
         <Logo />
         <nav className="nav" aria-label="القائمة الرئيسية">

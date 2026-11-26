@@ -35,7 +35,7 @@ export default async function Home() {
         {heroVideo ? (
           <video className="hero-video" src={heroVideo} poster={heroImage || undefined} autoPlay muted loop playsInline />
         ) : heroImage ? (
-          <div className="hero-photo"><img src={heroImage} alt="منظر جوي لمشاريع سكنية في دبي" fetchPriority="high" /></div>
+          <div className="hero-photo"><img src={heroImage} alt="أفق دبي وبرج خليفة وقت الغروب" fetchPriority="high" /></div>
         ) : (
           <div className="hero-skyline"><Skyline /></div>
         )}
