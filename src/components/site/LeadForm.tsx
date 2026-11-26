@@ -79,7 +79,7 @@ export function LeadForm({ variant = 'contact', projectId, brochureUrl }: { vari
           <textarea className="input full" name="message" placeholder="كيف يمكننا مساعدتك؟" aria-label="الرسالة" />
         </>
       )}
-      <button className={`btn btn-block ${variant === 'brochure' ? 'btn-gold' : 'btn-primary'} full`} disabled={state === 'sending'}>
+      <button className={`btn btn-block ${variant === 'brochure' ? 'btn-gold' : 'btn-dark'} full`} disabled={state === 'sending'}>
         {state === 'sending' ? 'جارٍ الإرسال…' : copy[variant].btn}
       </button>
       {state === 'err' && <p className="form-err full">تعذّر الإرسال، حاول مرة أخرى أو راسلنا على واتساب.</p>}
