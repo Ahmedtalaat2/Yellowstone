@@ -51,12 +51,6 @@ export default async function Home() {
           </div>
           <SearchBar areas={areas.docs.map((a) => ({ slug: a.slug || '', name: a.name }))} />
           <div className="lux-bottom reveal d4">
-            <div className="lux-stats">
-              {projCount.totalDocs >= 10 && <div><b>{projCount.totalDocs}</b><span>مشروع متاح</span></div>}
-              <div><b>{areaCount.totalDocs}</b><span>مناطق رئيسية</span></div>
-              <div><b className="ltr">24/7</b><span>رد عبر واتساب</span></div>
-              <div><b className="ltr">100%</b><span>بيانات رسمية</span></div>
-            </div>
             <Link href="/contact" className="lux-cta">احجز استشارة</Link>
           </div>
         </div>
