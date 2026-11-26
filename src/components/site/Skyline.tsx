@@ -23,13 +23,13 @@ const windows = Array.from({ length: 60 }, (_, i) => {
 })
 
 export function Skyline() {
-  const G = '#C9A24A'
+  const G = '#D4AF37'
   return (
     <svg viewBox="0 0 1600 760" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
       <defs>
         <linearGradient id="sk-gold" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" stopColor="#F1DC9F" />
-          <stop offset="1" stopColor="#9C7A33" />
+          <stop offset="0" stopColor="#F3DC8A" />
+          <stop offset="1" stopColor="#9E7B1F" />
         </linearGradient>
         <linearGradient id="sk-fade" x1="0" y1="0" x2="0" y2="1">
           <stop offset="0" stopColor={G} stopOpacity=".16" />
@@ -40,9 +40,9 @@ export function Skyline() {
           <stop offset="1" stopColor="#060607" />
         </linearGradient>
         <radialGradient id="sk-moon" cx=".5" cy=".5" r=".5">
-          <stop offset="0" stopColor="#F6E7BE" />
-          <stop offset=".6" stopColor="#E3C682" stopOpacity=".55" />
-          <stop offset="1" stopColor="#E3C682" stopOpacity="0" />
+          <stop offset="0" stopColor="#F8EBB8" />
+          <stop offset=".6" stopColor="#E8C960" stopOpacity=".55" />
+          <stop offset="1" stopColor="#E8C960" stopOpacity="0" />
         </radialGradient>
         <linearGradient id="sk-reflect" x1="0" y1="0" x2="0" y2="1">
           <stop offset="0" stopColor={G} stopOpacity=".35" />
@@ -69,7 +69,7 @@ export function Skyline() {
       {/* window lights */}
       <g>
         {windows.map((w, i) => (
-          <rect key={i} className="sk-win" x={w.x} y={w.y} width="3" height="5" fill="#F1DC9F" style={{ animationDelay: `${w.d}s` }} />
+          <rect key={i} className="sk-win" x={w.x} y={w.y} width="3" height="5" fill="#F3DC8A" style={{ animationDelay: `${w.d}s` }} />
         ))}
       </g>
 
@@ -89,7 +89,7 @@ export function Skyline() {
           <path d="M800 720 V140" strokeOpacity=".35" strokeWidth="1" />
         </g>
         <path className="sk-fill" d="M788 720 L788 560 L778 560 L778 430 L770 430 L770 330 L776 330 L776 250 L782 250 L782 190 L790 190 L790 130 L796 130 L796 92 L804 92 L804 130 L810 130 L810 190 L818 190 L818 250 L824 250 L824 330 L830 330 L830 430 L822 430 L822 560 L812 560 L812 720 Z" fill="url(#sk-fade)" stroke="none" />
-        <circle className="sk-beacon" cx="800" cy="38" r="3" fill="#F6E7BE" stroke="none" />
+        <circle className="sk-beacon" cx="800" cy="38" r="3" fill="#F8EBB8" stroke="none" />
 
         {/* towers around Burj */}
         <g className="sk-draw late" strokeWidth="1.5" strokeOpacity=".8">
@@ -118,12 +118,12 @@ export function Skyline() {
               return (
                 <g key={i}>
                   <line x1="0" y1="0" x2={Math.cos(a) * 102} y2={Math.sin(a) * 102} strokeWidth=".6" strokeOpacity=".5" />
-                  <rect x={Math.cos(a) * 110 - 4} y={Math.sin(a) * 110 - 3} width="8" height="6" rx="2" fill="#1b160e" strokeWidth="1" />
+                  <rect x={Math.cos(a) * 110 - 4} y={Math.sin(a) * 110 - 3} width="8" height="6" rx="2" fill="#141414" strokeWidth="1" />
                 </g>
               )
             })}
           </g>
-          <circle r="8" fill="#1b160e" />
+          <circle r="8" fill="#141414" />
           <path d="M0 0 L-60 160 M0 0 L60 160 M-30 80 H30" strokeWidth="1.6" />
         </g>
 
@@ -159,7 +159,7 @@ export function Skyline() {
       <line x1="0" y1="720" x2="1600" y2="720" stroke={G} strokeOpacity=".55" strokeWidth="1.2" />
       <rect x="770" y="722" width="60" height="38" fill="url(#sk-reflect)" />
       <rect x="1330" y="722" width="110" height="38" fill="url(#sk-reflect)" opacity=".7" />
-      <g stroke="#E3C682" strokeLinecap="round">
+      <g stroke="#E8C960" strokeLinecap="round">
         <line className="sk-shimmer" x1="720" y1="732" x2="880" y2="732" strokeWidth="1.2" />
         <line className="sk-shimmer s2" x1="1280" y1="740" x2="1460" y2="740" strokeWidth="1" />
         <line className="sk-shimmer s3" x1="300" y1="746" x2="470" y2="746" strokeWidth="1" />

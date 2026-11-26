@@ -12,7 +12,7 @@ export default async function Areas() {
   const res = await payload.find({ collection: 'areas', limit: 100, sort: 'name', depth: 1, locale: 'ar' })
   return (
     <Shell>
-      <div className="page-head"><div className="container"><div className="kicker" style={{ color: '#C9A24A' }}>Area Guides</div><h1>المناطق</h1><p>اختر المنطقة لتشاهد المشاريع المتاحة ودليلها الكامل.</p></div></div>
+      <div className="page-head"><div className="container"><div className="kicker" style={{ color: '#D4AF37' }}>Area Guides</div><h1>المناطق</h1><p>اختر المنطقة لتشاهد المشاريع المتاحة ودليلها الكامل.</p></div></div>
       <div className="container" style={{ padding: '40px 0 90px' }}>
         {res.docs.length ? (
           <div className="grid">{res.docs.map((a) => (
