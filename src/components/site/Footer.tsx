@@ -1,7 +1,7 @@
 import Link from 'next/link'
 import type { SiteSetting } from '@/payload-types'
 import { Logo } from './Logo'
-import { IcFacebook, IcInstagram, IcLinkedin, IcYoutube } from './Icons'
+import { IcFacebook, IcInstagram, IcLinkedin, IcTiktok, IcYoutube } from './Icons'
 
 export function Footer({ s }: { s: SiteSetting }) {
   const year = new Date().getFullYear()
@@ -17,9 +17,14 @@ export function Footer({ s }: { s: SiteSetting }) {
             <p className="latin" style={{ marginTop: 10, letterSpacing: '.12em', color: 'var(--brand-gold)' }}>Building Empires, Connecting Worlds</p>
             {s.reraNumber && <p style={{ marginTop: 10 }}>رقم الترخيص (RERA): <span className="ltr">{s.reraNumber}</span></p>}
             <div className="socials">
-              {s.instagram && <a href={s.instagram} target="_blank" rel="noopener" aria-label="Instagram"><IcInstagram /></a>}
-              {s.facebook && <a href={s.facebook} target="_blank" rel="noopener" aria-label="Facebook"><IcFacebook /></a>}
-              {s.linkedin && <a href={s.linkedin} target="_blank" rel="noopener" aria-label="LinkedIn"><IcLinkedin /></a>}
+              {([
+                ['Instagram', s.instagram, <IcInstagram key="i" />],
+                ['Facebook', s.facebook, <IcFacebook key="f" />],
+                ['LinkedIn', s.linkedin, <IcLinkedin key="l" />],
+                ['TikTok', s.tiktok, <IcTiktok key="t" />],
+              ] as const).map(([label, href, icon]) => href
+                ? <a key={label} href={href} target="_blank" rel="noopener" aria-label={label}>{icon}</a>
+                : <span key={label} className="soc-off" aria-label={label} title={label}>{icon}</span>)}
               {s.youtube && <a href={s.youtube} target="_blank" rel="noopener" aria-label="YouTube"><IcYoutube /></a>}
             </div>
           </div>

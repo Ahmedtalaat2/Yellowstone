@@ -623,3 +623,7 @@ textarea.input { min-height: 110px; resize: vertical; }
 .ocard-meta { display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 12.5px; color: rgba(255,255,255,.85); padding-top: 12px; border-top: 1px solid rgba(255,255,255,.22); }
 .ocard-meta span { display: inline-flex; align-items: center; gap: 6px; }
 @media (max-width: 760px) { .ocard { aspect-ratio: 4 / 4.4; } .ocard h3 { font-size: 18px; } .ocard-price { font-size: 20px; } }
+.socials { display: flex; gap: 10px; flex-wrap: wrap; }
+.socials a, .socials .soc-off { width: 40px; height: 40px; border-radius: 50%; border: 1px solid rgba(255,255,255,.28); display: grid; place-items: center; color: #F7F3EC; transition: background .25s, border-color .25s, color .25s; }
+.socials svg { width: 18px; height: 18px; }
+.socials a:hover { background: var(--gold); border-color: var(--gold); color: var(--ink); }

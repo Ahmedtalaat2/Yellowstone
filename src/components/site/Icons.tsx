@@ -28,3 +28,4 @@ export const IcInstagram = (p: SVGProps<SVGSVGElement>) => (<svg {...base(p)}><r
 export const IcLinkedin = (p: SVGProps<SVGSVGElement>) => (<svg {...base(p)}><rect x="3" y="3" width="18" height="18" rx="3" /><path d="M8 10v7M8 7v.01M12 17v-4a2 2 0 0 1 4 0v4M12 10v7" /></svg>)
 export const IcFacebook = (p: SVGProps<SVGSVGElement>) => (<svg {...base(p)}><path d="M15 3h-2a4 4 0 0 0-4 4v3H7v4h2v7h4v-7h3l1-4h-4V7a1 1 0 0 1 1-1h2Z" /></svg>)
 export const IcYoutube = (p: SVGProps<SVGSVGElement>) => (<svg {...base(p)}><rect x="2" y="5" width="20" height="14" rx="4" /><path d="m10 9 5 3-5 3Z" fill="currentColor" /></svg>)
+export const IcTiktok = (p: SVGProps<SVGSVGElement>) => (<svg {...base(p)}><path d="M14 3v11.5a3.5 3.5 0 1 1-3.5-3.5" /><path d="M14 3c.4 2.6 2.2 4.4 5 4.6" /></svg>)
