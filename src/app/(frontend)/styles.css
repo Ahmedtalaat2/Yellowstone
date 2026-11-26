@@ -122,6 +122,42 @@ button, input, select, textarea { font: inherit; color: inherit; }
 @keyframes cue { 0% { opacity: 1; top: 7px } 100% { opacity: 0; top: 20px } }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; } }
 
+
+/* ---------- hero (lux layout) ---------- */
+.hero-content.lux { align-items: stretch; justify-content: space-between; text-align: right; padding: 150px 0 44px; gap: 34px; }
+.lux-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 40px; }
+.lux-title { display: flex; flex-direction: column; font-weight: 500; line-height: 1.05; letter-spacing: 0; text-shadow: 0 6px 40px rgba(0,0,0,.35); }
+.lux-title .l1 { font-size: clamp(44px, 6.4vw, 96px); font-weight: 600; }
+.lux-title .l2 { font-size: clamp(40px, 5.8vw, 86px); font-weight: 300; color: rgba(255,255,255,.92); }
+.lux-title .acc { margin-top: 14px; font-family: var(--font-latin), serif; font-style: italic; font-weight: 500; font-size: clamp(28px, 3.6vw, 54px); line-height: 1; color: var(--gold-soft); align-self: flex-start; }
+.lux-title .acc small { font-style: normal; font-size: .3em; letter-spacing: .2em; text-transform: uppercase; color: rgba(255,255,255,.85); margin-inline-end: 10px; vertical-align: middle; }
+.lux-note { max-width: 260px; font-size: 14.5px; line-height: 1.7; color: rgba(255,255,255,.85); text-align: left; margin-top: 10px; }
+.hero-content.lux .search-wrap { width: min(1000px, 100%); align-self: flex-start; }
+.lux-bottom { display: flex; justify-content: space-between; align-items: flex-end; gap: 24px; }
+.lux-stats { display: flex; align-items: center; }
+.lux-stats > div { display: flex; align-items: center; gap: 10px; padding-inline: 26px; border-inline-start: 1px solid rgba(255,255,255,.35); }
+.lux-stats > div:first-child { padding-inline-start: 0; border: 0; }
+.lux-stats b { font-family: var(--font-latin), serif; font-style: italic; font-weight: 500; font-size: 44px; line-height: 1; color: #fff; }
+.lux-stats span { font-size: 13px; line-height: 1.35; color: rgba(255,255,255,.85); }
+.lux-cta { background: #F5F2EC; color: var(--ink); font-weight: 600; font-size: 15px; padding: 16px 38px; border-radius: 4px; letter-spacing: .3px; transition: background .2s, color .2s; white-space: nowrap; }
+.lux-cta:hover { background: var(--gold); }
+.hero.photo .hero-shade { background: linear-gradient(270deg, rgba(0,0,0,.55) 0%, rgba(0,0,0,.15) 55%, rgba(0,0,0,.25) 100%), linear-gradient(180deg, rgba(0,0,0,.45) 0%, rgba(0,0,0,0) 30%, rgba(0,0,0,0) 60%, rgba(0,0,0,.6) 100%); }
+@media (max-width: 900px) {
+  .lux-top { flex-direction: column; gap: 14px; }
+  .lux-note { text-align: right; max-width: 520px; margin: 0; }
+  .lux-bottom { flex-direction: column; align-items: stretch; }
+  .lux-cta { text-align: center; }
+}
+@media (max-width: 760px) {
+  .hero-content.lux { padding: 104px 0 28px; gap: 24px; }
+  .lux-title .l1 { font-size: 44px; } .lux-title .l2 { font-size: 38px; }
+  .lux-title .acc { font-size: 30px; margin-top: 10px; }
+  .lux-stats { justify-content: space-between; }
+  .lux-stats > div { padding-inline: 12px; flex-direction: column; gap: 4px; text-align: center; }
+  .lux-stats b { font-size: 32px; }
+  .lux-stats span { font-size: 11.5px; }
+}
+
 /* ---------- search ---------- */
 .search-wrap { width: min(1060px, 100%); text-align: right; display: flex; flex-direction: column; align-items: stretch; }
 .search-tabs { align-self: flex-start; display: inline-flex; gap: 4px; padding: 6px 6px 0; border-radius: 18px 18px 0 0; background: rgba(0,0,0,.5); backdrop-filter: blur(16px); }
@@ -173,10 +209,9 @@ select option { background: #fff; color: #1a1a1a; }
 
 /* hero photo */
 .hero-photo { position: absolute; inset: -24px; overflow: hidden; }
-.hero-photo img { filter: blur(5px) saturate(1.05); }
+.hero-photo img { filter: blur(2px) saturate(1.05); }
 .hero-photo img { width: 100%; height: 100%; object-fit: cover; transform-origin: 60% 40%; animation: kenburns 32s ease-in-out infinite alternate; }
 @keyframes kenburns { from { transform: scale(1.04) translate(0, 0); } to { transform: scale(1.16) translate(-1.5%, 1%); } }
-.hero.photo .hero-shade { background: linear-gradient(180deg, rgba(10,10,12,.72) 0%, rgba(10,10,12,.35) 35%, rgba(10,10,12,.45) 65%, rgba(10,10,12,.9) 100%); }
 .hero.photo .hero-glow { background: radial-gradient(70% 50% at 50% 100%, rgba(212,175,55,.18), transparent 70%); }
 
 /* ---------- sections ---------- */

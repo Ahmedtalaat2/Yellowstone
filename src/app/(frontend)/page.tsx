@@ -41,20 +41,26 @@ export default async function Home() {
         )}
         <div className="hero-glow" />
         <div className="hero-shade" />
-        <div className="container hero-content">
-          <h1 className="reveal d1">
-            {s.heroTitle || 'عقارك في الإمارات'}
-            <span className="gold">{s.heroHighlight || 'يبدأ من هنا'}</span>
-          </h1>
-          <p className="lead reveal d2">{s.heroSubtitle}</p>
+        <div className="container hero-content lux">
+          <div className="lux-top">
+            <h1 className="lux-title reveal d1">
+              <span className="l1">{s.heroTitle || 'عقارك في الإمارات'}</span>
+              <span className="l2">{s.heroHighlight || 'يبدأ من هنا'}</span>
+              <span className="acc" lang="en" dir="ltr"><small>with</small> full-service support</span>
+            </h1>
+            <p className="lux-note reveal d2">{s.heroSubtitle || 'نختار لك العقار المناسب، ونتابع معك من أول معاينة لحد الاستلام.'}</p>
+          </div>
           <SearchBar areas={areas.docs.map((a) => ({ slug: a.slug || '', name: a.name }))} />
+          <div className="lux-bottom reveal d4">
+            <div className="lux-stats">
+              {projCount.totalDocs >= 10 && <div><b>{projCount.totalDocs}</b><span>مشروع<br />متاح</span></div>}
+              <div><b>{areaCount.totalDocs}</b><span>مناطق<br />رئيسية</span></div>
+              <div><b className="ltr">24/7</b><span>رد عبر<br />واتساب</span></div>
+              <div><b className="ltr">100%</b><span>بيانات<br />رسمية</span></div>
+            </div>
+            <Link href="/contact" className="lux-cta">احجز استشارة</Link>
+          </div>
         </div>
-        {projCount.totalDocs >= 10 && <div className="hero-stats reveal d4">
-          <div><b>{projCount.totalDocs || '—'}</b>مشروع متاح</div>
-          <div><b>{devCount.totalDocs || '—'}</b>مطوّر عقاري</div>
-          <div><b>{areaCount.totalDocs || '—'}</b>منطقة</div>
-          <div><b className="ltr">24/7</b>رد عبر واتساب</div>
-        </div>}
       </section>
 
       <section className="section">
