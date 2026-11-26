@@ -30,7 +30,7 @@ export default async function AreaPage({ params }: { params: Params }) {
     <Shell>
       <div className="page-head"><div className="container"><div className="crumbs" style={{ paddingTop: 0, marginBottom: 10 }}><Link href="/areas">المناطق</Link> › {a.name}</div><h1>عقارات في {a.name}</h1><p>{projects.totalDocs} مشروع متاح</p></div></div>
       <div className="container" style={{ padding: '40px 0 90px' }}>
-        {projects.docs.length ? <div className="grid">{projects.docs.map((p) => <ProjectCard key={p.id} p={p} whatsapp={s.whatsapp} phone={s.phone} />)}</div> : <div className="empty">لا توجد مشاريع منشورة في هذه المنطقة حالياً.</div>}
+        {projects.docs.length ? <div className="grid">{projects.docs.map((p) => <ProjectCard key={p.id} p={p} whatsapp={s.whatsapp} phone={s.phone} />)}</div> : <div className="empty"><b style={{ display: 'block', color: 'var(--ink)', fontSize: 18, marginBottom: 8 }}>مشاريع جديدة قريباً</b>تواصل مع فريقنا لمعرفة الوحدات المتاحة حالياً، وسنرسل لك الخيارات المناسبة.<div style={{ marginTop: 18 }}><a href="/contact" className="btn btn-dark">تواصل معنا</a></div></div>}
         {a.description && <div className="prose" style={{ maxWidth: 820, marginTop: 50 }}><h2>دليل {a.name}</h2><RichText data={a.description} /></div>}
       </div>
     </Shell>

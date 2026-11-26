@@ -102,9 +102,9 @@ export default async function ProjectPage({ params }: { params: Params }) {
           <div>
             <div className="facts">
               <div><small>{p.startingPrice ? 'السعر يبدأ من' : 'السعر'}</small><b>{p.startingPrice ? formatPrice(p.startingPrice) : 'عند الطلب'}</b></div>
-              <div><small>غرف النوم</small><b>{bedsLabel(p.bedroomsMin, p.bedroomsMax) || '—'}</b></div>
-              <div><small>المساحة</small><b>{sizeLabel(p.sizeFrom, p.sizeTo) || '—'}</b></div>
-              <div><small>التسليم</small><b>{p.handover || (p.status === 'ready' ? 'جاهز' : '—')}</b></div>
+              {bedsLabel(p.bedroomsMin, p.bedroomsMax) && <div><small>غرف النوم</small><b>{bedsLabel(p.bedroomsMin, p.bedroomsMax)}</b></div>}
+              {sizeLabel(p.sizeFrom, p.sizeTo) && <div><small>المساحة</small><b>{sizeLabel(p.sizeFrom, p.sizeTo)}</b></div>}
+              {(p.handover || p.status === 'ready') && <div><small>التسليم</small><b>{p.handover || 'جاهز'}</b></div>}
             </div>
             <nav className="p-tabs">{tabs.map(([id, l]) => <a key={id} href={`#${id}`}>{l}</a>)}</nav>
 

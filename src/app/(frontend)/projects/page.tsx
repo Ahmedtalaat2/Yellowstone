@@ -60,6 +60,9 @@ export default async function ProjectsPage({ searchParams }: { searchParams: SP 
         </div>
       </div>
       <div className="container listing">
+        <div className="filters-wrap">
+        <input type="checkbox" id="ft" className="ft-toggle" hidden />
+        <label htmlFor="ft" className="ft-btn">⚲ تصفية النتائج</label>
         <form className="filters" action="/projects" method="get">
           <h3>تصفية النتائج</h3>
           <div className="field"><label htmlFor="fq">بحث</label><input id="fq" name="q" defaultValue={sp.q} placeholder="مشروع، منطقة، مطوّر" /></div>
@@ -103,6 +106,7 @@ export default async function ProjectsPage({ searchParams }: { searchParams: SP 
           <button className="btn btn-dark btn-block">عرض النتائج</button>
           <Link href="/projects" className="muted" style={{ textAlign: 'center', fontSize: 14 }}>مسح الفلاتر</Link>
         </form>
+        </div>
         <div>
           <div className="list-top">
             <span className="muted">عرض {res.docs.length} من {res.totalDocs}</span>

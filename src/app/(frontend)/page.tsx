@@ -49,12 +49,12 @@ export default async function Home() {
           <p className="lead reveal d2">{s.heroSubtitle}</p>
           <SearchBar areas={areas.docs.map((a) => ({ slug: a.slug || '', name: a.name }))} />
         </div>
-        <div className="hero-stats reveal d4">
+        {projCount.totalDocs >= 10 && <div className="hero-stats reveal d4">
           <div><b>{projCount.totalDocs || '—'}</b>مشروع متاح</div>
           <div><b>{devCount.totalDocs || '—'}</b>مطوّر عقاري</div>
           <div><b>{areaCount.totalDocs || '—'}</b>منطقة</div>
           <div><b className="ltr">24/7</b>رد عبر واتساب</div>
-        </div>
+        </div>}
       </section>
 
       <section className="section">
