@@ -487,3 +487,26 @@ textarea.input { min-height: 110px; resize: vertical; }
   .highlights { grid-template-columns: 1fr; }
   .wa-float { width: 54px; height: 54px; bottom: 16px; left: 16px; }
 }
+
+/* ---------- hero: exactly one screen (100vh) ---------- */
+.hero { height: 100vh; height: 100svh; min-height: 560px; }
+.hero-content.lux { padding: clamp(88px, 15vh, 150px) 0 clamp(18px, 4.5vh, 44px); gap: clamp(12px, 3vh, 34px); min-height: 0; }
+.lux-title .l1 { font-size: clamp(38px, min(6.4vw, 9.6vh), 96px); }
+.lux-title .l2 { font-size: clamp(34px, min(5.8vw, 8.6vh), 86px); }
+.lux-title .acc { font-size: clamp(24px, min(3.6vw, 5.4vh), 54px); margin-top: clamp(4px, 1.4vh, 14px); }
+.hero-content.lux .s-popular { margin-top: clamp(8px, 1.6vh, 16px); }
+@media (max-width: 760px) {
+  .hero { min-height: 520px; }
+  .hero-content.lux { padding: clamp(80px, 12.5vh, 104px) 0 clamp(14px, 3vh, 28px); gap: clamp(10px, 2.2vh, 24px); }
+  .lux-title .l1 { font-size: clamp(30px, 5.4vh, 44px); }
+  .lux-title .l2 { font-size: clamp(26px, 4.6vh, 38px); }
+  .lux-title .acc { font-size: clamp(20px, 3.5vh, 30px); margin-top: clamp(2px, 1vh, 10px); }
+  .lux-stats b { font-size: clamp(24px, 3.9vh, 32px); }
+  .lux-bottom { gap: clamp(10px, 2vh, 24px); }
+  .lux-cta { padding: clamp(11px, 1.8vh, 16px) 24px; }
+}
+@media (max-width: 760px) and (max-height: 760px) {
+  .hero-content.lux .s-popular { display: none; }
+  .hero-content.lux .search { padding: 6px; }
+  .hero-content.lux .s-cell { padding: 6px 10px; }
+}
