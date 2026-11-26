@@ -56,7 +56,7 @@ export default async function ProjectPage({ params }: { params: Params }) {
   const video = embed(p.videoUrl)
   const plan = p.paymentPlan ?? []
   const planTotal = plan.reduce((a, b) => a + (b.percent || 0), 0)
-  const shades = ['#262626', '#D4AF37', '#CFEAE0', '#1E1E1E', '#EBD58A', '#F1F8F5']
+  const shades = ['#262626', '#D4AF37', '#EDE3D3', '#1E1E1E', '#EBD58A', '#F8F4EE']
   const similar = await payload.find({
     collection: 'projects', overrideAccess: false, limit: 3, depth: 1, locale: 'ar',
     where: { and: [{ id: { not_equals: p.id } }, ...(area ? [{ area: { equals: area.id } }] : [{ status: { equals: p.status } }])] },
