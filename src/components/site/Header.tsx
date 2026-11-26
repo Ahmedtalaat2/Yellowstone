@@ -25,7 +25,7 @@ export function Header({ transparent = false }: { whatsapp?: string | null; tran
         <Logo />
         <nav className="nav" aria-label="القائمة الرئيسية">
           {links.map((l) => (
-            <Link key={l.href} href={l.href} className={path === l.href ? 'active' : ''}>
+            <Link key={l.href} href={l.href} className={`${path === l.href ? 'active' : ''}${l.href.includes('?status=') ? ' nav-opt' : ''}`}>
               {l.label}
             </Link>
           ))}
