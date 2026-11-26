@@ -571,3 +571,10 @@ textarea.input { min-height: 110px; resize: vertical; }
 .nav a:hover, .nav a.active { color: var(--brand-gold); }
 .search-tabs button.on { box-shadow: inset 0 -3px 0 var(--brand-gold); }
 .s-pop-label::before { background: var(--brand-gold); box-shadow: 0 0 0 4px rgba(242,169,0,.22); }
+
+/* logo lockup: normal tracking, REAL ESTATE spans the full YELLOWSTONE width, tight gap */
+.logo { gap: 6px; }
+.logo-t { display: inline-flex; flex-direction: column; direction: ltr; }
+.logo-w { letter-spacing: .04em; line-height: 1.15; }
+.logo-r { letter-spacing: 0; text-align: justify; text-align-last: justify; width: 100%; font-size: 8.5px; line-height: 1.3; }
+.logo-r { display: flex; justify-content: space-between; text-align: initial; text-align-last: auto; }
