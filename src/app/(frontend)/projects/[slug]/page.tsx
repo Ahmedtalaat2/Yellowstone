@@ -56,7 +56,7 @@ export default async function ProjectPage({ params }: { params: Params }) {
   const video = embed(p.videoUrl)
   const plan = p.paymentPlan ?? []
   const planTotal = plan.reduce((a, b) => a + (b.percent || 0), 0)
-  const shades = ['#D4AF37', '#A8862A', '#7f6430', '#5c4d29', '#EBD58A', '#F5F5F5']
+  const shades = ['#D9A066', '#A8693B', '#7E9087', '#5E3D2A', '#F6CB9E', '#FBF2EC']
   const similar = await payload.find({
     collection: 'projects', overrideAccess: false, limit: 3, depth: 1, locale: 'ar',
     where: { and: [{ id: { not_equals: p.id } }, ...(area ? [{ area: { equals: area.id } }] : [{ status: { equals: p.status } }])] },
@@ -122,7 +122,7 @@ export default async function ProjectPage({ params }: { params: Params }) {
             {!!plan.length && (
               <section id="payment" className="p-sec">
                 <div className="plan">
-                  <div className="kicker" style={{ color: '#D4AF37' }}>Payment Plan</div>
+                  <div className="kicker" style={{ color: 'var(--gold)' }}>Payment Plan</div>
                   <h2 style={{ margin: 0 }}>خطة السداد</h2>
                   <div className="plan-bar">{plan.map((st, i) => <i key={st.id} style={{ width: `${(st.percent / (planTotal || 100)) * 100}%`, background: shades[i % shades.length] }} />)}</div>
                   <div className="plan-steps">{plan.map((st) => <div key={st.id}><b className="ltr">{st.percent}%</b>{st.label}</div>)}</div>

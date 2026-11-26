@@ -54,7 +54,7 @@ export default async function ProjectsPage({ searchParams }: { searchParams: SP 
     <Shell>
       <div className="page-head">
         <div className="container">
-          <div className="kicker" style={{ color: '#D4AF37' }}>Properties</div>
+          <div className="kicker" style={{ color: 'var(--gold)' }}>Properties</div>
           <h1>المشاريع العقارية</h1>
           <p>{res.totalDocs} مشروع مطابق لبحثك</p>
         </div>

@@ -14,7 +14,7 @@ export function Footer({ s }: { s: SiteSetting }) {
             <p style={{ marginTop: 16, lineHeight: 1.9 }}>
               شركة وساطة عقارية في دبي، نرافقك في البيع والشراء والتأجير والاستثمار بشفافية كاملة.
             </p>
-            <p className="latin" style={{ marginTop: 10, letterSpacing: '.12em', color: '#D4AF37' }}>Building Empires, Connecting Worlds</p>
+            <p className="latin" style={{ marginTop: 10, letterSpacing: '.12em', color: 'var(--gold)' }}>Building Empires, Connecting Worlds</p>
             {s.reraNumber && <p style={{ marginTop: 10 }}>رقم الترخيص (RERA): <span className="ltr">{s.reraNumber}</span></p>}
             <div className="socials">
               {s.instagram && <a href={s.instagram} target="_blank" rel="noopener" aria-label="Instagram"><IcInstagram /></a>}

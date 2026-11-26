@@ -92,7 +92,7 @@ export default async function Home() {
       <section className="section why">
         <div className="container why-in">
           <div>
-            <div className="kicker" style={{ color: '#D4AF37' }}>Why Yellowstone</div>
+            <div className="kicker" style={{ color: 'var(--gold)' }}>Why Yellowstone</div>
             <h2 className="h2">لماذا يلوستون؟</h2>
             <p style={{ opacity: .72, marginTop: 14, lineHeight: 1.9 }}>
               نرافقك من أول استفسار حتى استلام المفتاح، بمعلومات دقيقة ونصيحة صادقة تناسب هدفك، سواء كان السكن أو الاستثمار.

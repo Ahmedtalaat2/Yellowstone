@@ -19,7 +19,7 @@ export default async function Blog({ searchParams }: { searchParams: Promise<{ c
   const res = await payload.find({ collection: 'posts', overrideAccess: false, where: sp.cat ? { category: { equals: sp.cat } } : undefined, sort: '-publishedAt', limit: 12, page, depth: 1, locale: 'ar' })
   return (
     <Shell>
-      <div className="page-head"><div className="container"><div className="kicker" style={{ color: '#D4AF37' }}>Insights & News</div><h1>المدونة</h1><p>أخبار السوق، أدلة المناطق، ونصائح الشراء والاستثمار.</p></div></div>
+      <div className="page-head"><div className="container"><div className="kicker" style={{ color: 'var(--gold)' }}>Insights & News</div><h1>المدونة</h1><p>أخبار السوق، أدلة المناطق، ونصائح الشراء والاستثمار.</p></div></div>
       <div className="container" style={{ padding: '40px 0 90px' }}>
         <div className="cats">
           <Link className={`chip${!sp.cat ? ' on' : ''}`} href="/blog">الكل</Link>
