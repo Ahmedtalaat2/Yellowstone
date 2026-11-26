@@ -13,7 +13,7 @@ const tabs = [
 ]
 
 const typeOpts = [
-  { v: '', l: 'جميع الأنواع' },
+  { v: '', l: 'الكل' },
   { v: 'apartment', l: 'شقة' },
   { v: 'villa', l: 'فيلا' },
   { v: 'townhouse', l: 'تاون هاوس' },
@@ -22,21 +22,21 @@ const typeOpts = [
   { v: 'commercial', l: 'تجاري' },
 ]
 const bedOpts = [
-  { v: '', l: 'أي عدد' },
+  { v: '', l: 'الكل' },
   { v: '0', l: 'استوديو' },
-  { v: '1', l: 'غرفة واحدة' },
-  { v: '2', l: 'غرفتان' },
-  { v: '3', l: '3 غرف' },
-  { v: '4', l: '4 غرف' },
-  { v: '5', l: '5 غرف أو أكثر' },
+  { v: '1', l: '1' },
+  { v: '2', l: '2' },
+  { v: '3', l: '3' },
+  { v: '4', l: '4' },
+  { v: '5', l: '+5' },
 ]
 const priceOpts = [
-  { v: '', l: 'أي سعر' },
-  { v: '1000000', l: '1,000,000 درهم' },
-  { v: '2000000', l: '2,000,000 درهم' },
-  { v: '3000000', l: '3,000,000 درهم' },
-  { v: '5000000', l: '5,000,000 درهم' },
-  { v: '10000000', l: '10,000,000 درهم' },
+  { v: '', l: 'الكل' },
+  { v: '1000000', l: 'حتى 1 مليون' },
+  { v: '2000000', l: 'حتى 2 مليون' },
+  { v: '3000000', l: 'حتى 3 مليون' },
+  { v: '5000000', l: 'حتى 5 مليون' },
+  { v: '10000000', l: 'حتى 10 مليون' },
 ]
 
 export function SearchBar({ areas }: { areas: { slug: string; name: string }[] }) {
@@ -65,14 +65,14 @@ export function SearchBar({ areas }: { areas: { slug: string; name: string }[] }
         <div className="s-cell s-q">
           <IcSearch className="s-ic" />
           <div className="s-in">
-            <label htmlFor="q" className="s-label">الموقع أو المشروع</label>
-            <input id="q" name="q" placeholder="ابحث باسم المنطقة أو المشروع" autoComplete="off" />
+            <label htmlFor="q" className="s-label">الموقع</label>
+            <input id="q" name="q" placeholder="منطقة أو مشروع" autoComplete="off" />
           </div>
         </div>
-        <Dropdown name="type" label="نوع العقار" options={typeOpts} />
-        <Dropdown name="beds" label="غرف النوم" options={bedOpts} />
-        <Dropdown name="max" label="السعر حتى" options={priceOpts} />
-        <button className="s-go" type="submit"><IcSearch /> <span>ابحث</span></button>
+        <Dropdown name="type" label="النوع" options={typeOpts} />
+        <Dropdown name="beds" label="الغرف" options={bedOpts} />
+        <Dropdown name="max" label="السعر" options={priceOpts} />
+        <button className="s-go" type="submit"><IcSearch /> <span>بحث</span></button>
       </form>
       {areas.length > 0 && (
         <div className="s-popular">
