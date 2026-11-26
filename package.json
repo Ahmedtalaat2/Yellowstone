@@ -20,6 +20,11 @@
     "ci": "cross-env NODE_OPTIONS=--no-deprecation payload migrate && npm run build"
   },
   "dependencies": {
+    "@fortawesome/fontawesome-svg-core": "^7.3.1",
+    "@fortawesome/free-brands-svg-icons": "^7.3.1",
+    "@fortawesome/free-regular-svg-icons": "^7.3.1",
+    "@fortawesome/free-solid-svg-icons": "^7.3.1",
+    "@fortawesome/react-fontawesome": "^3.5.0",
     "@payloadcms/db-postgres": "^3.94.2",
     "@payloadcms/db-sqlite": "3.94.2",
     "@payloadcms/next": "3.94.2",

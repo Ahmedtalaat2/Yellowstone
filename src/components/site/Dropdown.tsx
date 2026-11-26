@@ -1,5 +1,6 @@
 'use client'
 import { useEffect, useRef, useState } from 'react'
+import { IcCheck, IcChevron } from './Icons'
 
 export type Opt = { v: string; l: string }
 
@@ -24,7 +25,7 @@ export function Dropdown({ name, label, options }: { name: string; label: string
       <span className="s-label sr-only" id={`${name}-l`}>{label}</span>
       <button type="button" className="dd-btn" aria-haspopup="listbox" aria-expanded={open} aria-labelledby={`${name}-l`} onClick={() => setOpen(!open)}>
         <span className={`dd-val${val === '' ? ' ph' : ''}`}>{val === '' ? label : current?.l}</span>
-        <svg className="dd-chev" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg>
+        <IcChevron className="dd-chev" />
       </button>
       <input type="hidden" name={name} value={val} />
       <ul className="dd-menu" role="listbox" aria-labelledby={`${name}-l`}>
@@ -33,7 +34,7 @@ export function Dropdown({ name, label, options }: { name: string; label: string
             onClick={() => { setVal(o.v); setOpen(false) }}
             onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); setVal(o.v); setOpen(false) } }}>
             <span>{o.l}</span>
-            <svg className="dd-ok" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 5 5 9-10" /></svg>
+            <IcCheck className="dd-ok" />
           </li>
         ))}
       </ul>

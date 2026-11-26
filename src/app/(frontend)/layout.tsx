@@ -3,6 +3,7 @@ import { Cormorant_Garamond, IBM_Plex_Sans_Arabic } from 'next/font/google'
 import Script from 'next/script'
 import React from 'react'
 import { getSettings } from '@/lib/payload'
+import '@fortawesome/fontawesome-svg-core/styles.css'
 import './styles.css'
 
 const ar = IBM_Plex_Sans_Arabic({ subsets: ['arabic', 'latin'], weight: ['300', '400', '500', '600', '700'], variable: '--font-ar', display: 'swap' })

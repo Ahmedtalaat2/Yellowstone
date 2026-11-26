@@ -192,7 +192,7 @@ select option { background: #fff; color: #1E1E1E; }
 .dd-btn { all: unset; display: flex; align-items: center; justify-content: space-between; gap: 10px; width: 100%; font-size: 15px; color: #333333; cursor: pointer; }
 .dd-btn:focus-visible { outline: 2px solid var(--gold); outline-offset: 4px; border-radius: 4px; }
 .dd-val { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.dd-chev { width: 14px; height: 14px; fill: none; stroke: #8A8A8A; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; flex: none; transition: transform .25s; }
+.dd-chev { width: 14px; height: 14px; color: #8A8A8A; width: 12px; height: 12px; flex: none; transition: transform .25s; }
 .dd.open .dd-chev { transform: rotate(180deg); }
 .dd-menu { list-style: none; margin: 0; position: absolute; top: calc(100% + 12px); inset-inline-start: 0; min-width: 100%; width: max-content; max-width: 280px; background: #fff; border-radius: 16px; padding: 8px; box-shadow: 0 22px 60px rgba(0,0,0,.22), 0 0 0 1px rgba(0,0,0,.05); opacity: 0; visibility: hidden; transform: translateY(-6px); transition: opacity .18s, transform .18s, visibility .18s; z-index: 20; max-height: 320px; overflow-y: auto; }
 .dd:last-of-type .dd-menu { inset-inline-start: auto; inset-inline-end: 0; }
@@ -200,7 +200,7 @@ select option { background: #fff; color: #1E1E1E; }
 .dd-menu li { display: flex; align-items: center; justify-content: space-between; gap: 18px; padding: 11px 14px; border-radius: 10px; font-size: 14.5px; color: #333333; cursor: pointer; transition: background .15s; white-space: nowrap; outline: 0; }
 .dd-menu li:hover, .dd-menu li:focus-visible { background: #F5F0E8; }
 .dd-menu li[aria-selected="true"] { color: var(--ink); font-weight: 600; background: #F3ECDF; }
-.dd-ok { width: 16px; height: 16px; fill: none; stroke: var(--gold-deep); stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; opacity: 0; }
+.dd-ok { width: 16px; height: 16px; color: var(--gold-deep); width: 14px; height: 14px; opacity: 0; }
 .dd-menu li[aria-selected="true"] .dd-ok { opacity: 1; }
 .s-go { border: 0; background: var(--copper); color: #fff; border-radius: 14px; padding: 0 34px; font-weight: 600; font-size: 16px; cursor: pointer; display: flex; align-items: center; gap: 10px; transition: background .2s, color .2s; margin-inline-start: 8px; font-family: inherit; }
 .s-go:hover { background: var(--gold); color: var(--ink); }
@@ -611,7 +611,7 @@ textarea.input { min-height: 110px; resize: vertical; }
 .pill.solid { background: var(--beige); color: var(--ink); }
 .pill.line { border: 1px solid rgba(255,255,255,.75); color: #fff; background: rgba(255,255,255,.08); backdrop-filter: blur(8px); }
 .ocard-go { width: 40px; height: 40px; border-radius: 50%; background: #fff; color: var(--ink); display: grid; place-items: center; transition: transform .3s, background .3s; }
-.ocard-go svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; transform: scaleX(-1); }
+.ocard-go svg { width: 16px; height: 16px; }
 .ocard:hover .ocard-go { transform: rotate(-12deg) scale(1.06); background: var(--beige); }
 .ocard-body { position: absolute; inset-inline: 0; bottom: 0; padding: 20px 20px 18px; }
 .ocard h3 { font-size: 20px; font-weight: 700; line-height: 1.35; margin-bottom: 6px; }
