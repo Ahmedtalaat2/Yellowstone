@@ -1,4 +1,6 @@
 import { sqliteAdapter } from '@payloadcms/db-sqlite'
+import { postgresAdapter } from '@payloadcms/db-postgres'
+import { vercelBlobStorage } from '@payloadcms/storage-vercel-blob'
 import { lexicalEditor } from '@payloadcms/richtext-lexical'
 import { ar } from '@payloadcms/translations/languages/ar'
 import { en } from '@payloadcms/translations/languages/en'
@@ -15,6 +17,9 @@ import { Developers } from './collections/Developers'
 import { Posts } from './collections/Posts'
 import { Leads } from './collections/Leads'
 import { SiteSettings } from './globals/SiteSettings'
+
+const dbUrl = process.env.DATABASE_URL || process.env.POSTGRES_URL || ''
+const usePostgres = /^postgres(ql)?:/.test(dbUrl)
 
 const filename = fileURLToPath(import.meta.url)
 const dirname = path.dirname(filename)
@@ -44,7 +49,17 @@ export default buildConfig({
   editor: lexicalEditor(),
   secret: process.env.PAYLOAD_SECRET || '',
   typescript: { outputFile: path.resolve(dirname, 'payload-types.ts') },
-  db: sqliteAdapter({ client: { url: process.env.DATABASE_URL || '' } }),
+  // Local dev: SQLite file. Production (Vercel): Postgres via DATABASE_URL / POSTGRES_URL.
+  db: usePostgres
+    ? postgresAdapter({ pool: { connectionString: dbUrl }, migrationDir: path.resolve(dirname, 'migrations') })
+    : sqliteAdapter({ client: { url: dbUrl } }),
   sharp,
-  plugins: [],
+  plugins: [
+    // Media goes to Vercel Blob when a token is present; otherwise local /media folder.
+    vercelBlobStorage({
+      enabled: Boolean(process.env.BLOB_READ_WRITE_TOKEN),
+      collections: { media: true },
+      token: process.env.BLOB_READ_WRITE_TOKEN || '',
+    }),
+  ],
 })
