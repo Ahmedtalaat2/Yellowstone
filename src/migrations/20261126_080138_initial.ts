@@ -602,7 +602,7 @@ export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
   CREATE TABLE "site_settings_locales" (
   	"address" varchar DEFAULT 'Citybank Tower، الدور 12، مكتب 1201، مدينة دبي الطبية',
   	"hours" varchar DEFAULT 'الإثنين - الجمعة 10 ص - 7 م · السبت والأحد 10 ص - 1 م',
-  	"hero_title" varchar DEFAULT 'عقارك في الإمارات',
+  	"hero_title" varchar DEFAULT 'استثمارك في الإمارات',
   	"hero_highlight" varchar DEFAULT 'يبدأ من هنا',
   	"hero_subtitle" varchar DEFAULT 'أحدث المشاريع من كبار المطوّرين، بخطط سداد مرنة وبيانات رسمية موثّقة.',
   	"id" serial PRIMARY KEY NOT NULL,

@@ -24,7 +24,7 @@ export const SiteSettings: GlobalConfig = {
         {
           label: { ar: 'الهيرو', en: 'Hero' },
           fields: [
-            { name: 'heroTitle', type: 'text', localized: true, label: { ar: 'العنوان الكبير', en: 'Title' }, defaultValue: 'عقارك في الإمارات' },
+            { name: 'heroTitle', type: 'text', localized: true, label: { ar: 'العنوان الكبير', en: 'Title' }, defaultValue: 'استثمارك في الإمارات' },
             { name: 'heroHighlight', type: 'text', localized: true, label: { ar: 'الجزء الدهبي من العنوان', en: 'Highlighted part' }, defaultValue: 'يبدأ من هنا' },
             { name: 'heroSubtitle', type: 'textarea', localized: true, label: { ar: 'السطر اللي تحته', en: 'Subtitle' }, defaultValue: 'أحدث المشاريع من كبار المطوّرين، بخطط سداد مرنة وبيانات رسمية موثّقة.' },
             { name: 'heroImage', type: 'upload', relationTo: 'media', label: { ar: 'صورة الخلفية', en: 'Background image' }, admin: { description: { ar: 'صورة جوية عالية الجودة (يفضل 2400px عرض أو أكثر)', en: 'High-res aerial photo' } } },

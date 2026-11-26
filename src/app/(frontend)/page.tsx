@@ -44,7 +44,7 @@ export default async function Home() {
         <div className="container hero-content lux">
           <div className="lux-top">
             <h1 className="lux-title reveal d1">
-              <span className="l1">{s.heroTitle || 'عقارك في الإمارات'}</span>
+              <span className="l1">{s.heroTitle || 'استثمارك في الإمارات'}</span>
               <span className="l2">{s.heroHighlight || 'يبدأ من هنا'}</span>
               
             </h1>

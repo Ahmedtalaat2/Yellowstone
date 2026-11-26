@@ -7303,7 +7303,7 @@
           "type": "varchar",
           "primaryKey": false,
           "notNull": false,
-          "default": "'عقارك في الإمارات'"
+          "default": "'استثمارك في الإمارات'"
         },
         "hero_highlight": {
           "name": "hero_highlight",
