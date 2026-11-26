@@ -135,6 +135,9 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .s-cell label { font-size: 12px; font-weight: 600; color: var(--ink); letter-spacing: .2px; margin-bottom: 2px; }
 .s-cell input, .s-cell select { border: 0; outline: 0; background: transparent; font-size: 15px; color: #57514a; padding: 0; width: 100%; appearance: none; -webkit-appearance: none; cursor: pointer; text-overflow: ellipsis; }
 .s-cell select { background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%237a7268' stroke-width='2.5'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") no-repeat left center; padding-left: 18px; }
+.s-cell select, .search, .filters select { color-scheme: light; }
+select option { background: #fff; color: #1a1a1a; }
+select option:checked { background: #F4EFE6; color: #111; }
 .s-cell input { cursor: text; }
 .s-cell input::placeholder { color: #a39a8e; }
 .s-go { border: 0; background: var(--ink); color: #fff; border-radius: 12px; padding: 0 32px; font-weight: 600; font-size: 16px; cursor: pointer; display: flex; align-items: center; gap: 10px; transition: background .2s; margin-inline-start: 6px; }
