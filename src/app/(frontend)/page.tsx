@@ -91,18 +91,19 @@ export default async function Home() {
 
       <section className="section why glass-why" style={heroImage ? ({ '--why-img': `url(${heroImage})` } as React.CSSProperties) : undefined}>
         <div className="container why-in">
-          <div>
-            <div className="kicker" style={{ color: 'var(--gold)' }}>Why Yellowstone</div>
-            <h2 className="h2">لماذا يلوستون؟</h2>
-            <p style={{ opacity: .72, marginTop: 14, lineHeight: 1.9 }}>
-              نرافقك من أول استفسار حتى استلام المفتاح، بمعلومات دقيقة ونصيحة صادقة تناسب هدفك، سواء كان السكن أو الاستثمار.
+          <div className="why-head">
+            <h2 className="h2">لماذا يلوستون العقارية؟</h2>
+            <p className="why-tag">عقارك يستحق قرارًا مدروسًا، وشريكًا يعرف سوق الإمارات</p>
+            <p className="why-lead">
+              سواء كنت تبحث عن منزل يناسب أسلوب حياتك، أو ترغب في شراء عقار للاستثمار، أو تسعى لبيع عقارك أو تأجيره بأفضل طريقة ممكنة، نرافقك في كل خطوة. نجمع بين فهم السوق العقاري في الإمارات، والاهتمام باحتياجاتك، والمتابعة الشخصية، لنساعدك على اتخاذ القرار المناسب بثقة.
             </p>
             {s.reraNumber && <div className="btn btn-gold" style={{ marginTop: 24 }}>رقم الترخيص RERA: <span className="ltr">{s.reraNumber}</span></div>}
           </div>
-          <div className="why-items">
-            <div className="why-item"><b>بيانات رسمية</b><p>الأسعار وخطط السداد مأخوذة مباشرة من المطوّر، دون مبالغة أو تضليل.</p></div>
-            <div className="why-item"><b>استجابة سريعة</b><p>رد خلال دقائق عبر واتساب، ومعاينة في الموعد الذي يناسبك.</p></div>
-            <div className="why-item"><b>خدمة متكاملة</b><p>من اختيار الوحدة والتفاوض إلى الاستلام والفحص وإدارة التأجير.</p></div>
+          <div className="why-items why-4">
+            <div className="why-item"><span className="why-n">01</span><b>فهم حقيقي للسوق</b><p>نساعدك على فهم المناطق والأسعار والفرص العقارية في الإمارات العربية المتحدة، ونقدّم لك معلومات واضحة تساعدك على المقارنة واتخاذ قرار مدروس.</p></div>
+            <div className="why-item"><span className="why-n">02</span><b>حلول عقارية متكاملة</b><p>من شراء العقارات وبيعها إلى التأجير وإدارة الأملاك، نوفّر لك خدمات عقارية تغطي احتياجاتك في مكان واحد.</p></div>
+            <div className="why-item"><span className="why-n">03</span><b>اهتمام بأهدافك</b><p>لا نقدّم لك مجرد قائمة عقارات، بل نفهم ميزانيتك واحتياجاتك وهدفك، ثم نساعدك في الوصول إلى الخيارات الأقرب لما تبحث عنه.</p></div>
+            <div className="why-item"><span className="why-n">04</span><b>متابعة من البداية للنهاية</b><p>نتابع معك مراحل البحث والمعاينة والتفاوض وإتمام الإجراءات، لتكون على اطلاع بكل خطوة حتى اكتمال معاملتك العقارية.</p></div>
           </div>
         </div>
       </section>

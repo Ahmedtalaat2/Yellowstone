@@ -824,3 +824,16 @@ section.glass-lead .glass-in { display: flex; justify-content: flex-start; }
 /* copyright line centered, name bolder */
 .footer-bottom { justify-content: center; text-align: center; }
 .footer-bottom .foot-name { font-weight: 700; color: #fff; letter-spacing: .04em; }
+
+/* why section: header on top, 4 numbered glass cards */
+.glass-why .why-in { grid-template-columns: 1fr; gap: 36px; }
+.why-head { max-width: 760px; }
+.why-head .why-tag { font-size: 19px; font-weight: 700; color: #fff; margin-top: 12px; line-height: 1.6; }
+.why-head .why-lead { color: rgba(255,255,255,.8); margin-top: 12px; line-height: 1.95; font-size: 15.5px; }
+.why-items.why-4 { grid-template-columns: repeat(4, 1fr); gap: 14px; }
+.why-4 .why-item { padding: 24px 22px; }
+.why-4 .why-n { display: block; font-size: 30px; font-weight: 700; color: rgba(255,255,255,.35); line-height: 1; margin-bottom: 14px; letter-spacing: .02em; }
+.why-4 .why-item b { font-size: 17px; }
+.why-4 .why-item p { font-size: 14px; line-height: 1.85; }
+@media (max-width: 1100px) { .why-items.why-4 { grid-template-columns: repeat(2, 1fr); } }
+@media (max-width: 760px) { .why-items.why-4 { grid-template-columns: 1fr; gap: 10px; } .why-head .why-tag { font-size: 17px; } .why-4 .why-n { font-size: 24px; margin-bottom: 10px; } }
