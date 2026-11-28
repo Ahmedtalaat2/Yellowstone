@@ -820,3 +820,7 @@ section.glass-lead .glass-in { display: flex; justify-content: flex-start; }
 /* footer: one even dark-warm tone (the bottom of the why-section blur), no photo */
 .glass-foot::after { display: none; }
 .glass-foot::before { background: radial-gradient(120% 80% at 85% 0%, rgba(69,57,48,.55), transparent 60%), linear-gradient(180deg, #2C2821 0%, #221F1A 55%, #1A1C18 100%); }
+
+/* copyright line centered, name bolder */
+.footer-bottom { justify-content: center; text-align: center; }
+.footer-bottom .foot-name { font-weight: 700; color: #fff; letter-spacing: .04em; }

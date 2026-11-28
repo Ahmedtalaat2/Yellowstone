@@ -60,7 +60,7 @@ export function Footer({ s }: { s: SiteSetting }) {
           </div>
         </div>
         <div className="footer-bottom">
-          <span>© {year} AHMED AL GAMAL. جميع الحقوق محفوظة.</span>
+          <span>© {year} <b className="foot-name">AHMED AL GAMAL</b>. جميع الحقوق محفوظة.</span>
         </div>
       </div>
     </footer>
