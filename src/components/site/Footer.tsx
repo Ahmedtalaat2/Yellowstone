@@ -60,7 +60,7 @@ export function Footer({ s }: { s: SiteSetting }) {
           </div>
         </div>
         <div className="footer-bottom">
-          <span>© {year} Yellowstone Real Estate. جميع الحقوق محفوظة.</span>
+          <span>© {year} AHMED AL GAMAL. جميع الحقوق محفوظة.</span>
         </div>
       </div>
     </footer>
