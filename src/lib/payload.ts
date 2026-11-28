@@ -4,7 +4,7 @@ import { cache } from 'react'
 
 export const getPayloadClient = cache(async () => getPayload({ config }))
 
-export const getSettings = cache(async () => {
+export const getSettings = cache(async (lang: 'ar' | 'en' = 'ar') => {
   const payload = await getPayloadClient()
-  return payload.findGlobal({ slug: 'site-settings', locale: 'ar' })
+  return payload.findGlobal({ slug: 'site-settings', locale: lang })
 })

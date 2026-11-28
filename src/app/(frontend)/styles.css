@@ -885,3 +885,28 @@ section.glass-lead .glass-in { display: flex; justify-content: flex-start; }
 .s-pop-label::before { width: 7px; height: 7px; box-shadow: 0 0 6px rgba(242,169,0,.4); }
 .s-pop-label::after { inset-inline-start: 6px; width: 7px; height: 7px; margin-top: -3.5px; border-width: 1px; animation: dotping2 2.2s ease-out infinite; }
 @keyframes dotping2 { from { transform: scale(1); opacity: .7 } to { transform: scale(1.9); opacity: 0 } }
+
+/* ---------- Language switcher ---------- */
+.lang-btn { display: inline-grid; place-items: center; height: 42px; padding: 0 14px; border-radius: 12px; font-size: 14px; font-weight: 600; color: inherit;
+  border: 1px solid rgba(255,255,255,.35); background: rgba(255,255,255,.1); backdrop-filter: blur(12px); transition: background .2s, border-color .2s; white-space: nowrap; }
+.lang-btn:hover { background: rgba(255,255,255,.2); border-color: rgba(255,255,255,.6); }
+.lang-btn[lang="en"] { font-family: var(--font-ar), system-ui, sans-serif; letter-spacing: .02em; }
+.lang-btn .lb-short { display: none; }
+@media (max-width: 760px) {
+  .lang-btn { width: 42px; padding: 0; font-size: 13.5px; }
+  .lang-btn .lb-long { display: none; }
+  .lang-btn .lb-short { display: inline; }
+  .lang-btn[lang="ar"] .lb-short { font-size: 17px; line-height: 1; }
+}
+
+/* ---------- English (left-to-right) fixes ---------- */
+html[dir="ltr"] .hero-content.lux, html[dir="ltr"] .search-wrap { text-align: left; }
+html[dir="ltr"] .wa-float { left: auto; right: 22px; }
+@media (max-width: 760px) { html[dir="ltr"] .wa-float { right: 16px; } }
+html[dir="ltr"] .glass-lead select.input { background-position: right 16px center; padding-left: 16px; padding-right: 40px; }
+html[dir="ltr"] .glass-lead .fsel.input { padding-left: 16px; padding-right: 16px; }
+html[dir="ltr"] .pcard .ocard-price .icon { transform: scaleX(-1); }
+html[dir="ltr"] .lux-title { letter-spacing: -.01em; }
+html[dir="ltr"] .ocard-price, html[dir="ltr"] .card-price b { direction: ltr; }
+html[dir="ltr"] .table td { white-space: nowrap; }
+@media (max-width: 760px) { html[dir="ltr"] .areas .area b { font-size: 18px; line-height: 1.25; } }

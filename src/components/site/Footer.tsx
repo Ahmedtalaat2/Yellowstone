@@ -2,21 +2,24 @@ import Link from 'next/link'
 import type { SiteSetting } from '@/payload-types'
 import { Logo } from './Logo'
 import { mediaUrl } from '@/lib/format'
+import { lp, t, type Lang } from '@/lib/i18n'
 import { IcFacebook, IcInstagram, IcLinkedin, IcTiktok, IcYoutube } from './Icons'
 
-export function Footer({ s }: { s: SiteSetting }) {
+export function Footer({ s, lang = 'ar' }: { s: SiteSetting; lang?: Lang }) {
+  const f = t(lang).footer
+  const L = (p: string) => lp(lang, p)
   const year = new Date().getFullYear()
   return (
     <footer className="footer glass-foot" style={mediaUrl(s.heroImage, 'hero') ? ({ '--why-img': `url(${mediaUrl(s.heroImage, 'hero')})` } as React.CSSProperties) : undefined}>
       <div className="container">
         <div className="footer-grid">
           <div>
-            <Logo />
+            <Logo lang={lang} />
             <p style={{ marginTop: 16, lineHeight: 1.9 }}>
-              شركة وساطة عقارية في دبي، نرافقك في البيع والشراء والتأجير والاستثمار بشفافية كاملة.
+              {f.about}
             </p>
             <p className="latin" style={{ marginTop: 10, letterSpacing: '.12em', color: 'var(--brand-gold)' }}>Building Empires, Connecting Worlds</p>
-            {s.reraNumber && <p style={{ marginTop: 10 }}>رقم الترخيص (RERA): <span className="ltr">{s.reraNumber}</span></p>}
+            {s.reraNumber && <p style={{ marginTop: 10 }}>{f.rera} <span className="ltr">{s.reraNumber}</span></p>}
             <div className="socials">
               {([
                 ['Instagram', s.instagram, <IcInstagram key="i" />],
@@ -30,26 +33,26 @@ export function Footer({ s }: { s: SiteSetting }) {
             </div>
           </div>
           <div>
-            <h4>المشاريع</h4>
+            <h4>{f.projects}</h4>
             <ul>
-              <li><Link href="/projects?status=offplan">مشاريع على الخارطة</Link></li>
-              <li><Link href="/projects?status=ready">عقارات جاهزة للسكن</Link></li>
-              <li><Link href="/projects?type=villa">فلل</Link></li>
-              <li><Link href="/projects?type=apartment">شقق</Link></li>
-              <li><Link href="/projects?status=rent">للإيجار</Link></li>
+              <li><Link href={L('/projects?status=offplan')}>{f.offplan}</Link></li>
+              <li><Link href={L('/projects?status=ready')}>{f.ready}</Link></li>
+              <li><Link href={L('/projects?type=villa')}>{f.villas}</Link></li>
+              <li><Link href={L('/projects?type=apartment')}>{f.apartments}</Link></li>
+              <li><Link href={L('/projects?status=rent')}>{f.rent}</Link></li>
             </ul>
           </div>
           <div>
-            <h4>الشركة</h4>
+            <h4>{f.company}</h4>
             <ul>
-              <li><Link href="/areas">المناطق</Link></li>
-              <li><Link href="/developers">المطوّرون</Link></li>
-              <li><Link href="/blog">المدونة</Link></li>
-              <li><Link href="/contact">تواصل معنا</Link></li>
+              <li><Link href={L('/areas')}>{t(lang).nav.areas}</Link></li>
+              <li><Link href={L('/developers')}>{t(lang).nav.developers}</Link></li>
+              <li><Link href={L('/blog')}>{t(lang).nav.blog}</Link></li>
+              <li><Link href={L('/contact')}>{f.contact}</Link></li>
             </ul>
           </div>
           <div>
-            <h4>تواصل معنا</h4>
+            <h4>{f.contact}</h4>
             <ul>
               {s.phone && <li><a className="ltr" href={`tel:${s.phone.replace(/\s/g, '')}`}>{s.phone}</a></li>}
               {s.phone2 && <li><a className="ltr" href={`tel:${s.phone2.replace(/\s/g, '')}`}>{s.phone2}</a></li>}
@@ -60,7 +63,7 @@ export function Footer({ s }: { s: SiteSetting }) {
           </div>
         </div>
         <div className="footer-bottom">
-          <span>© {year} <b className="foot-name">AHMED AL GAMAL</b>. جميع الحقوق محفوظة.</span>
+          <span>© {year} <b className="foot-name">AHMED AL GAMAL</b>. {f.rights}</span>
         </div>
       </div>
     </footer>

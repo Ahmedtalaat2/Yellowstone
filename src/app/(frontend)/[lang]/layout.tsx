@@ -2,26 +2,38 @@ import type { Metadata } from 'next'
 import { Cormorant_Garamond, IBM_Plex_Sans_Arabic } from 'next/font/google'
 import Script from 'next/script'
 import React from 'react'
+import { notFound } from 'next/navigation'
 import { getSettings } from '@/lib/payload'
+import { isLang, langs, t } from '@/lib/i18n'
 import '@fortawesome/fontawesome-svg-core/styles.css'
-import './styles.css'
+import '../styles.css'
 
 const ar = IBM_Plex_Sans_Arabic({ subsets: ['arabic', 'latin'], weight: ['300', '400', '500', '600', '700'], variable: '--font-ar', display: 'swap' })
 const latin = Cormorant_Garamond({ subsets: ['latin'], weight: ['500', '600'], variable: '--font-latin', display: 'swap' })
 
 const site = process.env.NEXT_PUBLIC_SITE_URL || 'https://yellowstonedxb.ae'
 
-export const metadata: Metadata = {
-  metadataBase: new URL(site),
-  title: { default: 'يلوستون العقارية | عقارات دبي والإمارات', template: '%s | يلوستون العقارية' },
-  description: 'اكتشف أحدث المشاريع العقارية في دبي والإمارات من كبار المطوّرين: شقق وفلل على الخارطة وجاهزة للسكن، مع خطط سداد مرنة واستشارة مجانية.',
-  openGraph: { type: 'website', locale: 'ar_AE', siteName: 'Yellowstone Real Estate' },
-  twitter: { card: 'summary_large_image' },
-  alternates: { canonical: '/' },
+export function generateStaticParams() {
+  return langs.map((lang) => ({ lang }))
 }
 
-export default async function RootLayout({ children }: { children: React.ReactNode }) {
-  const s = await getSettings()
+export async function generateMetadata({ params }: { params: Promise<{ lang: string }> }): Promise<Metadata> {
+  const { lang } = await params
+  const m = t(isLang(lang) ? lang : 'ar').meta
+  return {
+    metadataBase: new URL(site),
+    title: { default: m.title, template: m.template },
+    description: m.desc,
+    openGraph: { type: 'website', locale: m.og, siteName: 'Yellowstone Real Estate' },
+    twitter: { card: 'summary_large_image' },
+    alternates: { canonical: lang === 'en' ? '/en' : '/', languages: { ar: '/', en: '/en' } },
+  }
+}
+
+export default async function RootLayout({ children, params }: { children: React.ReactNode; params: Promise<{ lang: string }> }) {
+  const { lang } = await params
+  if (!isLang(lang)) notFound()
+  const s = await getSettings(lang)
   const org = {
     '@context': 'https://schema.org',
     '@type': 'RealEstateAgent',
@@ -34,7 +46,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
     sameAs: [s.instagram, s.facebook, s.linkedin, s.youtube].filter(Boolean),
   }
   return (
-    <html lang="ar" dir="rtl" className={`${ar.variable} ${latin.variable}`}>
+    <html lang={lang} dir={lang === 'en' ? 'ltr' : 'rtl'} className={`${ar.variable} ${latin.variable}${lang === 'en' ? ' en' : ''}`}>
       <body>
         {children}
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(org) }} />

@@ -5,20 +5,28 @@ import { useEffect, useState } from 'react'
 import { Logo } from './Logo'
 import { IcMenu } from './Icons'
 
-const links = [
-  { href: '/', label: 'الرئيسية' },
-  { href: '/projects', label: 'المشاريع' },
-  { href: '/projects?status=offplan', label: 'على الخارطة' },
-  { href: '/projects?status=ready', label: 'جاهز للسكن' },
-  { href: '/areas', label: 'المناطق' },
-  { href: '/developers', label: 'المطوّرون' },
-  { href: '/blog', label: 'المدونة' },
-  { href: '/contact', label: 'تواصل معنا' },
-]
+import { lp, switchPath, t, type Lang } from '@/lib/i18n'
 
-export function Header({ transparent = false }: { whatsapp?: string | null; transparent?: boolean }) {
+const navLinks = (lang: Lang) => {
+  const n = t(lang).nav
+  return [
+    { href: '/', label: n.home },
+    { href: '/projects', label: n.projects },
+    { href: '/projects?status=offplan', label: n.offplan },
+    { href: '/projects?status=ready', label: n.ready },
+    { href: '/areas', label: n.areas },
+    { href: '/developers', label: n.developers },
+    { href: '/blog', label: n.blog },
+    { href: '/contact', label: n.contact },
+  ].map((l) => ({ ...l, href: lp(lang, l.href) }))
+}
+
+export function Header({ transparent = false, lang = 'ar' }: { whatsapp?: string | null; transparent?: boolean; lang?: Lang }) {
+  const links = navLinks(lang)
+  const n = t(lang).nav
+  const other: Lang = lang === 'en' ? 'ar' : 'en'
   const [open, setOpen] = useState(false)
-  const path = usePathname()
+  const path = usePathname() || '/'
   const [scrolled, setScrolled] = useState(false)
   useEffect(() => {
     const on = () => setScrolled(window.scrollY > 40)
@@ -28,8 +36,8 @@ export function Header({ transparent = false }: { whatsapp?: string | null; tran
   return (
     <header className={`header${transparent ? ' transparent' : ''}${scrolled || open ? ' scrolled' : ''}`}>
       <div className="container header-in">
-        <Logo />
-        <nav className="nav" aria-label="القائمة الرئيسية">
+        <Logo lang={lang} />
+        <nav className="nav" aria-label={n.main}>
           {links.map((l) => (
             <Link key={l.href} href={l.href} className={`${path === l.href ? 'active' : ''}${l.href.includes('?status=') ? ' nav-opt' : ''}`}>
               {l.label}
@@ -37,13 +45,14 @@ export function Header({ transparent = false }: { whatsapp?: string | null; tran
           ))}
         </nav>
         <div className="header-cta">
-          <Link href="/contact" className="btn btn-ghost">احجز استشارة</Link>
-          <button className="menu-btn" aria-label="القائمة" aria-expanded={open} onClick={() => setOpen(!open)}>
+          <a href={switchPath(path, other)} className="lang-btn" hrefLang={other} lang={other} aria-label={n.switchLabel}><span className="lb-long">{n.switchTo}</span><span className="lb-short">{lang === 'en' ? 'ع' : 'EN'}</span></a>
+          <Link href={lp(lang, '/contact')} className="btn btn-ghost">{n.book}</Link>
+          <button className="menu-btn" aria-label={n.menu} aria-expanded={open} onClick={() => setOpen(!open)}>
             <IcMenu />
           </button>
         </div>
       </div>
-      <nav className={`mobile-nav${open ? ' open' : ''}`} aria-label="قائمة الموبايل">
+      <nav className={`mobile-nav${open ? ' open' : ''}`} aria-label={n.mobile}>
         {links.map((l) => (
           <Link key={l.href} href={l.href} onClick={() => setOpen(false)}>
             {l.label}

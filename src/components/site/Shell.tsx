@@ -3,16 +3,18 @@ import { mediaUrl } from '@/lib/format'
 import { Footer } from './Footer'
 import { Header } from './Header'
 import { WhatsAppFloat } from './WhatsAppFloat'
+import { LangProvider } from './LangProvider'
+import type { Lang } from '@/lib/i18n'
 
-export async function Shell({ children, transparent = false }: { children: React.ReactNode; transparent?: boolean }) {
-  const s = await getSettings()
+export async function Shell({ children, transparent = false, lang = 'ar' }: { children: React.ReactNode; transparent?: boolean; lang?: Lang }) {
+  const s = await getSettings(lang)
   const ph = mediaUrl(s.heroImage, 'hero')
   return (
-    <>
-      <Header whatsapp={s.whatsapp} transparent={transparent} />
+    <LangProvider lang={lang}>
+      <Header whatsapp={s.whatsapp} transparent={transparent} lang={lang} />
       <main style={ph ? ({ '--ph-img': `url(${ph})` } as React.CSSProperties) : undefined}>{children}</main>
-      <Footer s={s} />
-      <WhatsAppFloat number={s.whatsapp} />
-    </>
+      <Footer s={s} lang={lang} />
+      <WhatsAppFloat number={s.whatsapp} lang={lang} />
+    </LangProvider>
   )
 }

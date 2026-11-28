@@ -1,8 +1,9 @@
 import Link from 'next/link'
+import { lp, type Lang } from '@/lib/i18n'
 
-export function Logo() {
+export function Logo({ lang = 'ar' }: { lang?: Lang }) {
   return (
-    <Link href="/" className="logo" aria-label="Yellowstone Real Estate">
+    <Link href={lp(lang, '/')} className="logo" aria-label="Yellowstone Real Estate">
       <span className="logo-y">Y</span>
       <span className="logo-t">
         <span className="logo-w">YELLOWSTONE</span>

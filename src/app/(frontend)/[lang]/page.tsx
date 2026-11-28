@@ -1,0 +1,147 @@
+import Link from 'next/link'
+import { getPayloadClient, getSettings } from '@/lib/payload'
+import { Shell } from '@/components/site/Shell'
+import { Skyline } from '@/components/site/Skyline'
+import { SearchBar } from '@/components/site/SearchBar'
+import { ProjectCard } from '@/components/site/ProjectCard'
+import { PostCard } from '@/components/site/PostCard'
+import { LeadForm } from '@/components/site/LeadForm'
+import { mediaUrl } from '@/lib/format'
+import { asLang, lp, t } from '@/lib/i18n'
+
+export const revalidate = 60
+
+export default async function Home({ params }: { params: Promise<{ lang: string }> }) {
+  const lang = asLang((await params).lang)
+  const h = t(lang).home
+  const L = (x: string) => lp(lang, x)
+  const payload = await getPayloadClient()
+  const s = await getSettings(lang)
+  const [featured, areas, posts, projCount, devCount, areaCount] = await Promise.all([
+    payload.find({ collection: 'projects', overrideAccess: false, where: { featured: { equals: true } }, limit: 8, depth: 1, sort: ['sortOrder', '-createdAt'], locale: lang }),
+    payload.find({ collection: 'areas', limit: 5, depth: 1, sort: '-featured', locale: lang }),
+    payload.find({ collection: 'posts', overrideAccess: false, limit: 3, depth: 1, sort: '-publishedAt', locale: lang }),
+    payload.count({ collection: 'projects', overrideAccess: false, where: { _status: { equals: 'published' } } }),
+    payload.count({ collection: 'developers' }),
+    payload.count({ collection: 'areas' }),
+  ])
+  let projects = featured.docs
+  if (projects.length < 4) {
+    const latest = await payload.find({ collection: 'projects', overrideAccess: false, limit: 8, depth: 1, sort: '-createdAt', locale: lang })
+    projects = latest.docs
+  }
+  const heroVideo = typeof s.heroVideo === 'object' && s.heroVideo?.url ? s.heroVideo.url : null
+  const heroImage = mediaUrl(s.heroImage, 'hero') || (typeof s.heroImage === 'object' ? s.heroImage?.url : '') || ''
+
+  return (
+    <Shell transparent lang={lang}>
+      <section className={`hero${heroVideo || heroImage ? ' photo' : ''}`}>
+        {heroVideo ? (
+          <video className="hero-video" src={heroVideo} poster={heroImage || undefined} autoPlay muted loop playsInline />
+        ) : heroImage ? (
+          <div className="hero-photo"><img src={heroImage} alt={h.heroAlt} fetchPriority="high" /></div>
+        ) : (
+          <div className="hero-skyline"><Skyline /></div>
+        )}
+        <div className="hero-glow" />
+        <div className="hero-shade" />
+        <div className="container hero-content lux">
+          <div className="lux-top">
+            <h1 className="lux-title reveal d1">
+              <span className="l1">{s.heroTitle || h.heroTitle}</span>
+              <span className="l2">{s.heroHighlight || h.heroHi}</span>
+              
+            </h1>
+          </div>
+          <SearchBar areas={areas.docs.map((a) => ({ slug: a.slug || '', name: a.name }))} />
+          <div className="lux-bottom reveal d4">
+            <Link href={L('/contact')} className="lux-cta">{t(lang).nav.book}</Link>
+          </div>
+        </div>
+      </section>
+
+      <section className="section">
+        <div className="container">
+          <div className="section-head">
+            <div><div className="kicker">Featured Projects</div><h2 className="h2">{h.featured}</h2></div>
+            <Link href={L('/projects')} className="more">{h.allProjects}</Link>
+          </div>
+          {projects.length ? (
+            <div className="grid">{projects.map((p) => <ProjectCard key={p.id} variant="overlay" p={p} whatsapp={s.whatsapp} phone={s.phone} lang={lang} />)}</div>
+          ) : (
+            <div className="empty">{h.empty}</div>
+          )}
+        </div>
+      </section>
+
+      {areas.docs.length > 0 && (
+        <section className="section" style={{ paddingTop: 0 }}>
+          <div className="container">
+            <div className="section-head">
+              <div><div className="kicker">Explore by Area</div><h2 className="h2">{h.byArea}</h2></div>
+              <Link href={L('/areas')} className="more">{h.allAreas}</Link>
+            </div>
+            <div className="areas">
+              {areas.docs.map((a) => (
+                <Link key={a.id} href={L(`/areas/${a.slug}`)} className="area">
+                  {mediaUrl(a.image, 'card') && <img src={mediaUrl(a.image, 'card')} alt={a.name} loading="lazy" />}
+                  <div><b>{a.name}</b>{h.discover}</div>
+                </Link>
+              ))}
+            </div>
+          </div>
+        </section>
+      )}
+
+      <section className="section why glass-why" style={heroImage ? ({ '--why-img': `url(${heroImage})` } as React.CSSProperties) : undefined}>
+        <div className="container why-in">
+          <div className="why-head">
+            <h2 className="h2">{h.whyTitle}</h2>
+            <p className="why-tag">{h.whyTag}</p>
+            {lang === 'en' ? (
+              <p className="why-lead">
+                Whether you want a <b>home</b> that fits your life, a <b>property to invest in</b>, or to <b>sell or rent</b> the right way, we are with you at every step. We bring <b>real market knowledge</b> and <b>personal follow-up</b>, so you can decide <b>with confidence</b>.
+              </p>
+            ) : (
+              <p className="why-lead">
+                سواء كنت تبحث عن <b>منــزل</b> يناسب حياتك أو <b>عقــار للاستثمــار</b>، أو تريد <b>البيــع والتأجيــر</b> بأفضل طريقة، نرافقك في كل خطوة <b>بفهم الســوق</b> <b>والمتابعــة الشخصيــة</b> لتتخذ قرارك <b>بثقــة</b>.
+              </p>
+            )}
+            {s.reraNumber && <div className="btn btn-gold" style={{ marginTop: 24 }}>{h.rera} <span className="ltr">{s.reraNumber}</span></div>}
+          </div>
+          <div className="why-items why-4">
+            {h.why.map(([title, text], i) => (
+              <div key={i} className="why-item"><span className="why-n">0{i + 1}</span><b>{title}</b><p>{text}</p></div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {posts.docs.length > 0 && (
+        <section className="section">
+          <div className="container">
+            <div className="section-head">
+              <div><div className="kicker">Insights & News</div><h2 className="h2">{h.fromBlog}</h2></div>
+              <Link href={L('/blog')} className="more">{h.allPosts}</Link>
+            </div>
+            <div className="posts">{posts.docs.map((p) => <PostCard key={p.id} post={p} lang={lang} />)}</div>
+          </div>
+        </section>
+      )}
+
+      <section className="glass-lead" style={{ backgroundImage: `url(${heroImage || (projects[0] ? mediaUrl(projects[0].heroImage, 'hero') : '')})` }}>
+        <div className="container">
+          <div className="glass-in">
+            <div className="l">
+              <div className="kicker">Private Consultation</div>
+              <h2 className="h2" style={{ marginBottom: 10 }}>{h.leadTitle}</h2>
+              <p className="lead-sub">{h.leadSub}</p>
+              <LeadForm variant="recommendations" />
+              <p className="form-note">{h.leadNote}</p>
+            </div>
+          </div>
+        </div>
+      </section>
+    </Shell>
+  )
+}

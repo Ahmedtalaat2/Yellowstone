@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import { faHeart as faHeartSolid } from '@fortawesome/free-solid-svg-icons'
 import { faHeart } from '@fortawesome/free-regular-svg-icons'
+import { useT } from './LangProvider'
 
 const KEY = 'ys-favs'
 const read = (): string[] => { try { return JSON.parse(localStorage.getItem(KEY) || '[]') } catch { return [] } }
@@ -16,6 +17,7 @@ export function FavButton({ id, title, likes = 0 }: { id: string; title: string;
   const [on, setOn] = useState(false)
   const [count, setCount] = useState<number>(likes || 0)
   const [busy, setBusy] = useState(false)
+  const c = useT().card
 
   useEffect(() => {
     setOn(read().includes(id))
@@ -43,7 +45,7 @@ export function FavButton({ id, title, likes = 0 }: { id: string; title: string;
   }
 
   return (
-    <button type="button" className={`fav${on ? ' on' : ''}`} data-fav={id} aria-pressed={on} aria-label={on ? `إلغاء الإعجاب بـ ${title}` : `أعجبني ${title}`} onClick={toggle}>
+    <button type="button" className={`fav${on ? ' on' : ''}`} data-fav={id} aria-pressed={on} aria-label={on ? c.unlike(title) : c.like(title)} onClick={toggle}>
       <span className="fav-i">
         <FontAwesomeIcon icon={faHeart} className="fav-o" aria-hidden="true" />
         <FontAwesomeIcon icon={faHeartSolid} className="fav-s" aria-hidden="true" />

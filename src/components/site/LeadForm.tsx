@@ -1,18 +1,14 @@
 'use client'
 import { useState } from 'react'
 import { FormSelect } from './FormSelect'
+import { useT } from './LangProvider'
 
 type Variant = 'viewing' | 'recommendations' | 'contact' | 'brochure'
 
-const copy: Record<Variant, { btn: string; ok: string }> = {
-  viewing: { btn: 'احجز معاينة خاصة', ok: 'تم استلام طلبك. سيتواصل معك أحد مستشارينا خلال وقت قصير.' },
-  recommendations: { btn: 'أرسلوا لي الترشيحات', ok: 'شكراً لك! سنرسل لك أنسب المشاريع على واتساب قريباً.' },
-  contact: { btn: 'إرسال', ok: 'تم إرسال رسالتك بنجاح، وسنعود إليك في أقرب وقت.' },
-  brochure: { btn: 'أرسلوا لي البروشور', ok: 'تم! سيصلك البروشور وخطة السداد على واتساب.' },
-}
-
 export function LeadForm({ variant = 'contact', projectId, brochureUrl }: { variant?: Variant; projectId?: number; brochureUrl?: string }) {
   const [state, setState] = useState<'idle' | 'sending' | 'ok' | 'err'>('idle')
+  const f = useT().form
+  const copy = { viewing: f.viewing, recommendations: f.recommendations, contact: f.contact, brochure: f.brochure }
 
   async function submit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault()
@@ -52,27 +48,27 @@ export function LeadForm({ variant = 'contact', projectId, brochureUrl }: { vari
   return (
     <form onSubmit={submit} className={variant === 'recommendations' || variant === 'contact' ? 'form-grid' : ''} style={variant === 'viewing' || variant === 'brochure' ? { display: 'flex', flexDirection: 'column', gap: 10 } : undefined}>
       <input type="text" name="website" tabIndex={-1} autoComplete="off" style={{ display: 'none' }} />
-      <input className="input" name="name" placeholder="الاسم الكامل" required aria-label="الاسم" />
-      <input className="input ltr" name="phone" type="tel" placeholder="+971 5X XXX XXXX" required aria-label="رقم الجوال" style={{ textAlign: 'right' }} />
+      <input className="input" name="name" placeholder={f.name} required aria-label={f.nameL} />
+      <input className="input ltr" name="phone" type="tel" placeholder="+971 5X XXX XXXX" required aria-label={f.phone} style={{ textAlign: 'start' }} />
       {variant === 'recommendations' && (
         <>
-          <FormSelect className="input" name="budget" label="الميزانية" options={['أقل من مليون درهم', '1 - 2 مليون درهم', '2 - 5 مليون درهم', 'أكثر من 5 مليون درهم'].map((l) => ({ v: l, l }))} />
-          <input className="input" name="preferredArea" placeholder="المنطقة المفضلة" aria-label="المنطقة المفضلة" />
+          <FormSelect className="input" name="budget" label={f.budget} options={f.budgets.map((l) => ({ v: l, l }))} />
+          <input className="input" name="preferredArea" placeholder={f.area} aria-label={f.area} />
         </>
       )}
       {variant === 'viewing' && (
-        <FormSelect className="input" name="preferredTime" label="أفضل وقت للتواصل" options={['صباحاً', 'بعد الظهر', 'مساءً'].map((l) => ({ v: l, l }))} />
+        <FormSelect className="input" name="preferredTime" label={f.time} options={f.times.map((l) => ({ v: l, l }))} />
       )}
       {variant === 'contact' && (
         <>
-          <input className="input full" name="email" type="email" placeholder="البريد الإلكتروني (اختياري)" aria-label="البريد الإلكتروني" />
-          <textarea className="input full" name="message" placeholder="كيف يمكننا مساعدتك؟" aria-label="الرسالة" />
+          <input className="input full" name="email" type="email" placeholder={f.email} aria-label={f.emailL} />
+          <textarea className="input full" name="message" placeholder={f.message} aria-label={f.messageL} />
         </>
       )}
       <button className={`btn btn-block ${variant === 'brochure' ? 'btn-gold' : 'btn-dark'} full`} disabled={state === 'sending'}>
-        {state === 'sending' ? 'جارٍ الإرسال…' : copy[variant].btn}
+        {state === 'sending' ? f.sending : copy[variant].btn}
       </button>
-      {state === 'err' && <p className="form-err full">تعذّر الإرسال، حاول مرة أخرى أو راسلنا على واتساب.</p>}
+      {state === 'err' && <p className="form-err full">{f.err}</p>}
     </form>
   )
 }

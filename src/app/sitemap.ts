@@ -11,7 +11,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   )
   const map = (base: string, docs: { slug?: string | null; updatedAt: string }[], priority: number) =>
     docs.map((d) => ({ url: `${site}/${base}/${encodeURI(d.slug || '')}`, lastModified: d.updatedAt, priority }))
-  return [
+  const ar = [
     { url: site, priority: 1, changeFrequency: 'daily' },
     { url: `${site}/projects`, priority: 0.9, changeFrequency: 'daily' },
     { url: `${site}/blog`, priority: 0.8, changeFrequency: 'daily' },
@@ -22,5 +22,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     ...map('blog', posts.docs, 0.7),
     ...map('areas', areas.docs, 0.7),
     ...map('developers', devs.docs, 0.6),
-  ]
+  ] as MetadataRoute.Sitemap
+  const en = ar.map((e) => ({ ...e, url: e.url === site ? `${site}/en` : e.url.replace(site, `${site}/en`), priority: (e.priority ?? 0.5) * 0.9 }))
+  return [...ar, ...en]
 }

@@ -1,35 +1,39 @@
 import type { Media } from '@/payload-types'
 import { featureOptions, propertyTypeOptions, statusOptions } from '@/collections/Projects'
 import { postCategories } from '@/collections/Posts'
+import { t, type Lang } from './i18n'
 
 const nf = new Intl.NumberFormat('en-US')
 
-export const formatPrice = (n?: number | null) => (n ? `${nf.format(n)} درهم` : 'السعر عند الطلب')
+export const formatPrice = (n?: number | null, lang: Lang = 'ar') =>
+  n ? (lang === 'en' ? `AED ${nf.format(n)}` : `${nf.format(n)} درهم`) : t(lang).card.priceOnRequest
 export const formatNumber = (n?: number | null) => (n || n === 0 ? nf.format(n) : '')
 
-const ar = (opts: { label: { ar: string }; value: string }[], v?: string | null) =>
-  opts.find((o) => o.value === v)?.label.ar ?? ''
+const pick = (opts: { label: { ar: string; en: string }; value: string }[], v?: string | null, lang: Lang = 'ar') =>
+  opts.find((o) => o.value === v)?.label[lang] ?? ''
 
-export const statusLabel = (v?: string | null) => ar(statusOptions as never, v)
-export const typeLabel = (v?: string | null) => ar(propertyTypeOptions as never, v)
-export const featureLabel = (v?: string | null) => ar(featureOptions as never, v)
-export const categoryLabel = (v?: string | null) => ar(postCategories as never, v)
+export const statusLabel = (v?: string | null, lang: Lang = 'ar') => pick(statusOptions as never, v, lang)
+export const typeLabel = (v?: string | null, lang: Lang = 'ar') => pick(propertyTypeOptions as never, v, lang)
+export const featureLabel = (v?: string | null, lang: Lang = 'ar') => pick(featureOptions as never, v, lang)
+export const categoryLabel = (v?: string | null, lang: Lang = 'ar') => pick(postCategories as never, v, lang)
 
-export const bedsLabel = (min?: number | null, max?: number | null) => {
-  const one = (n: number) => (n === 0 ? 'استوديو' : `${n}`)
+export const bedsLabel = (min?: number | null, max?: number | null, lang: Lang = 'ar') => {
+  const u = t(lang).units
+  const one = (n: number) => (n === 0 ? u.studio : `${n}`)
   if (min == null && max == null) return ''
-  if (min != null && max != null && min !== max) return `${one(min)} - ${max} غرف`
+  if (min != null && max != null && min !== max) return u.range(one(min), max)
   const n = (min ?? max) as number
-  if (n === 0) return 'استوديو'
-  if (n === 1) return 'غرفة نوم'
-  if (n === 2) return 'غرفتين نوم'
-  return `${n} غرف نوم`
+  if (n === 0) return u.studio
+  if (n === 1) return u.bed1
+  if (n === 2) return u.bed2
+  return u.beds(n)
 }
 
-export const sizeLabel = (a?: number | null, b?: number | null) => {
+export const sizeLabel = (a?: number | null, b?: number | null, lang: Lang = 'ar') => {
+  const u = t(lang).units.sqft
   if (!a && !b) return ''
-  if (a && b && a !== b) return `${nf.format(a)} - ${nf.format(b)} قدم²`
-  return `${nf.format((a || b) as number)} قدم²`
+  if (a && b && a !== b) return `${nf.format(a)} - ${nf.format(b)} ${u}`
+  return `${nf.format((a || b) as number)} ${u}`
 }
 
 export const mediaUrl = (m?: number | Media | null, size?: 'card' | 'hero' | 'thumb') => {
@@ -41,5 +45,5 @@ export const mediaUrl = (m?: number | Media | null, size?: 'card' | 'hero' | 'th
 export const waLink = (number?: string | null, text?: string) =>
   `https://wa.me/${(number || '').replace(/\D/g, '')}${text ? `?text=${encodeURIComponent(text)}` : ''}`
 
-export const dateAr = (d?: string | null) =>
-  d ? new Intl.DateTimeFormat('ar-AE', { day: 'numeric', month: 'long', year: 'numeric' }).format(new Date(d)) : ''
+export const dateAr = (d?: string | null, lang: Lang = 'ar') =>
+  d ? new Intl.DateTimeFormat(lang === 'en' ? 'en-GB' : 'ar-AE', { day: 'numeric', month: 'long', year: 'numeric' }).format(new Date(d)) : ''

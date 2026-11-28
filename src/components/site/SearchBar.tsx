@@ -4,44 +4,26 @@ import { useRouter } from 'next/navigation'
 import { useState } from 'react'
 import { IcSearch } from './Icons'
 import { Dropdown } from './Dropdown'
+import { useLang } from './LangProvider'
+import { dicts, lp, type Dict } from '@/lib/i18n'
 
-const tabs = [
-  { v: '', l: 'الكل' },
-  { v: 'offplan', l: 'على الخارطة' },
-  { v: 'ready', l: 'جاهز للسكن' },
-  { v: 'rent', l: 'للإيجار' },
-]
-
-const typeOpts = [
-  { v: '', l: 'الكل' },
-  { v: 'apartment', l: 'شقة' },
-  { v: 'villa', l: 'فيلا' },
-  { v: 'townhouse', l: 'تاون هاوس' },
-  { v: 'penthouse', l: 'بنتهاوس' },
-  { v: 'studio', l: 'استوديو' },
-  { v: 'commercial', l: 'تجاري' },
-]
-const bedOpts = [
-  { v: '', l: 'الكل' },
-  { v: '0', l: 'استوديو' },
-  { v: '1', l: '1' },
-  { v: '2', l: '2' },
-  { v: '3', l: '3' },
-  { v: '4', l: '4' },
-  { v: '5', l: '+5' },
-]
-const priceOpts = [
-  { v: '', l: 'الكل' },
-  { v: '1000000', l: 'حتى 1 مليون' },
-  { v: '2000000', l: 'حتى 2 مليون' },
-  { v: '3000000', l: 'حتى 3 مليون' },
-  { v: '5000000', l: 'حتى 5 مليون' },
-  { v: '10000000', l: 'حتى 10 مليون' },
-]
+const opts = (x: Dict) => {
+  const a = x.search
+  return {
+    tabs: [{ v: '', l: a.all }, { v: 'offplan', l: a.offplan }, { v: 'ready', l: a.ready }, { v: 'rent', l: a.rent }],
+    typeOpts: [{ v: '', l: a.all }, ...a.types.map(([v, l]) => ({ v, l }))],
+    bedOpts: [{ v: '', l: a.all }, { v: '0', l: a.studio }, ...['1', '2', '3', '4'].map((n) => ({ v: n, l: n })), { v: '5', l: '+5' }],
+    priceOpts: [{ v: '', l: a.all }, ...[1, 2, 3, 5, 10].map((n) => ({ v: String(n * 1000000), l: a.upTo(n) }))],
+  }
+}
 
 export function SearchBar({ areas }: { areas: { slug: string; name: string }[] }) {
   const router = useRouter()
   const [status, setStatus] = useState('')
+  const lang = useLang()
+  const x = dicts[lang]
+  const a = x.search
+  const { tabs, typeOpts, bedOpts, priceOpts } = opts(x)
 
   function submit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault()
@@ -49,12 +31,12 @@ export function SearchBar({ areas }: { areas: { slug: string; name: string }[] }
     const p = new URLSearchParams()
     for (const [k, v] of fd.entries()) if (typeof v === 'string' && v.trim()) p.set(k, v.trim())
     if (status) p.set('status', status)
-    router.push(`/projects${p.size ? `?${p}` : ''}`)
+    router.push(lp(lang, `/projects${p.size ? `?${p}` : ''}`))
   }
 
   return (
     <div className="search-wrap reveal d3">
-      <div className="search-tabs" role="tablist" aria-label="نوع البحث">
+      <div className="search-tabs" role="tablist" aria-label={a.tabsLabel}>
         {tabs.map((t) => (
           <button key={t.v} type="button" role="tab" aria-selected={status === t.v} className={status === t.v ? 'on' : ''} onClick={() => setStatus(t.v)}>
             {t.l}
@@ -65,19 +47,19 @@ export function SearchBar({ areas }: { areas: { slug: string; name: string }[] }
         <div className="s-cell s-q">
           <IcSearch className="s-ic" />
           <div className="s-in">
-            <label htmlFor="q" className="s-label sr-only">الموقع</label>
-            <input id="q" name="q" placeholder="موقع المنطقة أو المشروع" autoComplete="off" />
+            <label htmlFor="q" className="s-label sr-only">{a.location}</label>
+            <input id="q" name="q" placeholder={a.placeholder} autoComplete="off" />
           </div>
         </div>
-        <Dropdown name="type" label="النوع" options={typeOpts} />
-        <Dropdown name="beds" label="الغرف" options={bedOpts} />
-        <Dropdown name="max" label="السعر" options={priceOpts} />
-        <button className="s-go" type="submit"><IcSearch /> <span>بحث</span></button>
+        <Dropdown name="type" label={a.type} options={typeOpts} />
+        <Dropdown name="beds" label={a.beds} options={bedOpts} />
+        <Dropdown name="max" label={a.price} options={priceOpts} />
+        <button className="s-go" type="submit"><IcSearch /> <span>{a.go}</span></button>
       </form>
       {areas.length > 0 && (
         <div className="s-popular">
-          <span className="s-pop-label">الأكثر بحثاً</span>
-          {areas.slice(0, 5).map((a) => <Link key={a.slug} href={`/areas/${a.slug}`} className="s-chip">{a.name}</Link>)}
+          <span className="s-pop-label">{a.popular}</span>
+          {areas.slice(0, 5).map((ar) => <Link key={ar.slug} href={lp(lang, `/areas/${ar.slug}`)} className="s-chip">{ar.name}</Link>)}
         </div>
       )}
     </div>
