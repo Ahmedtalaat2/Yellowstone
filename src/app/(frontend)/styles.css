@@ -910,3 +910,9 @@ html[dir="ltr"] .lux-title { letter-spacing: -.01em; }
 html[dir="ltr"] .ocard-price, html[dir="ltr"] .card-price b { direction: ltr; }
 html[dir="ltr"] .table td { white-space: nowrap; }
 @media (max-width: 760px) { html[dir="ltr"] .areas .area b { font-size: 18px; line-height: 1.25; } }
+
+/* Dark fade behind the transparent header so the gold logo stands out over bright photos */
+.header.transparent::before { content: ""; position: absolute; inset: 0 0 auto 0; height: 170%; z-index: -1; pointer-events: none;
+  background: linear-gradient(180deg, rgba(12,12,12,.72) 0%, rgba(12,12,12,.42) 45%, rgba(12,12,12,0) 100%); transition: opacity .6s; }
+.header.transparent.scrolled::before { opacity: 0; }
+.header.transparent:not(.scrolled) .logo { filter: drop-shadow(0 1px 2px rgba(0,0,0,.55)) drop-shadow(0 4px 14px rgba(0,0,0,.45)); }
