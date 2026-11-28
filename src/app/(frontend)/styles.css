@@ -718,3 +718,9 @@ body { background: #FFFFFF; }
   .table th, .table td { padding: 11px 10px; }
   .table th { font-size: 12.5px; }
 }
+
+/* blog cards: same overlay style as project cards */
+.pcard { aspect-ratio: 4 / 4.2; }
+.pcard .pcard-ex { font-size: 13.5px; line-height: 1.7; color: rgba(255,255,255,.82); margin: 0 0 12px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.pcard .ocard-meta .ocard-price { display: inline-flex; align-items: center; gap: 6px; font-weight: 600; color: #fff; font-size: 13px; }
+@media (max-width: 760px) { .pcard { aspect-ratio: 4 / 4.3; } }
