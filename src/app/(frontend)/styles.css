@@ -784,3 +784,7 @@ section.glass-lead .glass-in { display: flex; justify-content: flex-start; }
 .glass-why { overflow: hidden; background: #0D1411; }
 .glass-why::after { content: ''; position: absolute; inset: -80px; z-index: -2; background: var(--why-img, none) center / cover no-repeat; filter: blur(48px) saturate(120%); transform: scale(1.1); }
 .glass-why::before { background: linear-gradient(165deg, rgba(13,20,17,.35), rgba(13,20,17,.6)); }
+
+/* tighter gap between area cards */
+.areas { gap: 12px; }
+@media (max-width: 760px) { .areas { gap: 10px; } }
