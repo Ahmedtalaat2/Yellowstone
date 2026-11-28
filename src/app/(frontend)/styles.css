@@ -864,3 +864,12 @@ section.glass-lead .glass-in { display: flex; justify-content: flex-start; }
 
 /* dropdown panel: dense frosted glass so fields behind never show through */
 .fsel .fsel-menu, .dd:last-of-type .fsel-menu { background: linear-gradient(160deg, rgba(52,50,47,.94), rgba(22,24,22,.96)); }
+
+/* phone header: bigger logo, snug hamburger box */
+@media (max-width: 760px) {
+  .header .logo-y { font-size: 44px; }
+  .header .logo-w { font-size: 16px; }
+  .header .logo-r { font-size: 9.5px; }
+  .menu-btn { width: 42px; height: 42px; border-radius: 12px; }
+  .menu-btn svg { width: 26px !important; height: 26px !important; }
+}
