@@ -23,7 +23,7 @@ export function Calculator({ price }: { price?: number | null }) {
       <input type="range" min={5} max={25} value={years} onChange={(e) => setYears(Number(e.target.value))} />
       <label>نسبة الفائدة السنوية <span className="ltr">{rate}%</span></label>
       <input type="range" min={2} max={8} step={0.25} value={rate} onChange={(e) => setRate(Number(e.target.value))} />
-      <div className="res"><span>القسط الشهري التقريبي</span><b className="ltr">{p > 0 ? `${nf.format(monthly)} AED` : '—'}</b></div>
+      <div className="res"><span>القسط الشهري التقريبي</span><b>{p > 0 ? `${nf.format(monthly)} درهم` : '—'}</b></div>
       <p style={{ fontSize: 12, opacity: .5, marginTop: 10 }}>تقدير استرشادي فقط، والقيمة النهائية حسب البنك.</p>
     </div>
   )

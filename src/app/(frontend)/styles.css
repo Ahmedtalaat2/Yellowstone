@@ -443,7 +443,7 @@ textarea.input { min-height: 110px; resize: vertical; }
   .mobile-nav a { padding: 12px 0; border-bottom: 1px solid rgba(255,255,255,.14); }
   .why-in, .lead-box, .contact { grid-template-columns: 1fr; }
   .why-items { grid-template-columns: 1fr 1fr 1fr; }
-  .listing, .p-body { grid-template-columns: 1fr; }
+  .listing, .p-body { grid-template-columns: minmax(0, 1fr); }
   .filters, .side, .filters-wrap { position: static; }
   .ft-btn { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; padding: 14px; border-radius: 14px; background: #fff; border: 1px solid var(--line); font-weight: 600; cursor: pointer; }
   .ft-toggle:not(:checked) ~ .filters { display: none; }
@@ -710,3 +710,11 @@ body { background: #FFFFFF; }
 .ocard .ocard-meta { flex-wrap: nowrap; white-space: nowrap; gap: 14px; overflow: hidden; }
 .ocard .ocard-meta .ocard-price { margin: 0 0 0 0; margin-inline-start: auto; font-size: 12.5px; font-weight: 500; color: rgba(255,255,255,.85); flex: none; }
 .ocard .ocard-meta .ocard-price b { font-weight: 700; color: #fff; font-size: 13.5px; }
+
+/* units table fits phones */
+@media (max-width: 760px) {
+  .p-body > * { min-width: 0; }
+  .table { font-size: 13px; }
+  .table th, .table td { padding: 11px 10px; }
+  .table th { font-size: 12.5px; }
+}
