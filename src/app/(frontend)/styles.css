@@ -800,3 +800,7 @@ section.glass-lead .glass-in { display: flex; justify-content: flex-start; }
 .fav.on { background: rgba(255,255,255,.92); border-color: transparent; }
 .fav:hover { transform: scale(1.06); }
 .fav:active { transform: scale(.9); }
+
+/* heart sits directly on the photo, no circle */
+.fav, .fav.on { background: none; border: 0; backdrop-filter: none; width: 36px; height: 36px; }
+.fav svg { width: 24px; height: 24px; filter: drop-shadow(0 1px 3px rgba(0,0,0,.45)); }
