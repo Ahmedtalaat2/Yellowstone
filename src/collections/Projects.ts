@@ -194,6 +194,7 @@ export const Projects: CollectionConfig = {
     },
     slugField('title'),
     { name: 'featured', type: 'checkbox', label: { ar: 'مشروع مميز (يظهر في الرئيسية)', en: 'Featured' }, admin: { position: 'sidebar' } },
+    { name: 'rating', type: 'number', min: 1, max: 5, label: { ar: 'تقييم المشروع (من 5)', en: 'Rating (out of 5)' }, admin: { position: 'sidebar', step: 0.5, description: { ar: 'من 1 لـ 5، وينفع نص نجمة (مثلاً 4.5). سيبه فاضي لو مش عايز نجوم على الكارت', en: '1–5, halves allowed. Leave empty to hide stars.' } } },
     { name: 'sortOrder', type: 'number', defaultValue: 0, label: { ar: 'الترتيب', en: 'Sort order' }, admin: { position: 'sidebar' } },
   ],
 }

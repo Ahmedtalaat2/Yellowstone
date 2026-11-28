@@ -2,9 +2,9 @@ import { config, type IconDefinition } from '@fortawesome/fontawesome-svg-core'
 import { FontAwesomeIcon, type FontAwesomeIconProps } from '@fortawesome/react-fontawesome'
 import {
   faArrowLeft, faBars, faBed, faCheck, faChevronDown, faDownload, faHouse, faKey, faLocationDot,
-  faMagnifyingGlass, faPhone, faRulerCombined, faShieldHalved,
+  faMagnifyingGlass, faPhone, faRulerCombined, faShieldHalved, faStar, faStarHalfStroke,
 } from '@fortawesome/free-solid-svg-icons'
-import { faClock, faEnvelope, faImages } from '@fortawesome/free-regular-svg-icons'
+import { faClock, faEnvelope, faImages, faStar as faStarO } from '@fortawesome/free-regular-svg-icons'
 import { faFacebookF, faInstagram, faLinkedinIn, faTiktok, faWhatsapp, faYoutube } from '@fortawesome/free-brands-svg-icons'
 
 config.autoAddCss = false
@@ -38,3 +38,17 @@ export const IcLinkedin = mk(faLinkedinIn)
 export const IcFacebook = mk(faFacebookF)
 export const IcYoutube = mk(faYoutube)
 export const IcTiktok = mk(faTiktok)
+export const IcStar = mk(faStar)
+export const IcStarHalf = mk(faStarHalfStroke)
+export const IcStarO = mk(faStarO)
+
+/** 5-star rating (Font Awesome), supports halves. */
+export function Stars({ value, className }: { value: number; className?: string }) {
+  const v = Math.round(Math.min(5, Math.max(0, value)) * 2) / 2
+  return (
+    <span className={`stars${className ? ` ${className}` : ''}`} role="img" aria-label={`التقييم ${v} من 5`}>
+      {[1, 2, 3, 4, 5].map((i) => (v >= i ? <IcStar key={i} /> : v >= i - 0.5 ? <IcStarHalf key={i} className="flip-rtl" /> : <IcStarO key={i} />))}
+      <b>{v.toFixed(1)}</b>
+    </span>
+  )
+}
