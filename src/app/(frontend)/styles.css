@@ -779,3 +779,8 @@ section.glass-lead .glass-in { display: flex; justify-content: flex-start; }
 .plan-steps div { background: rgba(255,255,255,.1); border: 1px solid rgba(255,255,255,.2); border-top: 1px solid rgba(255,255,255,.2); border-radius: 14px; padding: 12px 14px; backdrop-filter: blur(8px); }
 .plan-steps b { color: #fff; }
 .calc .input { background: rgba(255,255,255,.14); border-color: rgba(255,255,255,.3); border-radius: 12px; }
+
+/* why section: same Dubai photo as the form, heavily blurred (no details) */
+.glass-why { overflow: hidden; background: #0D1411; }
+.glass-why::after { content: ''; position: absolute; inset: -80px; z-index: -2; background: var(--why-img, none) center / cover no-repeat; filter: blur(48px) saturate(120%); transform: scale(1.1); }
+.glass-why::before { background: linear-gradient(165deg, rgba(13,20,17,.35), rgba(13,20,17,.6)); }

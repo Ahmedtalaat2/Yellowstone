@@ -89,7 +89,7 @@ export default async function Home() {
         </section>
       )}
 
-      <section className="section why glass-why" style={{ backgroundImage: `url(${(projects[2] && mediaUrl(projects[2].heroImage, 'hero')) || heroImage})` }}>
+      <section className="section why glass-why" style={heroImage ? ({ '--why-img': `url(${heroImage})` } as React.CSSProperties) : undefined}>
         <div className="container why-in">
           <div>
             <div className="kicker" style={{ color: 'var(--gold)' }}>Why Yellowstone</div>
