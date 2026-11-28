@@ -634,11 +634,10 @@ textarea.input { min-height: 110px; resize: vertical; }
   .hero-content.lux { justify-content: center; gap: 34px; padding-bottom: 92px; }
   .lux-bottom { position: absolute; inset-inline: 0; bottom: clamp(16px, 3vh, 28px); }
   /* "most searched": one compact line, exactly the card's width */
-  .hero-content.lux .s-popular { display: flex; margin: 12px 0 0; padding: 0; overflow: hidden; gap: 6px; justify-content: space-between; }
-  .hero-content.lux .s-popular .s-chip:nth-of-type(n+4) { display: none; }
-  .hero-content.lux .s-pop-label { font-size: 11.5px; gap: 6px; margin-inline-end: 0; }
+  .hero-content.lux .s-popular { display: flex; margin: 12px 0 0; padding: 0; overflow-x: auto; gap: 5px; justify-content: flex-start; }
+  .hero-content.lux .s-pop-label { font-size: 11px; gap: 6px; margin-inline-end: 2px; }
   .hero-content.lux .s-pop-label::before { width: 5px; height: 5px; box-shadow: 0 0 0 3px rgba(212,175,55,.22); }
-  .hero-content.lux .s-chip { font-size: 11.5px; padding: 4px 10px; white-space: nowrap; flex: none; }
+  .hero-content.lux .s-chip { font-size: 11px; padding: 4px 9px; white-space: nowrap; flex: none; }
   /* slimmer search button */
   .s-go { padding: 11px; font-size: 15px; border-radius: 12px; margin-top: 6px; }
   .s-go .icon { width: 16px; height: 16px; }
