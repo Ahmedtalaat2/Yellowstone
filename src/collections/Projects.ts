@@ -1,3 +1,4 @@
+import { refreshSite } from '../hooks/refreshSite'
 import type { CollectionConfig } from 'payload'
 import { adminOnly, canSection, hiddenUnless } from '../access'
 import { seoFields, slugField } from '../lib/slug'
@@ -28,6 +29,7 @@ export const featureOptions = [
 
 export const Projects: CollectionConfig = {
   slug: 'projects',
+  hooks: refreshSite,
   labels: { singular: { ar: 'مشروع', en: 'Project' }, plural: { ar: 'المشاريع', en: 'Projects' } },
   admin: {
     hidden: hiddenUnless('projects'),

@@ -1,8 +1,10 @@
+import { refreshSiteGlobal } from '../hooks/refreshSite'
 import type { GlobalConfig } from 'payload'
 import { canSection, hiddenUnless } from '../access'
 
 export const SiteSettings: GlobalConfig = {
   slug: 'site-settings',
+  hooks: refreshSiteGlobal,
   label: { ar: 'إعدادات الموقع', en: 'Site settings' },
   admin: { hidden: hiddenUnless('settings'), group: { ar: 'الإعدادات', en: 'Settings' } },
   access: { read: () => true, update: canSection('settings') },

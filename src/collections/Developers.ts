@@ -1,9 +1,11 @@
+import { refreshSite } from '../hooks/refreshSite'
 import type { CollectionConfig } from 'payload'
 import { adminOnly, canSection, hiddenUnless } from '../access'
 import { seoFields, slugField } from '../lib/slug'
 
 export const Developers: CollectionConfig = {
   slug: 'developers',
+  hooks: refreshSite,
   labels: { singular: { ar: 'مطوّر', en: 'Developer' }, plural: { ar: 'المطوّرين', en: 'Developers' } },
   admin: { hidden: hiddenUnless('catalog'), useAsTitle: 'name', group: { ar: 'المحتوى', en: 'Content' } },
   access: { create: canSection('catalog'), update: canSection('catalog'), delete: adminOnly, read: () => true },

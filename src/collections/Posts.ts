@@ -1,3 +1,4 @@
+import { refreshSite } from '../hooks/refreshSite'
 import type { CollectionConfig } from 'payload'
 import { adminOnly, canSection, hiddenUnless } from '../access'
 import { seoFields, slugField } from '../lib/slug'
@@ -12,6 +13,7 @@ export const postCategories = [
 
 export const Posts: CollectionConfig = {
   slug: 'posts',
+  hooks: refreshSite,
   labels: { singular: { ar: 'مقال', en: 'Post' }, plural: { ar: 'المقالات والأخبار', en: 'Blog' } },
   admin: {
     hidden: hiddenUnless('posts'),

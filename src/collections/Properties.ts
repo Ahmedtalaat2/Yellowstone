@@ -1,3 +1,4 @@
+import { refreshSite } from '../hooks/refreshSite'
 import type { CollectionConfig } from 'payload'
 import { adminOnly, canSection, hiddenUnless } from '../access'
 import { seoFields, slugField } from '../lib/slug'
@@ -21,6 +22,7 @@ export const availabilityOptions = [
 /** Single units (an apartment, a villa...) — separate from whole projects, optionally linked to one. */
 export const Properties: CollectionConfig = {
   slug: 'properties',
+  hooks: refreshSite,
   labels: { singular: { ar: 'عقار', en: 'Property' }, plural: { ar: 'العقارات', en: 'Properties' } },
   admin: {
     hidden: hiddenUnless('projects'),
