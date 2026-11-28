@@ -119,9 +119,9 @@ export default async function Home() {
         </section>
       )}
 
-      <section className="section" style={{ paddingTop: posts.docs.length ? 0 : undefined }}>
+      <section className="glass-lead" style={{ backgroundImage: `url(${heroImage || (projects[0] ? mediaUrl(projects[0].heroImage, 'hero') : '')})` }}>
         <div className="container">
-          <div className="lead-box glass-lead" style={{ backgroundImage: `url(${heroImage || (projects[0] ? mediaUrl(projects[0].heroImage, 'hero') : '')})` }}>
+          <div className="glass-in">
             <div className="l">
               <div className="kicker">Private Consultation</div>
               <h2 className="h2" style={{ marginBottom: 10 }}>لم تجد ما تبحث عنه؟</h2>

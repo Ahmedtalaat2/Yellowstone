@@ -752,3 +752,8 @@ body { background: #FFFFFF; }
   .glass-lead .l { padding: 26px 20px; border-radius: 18px; max-width: none; }
   .glass-lead .h2 { font-size: 24px; }
 }
+
+/* full-width photo behind the glass form */
+section.glass-lead { border-radius: 0; padding: 96px 0; background-attachment: scroll; }
+section.glass-lead .glass-in { display: flex; justify-content: flex-start; }
+@media (max-width: 760px) { section.glass-lead { padding: 56px 0; } }
