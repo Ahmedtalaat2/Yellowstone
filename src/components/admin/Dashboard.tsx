@@ -85,7 +85,7 @@ export async function Dashboard({ payload, user, searchParams }: { payload: Payl
             <FontAwesomeIcon icon={faMagnifyingGlass} />
             <input name="search" placeholder={canProjects ? 'ابحث عن مشروع...' : 'ابحث عن عميل...'} aria-label="بحث" />
           </form>
-          {canProjects && <a className="ys-btn ys-btn-line" href="/admin/collections/properties/create"><FontAwesomeIcon icon={faPlus} /> عقار</a>}
+          {canPosts && <a className="ys-btn ys-btn-line" href="/admin/collections/posts/create"><FontAwesomeIcon icon={faPlus} /> مقال جديد</a>}
           {canProjects && <a className="ys-btn ys-btn-dark" href="/admin/collections/projects/create"><FontAwesomeIcon icon={faPlus} /> مشروع جديد</a>}
         </div>
       </header>

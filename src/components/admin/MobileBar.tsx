@@ -23,8 +23,8 @@ export function MobileBar({ children }: { children?: React.ReactNode }) {
   const is = (p: string) => (p === '/admin' ? path === '/admin' || path === '/admin/' : path.startsWith(p))
   const adds = [
     { href: '/admin/collections/projects/create', label: 'مشروع جديد', icon: faBuilding, show: canProjects },
-    { href: '/admin/collections/properties/create', label: 'عقار جديد', icon: faHouseChimney, show: canProjects },
     { href: '/admin/collections/posts/create', label: 'مقال جديد', icon: faNewspaper, show: has(u, 'posts') },
+    { href: '/admin/collections/properties/create', label: 'عقار جديد', icon: faHouseChimney, show: canProjects },
     { href: '/admin/collections/areas/create', label: 'منطقة جديدة', icon: faMapLocationDot, show: has(u, 'catalog') },
   ].filter((a) => a.show)
 
