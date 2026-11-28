@@ -880,3 +880,8 @@ section.glass-lead .glass-in { display: flex; justify-content: flex-start; }
 .s-pop-label::after { content: ""; position: absolute; inset-inline-start: 0; top: 50%; width: 8px; height: 8px; margin-top: -4px; border-radius: 50%; border: 1.5px solid var(--brand-gold); box-sizing: border-box; animation: dotping 2s infinite; pointer-events: none; }
 @media (prefers-reduced-motion: reduce) { .s-pop-label::after { animation: none; opacity: 0; } }
 @keyframes dotping { from { transform: scale(1); opacity: .9 } to { transform: scale(2.8); opacity: 0 } }
+/* keep the ping ring inside the scroll strip, softer pulse */
+.s-pop-label { padding-inline-start: 6px; }
+.s-pop-label::before { width: 7px; height: 7px; box-shadow: 0 0 6px rgba(242,169,0,.4); }
+.s-pop-label::after { inset-inline-start: 6px; width: 7px; height: 7px; margin-top: -3.5px; border-width: 1px; animation: dotping2 2.2s ease-out infinite; }
+@keyframes dotping2 { from { transform: scale(1); opacity: .7 } to { transform: scale(1.9); opacity: 0 } }
