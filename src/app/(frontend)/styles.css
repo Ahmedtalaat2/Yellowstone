@@ -789,3 +789,14 @@ section.glass-lead .glass-in { display: flex; justify-content: flex-start; }
 .area { border-radius: 12px; }
 .areas { gap: 8px; }
 @media (max-width: 760px) { .areas { gap: 6px; } }
+
+/* favourite heart on project cards (replaces rating stars) */
+.fav { position: relative; z-index: 3; width: 42px; height: 42px; border-radius: 50%; display: grid; place-items: center; cursor: pointer; color: #fff;
+  background: rgba(13,20,17,.28); border: 1px solid rgba(255,255,255,.3); backdrop-filter: blur(10px); transition: transform .2s, background .2s; -webkit-tap-highlight-color: transparent; }
+.fav svg { width: 19px; height: 19px; grid-area: 1 / 1; transition: opacity .2s, transform .25s; }
+.fav .fav-s { opacity: 0; transform: scale(.4); color: #E5383B; }
+.fav.on .fav-s { opacity: 1; transform: scale(1); }
+.fav.on .fav-o { opacity: 0; }
+.fav.on { background: rgba(255,255,255,.92); border-color: transparent; }
+.fav:hover { transform: scale(1.06); }
+.fav:active { transform: scale(.9); }

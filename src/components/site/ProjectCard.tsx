@@ -1,7 +1,8 @@
 import Link from 'next/link'
 import type { Project } from '@/payload-types'
 import { bedsLabel, formatPrice, mediaUrl, statusLabel, typeLabel, waLink } from '@/lib/format'
-import { IcBed, IcImages, IcKey, IcHome, IcPhone, IcPin, IcWhatsApp, Stars } from './Icons'
+import { IcBed, IcImages, IcKey, IcHome, IcPhone, IcPin, IcWhatsApp } from './Icons'
+import { FavButton } from './FavButton'
 
 export function ProjectCard({ p, whatsapp, phone, variant }: { p: Project; whatsapp?: string | null; phone?: string | null; variant?: 'overlay' }) {
   const dev = typeof p.developer === 'object' ? p.developer : null
@@ -21,7 +22,7 @@ export function ProjectCard({ p, whatsapp, phone, variant }: { p: Project; whats
             <span className="pill solid">{statusLabel(p.status)}</span>
             <span className="pill line">مميز</span>
           </div>
-          {p.rating ? <Stars value={p.rating} className="ocard-stars" /> : null}
+          <FavButton id={String(p.id)} title={p.title} />
         </div>
         <div className="ocard-body">
           <h3><Link href={`/projects/${p.slug}`} className="ocard-link">{p.title}</Link></h3>
