@@ -689,3 +689,10 @@ body { background: #FFFFFF; }
   .section-head .h2 { font-size: 26px; line-height: 1.3; white-space: nowrap; }
   .section-head .more { white-space: nowrap; flex: none; font-size: 14px; }
 }
+
+/* overlay card: location + price on one line, same style (Ahmed, 2026-11-28) */
+.ocard-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 12px; }
+.ocard-row .ocard-loc, .ocard-row .ocard-price { margin: 0; font-size: 13.5px; font-weight: 500; color: rgba(255,255,255,.88); line-height: 1.4; }
+.ocard-row .ocard-loc { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ocard-row .ocard-price { flex: none; white-space: nowrap; }
+@media (max-width: 760px) { .ocard-row .ocard-price { font-size: 13.5px; } }
