@@ -416,8 +416,17 @@ export interface Post {
  */
 export interface User {
   id: number;
-  name?: string | null;
-  role?: ('admin' | 'editor' | 'sales') | null;
+  name: string;
+  phone?: string | null;
+  role: 'admin' | 'staff';
+  /**
+   * Pick what this employee can open. Deleting and users are manager-only.
+   */
+  permissions?: ('projects' | 'posts' | 'catalog' | 'media' | 'leads_all' | 'leads_own' | 'settings')[] | null;
+  /**
+   * Untick to block login
+   */
+  active?: boolean | null;
   updatedAt: string;
   createdAt: string;
   email: string;
@@ -882,7 +891,10 @@ export interface MediaSelect<T extends boolean = true> {
  */
 export interface UsersSelect<T extends boolean = true> {
   name?: T;
+  phone?: T;
   role?: T;
+  permissions?: T;
+  active?: T;
   updatedAt?: T;
   createdAt?: T;
   email?: T;

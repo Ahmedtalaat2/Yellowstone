@@ -1,4 +1,5 @@
 import type { CollectionConfig } from 'payload'
+import { adminOnly, adminOnlyField, hiddenUnless, leadsScope } from '../access'
 
 export const Leads: CollectionConfig = {
   slug: 'leads',
@@ -7,12 +8,13 @@ export const Leads: CollectionConfig = {
     useAsTitle: 'name',
     defaultColumns: ['name', 'phone', 'project', 'source', 'leadStatus', 'createdAt'],
     group: { ar: 'العملاء', en: 'CRM' },
+    hidden: hiddenUnless('leads_all', 'leads_own'),
   },
   access: {
     create: () => true,
-    read: ({ req }) => Boolean(req.user),
-    update: ({ req }) => Boolean(req.user),
-    delete: ({ req }) => req.user?.role === 'admin',
+    read: leadsScope,
+    update: leadsScope,
+    delete: adminOnly,
   },
   hooks: {
     afterChange: [
@@ -88,7 +90,7 @@ export const Leads: CollectionConfig = {
         { label: { ar: 'مش مهتم', en: 'Lost' }, value: 'lost' },
       ],
     },
-    { name: 'assignedTo', type: 'relationship', relationTo: 'users', label: { ar: 'مسؤول المبيعات', en: 'Assigned to' }, admin: { position: 'sidebar' } },
+    { name: 'assignedTo', type: 'relationship', relationTo: 'users', label: { ar: 'مسؤول المبيعات', en: 'Assigned to' }, admin: { position: 'sidebar' }, access: { update: adminOnlyField } },
     { name: 'notes', type: 'textarea', label: { ar: 'ملاحظات داخلية', en: 'Internal notes' }, admin: { position: 'sidebar' } },
   ],
 }

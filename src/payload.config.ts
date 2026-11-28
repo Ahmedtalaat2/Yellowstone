@@ -35,6 +35,7 @@ export default buildConfig({
     components: {
       graphics: { Logo: '/components/admin/Logo#Logo', Icon: '/components/admin/Logo#Icon' },
       beforeNav: ['/components/admin/NavBrand#NavBrand'],
+      providers: ['/components/admin/MobileBar#MobileBar'],
       beforeNavLinks: ['/components/admin/NavHome#NavHome'],
       views: { dashboard: { Component: '/components/admin/Dashboard#Dashboard' } },
     },

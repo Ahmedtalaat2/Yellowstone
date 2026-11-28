@@ -1,11 +1,12 @@
 import type { CollectionConfig } from 'payload'
+import { adminOnly, canSection, hiddenUnless } from '../access'
 import { seoFields, slugField } from '../lib/slug'
 
 export const Areas: CollectionConfig = {
   slug: 'areas',
   labels: { singular: { ar: 'منطقة', en: 'Area' }, plural: { ar: 'المناطق', en: 'Areas' } },
-  admin: { useAsTitle: 'name', group: { ar: 'المحتوى', en: 'Content' }, defaultColumns: ['name', 'emirate', 'updatedAt'] },
-  access: { read: () => true },
+  admin: { hidden: hiddenUnless('catalog'), useAsTitle: 'name', group: { ar: 'المحتوى', en: 'Content' }, defaultColumns: ['name', 'emirate', 'updatedAt'] },
+  access: { create: canSection('catalog'), update: canSection('catalog'), delete: adminOnly, read: () => true },
   fields: [
     { name: 'name', type: 'text', required: true, localized: true, label: { ar: 'اسم المنطقة', en: 'Name' } },
     {

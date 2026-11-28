@@ -4,10 +4,10 @@ import { Lockup } from './Logo'
 import { adminAr } from './fonts'
 
 /** Top of the sidebar: logo + global admin font + "new leads" badge on the Leads link. */
-export async function NavBrand({ payload }: { payload: Payload }) {
+export async function NavBrand({ payload, user }: { payload: Payload; user?: any }) {
   let fresh = 0
   try {
-    const r = await payload.count({ collection: 'leads', where: { leadStatus: { equals: 'new' } }, overrideAccess: true })
+    const r = await payload.count({ collection: 'leads', where: { leadStatus: { equals: 'new' } }, overrideAccess: false, user })
     fresh = r.totalDocs
   } catch {}
   const css = `:root{--font-body:${adminAr.style.fontFamily};}` +

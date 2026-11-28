@@ -1,4 +1,5 @@
 import type { CollectionConfig } from 'payload'
+import { adminOnly, canSection, hiddenUnless } from '../access'
 import { seoFields, slugField } from '../lib/slug'
 
 export const postCategories = [
@@ -13,6 +14,7 @@ export const Posts: CollectionConfig = {
   slug: 'posts',
   labels: { singular: { ar: 'مقال', en: 'Post' }, plural: { ar: 'المقالات والأخبار', en: 'Blog' } },
   admin: {
+    hidden: hiddenUnless('posts'),
     useAsTitle: 'title',
     defaultColumns: ['title', 'category', '_status', 'publishedAt'],
     group: { ar: 'المحتوى', en: 'Content' },
@@ -20,6 +22,9 @@ export const Posts: CollectionConfig = {
   },
   versions: { drafts: { schedulePublish: true } },
   access: {
+    create: canSection('posts'),
+    update: canSection('posts'),
+    delete: adminOnly,
     read: ({ req }) => (req.user ? true : { _status: { equals: 'published' } }),
   },
   defaultSort: '-publishedAt',

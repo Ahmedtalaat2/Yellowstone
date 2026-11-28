@@ -1,10 +1,16 @@
 import type { CollectionConfig } from 'payload'
+import { adminOnly, canSection, hiddenUnless } from '../access'
 
 export const Media: CollectionConfig = {
   slug: 'media',
   labels: { singular: { ar: 'ملف', en: 'File' }, plural: { ar: 'الصور والملفات', en: 'Media' } },
-  admin: { group: { ar: 'المحتوى', en: 'Content' } },
-  access: { read: () => true },
+  admin: { hidden: hiddenUnless('media'), group: { ar: 'المحتوى', en: 'Content' } },
+  access: {
+    read: () => true,
+    create: canSection('media', 'projects', 'posts', 'catalog'),
+    update: canSection('media', 'projects', 'posts', 'catalog'),
+    delete: adminOnly,
+  },
   fields: [
     { name: 'alt', type: 'text', label: { ar: 'وصف الصورة (مهم للـ SEO)', en: 'Alt text' } },
   ],

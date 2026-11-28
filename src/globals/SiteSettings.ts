@@ -1,10 +1,11 @@
 import type { GlobalConfig } from 'payload'
+import { canSection, hiddenUnless } from '../access'
 
 export const SiteSettings: GlobalConfig = {
   slug: 'site-settings',
   label: { ar: 'إعدادات الموقع', en: 'Site settings' },
-  admin: { group: { ar: 'الإعدادات', en: 'Settings' } },
-  access: { read: () => true },
+  admin: { hidden: hiddenUnless('settings'), group: { ar: 'الإعدادات', en: 'Settings' } },
+  access: { read: () => true, update: canSection('settings') },
   fields: [
     {
       type: 'tabs',

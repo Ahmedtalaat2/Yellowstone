@@ -1,4 +1,5 @@
 import type { CollectionConfig } from 'payload'
+import { adminOnly, canSection, hiddenUnless } from '../access'
 import { seoFields, slugField } from '../lib/slug'
 
 export const propertyTypeOptions = [
@@ -29,6 +30,7 @@ export const Projects: CollectionConfig = {
   slug: 'projects',
   labels: { singular: { ar: 'مشروع', en: 'Project' }, plural: { ar: 'المشاريع', en: 'Projects' } },
   admin: {
+    hidden: hiddenUnless('projects'),
     useAsTitle: 'title',
     defaultColumns: ['title', 'status', 'area', 'developer', 'featured', '_status', 'updatedAt'],
     group: { ar: 'المحتوى', en: 'Content' },
@@ -37,6 +39,9 @@ export const Projects: CollectionConfig = {
   },
   versions: { drafts: true },
   access: {
+    create: canSection('projects'),
+    update: canSection('projects'),
+    delete: adminOnly,
     read: ({ req }) => (req.user ? true : { _status: { equals: 'published' } }),
   },
   fields: [
