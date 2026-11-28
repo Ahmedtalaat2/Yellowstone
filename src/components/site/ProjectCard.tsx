@@ -25,15 +25,13 @@ export function ProjectCard({ p, whatsapp, phone, variant }: { p: Project; whats
         </div>
         <div className="ocard-body">
           <h3><Link href={`/projects/${p.slug}`} className="ocard-link">{p.title}</Link></h3>
-          <div className="ocard-row">
-            {area && <div className="ocard-loc"><IcPin style={{ width: 15, height: 15 }} /> {area.name}{dev ? ` · ${dev.name}` : ''}</div>}
-            <div className="ocard-price">{p.startingPrice ? <>يبدأ من {formatPrice(p.startingPrice)}</> : 'السعر عند الطلب'}</div>
-          </div>
+          {area && <div className="ocard-loc"><IcPin style={{ width: 15, height: 15 }} /> {area.name}{dev ? ` · ${dev.name}` : ''}</div>}
           <div className="ocard-meta">
             {types && <span><IcHome style={{ width: 15, height: 15 }} />{types}</span>}
             {beds && <span><IcBed style={{ width: 15, height: 15 }} />{beds}</span>}
             {p.handover && <span><IcKey style={{ width: 15, height: 15 }} />التسليم {p.handover}</span>}
             <span><IcImages style={{ width: 15, height: 15 }} />{count} صور</span>
+            <span className="ocard-price">{p.startingPrice ? <>يبدأ من <b>{formatPrice(p.startingPrice)}</b></> : 'السعر عند الطلب'}</span>
           </div>
         </div>
       </article>

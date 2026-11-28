@@ -703,3 +703,10 @@ body { background: #FFFFFF; }
 .stars .flip-rtl { transform: none; }
 .stars b { font-size: 12.5px; font-weight: 600; margin-inline-start: 6px; color: #fff; }
 .ocard-stars { padding: 7px 12px; border-radius: 999px; background: rgba(13,20,17,.42); border: 1px solid rgba(255,255,255,.22); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); }
+
+/* price moved into the meta line (type · photos · price), one line */
+.ocard .ocard-loc { margin-bottom: 12px; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; display: block; }
+.ocard .ocard-loc .icon { vertical-align: -2px; margin-inline-end: 4px; }
+.ocard .ocard-meta { flex-wrap: nowrap; white-space: nowrap; gap: 14px; overflow: hidden; }
+.ocard .ocard-meta .ocard-price { margin: 0 0 0 0; margin-inline-start: auto; font-size: 12.5px; font-weight: 500; color: rgba(255,255,255,.85); flex: none; }
+.ocard .ocard-meta .ocard-price b { font-weight: 700; color: #fff; font-size: 13.5px; }
