@@ -757,3 +757,25 @@ body { background: #FFFFFF; }
 section.glass-lead { border-radius: 0; padding: 96px 0; background-attachment: scroll; }
 section.glass-lead .glass-in { display: flex; justify-content: flex-start; }
 @media (max-width: 760px) { section.glass-lead { padding: 56px 0; } }
+
+/* ===== Glass system (trendy frosted panels over photos) ===== */
+/* why section: photo + frosted cards */
+.glass-why { position: relative; isolation: isolate; background-size: cover; background-position: center; }
+.glass-why::before { content: ''; position: absolute; inset: 0; z-index: -1; background: linear-gradient(165deg, rgba(13,20,17,.55), rgba(13,20,17,.82)); }
+.glass-why .why-item { background: rgba(255,255,255,.1); border: 1px solid rgba(255,255,255,.24); border-radius: 20px; backdrop-filter: blur(16px) saturate(140%); box-shadow: 0 14px 40px rgba(0,0,0,.2), inset 0 1px 0 rgba(255,255,255,.2); transition: transform .3s, background .3s, border-color .3s; }
+.glass-why .why-item:hover { transform: translateY(-4px); background: rgba(255,255,255,.16); border-color: rgba(255,255,255,.45); }
+.glass-why .why-item p { opacity: .85; }
+
+/* inner page heads: photo + glass title panel */
+.page-head { background: #0D1411 var(--ph-img) center / cover no-repeat; padding: 70px 0 56px; }
+.page-head::after { background: linear-gradient(165deg, rgba(13,20,17,.5), rgba(13,20,17,.82)); }
+.page-head .container > * { position: relative; }
+.page-head h1, .page-head p, .page-head .crumbs { max-width: 680px; }
+
+/* project page: payment plan + calculator frosted over the project photo */
+.plan, .calc { position: relative; isolation: isolate; overflow: hidden; background: #0D1411 var(--p-img, none) center / cover no-repeat; }
+.plan::before, .calc::before { content: ''; position: absolute; inset: 0; z-index: -1; background: rgba(13,20,17,.5); backdrop-filter: blur(22px) saturate(130%); }
+.plan, .calc { border: 1px solid rgba(255,255,255,.18); box-shadow: 0 18px 44px rgba(13,20,17,.18), inset 0 1px 0 rgba(255,255,255,.18); }
+.plan-steps div { background: rgba(255,255,255,.1); border: 1px solid rgba(255,255,255,.2); border-top: 1px solid rgba(255,255,255,.2); border-radius: 14px; padding: 12px 14px; backdrop-filter: blur(8px); }
+.plan-steps b { color: #fff; }
+.calc .input { background: rgba(255,255,255,.14); border-color: rgba(255,255,255,.3); border-radius: 12px; }

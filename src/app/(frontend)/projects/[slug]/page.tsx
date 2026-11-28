@@ -56,7 +56,7 @@ export default async function ProjectPage({ params }: { params: Params }) {
   const video = embed(p.videoUrl)
   const plan = p.paymentPlan ?? []
   const planTotal = plan.reduce((a, b) => a + (b.percent || 0), 0)
-  const shades = ['#0D1411', '#2B2B2B', '#565656', '#878787', '#D9D9D9', '#F5F3EF']
+  const shades = ['#FFFFFF', 'rgba(255,255,255,.62)', 'rgba(255,255,255,.34)', '#D9D9D9', '#878787', '#565656']
   const similar = await payload.find({
     collection: 'projects', overrideAccess: false, limit: 3, depth: 1, locale: 'ar',
     where: { and: [{ id: { not_equals: p.id } }, ...(area ? [{ area: { equals: area.id } }] : [{ status: { equals: p.status } }])] },
@@ -98,7 +98,7 @@ export default async function ProjectPage({ params }: { params: Params }) {
           ))}
         </div>
 
-        <div className="p-body">
+        <div className="p-body" style={imgs[0] ? ({ '--p-img': `url(${imgs[0]})` } as React.CSSProperties) : undefined}>
           <div>
             <div className="facts">
               <div><small>{p.startingPrice ? 'السعر يبدأ من' : 'السعر'}</small><b>{p.startingPrice ? formatPrice(p.startingPrice) : 'عند الطلب'}</b></div>
