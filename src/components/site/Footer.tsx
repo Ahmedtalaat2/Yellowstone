@@ -1,12 +1,13 @@
 import Link from 'next/link'
 import type { SiteSetting } from '@/payload-types'
 import { Logo } from './Logo'
+import { mediaUrl } from '@/lib/format'
 import { IcFacebook, IcInstagram, IcLinkedin, IcTiktok, IcYoutube } from './Icons'
 
 export function Footer({ s }: { s: SiteSetting }) {
   const year = new Date().getFullYear()
   return (
-    <footer className="footer">
+    <footer className="footer glass-foot" style={mediaUrl(s.heroImage, 'hero') ? ({ '--why-img': `url(${mediaUrl(s.heroImage, 'hero')})` } as React.CSSProperties) : undefined}>
       <div className="container">
         <div className="footer-grid">
           <div>

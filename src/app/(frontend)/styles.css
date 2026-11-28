@@ -810,3 +810,9 @@ section.glass-lead .glass-in { display: flex; justify-content: flex-start; }
 .fav .fav-i { display: grid; place-items: center; }
 .fav .fav-i svg { grid-area: 1 / 1; }
 .fav .fav-n { font-size: 15px; font-weight: 700; color: #fff; text-shadow: 0 1px 3px rgba(0,0,0,.5); font-variant-numeric: tabular-nums; min-width: 1ch; }
+
+/* footer: same blurred Dubai photo as the why section */
+.glass-foot { position: relative; isolation: isolate; overflow: hidden; background: #0D1411; }
+.glass-foot::after { content: ""; position: absolute; inset: -80px; z-index: -2; background: var(--why-img, none) center / cover no-repeat; filter: blur(48px) saturate(120%); transform: scale(1.1); }
+.glass-foot::before { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(165deg, rgba(13,20,17,.45), rgba(13,20,17,.75)); }
+.glass-foot, .glass-foot li a { color: rgba(255,255,255,.82); }
