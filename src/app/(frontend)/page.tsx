@@ -121,15 +121,14 @@ export default async function Home() {
 
       <section className="section" style={{ paddingTop: posts.docs.length ? 0 : undefined }}>
         <div className="container">
-          <div className="lead-box">
+          <div className="lead-box glass-lead" style={{ backgroundImage: `url(${heroImage || (projects[0] ? mediaUrl(projects[0].heroImage, 'hero') : '')})` }}>
             <div className="l">
               <div className="kicker">Private Consultation</div>
               <h2 className="h2" style={{ marginBottom: 10 }}>لم تجد ما تبحث عنه؟</h2>
-              <p className="muted" style={{ marginBottom: 24 }}>أخبرنا بميزانيتك والمنطقة المفضلة، وسنرسل لك أنسب ثلاثة خيارات عبر واتساب.</p>
+              <p className="lead-sub">أخبرنا بميزانيتك والمنطقة المفضلة، وسنرسل لك أنسب ثلاثة خيارات عبر واتساب.</p>
               <LeadForm variant="recommendations" />
               <p className="form-note">بياناتك تُستخدم فقط للتواصل معك بخصوص طلبك.</p>
             </div>
-            <div className="r" style={{ backgroundImage: projects[0] ? `url(${mediaUrl(projects[0].heroImage, 'hero')})` : undefined, backgroundColor: '#1b1a18' }} />
           </div>
         </div>
       </section>
