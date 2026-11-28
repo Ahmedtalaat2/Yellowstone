@@ -38,6 +38,36 @@ export const Projects: CollectionConfig = {
     preview: (doc) => `/projects/${doc?.slug ?? ''}`,
   },
   versions: { drafts: true },
+  endpoints: [
+    {
+      // GET /api/projects/likes?ids=1,2,3 → { "1": 5, "2": 0 }
+      path: '/likes',
+      method: 'get',
+      handler: async (req) => {
+        const ids = String(req.searchParams.get('ids') || '').split(',').map((x) => Number(x)).filter((n) => Number.isInteger(n) && n > 0).slice(0, 50)
+        if (!ids.length) return Response.json({})
+        const res = await req.payload.find({ collection: 'projects', where: { id: { in: ids } }, limit: ids.length, depth: 0, pagination: false, select: { likes: true }, overrideAccess: false, req })
+        return Response.json(Object.fromEntries(res.docs.map((d) => [String(d.id), (d as { likes?: number }).likes || 0])), { headers: { 'Cache-Control': 'no-store' } })
+      },
+    },
+    {
+      // POST /api/projects/:id/like  body { on: boolean } → { likes }
+      path: '/:id/like',
+      method: 'post',
+      handler: async (req) => {
+        const id = Number(req.routeParams?.id)
+        if (!Number.isInteger(id) || id <= 0) return Response.json({ error: 'bad id' }, { status: 400 })
+        let on = true
+        try { on = Boolean((await req.json?.())?.on) } catch {}
+        const doc = await req.payload.findByID({ collection: 'projects', id, depth: 0, overrideAccess: false, req, disableErrors: true })
+        if (!doc) return Response.json({ error: 'not found' }, { status: 404 })
+        const likes = Math.max(0, ((doc as { likes?: number }).likes || 0) + (on ? 1 : -1))
+        // direct DB write: no new version, no hooks, admin edits can't overwrite it (field is read-only)
+        await req.payload.db.updateOne({ collection: 'projects', id, data: { likes }, req })
+        return Response.json({ likes })
+      },
+    },
+  ],
   access: {
     create: canSection('projects'),
     update: canSection('projects'),
@@ -194,6 +224,7 @@ export const Projects: CollectionConfig = {
     },
     slugField('title'),
     { name: 'featured', type: 'checkbox', label: { ar: 'مشروع مميز (يظهر في الرئيسية)', en: 'Featured' }, admin: { position: 'sidebar' } },
+    { name: 'likes', type: 'number', defaultValue: 0, min: 0, label: { ar: 'عدد الإعجابات ❤', en: 'Likes' }, access: { create: () => false, update: () => false }, admin: { position: 'sidebar', readOnly: true, description: { ar: 'بيزيد تلقائياً لما زائر يدوس القلب على كارت المشروع', en: 'Counted from visitors tapping the heart' } } },
     { name: 'rating', type: 'number', min: 1, max: 5, label: { ar: 'تقييم المشروع (من 5)', en: 'Rating (out of 5)' }, admin: { position: 'sidebar', step: 0.5, description: { ar: 'من 1 لـ 5، وينفع نص نجمة (مثلاً 4.5). سيبه فاضي لو مش عايز نجوم على الكارت', en: '1–5, halves allowed. Leave empty to hide stars.' } } },
     { name: 'sortOrder', type: 'number', defaultValue: 0, label: { ar: 'الترتيب', en: 'Sort order' }, admin: { position: 'sidebar' } },
   ],

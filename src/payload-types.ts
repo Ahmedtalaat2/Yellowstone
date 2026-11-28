@@ -247,6 +247,10 @@ export interface Project {
   slug?: string | null;
   featured?: boolean | null;
   /**
+   * Counted from visitors tapping the heart
+   */
+  likes?: number | null;
+  /**
    * 1–5, halves allowed. Leave empty to hide stars.
    */
   rating?: number | null;
@@ -743,6 +747,7 @@ export interface ProjectsSelect<T extends boolean = true> {
       };
   slug?: T;
   featured?: T;
+  likes?: T;
   rating?: T;
   sortOrder?: T;
   updatedAt?: T;

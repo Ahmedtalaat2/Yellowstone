@@ -22,7 +22,7 @@ export function ProjectCard({ p, whatsapp, phone, variant }: { p: Project; whats
             <span className="pill solid">{statusLabel(p.status)}</span>
             <span className="pill line">مميز</span>
           </div>
-          <FavButton id={String(p.id)} title={p.title} />
+          <FavButton id={String(p.id)} title={p.title} likes={p.likes} />
         </div>
         <div className="ocard-body">
           <h3><Link href={`/projects/${p.slug}`} className="ocard-link">{p.title}</Link></h3>
