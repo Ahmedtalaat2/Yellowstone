@@ -1,12 +1,22 @@
 import type { CollectionConfig } from 'payload'
 import { adminOnly, adminOnlyField, hiddenUnless, leadsScope } from '../access'
 
+export const leadServiceOptions = [
+  { label: { ar: 'شراء', en: 'Buy' }, value: 'buy' },
+  { label: { ar: 'استثمار', en: 'Invest' }, value: 'invest' },
+  { label: { ar: 'إيجار', en: 'Rent' }, value: 'rent' },
+  { label: { ar: 'بيع عقار', en: 'Sell' }, value: 'sell' },
+  { label: { ar: 'إدارة أملاك', en: 'Property management' }, value: 'manage' },
+  { label: { ar: 'استشارة', en: 'Advice' }, value: 'advice' },
+]
+
 export const Leads: CollectionConfig = {
   slug: 'leads',
-  labels: { singular: { ar: 'ليد', en: 'Lead' }, plural: { ar: 'الليدز', en: 'Leads' } },
+  labels: { singular: { ar: 'عميل محتمل', en: 'Lead' }, plural: { ar: 'العملاء المحتملون', en: 'Leads' } },
   admin: {
     useAsTitle: 'name',
-    defaultColumns: ['name', 'phone', 'project', 'source', 'leadStatus', 'createdAt'],
+    defaultColumns: ['name', 'phone', 'service', 'project', 'source', 'leadStatus', 'createdAt'],
+    listSearchableFields: ['name', 'phone', 'email'],
     group: { ar: 'العملاء', en: 'CRM' },
     hidden: hiddenUnless('leads_all', 'leads_own'),
   },
@@ -43,7 +53,14 @@ export const Leads: CollectionConfig = {
         { name: 'email', type: 'email', label: { ar: 'الإيميل', en: 'Email' } },
       ],
     },
-    { name: 'project', type: 'relationship', relationTo: 'projects', label: { ar: 'المشروع', en: 'Project' } },
+    {
+      type: 'row',
+      fields: [
+        { name: 'service', type: 'select', label: { ar: 'الخدمة المطلوبة', en: 'Service' }, options: leadServiceOptions },
+        { name: 'project', type: 'relationship', relationTo: 'projects', label: { ar: 'المشروع', en: 'Project' } },
+        { name: 'property', type: 'relationship', relationTo: 'properties', label: { ar: 'العقار', en: 'Property' } },
+      ],
+    },
     {
       type: 'row',
       fields: [
@@ -83,11 +100,11 @@ export const Leads: CollectionConfig = {
       admin: { position: 'sidebar' },
       options: [
         { label: { ar: 'جديد', en: 'New' }, value: 'new' },
-        { label: { ar: 'اتواصلنا', en: 'Contacted' }, value: 'contacted' },
-        { label: { ar: 'معاينة متحددة', en: 'Viewing booked' }, value: 'viewing' },
-        { label: { ar: 'تفاوض', en: 'Negotiation' }, value: 'negotiation' },
-        { label: { ar: 'اتقفل ✅', en: 'Won' }, value: 'won' },
-        { label: { ar: 'مش مهتم', en: 'Lost' }, value: 'lost' },
+        { label: { ar: 'تم التواصل', en: 'Contacted' }, value: 'contacted' },
+        { label: { ar: 'مهتم', en: 'Interested' }, value: 'interested' },
+        { label: { ar: 'تم تحديد معاينة', en: 'Viewing booked' }, value: 'viewing' },
+        { label: { ar: 'تم إغلاق الصفقة', en: 'Deal closed' }, value: 'won' },
+        { label: { ar: 'غير مهتم', en: 'Not interested' }, value: 'lost' },
       ],
     },
     { name: 'assignedTo', type: 'relationship', relationTo: 'users', label: { ar: 'مسؤول المبيعات', en: 'Assigned to' }, admin: { position: 'sidebar' }, access: { update: adminOnlyField } },

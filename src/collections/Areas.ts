@@ -24,6 +24,11 @@ export const Areas: CollectionConfig = {
     },
     { name: 'image', type: 'upload', relationTo: 'media', label: { ar: 'صورة', en: 'Image' } },
     { name: 'description', type: 'richText', localized: true, label: { ar: 'دليل المنطقة', en: 'Area guide' } },
+    {
+      name: 'features', type: 'array', label: { ar: 'المميزات والخدمات', en: 'Highlights' },
+      labels: { singular: { ar: 'ميزة', en: 'Highlight' }, plural: { ar: 'مميزات', en: 'Highlights' } },
+      fields: [{ name: 'name', type: 'text', localized: true, required: true, label: { ar: 'الميزة', en: 'Highlight' }, admin: { placeholder: 'مثلاً: مدارس دولية قريبة' } }],
+    },
     seoFields,
     slugField('name'),
     { name: 'featured', type: 'checkbox', label: { ar: 'تظهر في الرئيسية', en: 'Show on home' }, admin: { position: 'sidebar' } },

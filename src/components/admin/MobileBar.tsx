@@ -1,17 +1,19 @@
 'use client'
-import React from 'react'
+import React, { useEffect, useState } from 'react'
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import { useAuth, useNav } from '@payloadcms/ui'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
-import { faHouse, faBuilding, faUserGroup, faPlus, faBars } from '@fortawesome/free-solid-svg-icons'
+import { faHouse, faBuilding, faInbox, faPlus, faBars, faHouseChimney, faNewspaper, faXmark, faMapLocationDot } from '@fortawesome/free-solid-svg-icons'
 import { has } from '../../access'
 
-/** Bottom tab bar for phones (hidden on desktop by CSS). Wraps the whole admin as a provider. */
+/** Bottom tab bar for phones (hidden on desktop by CSS). The middle button opens a quick "add" sheet. */
 export function MobileBar({ children }: { children?: React.ReactNode }) {
   const path = usePathname() || ''
   const { user } = useAuth()
   const { navOpen, setNavOpen } = useNav()
+  const [sheet, setSheet] = useState(false)
+  useEffect(() => { setSheet(false) }, [path])
   const u = user as any
   const inAdmin = path.startsWith('/admin') && !/\/admin\/(login|logout|forgot|reset|create-first-user)/.test(path)
   if (!u || !inAdmin) return <>{children}</>
@@ -19,27 +21,48 @@ export function MobileBar({ children }: { children?: React.ReactNode }) {
   const canProjects = has(u, 'projects')
   const canLeads = has(u, 'leads_all', 'leads_own')
   const is = (p: string) => (p === '/admin' ? path === '/admin' || path === '/admin/' : path.startsWith(p))
-
-  const items = [
-    { href: '/admin', label: 'الرئيسية', icon: faHouse, show: true },
-    { href: '/admin/collections/leads', label: 'الليدز', icon: faUserGroup, show: canLeads },
-    { href: '/admin/collections/projects/create', label: 'جديد', icon: faPlus, show: canProjects, fab: true },
-    { href: '/admin/collections/projects', label: 'المشاريع', icon: faBuilding, show: canProjects },
-  ].filter((i) => i.show)
+  const adds = [
+    { href: '/admin/collections/projects/create', label: 'مشروع جديد', icon: faBuilding, show: canProjects },
+    { href: '/admin/collections/properties/create', label: 'عقار جديد', icon: faHouseChimney, show: canProjects },
+    { href: '/admin/collections/posts/create', label: 'مقال جديد', icon: faNewspaper, show: has(u, 'posts') },
+    { href: '/admin/collections/areas/create', label: 'منطقة جديدة', icon: faMapLocationDot, show: has(u, 'catalog') },
+  ].filter((a) => a.show)
 
   return (
     <>
       {children}
+      {sheet && <button type="button" className="ys-sheet-bg" aria-label="إغلاق" onClick={() => setSheet(false)} />}
+      {sheet && (
+        <div className="ys-sheet" role="dialog" aria-label="إضافة جديد">
+          <div className="ys-sheet-head"><b>إضافة جديد</b><button type="button" onClick={() => setSheet(false)} aria-label="إغلاق"><FontAwesomeIcon icon={faXmark} /></button></div>
+          {adds.map((a) => (
+            <Link key={a.href} href={a.href} prefetch={false} className="ys-sheet-item" onClick={() => setSheet(false)}>
+              <span className="ic"><FontAwesomeIcon icon={a.icon} /></span>{a.label}
+            </Link>
+          ))}
+        </div>
+      )}
       <nav className="ys-mbar" aria-label="تنقل سريع">
-        {items.map((i) => (
-          <Link key={i.href} href={i.href} prefetch={false} className={`${i.fab ? 'fab' : ''}${!i.fab && is(i.href) ? ' on' : ''}`} onClick={() => setNavOpen(false)}>
-            <span className="ic"><FontAwesomeIcon icon={i.icon} /></span>
-            <span className="lb">{i.label}</span>
+        <Link href="/admin" prefetch={false} className={is('/admin') ? 'on' : ''} onClick={() => setNavOpen(false)}>
+          <span className="ic"><FontAwesomeIcon icon={faHouse} /></span><span className="lb">الرئيسية</span>
+        </Link>
+        {canLeads && (
+          <Link href="/admin/collections/leads" prefetch={false} className={is('/admin/collections/leads') ? 'on' : ''} onClick={() => setNavOpen(false)}>
+            <span className="ic"><FontAwesomeIcon icon={faInbox} /></span><span className="lb">العملاء</span>
           </Link>
-        ))}
-        <button type="button" className={navOpen ? 'on' : ''} onClick={() => setNavOpen(!navOpen)} aria-label="القائمة">
-          <span className="ic"><FontAwesomeIcon icon={faBars} /></span>
-          <span className="lb">القائمة</span>
+        )}
+        {adds.length > 0 && (
+          <button type="button" className="fab" aria-label="إضافة جديد" aria-expanded={sheet} onClick={() => { setNavOpen(false); setSheet(!sheet) }}>
+            <span className="ic"><FontAwesomeIcon icon={sheet ? faXmark : faPlus} /></span><span className="lb">إضافة</span>
+          </button>
+        )}
+        {canProjects && (
+          <Link href="/admin/collections/projects" prefetch={false} className={is('/admin/collections/projects') ? 'on' : ''} onClick={() => setNavOpen(false)}>
+            <span className="ic"><FontAwesomeIcon icon={faBuilding} /></span><span className="lb">المشاريع</span>
+          </Link>
+        )}
+        <button type="button" className={navOpen ? 'on' : ''} onClick={() => { setSheet(false); setNavOpen(!navOpen) }} aria-label="القائمة">
+          <span className="ic"><FontAwesomeIcon icon={faBars} /></span><span className="lb">القائمة</span>
         </button>
       </nav>
     </>

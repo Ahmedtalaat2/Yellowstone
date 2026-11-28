@@ -28,6 +28,7 @@ import { NavBrand as NavBrand_d7dd6c791c113ce8ff240c7282294e70 } from '../../../
 import { NavHome as NavHome_87b591596d21f57e5a57f95f7f1d62c4 } from '../../../components/admin/NavHome'
 import { MobileBar as MobileBar_2d9145ca51aad318fd47438cdd60f4a7 } from '../../../components/admin/MobileBar'
 import { Dashboard as Dashboard_16b88e9b8c48e393fa86591406efd08f } from '../../../components/admin/Dashboard'
+import { Analytics as Analytics_1f6a64c0ab3f4f1e5c9fb34fe2be6495 } from '../../../components/admin/Analytics'
 import { CollectionCards as CollectionCards_f9c02e79a4aed9a3924487c0cd4cafb1 } from '@payloadcms/next/rsc'
 import { VercelBlobClientUploadHandler as VercelBlobClientUploadHandler_16c82c5e25f430251a3e3ba57219ff4e } from '@payloadcms/storage-vercel-blob/client'
 
@@ -63,6 +64,7 @@ export const importMap = {
   "/components/admin/NavHome#NavHome": NavHome_87b591596d21f57e5a57f95f7f1d62c4,
   "/components/admin/MobileBar#MobileBar": MobileBar_2d9145ca51aad318fd47438cdd60f4a7,
   "/components/admin/Dashboard#Dashboard": Dashboard_16b88e9b8c48e393fa86591406efd08f,
+  "/components/admin/Analytics#Analytics": Analytics_1f6a64c0ab3f4f1e5c9fb34fe2be6495,
   "@payloadcms/next/rsc#CollectionCards": CollectionCards_f9c02e79a4aed9a3924487c0cd4cafb1,
   "@payloadcms/storage-vercel-blob/client#VercelBlobClientUploadHandler": VercelBlobClientUploadHandler_16c82c5e25f430251a3e3ba57219ff4e
 }

@@ -202,6 +202,7 @@ export const Projects: CollectionConfig = {
           label: { ar: 'الموقع', en: 'Location' },
           fields: [
             { name: 'address', type: 'text', localized: true, label: { ar: 'العنوان', en: 'Address' } },
+            { name: 'mapsLink', type: 'text', label: { ar: 'لينك Google Maps', en: 'Google Maps link' }, admin: { description: { ar: 'اللينك العادي من زرار "مشاركة" في خرائط جوجل', en: 'The normal share link' } } },
             { name: 'mapEmbedUrl', type: 'text', label: { ar: 'لينك خريطة جوجل (Embed)', en: 'Google Maps embed URL' } },
             {
               name: 'nearby',

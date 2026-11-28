@@ -16,6 +16,8 @@ import { Areas } from './collections/Areas'
 import { Developers } from './collections/Developers'
 import { Posts } from './collections/Posts'
 import { Leads } from './collections/Leads'
+import { Properties } from './collections/Properties'
+import { PageViews } from './collections/PageViews'
 import { SiteSettings } from './globals/SiteSettings'
 
 const dbUrl = process.env.DATABASE_URL || process.env.POSTGRES_URL || ''
@@ -37,7 +39,10 @@ export default buildConfig({
       beforeNav: ['/components/admin/NavBrand#NavBrand'],
       providers: ['/components/admin/MobileBar#MobileBar'],
       beforeNavLinks: ['/components/admin/NavHome#NavHome'],
-      views: { dashboard: { Component: '/components/admin/Dashboard#Dashboard' } },
+      views: {
+        dashboard: { Component: '/components/admin/Dashboard#Dashboard' },
+        analytics: { Component: '/components/admin/Analytics#Analytics', path: '/analytics' },
+      },
     },
   },
   i18n: { supportedLanguages: { ar, en }, fallbackLanguage: 'ar' },
@@ -49,7 +54,7 @@ export default buildConfig({
     defaultLocale: 'ar',
     fallback: true,
   },
-  collections: [Projects, Posts, Areas, Developers, Leads, Media, Users],
+  collections: [Projects, Properties, Posts, Areas, Developers, Leads, Media, Users, PageViews],
   globals: [SiteSettings],
   editor: lexicalEditor(),
   secret: process.env.PAYLOAD_SECRET || '',

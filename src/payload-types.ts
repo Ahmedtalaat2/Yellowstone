@@ -68,12 +68,14 @@ export interface Config {
   blocks: {};
   collections: {
     projects: Project;
+    properties: Property;
     posts: Post;
     areas: Area;
     developers: Developer;
     leads: Lead;
     media: Media;
     users: User;
+    'page-views': PageView;
     'payload-kv': PayloadKv;
     'payload-jobs': PayloadJob;
     'payload-locked-documents': PayloadLockedDocument;
@@ -83,12 +85,14 @@ export interface Config {
   collectionsJoins: {};
   collectionsSelect: {
     projects: ProjectsSelect<false> | ProjectsSelect<true>;
+    properties: PropertiesSelect<false> | PropertiesSelect<true>;
     posts: PostsSelect<false> | PostsSelect<true>;
     areas: AreasSelect<false> | AreasSelect<true>;
     developers: DevelopersSelect<false> | DevelopersSelect<true>;
     leads: LeadsSelect<false> | LeadsSelect<true>;
     media: MediaSelect<false> | MediaSelect<true>;
     users: UsersSelect<false> | UsersSelect<true>;
+    'page-views': PageViewsSelect<false> | PageViewsSelect<true>;
     'payload-kv': PayloadKvSelect<false> | PayloadKvSelect<true>;
     'payload-jobs': PayloadJobsSelect<false> | PayloadJobsSelect<true>;
     'payload-locked-documents': PayloadLockedDocumentsSelect<false> | PayloadLockedDocumentsSelect<true>;
@@ -228,6 +232,10 @@ export interface Project {
       }[]
     | null;
   address?: string | null;
+  /**
+   * The normal share link
+   */
+  mapsLink?: string | null;
   mapEmbedUrl?: string | null;
   nearby?:
     | {
@@ -364,6 +372,12 @@ export interface Area {
     };
     [k: string]: unknown;
   } | null;
+  features?:
+    | {
+        name: string;
+        id?: string | null;
+      }[]
+    | null;
   seo?: {
     metaTitle?: string | null;
     metaDescription?: string | null;
@@ -376,6 +390,81 @@ export interface Area {
   featured?: boolean | null;
   updatedAt: string;
   createdAt: string;
+}
+/**
+ * Single units for sale or rent.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "properties".
+ */
+export interface Property {
+  id: number;
+  title: string;
+  purpose: 'sale' | 'rent';
+  completion: 'ready' | 'offplan';
+  type: 'apartment' | 'villa' | 'townhouse' | 'penthouse' | 'studio' | 'commercial';
+  /**
+   * For rent: yearly rent
+   */
+  price?: number | null;
+  size?: number | null;
+  /**
+   * 0 = studio
+   */
+  bedrooms?: number | null;
+  bathrooms?: number | null;
+  area?: (number | null) | Area;
+  project?: (number | null) | Project;
+  summary?: string | null;
+  heroImage: number | Media;
+  /**
+   * Drag to reorder
+   */
+  gallery?:
+    | {
+        image: number | Media;
+        id?: string | null;
+      }[]
+    | null;
+  videoUrl?: string | null;
+  description?: {
+    root: {
+      type: string;
+      children: {
+        type: any;
+        version: number;
+        [k: string]: unknown;
+      }[];
+      direction: ('ltr' | 'rtl') | null;
+      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+      indent: number;
+      version: number;
+    };
+    [k: string]: unknown;
+  } | null;
+  features?:
+    | {
+        name: string;
+        id?: string | null;
+      }[]
+    | null;
+  address?: string | null;
+  mapsLink?: string | null;
+  seo?: {
+    metaTitle?: string | null;
+    metaDescription?: string | null;
+    ogImage?: (number | null) | Media;
+  };
+  /**
+   * Auto-generated from the title
+   */
+  slug?: string | null;
+  availability?: ('available' | 'reserved' | 'sold' | 'rented') | null;
+  refNo?: string | null;
+  featured?: boolean | null;
+  updatedAt: string;
+  createdAt: string;
+  _status?: ('draft' | 'published') | null;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -464,7 +553,9 @@ export interface Lead {
   name: string;
   phone: string;
   email?: string | null;
+  service?: ('buy' | 'invest' | 'rent' | 'sell' | 'manage' | 'advice') | null;
   project?: (number | null) | Project;
+  property?: (number | null) | Property;
   budget?: string | null;
   preferredArea?: string | null;
   preferredTime?: string | null;
@@ -473,9 +564,26 @@ export interface Lead {
   pageUrl?: string | null;
   utmSource?: string | null;
   utmCampaign?: string | null;
-  leadStatus?: ('new' | 'contacted' | 'viewing' | 'negotiation' | 'won' | 'lost') | null;
+  leadStatus?: ('new' | 'contacted' | 'interested' | 'viewing' | 'won' | 'lost') | null;
   assignedTo?: (number | null) | User;
   notes?: string | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "page-views".
+ */
+export interface PageView {
+  id: number;
+  path: string;
+  kind?: string | null;
+  refId?: number | null;
+  lang?: string | null;
+  source?: string | null;
+  visitor?: string | null;
+  day?: string | null;
+  device?: string | null;
   updatedAt: string;
   createdAt: string;
 }
@@ -600,6 +708,10 @@ export interface PayloadLockedDocument {
         value: number | Project;
       } | null)
     | ({
+        relationTo: 'properties';
+        value: number | Property;
+      } | null)
+    | ({
         relationTo: 'posts';
         value: number | Post;
       } | null)
@@ -622,6 +734,10 @@ export interface PayloadLockedDocument {
     | ({
         relationTo: 'users';
         value: number | User;
+      } | null)
+    | ({
+        relationTo: 'page-views';
+        value: number | PageView;
       } | null);
   globalSlug?: string | null;
   user: {
@@ -730,6 +846,7 @@ export interface ProjectsSelect<T extends boolean = true> {
         id?: T;
       };
   address?: T;
+  mapsLink?: T;
   mapEmbedUrl?: T;
   nearby?:
     | T
@@ -750,6 +867,54 @@ export interface ProjectsSelect<T extends boolean = true> {
   likes?: T;
   rating?: T;
   sortOrder?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  _status?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "properties_select".
+ */
+export interface PropertiesSelect<T extends boolean = true> {
+  title?: T;
+  purpose?: T;
+  completion?: T;
+  type?: T;
+  price?: T;
+  size?: T;
+  bedrooms?: T;
+  bathrooms?: T;
+  area?: T;
+  project?: T;
+  summary?: T;
+  heroImage?: T;
+  gallery?:
+    | T
+    | {
+        image?: T;
+        id?: T;
+      };
+  videoUrl?: T;
+  description?: T;
+  features?:
+    | T
+    | {
+        name?: T;
+        id?: T;
+      };
+  address?: T;
+  mapsLink?: T;
+  seo?:
+    | T
+    | {
+        metaTitle?: T;
+        metaDescription?: T;
+        ogImage?: T;
+      };
+  slug?: T;
+  availability?: T;
+  refNo?: T;
+  featured?: T;
   updatedAt?: T;
   createdAt?: T;
   _status?: T;
@@ -788,6 +953,12 @@ export interface AreasSelect<T extends boolean = true> {
   emirate?: T;
   image?: T;
   description?: T;
+  features?:
+    | T
+    | {
+        name?: T;
+        id?: T;
+      };
   seo?:
     | T
     | {
@@ -828,7 +999,9 @@ export interface LeadsSelect<T extends boolean = true> {
   name?: T;
   phone?: T;
   email?: T;
+  service?: T;
   project?: T;
+  property?: T;
   budget?: T;
   preferredArea?: T;
   preferredTime?: T;
@@ -922,6 +1095,22 @@ export interface UsersSelect<T extends boolean = true> {
         createdAt?: T;
         expiresAt?: T;
       };
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "page-views_select".
+ */
+export interface PageViewsSelect<T extends boolean = true> {
+  path?: T;
+  kind?: T;
+  refId?: T;
+  lang?: T;
+  source?: T;
+  visitor?: T;
+  day?: T;
+  device?: T;
+  updatedAt?: T;
+  createdAt?: T;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema

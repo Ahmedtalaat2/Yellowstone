@@ -18,7 +18,7 @@ export const Logo = () => <Lockup size={1.6} sub="ADMIN PANEL" />
 
 /** Small icon (breadcrumb / header) */
 export const Icon = () => (
-  <span style={{ fontFamily: adminLatin.style.fontFamily, fontSize: 26, fontWeight: 600, color: '#F2A900', lineHeight: 1 }}>Y</span>
+  <span style={{ fontFamily: adminLatin.style.fontFamily, fontSize: 26, fontWeight: 600, color: '#0D1411', lineHeight: 1 }}>Y</span>
 )
 
 export { Lockup }
