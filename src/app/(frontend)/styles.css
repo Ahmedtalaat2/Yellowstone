@@ -786,5 +786,5 @@ section.glass-lead .glass-in { display: flex; justify-content: flex-start; }
 .glass-why::before { background: linear-gradient(165deg, rgba(13,20,17,.35), rgba(13,20,17,.6)); }
 
 /* tighter gap between area cards */
-.areas { gap: 12px; }
-@media (max-width: 760px) { .areas { gap: 10px; } }
+.areas { gap: 8px; }
+@media (max-width: 760px) { .areas { gap: 6px; } }
