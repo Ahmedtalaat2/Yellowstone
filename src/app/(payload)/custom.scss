@@ -275,6 +275,8 @@ a.ys-stat:hover { background: var(--ys-panel-2); border-radius: 20px; }
   .ys-card-head { padding: 0 6px; }
 
   html, body { overflow-x: clip; max-width: 100vw; }
+  .template-default { display: block !important; }
+  .template-default__wrap { width: 100% !important; min-width: 0; }
   body { padding-bottom: calc(76px + env(safe-area-inset-bottom)); }
   .collection-list__list-selection { display: none !important; }
   .table tbody td:nth-child(n+3) { padding-inline-end: 6px !important; }
