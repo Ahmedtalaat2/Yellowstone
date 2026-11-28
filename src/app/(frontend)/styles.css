@@ -745,7 +745,7 @@ body { background: #FFFFFF; }
 .glass-lead select.input option { color: #0D1411; }
 .glass-lead button[type=submit], .glass-lead .btn { background: #fff; color: #0D1411; border: 0; height: 52px; border-radius: 14px; font-weight: 700; }
 .glass-lead button[type=submit]:hover { background: #F5F3EF; }
-.glass-lead .form-note { color: rgba(255,255,255,.7); margin-top: 14px; }
+.glass-lead .form-note { color: rgba(255,255,255,.7); margin-top: 14px; text-align: center; }
 .glass-lead .form-ok { color: #fff; }
 @media (max-width: 760px) {
   .glass-lead { padding: 18px; border-radius: 24px; }
