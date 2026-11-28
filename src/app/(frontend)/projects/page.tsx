@@ -1,6 +1,7 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
 import type { Where } from 'payload'
+import { FormSelect } from '@/components/site/FormSelect'
 import { getPayloadClient, getSettings } from '@/lib/payload'
 import { Shell } from '@/components/site/Shell'
 import { ProjectCard } from '@/components/site/ProjectCard'
@@ -67,32 +68,19 @@ export default async function ProjectsPage({ searchParams }: { searchParams: SP 
           <h3>تصفية النتائج</h3>
           <div className="field"><label htmlFor="fq">بحث</label><input id="fq" name="q" defaultValue={sp.q} placeholder="مشروع، منطقة، مطوّر" /></div>
           <div className="field"><label htmlFor="fs">الحالة</label>
-            <select id="fs" name="status" defaultValue={sp.status || ''}>
-              <option value="">الكل</option><option value="offplan">على الخارطة</option><option value="ready">جاهز للسكن</option><option value="rent">للإيجار</option>
-            </select>
+            <FormSelect id="fs" name="status" label="الحالة" defaultValue={sp.status || ''} options={[{ v: '', l: 'الكل' }, { v: 'offplan', l: 'على الخارطة' }, { v: 'ready', l: 'جاهز للسكن' }, { v: 'rent', l: 'للإيجار' }]} />
           </div>
-          <div className="field"><label htmlFor="ft">نوع العقار</label>
-            <select id="ft" name="type" defaultValue={sp.type || ''}>
-              <option value="">الكل</option>
-              {propertyTypeOptions.map((o) => <option key={o.value} value={o.value}>{o.label.ar}</option>)}
-            </select>
+          <div className="field"><label htmlFor="fty">نوع العقار</label>
+            <FormSelect id="fty" name="type" label="نوع العقار" defaultValue={sp.type || ''} options={[{ v: '', l: 'الكل' }, ...propertyTypeOptions.map((o) => ({ v: o.value, l: o.label.ar }))]} />
           </div>
           <div className="field"><label htmlFor="fa">المنطقة</label>
-            <select id="fa" name="area" defaultValue={sp.area || ''}>
-              <option value="">جميع المناطق</option>
-              {areas.docs.map((a) => <option key={a.id} value={a.slug || ''}>{a.name}</option>)}
-            </select>
+            <FormSelect id="fa" name="area" label="المنطقة" defaultValue={sp.area || ''} options={[{ v: '', l: 'جميع المناطق' }, ...areas.docs.map((a) => ({ v: a.slug || '', l: a.name }))]} />
           </div>
           <div className="field"><label htmlFor="fd">المطوّر</label>
-            <select id="fd" name="developer" defaultValue={sp.developer || ''}>
-              <option value="">جميع المطوّرين</option>
-              {devs.docs.map((d) => <option key={d.id} value={d.slug || ''}>{d.name}</option>)}
-            </select>
+            <FormSelect id="fd" name="developer" label="المطوّر" defaultValue={sp.developer || ''} options={[{ v: '', l: 'جميع المطوّرين' }, ...devs.docs.map((d) => ({ v: d.slug || '', l: d.name }))]} />
           </div>
           <div className="field"><label htmlFor="fb">غرف النوم</label>
-            <select id="fb" name="beds" defaultValue={sp.beds || ''}>
-              <option value="">أي عدد</option><option value="0">استوديو</option><option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="4">4</option><option value="5">+5</option>
-            </select>
+            <FormSelect id="fb" name="beds" label="غرف النوم" defaultValue={sp.beds || ''} options={[{ v: '', l: 'أي عدد' }, { v: '0', l: 'استوديو' }, ...['1', '2', '3', '4'].map((n) => ({ v: n, l: n })), { v: '5', l: '+5' }]} />
           </div>
           <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8 }}>
             <div className="field"><label htmlFor="fmin">من (درهم)</label><input id="fmin" name="min" type="number" defaultValue={sp.min} /></div>

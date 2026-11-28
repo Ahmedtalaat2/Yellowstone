@@ -840,3 +840,27 @@ section.glass-lead .glass-in { display: flex; justify-content: flex-start; }
 
 .why-head .why-lead { max-width: 820px; }
 .why-head .why-lead b { color: #fff; font-weight: 700; }
+
+/* ===== Glass form dropdown (replaces native select sheets) ===== */
+.fsel { position: relative; }
+.fsel.input { display: flex; align-items: center; cursor: pointer; padding-block: 0; min-height: 50px; }
+.fsel .fsel-btn { width: 100%; min-height: 48px; color: inherit; font-size: 15px; }
+.fsel .dd-val.ph { color: #6B6B6B; font-weight: 400; }
+.fsel .fsel-menu, .dd:last-of-type .fsel-menu { top: calc(100% + 8px); inset-inline: 0; width: auto; min-width: 0; max-width: none; padding: 6px; border-radius: 16px;
+  background: rgba(22,24,22,.66); border: 1px solid rgba(255,255,255,.18);
+  backdrop-filter: blur(22px) saturate(140%);
+  box-shadow: 0 24px 60px rgba(0,0,0,.35), inset 0 1px 0 rgba(255,255,255,.14); z-index: 40; }
+.fsel .fsel-menu li { color: rgba(255,255,255,.9); font-size: 15px; padding: 12px 14px; border-radius: 11px; white-space: normal; }
+.fsel .fsel-menu li + li { margin-top: 2px; }
+.fsel .fsel-menu li:hover, .fsel .fsel-menu li:focus-visible { background: rgba(255,255,255,.1); }
+.fsel .fsel-menu li[aria-selected="true"] { background: rgba(255,255,255,.18); color: #fff; font-weight: 600; }
+.fsel .fsel-menu .dd-ok { color: #fff; }
+.glass-lead .fsel .dd-val.ph { color: rgba(255,255,255,.72); }
+.glass-lead .fsel .dd-chev { color: #fff; }
+.glass-lead .fsel.input { background-image: none; padding-left: 16px; }
+.glass-lead .fsel.open.input { background: rgba(255,255,255,.2); border-color: rgba(255,255,255,.6); }
+.filters .fsel .fsel-btn { min-height: 26px; }
+.filters .fsel .fsel-menu { inset-inline: -14px; }
+
+/* dropdown panel: dense frosted glass so fields behind never show through */
+.fsel .fsel-menu, .dd:last-of-type .fsel-menu { background: linear-gradient(160deg, rgba(52,50,47,.94), rgba(22,24,22,.96)); }

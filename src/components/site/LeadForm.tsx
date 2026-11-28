@@ -1,5 +1,6 @@
 'use client'
 import { useState } from 'react'
+import { FormSelect } from './FormSelect'
 
 type Variant = 'viewing' | 'recommendations' | 'contact' | 'brochure'
 
@@ -55,23 +56,12 @@ export function LeadForm({ variant = 'contact', projectId, brochureUrl }: { vari
       <input className="input ltr" name="phone" type="tel" placeholder="+971 5X XXX XXXX" required aria-label="رقم الجوال" style={{ textAlign: 'right' }} />
       {variant === 'recommendations' && (
         <>
-          <select className="input" name="budget" aria-label="الميزانية" defaultValue="">
-            <option value="" disabled>الميزانية</option>
-            <option>أقل من مليون درهم</option>
-            <option>1 - 2 مليون درهم</option>
-            <option>2 - 5 مليون درهم</option>
-            <option>أكثر من 5 مليون درهم</option>
-          </select>
+          <FormSelect className="input" name="budget" label="الميزانية" options={['أقل من مليون درهم', '1 - 2 مليون درهم', '2 - 5 مليون درهم', 'أكثر من 5 مليون درهم'].map((l) => ({ v: l, l }))} />
           <input className="input" name="preferredArea" placeholder="المنطقة المفضلة" aria-label="المنطقة المفضلة" />
         </>
       )}
       {variant === 'viewing' && (
-        <select className="input" name="preferredTime" aria-label="أفضل وقت للتواصل" defaultValue="">
-          <option value="" disabled>أفضل وقت للتواصل</option>
-          <option>صباحاً</option>
-          <option>بعد الظهر</option>
-          <option>مساءً</option>
-        </select>
+        <FormSelect className="input" name="preferredTime" label="أفضل وقت للتواصل" options={['صباحاً', 'بعد الظهر', 'مساءً'].map((l) => ({ v: l, l }))} />
       )}
       {variant === 'contact' && (
         <>
