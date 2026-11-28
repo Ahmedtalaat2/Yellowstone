@@ -31,8 +31,12 @@ export default buildConfig({
     importMap: { baseDir: path.resolve(dirname) },
     meta: { titleSuffix: '· Yellowstone Admin' },
     avatar: 'default',
+    theme: 'dark',
     components: {
       graphics: { Logo: '/components/admin/Logo#Logo', Icon: '/components/admin/Logo#Icon' },
+      beforeNav: ['/components/admin/NavBrand#NavBrand'],
+      beforeNavLinks: ['/components/admin/NavHome#NavHome'],
+      views: { dashboard: { Component: '/components/admin/Dashboard#Dashboard' } },
     },
   },
   i18n: { supportedLanguages: { ar, en }, fallbackLanguage: 'ar' },

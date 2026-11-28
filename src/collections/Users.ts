@@ -2,7 +2,7 @@ import type { CollectionConfig } from 'payload'
 
 export const Users: CollectionConfig = {
   slug: 'users',
-  labels: { singular: { ar: 'مستخدم', en: 'User' }, plural: { ar: 'المستخدمين', en: 'Users' } },
+  labels: { singular: { ar: 'مستخدم', en: 'User' }, plural: { ar: 'المستخدمين والصلاحيات', en: 'Users' } },
   admin: { useAsTitle: 'email', group: { ar: 'الإعدادات', en: 'Settings' } },
   auth: true,
   fields: [

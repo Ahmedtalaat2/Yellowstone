@@ -38,6 +38,7 @@ export const seoFields: Field = {
   type: 'group',
   label: { ar: 'إعدادات SEO', en: 'SEO' },
   fields: [
+    { name: 'serpPreview', type: 'ui', admin: { components: { Field: '/components/admin/SeoPreview#SeoPreview' } } },
     { name: 'metaTitle', type: 'text', localized: true, label: { ar: 'عنوان جوجل (60 حرف)', en: 'Meta title' }, maxLength: 70 },
     { name: 'metaDescription', type: 'textarea', localized: true, label: { ar: 'وصف جوجل (155 حرف)', en: 'Meta description' }, maxLength: 170 },
     { name: 'ogImage', type: 'upload', relationTo: 'media', label: { ar: 'صورة المشاركة', en: 'Share image' } },

@@ -2,7 +2,7 @@ import type { CollectionConfig } from 'payload'
 
 export const Leads: CollectionConfig = {
   slug: 'leads',
-  labels: { singular: { ar: 'ليد', en: 'Lead' }, plural: { ar: 'الليدز (العملاء)', en: 'Leads' } },
+  labels: { singular: { ar: 'ليد', en: 'Lead' }, plural: { ar: 'الليدز', en: 'Leads' } },
   admin: {
     useAsTitle: 'name',
     defaultColumns: ['name', 'phone', 'project', 'source', 'leadStatus', 'createdAt'],
