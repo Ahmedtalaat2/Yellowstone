@@ -61,7 +61,6 @@ export function Footer({ s }: { s: SiteSetting }) {
         </div>
         <div className="footer-bottom">
           <span>© {year} Yellowstone Real Estate. جميع الحقوق محفوظة.</span>
-          <span>الأسعار وخطط السداد حسب بيانات المطوّر الرسمية وقابلة للتغيير.</span>
         </div>
       </div>
     </footer>
