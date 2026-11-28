@@ -911,8 +911,8 @@ html[dir="ltr"] .ocard-price, html[dir="ltr"] .card-price b { direction: ltr; }
 html[dir="ltr"] .table td { white-space: nowrap; }
 @media (max-width: 760px) { html[dir="ltr"] .areas .area b { font-size: 18px; line-height: 1.25; } }
 
-/* Dark fade behind the transparent header so the gold logo stands out over bright photos */
-.header.transparent::before { content: ""; position: absolute; inset: 0 0 auto 0; height: 170%; z-index: -1; pointer-events: none;
-  background: linear-gradient(180deg, rgba(12,12,12,.72) 0%, rgba(12,12,12,.42) 45%, rgba(12,12,12,0) 100%); transition: opacity .6s; }
-.header.transparent.scrolled::before { opacity: 0; }
-.header.transparent:not(.scrolled) .logo { filter: drop-shadow(0 1px 2px rgba(0,0,0,.55)) drop-shadow(0 4px 14px rgba(0,0,0,.45)); }
+/* Dark glass card behind the logo over the hero photo, same style as the header buttons */
+.header .logo { border-radius: 12px; border: 1px solid transparent; transition: background .6s, border-color .6s, padding .6s, backdrop-filter .6s; }
+.header.transparent:not(.scrolled) .logo { padding: 7px 14px 7px 12px; background: rgba(18,18,18,.42); border-color: rgba(255,255,255,.16);
+  backdrop-filter: blur(14px) saturate(1.2); box-shadow: 0 6px 20px rgba(0,0,0,.18); }
+@media (max-width: 760px) { .header.transparent:not(.scrolled) .logo { padding: 5px 11px 5px 9px; } }
