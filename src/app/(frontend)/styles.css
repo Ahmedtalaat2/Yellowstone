@@ -816,3 +816,7 @@ section.glass-lead .glass-in { display: flex; justify-content: flex-start; }
 .glass-foot::after { content: ""; position: absolute; inset: -80px; z-index: -2; background: var(--why-img, none) center / cover no-repeat; filter: blur(48px) saturate(120%); transform: scale(1.1); }
 .glass-foot::before { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(165deg, rgba(13,20,17,.45), rgba(13,20,17,.75)); }
 .glass-foot, .glass-foot li a { color: rgba(255,255,255,.82); }
+
+/* footer: one even dark-warm tone (the bottom of the why-section blur), no photo */
+.glass-foot::after { display: none; }
+.glass-foot::before { background: radial-gradient(120% 80% at 85% 0%, rgba(69,57,48,.55), transparent 60%), linear-gradient(180deg, #2C2821 0%, #221F1A 55%, #1A1C18 100%); }
