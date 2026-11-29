@@ -1,0 +1,270 @@
+{
+  "category": "news",
+  "cover": "david-rodrigo-fr6zexbmjmc-unsplash-mx1f5xe5cy1j.jpg",
+  "title": {
+    "ar": "٥ نصائح قبل ما تشتري أول شقة في دبي"
+  },
+  "excerpt": {
+    "ar": "لو بتفكر تشتري أول عقار في دبي، النصايح دي هتوفر عليك وقت وفلوس وهتساعدك تختار صح من أول مرة."
+  },
+  "content": {
+    "ar": {
+      "root": {
+        "type": "root",
+        "version": 1,
+        "direction": "rtl",
+        "format": "",
+        "indent": 0,
+        "children": [
+          {
+            "type": "paragraph",
+            "textFormat": 0,
+            "textStyle": "",
+            "children": [
+              {
+                "type": "text",
+                "version": 1,
+                "text": "شراء أول شقة في دبي خطوة مهمة، والسوق فيه اختيارات كتير بين الجاهز وتحت الإنشاء وبين مناطق وأسعار مختلفة. علشان كده جمعنالك أهم النصايح اللي تساعدك تاخد القرار وانت مطمن.",
+                "detail": 0,
+                "format": 0,
+                "mode": "normal",
+                "style": ""
+              }
+            ],
+            "version": 1,
+            "direction": "rtl",
+            "format": "",
+            "indent": 0
+          },
+          {
+            "type": "paragraph",
+            "textFormat": 0,
+            "textStyle": "",
+            "children": [
+              {
+                "type": "text",
+                "version": 1,
+                "text": "- ## ١. حدد ميزانيتك بالكامل",
+                "detail": 0,
+                "format": 0,
+                "mode": "normal",
+                "style": ""
+              },
+              {
+                "type": "linebreak",
+                "version": 1
+              },
+              {
+                "type": "text",
+                "version": 1,
+                "text": "متحسبش سعر الشقة بس. خلي في حسابك رسوم دائرة الأراضي (٤٪ تقريباً) ورسوم التسجيل وعمولة الوسيط ورسوم الخدمات السنوية.",
+                "detail": 0,
+                "format": 0,
+                "mode": "normal",
+                "style": ""
+              }
+            ],
+            "version": 1,
+            "direction": "rtl",
+            "format": "",
+            "indent": 0
+          },
+          {
+            "type": "paragraph",
+            "textFormat": 0,
+            "textStyle": "",
+            "children": [
+              {
+                "type": "text",
+                "version": 1,
+                "text": " ٢. اختار المنطقة على حسب أسلوب حياتك",
+                "detail": 0,
+                "format": 0,
+                "mode": "normal",
+                "style": ""
+              },
+              {
+                "type": "linebreak",
+                "version": 1
+              },
+              {
+                "type": "text",
+                "version": 1,
+                "text": "كل منطقة ليها طابعها:",
+                "detail": 0,
+                "format": 0,
+                "mode": "normal",
+                "style": ""
+              },
+              {
+                "type": "linebreak",
+                "version": 1
+              },
+              {
+                "type": "text",
+                "version": 1,
+                "text": "- دبي مارينا: حياة على البحر وقريبة من المطاعم والمواصلات.",
+                "detail": 0,
+                "format": 0,
+                "mode": "normal",
+                "style": ""
+              },
+              {
+                "type": "linebreak",
+                "version": 1
+              },
+              {
+                "type": "text",
+                "version": 1,
+                "text": "- دبي هيلز إستيت: مساحات خضرا ومناسبة للعائلات.",
+                "detail": 0,
+                "format": 0,
+                "mode": "normal",
+                "style": ""
+              },
+              {
+                "type": "linebreak",
+                "version": 1
+              },
+              {
+                "type": "text",
+                "version": 1,
+                "text": "- الخليج التجاري: قريب من الشغل ووسط البلد.",
+                "detail": 0,
+                "format": 0,
+                "mode": "normal",
+                "style": ""
+              }
+            ],
+            "version": 1,
+            "direction": "rtl",
+            "format": "",
+            "indent": 0
+          },
+          {
+            "type": "paragraph",
+            "textFormat": 0,
+            "textStyle": "",
+            "children": [
+              {
+                "type": "text",
+                "version": 1,
+                "text": " ٣. جاهز ولا تحت الإنشاء؟",
+                "detail": 0,
+                "format": 0,
+                "mode": "normal",
+                "style": ""
+              },
+              {
+                "type": "linebreak",
+                "version": 1
+              },
+              {
+                "type": "text",
+                "version": 1,
+                "text": "الجاهز تقدر تسكن فيه أو تأجره على طول. أما تحت الإنشاء فسعره غالباً أقل وخطط الدفع فيه أسهل على مدة أطول.",
+                "detail": 0,
+                "format": 0,
+                "mode": "normal",
+                "style": ""
+              }
+            ],
+            "version": 1,
+            "direction": "rtl",
+            "format": "",
+            "indent": 0
+          },
+          {
+            "type": "paragraph",
+            "textFormat": 0,
+            "textStyle": "",
+            "children": [
+              {
+                "type": "text",
+                "version": 1,
+                "text": " ٤. اعرف المطور كويس",
+                "detail": 0,
+                "format": 0,
+                "mode": "normal",
+                "style": ""
+              },
+              {
+                "type": "linebreak",
+                "version": 1
+              },
+              {
+                "type": "text",
+                "version": 1,
+                "text": "راجع مشاريع المطور اللي اتسلمت قبل كده، والتزامه بمواعيد التسليم، وجودة التشطيب.",
+                "detail": 0,
+                "format": 0,
+                "mode": "normal",
+                "style": ""
+              }
+            ],
+            "version": 1,
+            "direction": "rtl",
+            "format": "",
+            "indent": 0
+          },
+          {
+            "type": "paragraph",
+            "textFormat": 0,
+            "textStyle": "",
+            "children": [
+              {
+                "type": "text",
+                "version": 1,
+                "text": "٥. اتكلم مع مستشار عقاري",
+                "detail": 0,
+                "format": 0,
+                "mode": "normal",
+                "style": ""
+              },
+              {
+                "type": "linebreak",
+                "version": 1
+              },
+              {
+                "type": "text",
+                "version": 1,
+                "text": "المستشار الصح بيوفر عليك المقارنة والتفاوض والإجراءات، وبيوريك فرص ممكن متلاقيهاش لوحدك.",
+                "detail": 0,
+                "format": 0,
+                "mode": "normal",
+                "style": ""
+              }
+            ],
+            "version": 1,
+            "direction": "rtl",
+            "format": "",
+            "indent": 0
+          },
+          {
+            "type": "paragraph",
+            "textFormat": 0,
+            "textStyle": "",
+            "children": [
+              {
+                "type": "text",
+                "version": 1,
+                "text": "لو محتاج مساعدة في اختيار أول شقة ليك، فريق يلوستون جاهز يساعدك. كلمنا على واتساب وهنرد عليك في أسرع وقت.",
+                "detail": 0,
+                "format": 0,
+                "mode": "normal",
+                "style": ""
+              }
+            ],
+            "version": 1,
+            "direction": "rtl",
+            "format": "",
+            "indent": 0
+          }
+        ]
+      }
+    }
+  },
+  "createdAt": "2026-11-29T05:51:15.490Z",
+  "_status": "published",
+  "publishedAt": "2026-11-29T05:51:15.490Z"
+}
