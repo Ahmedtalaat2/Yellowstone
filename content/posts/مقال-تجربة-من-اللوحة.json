@@ -1,0 +1,115 @@
+{
+  "category": "news",
+  "title": {
+    "ar": "مقال تجربة من اللوحة"
+  },
+  "excerpt": {
+    "ar": "مقدمة قصيرة للتجربة."
+  },
+  "content": {
+    "ar": {
+      "root": {
+        "type": "root",
+        "version": 1,
+        "direction": "rtl",
+        "format": "",
+        "indent": 0,
+        "children": [
+          {
+            "type": "paragraph",
+            "textFormat": 0,
+            "textStyle": "",
+            "children": [
+              {
+                "type": "text",
+                "version": 1,
+                "text": "فقرة أولى.",
+                "detail": 0,
+                "format": 0,
+                "mode": "normal",
+                "style": ""
+              }
+            ],
+            "version": 1,
+            "direction": "rtl",
+            "format": "",
+            "indent": 0
+          },
+          {
+            "type": "heading",
+            "tag": "h2",
+            "children": [
+              {
+                "type": "text",
+                "version": 1,
+                "text": "عنوان فرعي",
+                "detail": 0,
+                "format": 0,
+                "mode": "normal",
+                "style": ""
+              }
+            ],
+            "version": 1,
+            "direction": "rtl",
+            "format": "",
+            "indent": 0
+          },
+          {
+            "type": "list",
+            "listType": "bullet",
+            "tag": "ul",
+            "start": 1,
+            "children": [
+              {
+                "type": "listitem",
+                "value": 1,
+                "children": [
+                  {
+                    "type": "text",
+                    "version": 1,
+                    "text": "نقطة أولى",
+                    "detail": 0,
+                    "format": 0,
+                    "mode": "normal",
+                    "style": ""
+                  }
+                ],
+                "version": 1,
+                "direction": "rtl",
+                "format": "",
+                "indent": 0
+              },
+              {
+                "type": "listitem",
+                "value": 2,
+                "children": [
+                  {
+                    "type": "text",
+                    "version": 1,
+                    "text": "نقطة تانية",
+                    "detail": 0,
+                    "format": 0,
+                    "mode": "normal",
+                    "style": ""
+                  }
+                ],
+                "version": 1,
+                "direction": "rtl",
+                "format": "",
+                "indent": 0
+              }
+            ],
+            "version": 1,
+            "direction": "rtl",
+            "format": "",
+            "indent": 0
+          }
+        ]
+      }
+    }
+  },
+  "cover": "x10.jpg",
+  "createdAt": "2026-11-29T05:28:31.340Z",
+  "_status": "published",
+  "publishedAt": "2026-11-29T05:28:31.340Z"
+}
