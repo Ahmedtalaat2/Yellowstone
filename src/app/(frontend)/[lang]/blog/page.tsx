@@ -25,7 +25,6 @@ export default async function Blog({ searchParams, params }: { searchParams: Pro
   const res = await payload.find({ collection: 'posts', overrideAccess: false, where: sp.cat ? { category: { equals: sp.cat } } : undefined, sort: '-publishedAt', limit: 12, page, depth: 1, locale: lang })
   return (
     <Shell lang={lang}>
-      <div className="page-head"><div className="container"><div className="kicker" style={{ color: 'var(--gold)' }}>Insights & News</div><h1>{b.title}</h1><p>{b.sub}</p></div></div>
       <div className="container" style={{ padding: '40px 0 90px' }}>
         <div className="cats">
           <Link className={`chip${!sp.cat ? ' on' : ''}`} href={lp(lang, '/blog')}>{b.all}</Link>

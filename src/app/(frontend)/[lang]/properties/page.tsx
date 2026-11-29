@@ -30,13 +30,7 @@ export default async function PropertiesPage({ params, searchParams }: { params:
 
   return (
     <Shell lang={lang}>
-      <div className="page-head">
-        <div className="container">
-          <h1>{tp.title}</h1>
-          <p>{tp.sub}</p>
-        </div>
-      </div>
-      <div className="container" style={{ paddingBottom: 80 }}>
+      <div className="container" style={{ padding: '36px 0 80px' }}>
         <div className="list-top">
           <span className="muted">{tp.count(res.totalDocs)}</span>
           <div className="pf-chips" style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>

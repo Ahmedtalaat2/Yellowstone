@@ -22,7 +22,6 @@ export default async function Devs({ params }: { params: LP }) {
   const res = await payload.find({ collection: 'developers', limit: 100, sort: 'name', depth: 1, locale: lang })
   return (
     <Shell lang={lang}>
-      <div className="page-head"><div className="container"><div className="kicker" style={{ color: 'var(--gold)' }}>Developers</div><h1>{x.title}</h1><p>{x.sub}</p></div></div>
       <div className="container" style={{ padding: '40px 0 90px' }}>
         {res.docs.length ? (
           <div className="grid">{res.docs.map((d) => (

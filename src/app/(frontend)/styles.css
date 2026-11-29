@@ -918,3 +918,8 @@ html[dir="ltr"] .table td { white-space: nowrap; }
 /* units (single properties) */
 .card.is-taken .card-media img { filter: grayscale(.55); opacity: .85; }
 .pf-chips .chip { text-decoration: none; }
+
+/* Plain page title (area / developer pages) — the dark banner was removed */
+.page-title { padding: 34px 0 6px; }
+.page-title h1 { font-size: clamp(26px, 3.4vw, 40px); font-weight: 600; color: var(--ink); }
+.page-title p { color: var(--muted, #6b6b6b); margin-top: 6px; }

@@ -35,7 +35,7 @@ export default async function AreaPage({ params }: { params: Params }) {
   const projects = await payload.find({ collection: 'projects', overrideAccess: false, where: { area: { equals: a.id } }, limit: 50, depth: 1, locale: lang })
   return (
     <Shell lang={lang}>
-      <div className="page-head"><div className="container"><div className="crumbs" style={{ paddingTop: 0, marginBottom: 10 }}><Link href={lp(lang, '/areas')}>{x.title}</Link> › {a.name}</div><h1>{x.in(a.name)}</h1><p>{x.count(projects.totalDocs)}</p></div></div>
+      <div className="page-title"><div className="container"><div className="crumbs" style={{ paddingTop: 0, marginBottom: 10 }}><Link href={lp(lang, '/areas')}>{x.title}</Link> › {a.name}</div><h1>{x.in(a.name)}</h1><p>{x.count(projects.totalDocs)}</p></div></div>
       <div className="container" style={{ padding: '40px 0 90px' }}>
         {projects.docs.length ? <div className="grid">{projects.docs.map((p) => <ProjectCard key={p.id} p={p} whatsapp={s.whatsapp} phone={s.phone} lang={lang} />)}</div> : <div className="empty"><b style={{ display: 'block', color: 'var(--ink)', fontSize: 18, marginBottom: 8 }}>{t(lang).areas.soon}</b>{t(lang).areas.soonSub}<div style={{ marginTop: 18 }}><a href={lp(lang, '/contact')} className="btn btn-dark">{t(lang).nav.contact}</a></div></div>}
         {a.description && <div className="prose" style={{ maxWidth: 820, marginTop: 50 }}><h2>{x.guide(a.name)}</h2><RichText data={a.description} /></div>}

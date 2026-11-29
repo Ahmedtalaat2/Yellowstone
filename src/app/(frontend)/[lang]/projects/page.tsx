@@ -58,13 +58,6 @@ export default async function ProjectsPage({ searchParams, params }: { searchPar
 
   return (
     <Shell lang={lang}>
-      <div className="page-head">
-        <div className="container">
-          <div className="kicker" style={{ color: 'var(--gold)' }}>Properties</div>
-          <h1>{l.title}</h1>
-          <p>{l.count(res.totalDocs)}</p>
-        </div>
-      </div>
       <div className="container listing">
         <div className="filters-wrap">
         <input type="checkbox" id="ft" className="ft-toggle" hidden />
