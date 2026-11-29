@@ -41,7 +41,7 @@ def fname(path):
 
 
 sm = get('/sitemap.xml')
-paths = [urllib.parse.urlparse(u).path or '/' for u in re.findall(r'<loc>(.*?)</loc>', sm)]
+paths = [urllib.parse.unquote(urllib.parse.urlparse(u).path) or '/' for u in re.findall(r'<loc>(.*?)</loc>', sm)]
 paths = list(dict.fromkeys(['/', '/en'] + paths))
 
 # styles: Next's CSS in one file, fonts from Google Fonts
@@ -87,8 +87,14 @@ def fix(html):
 
 
 done = []
+failed = []
 for p in paths:
-    h = get(urllib.parse.quote(p))
+    try:
+        h = get(urllib.parse.quote(p))
+    except Exception as e:  # one broken page should not stop the whole site
+        print('page failed', p, e)
+        failed.append(p)
+        continue
     f = fname(p)
     open(os.path.join(OUT, f), 'w').write(fix(h))
     done.append(f)
@@ -104,3 +110,7 @@ for u in imgs:
             print('image failed', u, e)
 open(os.path.join(OUT, '.nojekyll'), 'w').write('')
 print(f'{len(done)} pages, {len(imgs)} images -> {OUT}')
+if failed:
+    print('failed pages:', failed)
+if len(failed) > len(done) // 4:  # most of the site broken: stop and keep the old copy online
+    sys.exit(1)
