@@ -12,6 +12,7 @@ const navLinks = (lang: Lang) => {
   return [
     { href: '/', label: n.home },
     { href: '/projects', label: n.projects },
+    { href: '/properties', label: n.units },
     { href: '/projects?status=offplan', label: n.offplan },
     { href: '/projects?status=ready', label: n.ready },
     { href: '/areas', label: n.areas },

@@ -1,0 +1,767 @@
+/* Yellowstone dashboard (GitHub Pages edition).
+ * Content lives in the repo under content/. Saving makes one commit through the GitHub API;
+ * the "Publish site" workflow then rebuilds the website (about 3-5 minutes). */
+(function () {
+  'use strict'
+
+  // ---------- config ----------
+  var here = location.hostname.match(/^([\w-]+)\.github\.io$/)
+  var CFG = {
+    owner: window.YS_OWNER || (here ? here[1] : 'Ahmedtalaat2'),
+    repo: window.YS_REPO || (here ? location.pathname.split('/')[1] : '') || 'Yellowstone',
+    branch: 'main',
+    api: window.YS_API || 'https://api.github.com',
+  }
+  CFG.raw = window.YS_RAW || 'https://raw.githubusercontent.com/' + CFG.owner + '/' + CFG.repo + '/' + CFG.branch + '/'
+  CFG.site = window.YS_SITE || new URL('../', location.href).href
+  var TOKEN_KEY = 'ys-gh-token'
+  var store = {
+    get: function (k) { try { return localStorage.getItem(k) } catch (e) { return null } },
+    set: function (k, v) { try { localStorage.setItem(k, v) } catch (e) {} },
+    del: function (k) { try { localStorage.removeItem(k) } catch (e) {} },
+  }
+
+  // ---------- options (same as the site) ----------
+  var O = {
+    status: [['offplan', 'على الخارطة'], ['ready', 'جاهز للسكن'], ['rent', 'للإيجار']],
+    types: [['apartment', 'شقة'], ['villa', 'فيلا'], ['townhouse', 'تاون هاوس'], ['penthouse', 'بنتهاوس'], ['studio', 'استوديو'], ['commercial', 'تجاري / مكاتب']],
+    features: [['post-handover', 'خطة دفع بعد الاستلام'], ['golden-visa', 'مؤهل للإقامة الذهبية'], ['waterfront', 'على البحر'], ['luxury', 'فاخر'], ['furnished', 'مفروش'], ['freehold', 'فري هولد']],
+    cats: [['news', 'أخبار السوق'], ['guides', 'دليل المناطق'], ['tips', 'نصايح للمشتري'], ['investment', 'استثمار'], ['launches', 'مشاريع جديدة']],
+    purpose: [['sale', 'للبيع'], ['rent', 'للإيجار']],
+    completion: [['ready', 'جاهزة'], ['offplan', 'على الخارطة']],
+    avail: [['available', 'متاحة'], ['reserved', 'محجوزة'], ['sold', 'تم البيع'], ['rented', 'تم التأجير']],
+    emirate: [['dubai', 'دبي'], ['abu-dhabi', 'أبوظبي'], ['sharjah', 'الشارقة'], ['rak', 'رأس الخيمة'], ['ajman', 'عجمان']],
+  }
+  var label = function (list, v) { for (var i = 0; i < list.length; i++) if (list[i][0] === v) return list[i][1]; return '' }
+
+  // ---------- icons ----------
+  var P = {
+    home: 'M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z',
+    building: 'M4 21V5a1 1 0 0 1 1-1h9a1 1 0 0 1 1 1v16M15 9h4a1 1 0 0 1 1 1v11M3 21h18M8 8h3M8 12h3M8 16h3',
+    key: 'M15.5 7.5a3.5 3.5 0 1 1-4.9 3.2L4 17.3V20h2.7l.8-.8v-1.7h1.7l1-1v-1.7h1.7l1.8-1.8A3.5 3.5 0 0 1 15.5 7.5zM16.5 9.5h.01',
+    news: 'M4 5h13a1 1 0 0 1 1 1v13a2 2 0 0 0 2-2V8M4 5v13a2 2 0 0 0 2 2h12M7 9h7M7 13h7M7 17h4',
+    map: 'M9 4 3 6v14l6-2 6 2 6-2V4l-6 2zM9 4v14M15 6v14',
+    users: 'M16 20v-1a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v1M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM22 20v-1a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8',
+    gear: 'M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z',
+    plus: 'M12 5v14M5 12h14',
+    search: 'M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14zM20 20l-3.5-3.5',
+    edit: 'M4 20h4L19 9l-4-4L4 16zM13.5 6.5l4 4',
+    trash: 'M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3',
+    eye: 'M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12zM12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6z',
+    upload: 'M12 16V4M7 9l5-5 5 5M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3',
+    image: 'M4 5h16a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1zM3 16l5-5 4 4 3-3 6 6M15.5 9.5h.01',
+    out: 'M15 4h4a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1h-4M10 8l-4 4 4 4M6 12h10',
+    ext: 'M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5',
+    x: 'M6 6l12 12M18 6 6 18',
+    check: 'M5 12.5 10 17 19 7',
+    star: 'M12 3.5l2.6 5.4 5.9.8-4.3 4.1 1 5.9L12 17l-5.2 2.7 1-5.9-4.3-4.1 5.9-.8z',
+    whats: 'M4 20l1.3-4A8 8 0 1 1 8 18.8zM9 9.5c0 3 2.5 5.5 5.5 5.5l1.2-1.2-1.8-1-1 .8a4 4 0 0 1-2.5-2.5l.8-1-1-1.8z',
+    menu: 'M4 6h16M4 12h16M4 18h16',
+    up: 'M12 19V5M6 11l6-6 6 6', down: 'M12 5v14M6 13l6 6 6-6',
+  }
+  var ic = function (n, cls) { return '<svg class="ico' + (cls ? ' ' + cls : '') + '" viewBox="0 0 24 24" aria-hidden="true"><path d="' + P[n] + '"/></svg>' }
+
+  // ---------- helpers ----------
+  var $ = function (s, r) { return (r || document).querySelector(s) }
+  var $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)) }
+  var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c] }) }
+  var clone = function (o) { return JSON.parse(JSON.stringify(o || {})) }
+  var nf = new Intl.NumberFormat('en-US')
+  var fmt = function (n) { return n || n === 0 ? nf.format(n) : '' }
+  var ar = function (v) { return v && typeof v === 'object' ? (v.ar || v.en || '') : (v || '') }
+  var slugify = function (v) {
+    return String(v || '').trim().toLowerCase().replace(/[\s_]+/g, '-').replace(/[^\p{L}\p{N}-]+/gu, '').replace(/-+/g, '-').replace(/^-|-$/g, '')
+  }
+  var b64utf8 = function (s) { var bytes = new TextEncoder().encode(s), bin = ''; for (var i = 0; i < bytes.length; i += 0x8000) bin += String.fromCharCode.apply(null, bytes.subarray(i, i + 0x8000)); return btoa(bin) }
+  var timeAgo = function (iso) {
+    var s = (Date.now() - new Date(iso).getTime()) / 1000
+    if (s < 60) return 'من لحظات'
+    if (s < 3600) return 'من ' + Math.round(s / 60) + ' دقيقة'
+    if (s < 86400) return 'من ' + Math.round(s / 3600) + ' ساعة'
+    return new Intl.DateTimeFormat('ar-EG', { day: 'numeric', month: 'long' }).format(new Date(iso))
+  }
+  function toast(msg, bad) {
+    var t = $('#toast'); t.textContent = msg; t.className = 'show' + (bad ? ' bad' : '')
+    clearTimeout(toast.t); toast.t = setTimeout(function () { t.className = '' }, 4200)
+  }
+
+  // ---------- rich text (simple writing ↔ the site's format) ----------
+  function textNode(t) { return { type: 'text', version: 1, text: t, detail: 0, format: 0, mode: 'normal', style: '' } }
+  function lexicalFromText(text, dir) {
+    var blocks = String(text || '').replace(/\r/g, '').split(/\n\s*\n/), children = []
+    blocks.forEach(function (b) {
+      var lines = b.split('\n').filter(function (l) { return l.trim() })
+      if (!lines.length) return
+      var base = { version: 1, direction: dir, format: '', indent: 0 }
+      if (lines.every(function (l) { return /^\s*[-•]\s+/.test(l) })) {
+        children.push(Object.assign({ type: 'list', listType: 'bullet', tag: 'ul', start: 1, children: lines.map(function (l, i) { return Object.assign({ type: 'listitem', value: i + 1, children: [textNode(l.replace(/^\s*[-•]\s+/, ''))] }, base) }) }, base))
+        return
+      }
+      if (lines.length === 1 && /^#{2,3}\s+/.test(lines[0])) {
+        var lvl = lines[0].match(/^#+/)[0].length
+        children.push(Object.assign({ type: 'heading', tag: 'h' + lvl, children: [textNode(lines[0].replace(/^#+\s+/, ''))] }, base))
+        return
+      }
+      var kids = []
+      lines.forEach(function (l, i) { if (i) kids.push({ type: 'linebreak', version: 1 }); kids.push(textNode(l)) })
+      children.push(Object.assign({ type: 'paragraph', textFormat: 0, textStyle: '', children: kids }, base))
+    })
+    if (!children.length) return null
+    return { root: { type: 'root', version: 1, direction: dir, format: '', indent: 0, children: children } }
+  }
+  function textFromLexical(doc) {
+    if (!doc || !doc.root) return ''
+    var plain = function (n) { if (n.type === 'linebreak') return '\n'; if (n.text != null) return n.text; return (n.children || []).map(plain).join('') }
+    return doc.root.children.map(function (n) {
+      if (n.type === 'heading') return (n.tag === 'h3' ? '### ' : '## ') + plain(n)
+      if (n.type === 'list') return n.children.map(function (li) { return '- ' + plain(li) }).join('\n')
+      return plain(n)
+    }).join('\n\n')
+  }
+
+  // ---------- GitHub ----------
+  var token = store.get(TOKEN_KEY)
+  function gh(path, opts) {
+    opts = opts || {}
+    var headers = { Accept: opts.raw ? 'application/vnd.github.raw+json' : 'application/vnd.github+json', 'X-GitHub-Api-Version': '2022-11-28' }
+    if (token) headers.Authorization = 'Bearer ' + token
+    if (opts.body) headers['Content-Type'] = 'application/json'
+    return fetch(CFG.api + path, { method: opts.method || 'GET', headers: headers, body: opts.body ? JSON.stringify(opts.body) : undefined, cache: 'no-store' }).then(function (r) {
+      if (r.status === 401) { logout(); throw new Error('انتهت صلاحية مفتاح الدخول، ادخل تاني.') }
+      if (!r.ok) return r.text().then(function (t) { var e = new Error(t || r.statusText); e.status = r.status; throw e })
+      if (r.status === 204) return null
+      return opts.raw ? r.text() : r.json()
+    })
+  }
+  var R = function (p) { return '/repos/' + CFG.owner + '/' + CFG.repo + p }
+
+  function pool(items, n, fn) {
+    var i = 0, out = new Array(items.length)
+    function next() { if (i >= items.length) return Promise.resolve(); var k = i++; return fn(items[k]).then(function (v) { out[k] = v; return next() }) }
+    var ws = []; for (var w = 0; w < Math.min(n, items.length); w++) ws.push(next())
+    return Promise.all(ws).then(function () { return out })
+  }
+
+  /** One commit with many file changes: [{path, text} | {path, base64} | {path, remove: true}] */
+  function commit(changes, message, retry) {
+    var ref, baseTree
+    return gh(R('/git/ref/heads/' + CFG.branch)).then(function (r) {
+      ref = r.object.sha
+      return gh(R('/git/commits/' + ref))
+    }).then(function (c) {
+      baseTree = c.tree.sha
+      return pool(changes, 4, function (ch) {
+        if (ch.remove) return Promise.resolve({ path: ch.path, mode: '100644', type: 'blob', sha: null })
+        return gh(R('/git/blobs'), { method: 'POST', body: ch.base64 != null ? { content: ch.base64, encoding: 'base64' } : { content: b64utf8(ch.text), encoding: 'base64' } })
+          .then(function (b) { return { path: ch.path, mode: '100644', type: 'blob', sha: b.sha } })
+      })
+    }).then(function (tree) {
+      return gh(R('/git/trees'), { method: 'POST', body: { base_tree: baseTree, tree: tree } })
+    }).then(function (t) {
+      return gh(R('/git/commits'), { method: 'POST', body: { message: message, tree: t.sha, parents: [ref] } })
+    }).then(function (c) {
+      return gh(R('/git/refs/heads/' + CFG.branch), { method: 'PATCH', body: { sha: c.sha } }).then(function () { return c.sha })
+    }).catch(function (e) {
+      if (!retry && e.status === 422) return commit(changes, message, true)
+      throw e
+    })
+  }
+
+  // ---------- data ----------
+  var COLS = {
+    projects: { label: 'المشاريع', one: 'مشروع', icon: 'building', title: 'title', page: 'project', drafts: true },
+    properties: { label: 'الوحدات', one: 'وحدة', icon: 'key', title: 'title', page: 'property', drafts: true },
+    posts: { label: 'المقالات', one: 'مقال', icon: 'news', title: 'title', page: 'post', drafts: true },
+    areas: { label: 'المناطق', one: 'منطقة', icon: 'map', title: 'name', page: 'area' },
+    developers: { label: 'المطوّرون', one: 'مطوّر', icon: 'users', title: 'name', page: 'developer' },
+  }
+  var D = { loaded: false, docs: {}, media: [], mediaFiles: [], settings: {}, commits: [] }
+  Object.keys(COLS).forEach(function (c) { D.docs[c] = {} })
+  var pending = {} // new image file name → { base64, url }
+
+  function loadAll() {
+    return gh(R('/git/trees/' + CFG.branch + '?recursive=1')).then(function (tree) {
+      var files = tree.tree.filter(function (t) { return t.type === 'blob' && t.path.indexOf('content/') === 0 })
+      D.mediaFiles = files.filter(function (f) { return /^content\/media\/[^/]+$/.test(f.path) }).map(function (f) { return f.path.slice(14) })
+      var json = files.filter(function (f) { return /\.json$/.test(f.path) })
+      return pool(json, 6, function (f) {
+        return gh(R('/contents/' + encodeURI(f.path) + '?ref=' + CFG.branch), { raw: true }).then(function (t) { return { path: f.path, data: JSON.parse(t) } })
+      })
+    }).then(function (all) {
+      Object.keys(COLS).forEach(function (c) { D.docs[c] = {} })
+      all.forEach(function (f) {
+        var m = f.path.match(/^content\/([\w-]+)\/(.+)\.json$/)
+        if (m && D.docs[m[1]]) D.docs[m[1]][m[2]] = Object.assign({}, f.data, { slug: m[2] })
+        else if (f.path === 'content/media.json') D.media = f.data
+        else if (f.path === 'content/settings.json') D.settings = f.data
+      })
+      D.loaded = true
+      loadCommits()
+    })
+  }
+  function loadCommits() {
+    return gh(R('/commits?path=content&per_page=6&sha=' + CFG.branch)).then(function (c) { D.commits = c || []; if (route().name === 'home') render() }).catch(function () {})
+  }
+  var list = function (c) {
+    return Object.keys(D.docs[c]).map(function (k) { return D.docs[c][k] }).sort(function (a, b) { return String(b.createdAt || '').localeCompare(String(a.createdAt || '')) })
+  }
+  var imgUrl = function (file) { return !file ? '' : pending[file] ? pending[file].url : CFG.raw + 'content/media/' + encodeURIComponent(file) }
+  var pageUrl = function (c, slug) { return CFG.site + COLS[c].page + '-' + encodeURIComponent(slug) + '.html' }
+
+  // ---------- publishing status ----------
+  var PUB = { state: 'idle', sha: null, since: 0 }
+  function watchPublish(sha) {
+    PUB = { state: 'busy', sha: sha, since: Date.now() }
+    paintPub()
+    var tries = 0
+    ;(function poll() {
+      tries++
+      gh(R('/actions/runs?branch=' + CFG.branch + '&per_page=5')).then(function (r) {
+        var run = (r.workflow_runs || []).filter(function (x) { return x.head_sha === sha && /publish/i.test(x.name || '') })[0]
+        if (run && run.status === 'completed') {
+          PUB.state = run.conclusion === 'success' ? 'done' : 'fail'
+          PUB.doneAt = Date.now()
+          paintPub(); return
+        }
+        if (tries < 80) setTimeout(poll, 8000)
+      }).catch(function () {
+        PUB.state = 'nostatus'; paintPub()
+      })
+    })()
+  }
+  function pubHtml() {
+    if (PUB.state === 'busy') return '<div class="pub glass busy"><span class="dot"></span><div><b>جاري النشر على الموقع…</b><small>التعديل اتحفظ، والموقع بيتحدّث دلوقتي. بياخد من 3 لـ 5 دقايق.</small></div><span class="spin"></span></div>'
+    if (PUB.state === 'done') return '<div class="pub glass"><span class="dot"></span><div><b>اتنشر على الموقع</b><small>لو مش ظاهر، اعمل تحديث للصفحة بعد دقيقة.</small></div><a class="btn btn-glass" href="' + CFG.site + '" target="_blank" rel="noopener">' + ic('ext') + ' افتح الموقع</a></div>'
+    if (PUB.state === 'fail') return '<div class="pub glass fail"><span class="dot"></span><div><b>النشر موقف</b><small>التعديل محفوظ، بس تحديث الموقع ما كملش. جرّب تحفظ تاني، ولو فضلت المشكلة كلمنا.</small></div></div>'
+    if (PUB.state === 'nostatus') return '<div class="pub glass busy"><span class="dot"></span><div><b>التعديل اتحفظ</b><small>هيظهر على الموقع خلال 3 لـ 5 دقايق.</small></div></div>'
+    return ''
+  }
+  function paintPub() { var el = $('#pub'); if (el) el.innerHTML = pubHtml() }
+
+  // ---------- routing ----------
+  function route() {
+    var h = location.hash.replace(/^#\/?/, '').split('/')
+    var name = h[0] || 'home'
+    return { name: name, action: h[1] || '', slug: h[2] ? decodeURIComponent(h.slice(2).join('/')) : '' }
+  }
+  window.addEventListener('hashchange', function () { if (dirty && !confirm('في تعديلات مش محفوظة. تخرج من غير حفظ؟')) { history.forward(); return } dirty = false; render(); window.scrollTo(0, 0) })
+  window.addEventListener('beforeunload', function (e) { if (dirty) { e.preventDefault(); e.returnValue = '' } })
+  var dirty = false
+
+  // ---------- shell ----------
+  function navLinks() {
+    var r = route().name
+    var items = [['home', 'الرئيسية', 'home']].concat(['projects', 'properties', 'posts'].map(function (c) { return [c, COLS[c].label, COLS[c].icon] }))
+    var sec = ['areas', 'developers'].map(function (c) { return [c, COLS[c].label, COLS[c].icon] }).concat([['settings', 'الإعدادات', 'gear']])
+    var a = function (x) { var n = D.docs[x[0]] ? Object.keys(D.docs[x[0]]).length : null; return '<a href="#/' + x[0] + '" class="' + (r === x[0] ? 'on' : '') + '">' + ic(x[2]) + '<span>' + x[1] + '</span>' + (n != null ? '<span class="n">' + n + '</span>' : '') + '</a>' }
+    return { main: items.map(a).join(''), sec: sec.map(a).join('') }
+  }
+  function shell(inner) {
+    var n = navLinks(), r = route().name
+    var mb = function (k, l, i) { return '<a href="#/' + k + '" class="' + (r === k ? 'on' : '') + '">' + ic(i) + l + '</a>' }
+    return '<div class="shell"><aside class="side glass">' +
+      '<a class="brand" href="#/home"><b>Y</b><span><strong>YELLOWSTONE</strong><small>لوحة التحكم</small></span></a>' +
+      '<nav class="nav" aria-label="الأقسام">' + n.main + '<div class="nav-sep"></div>' + n.sec + '</nav>' +
+      '<div class="side-foot nav"><a href="' + CFG.site + '" target="_blank" rel="noopener">' + ic('ext') + '<span>افتح الموقع</span></a><a href="#" data-logout>' + ic('out') + '<span>خروج</span></a></div>' +
+      '</aside><main>' + inner + '</main></div>' +
+      '<nav class="mbar glass" aria-label="الأقسام">' + mb('home', 'الرئيسية', 'home') + mb('projects', 'المشاريع', 'building') +
+      '<button class="fab" data-add aria-label="إضافة">' + ic('plus') + '</button>' + mb('posts', 'المقالات', 'news') +
+      '<button data-more class="' + (['areas', 'developers', 'settings', 'properties'].indexOf(r) >= 0 ? 'on' : '') + '">' + ic('menu') + 'المزيد</button></nav>'
+  }
+  function sheet(items) {
+    closeSheet()
+    var bg = document.createElement('div'); bg.className = 'modal-bg'; bg.style.background = 'rgba(13,20,17,.18)'; bg.dataset.sheet = '1'
+    bg.innerHTML = '<div class="sheet glass">' + items.map(function (x) { return '<a href="' + x[0] + '">' + ic(x[2]) + x[1] + '</a>' }).join('') + '</div>'
+    bg.addEventListener('click', function () { closeSheet() })
+    document.body.appendChild(bg)
+  }
+  function closeSheet() { $$('[data-sheet]').forEach(function (x) { x.parentNode.removeChild(x) }) }
+
+  // ---------- views ----------
+  function viewHome() {
+    var cnt = function (c, pub) { return list(c).filter(function (d) { return !pub || d._status !== 'draft' }).length }
+    var drafts = ['projects', 'properties', 'posts'].reduce(function (a, c) { return a + list(c).filter(function (d) { return d._status === 'draft' }).length }, 0)
+    var hr = new Date().getHours(), hi = hr < 12 ? 'صباح الخير' : 'مساء الخير'
+    var recent = ['projects', 'properties', 'posts'].reduce(function (a, c) { return a.concat(list(c).slice(0, 4).map(function (d) { return { c: c, d: d } })) }, [])
+      .sort(function (a, b) { return String(b.d.createdAt || '').localeCompare(String(a.d.createdAt || '')) }).slice(0, 5)
+    var feed = D.commits.length ? '<ul class="feed">' + D.commits.map(function (c) { return '<li><i></i><div>' + esc(c.commit.message.split('\n')[0]) + '<small>' + timeAgo(c.commit.author.date) + '</small></div></li>' }).join('') + '</ul>' : '<p class="sub">لسه مفيش تعديلات.</p>'
+    return '<div class="top"><div><p class="kick">' + new Intl.DateTimeFormat('ar-EG', { weekday: 'long', day: 'numeric', month: 'long' }).format(new Date()) + '</p><h1>' + hi + ' 👋</h1><p>كل اللي بتضيفه هنا بيظهر على الموقع تلقائياً.</p></div>' +
+      '<div class="acts"><a class="btn btn-glass" href="#/posts/new">' + ic('plus') + ' مقال جديد</a><a class="btn btn-dark" href="#/projects/new">' + ic('plus') + ' مشروع جديد</a></div></div>' +
+      '<div id="pub">' + pubHtml() + '</div>' +
+      '<section class="kpis">' +
+      kpi('projects', 'مشاريع منشورة', cnt('projects', true), 'building', false) +
+      kpi('properties', 'وحدات منشورة', cnt('properties', true), 'key', false) +
+      kpi('posts', 'مقالات منشورة', cnt('posts', true), 'news', false) +
+      '<div class="kpi glass dark">' + ic('edit') + '<span>مسودات</span><b>' + drafts + '</b><small>محفوظة ومش ظاهرة على الموقع</small></div>' +
+      '</section>' +
+      '<div class="cols"><section class="card glass"><div class="card-head"><h2>أضف بسرعة</h2></div><div class="quick">' +
+      '<a href="#/posts/new">' + ic('news') + '<span><b>مقال جديد</b><small>خبر أو نصيحة أو دليل</small></span></a>' +
+      '<a href="#/projects/new">' + ic('building') + '<span><b>مشروع جديد</b><small>مشروع كامل من مطوّر</small></span></a>' +
+      '<a href="#/properties/new">' + ic('key') + '<span><b>وحدة جديدة</b><small>شقة أو فيلا للبيع أو الإيجار</small></span></a>' +
+      '</div>' +
+      '<div class="card-head" style="margin-top:22px"><h2>آخر الإضافات</h2></div>' +
+      (recent.length ? '<ul class="rows">' + recent.map(function (x) { return rowHtml(x.c, x.d) }).join('') + '</ul>' : emptyHtml('home', 'لسه مفيش محتوى', 'ابدأ بإضافة أول مشروع أو مقال.')) +
+      '</section><section class="card glass"><div class="card-head"><h2>آخر التعديلات</h2></div>' + feed +
+      '<div class="card-head" style="margin-top:18px"><h2>طلبات العملاء</h2></div><p class="sub" style="margin:0">طلبات الفورمات بتوصلك على واتساب مباشرة. لما الموقع يتنقل على استضافة، هتظهر هنا كمان مع الإحصائيات.</p></section></div>'
+  }
+  function kpi(c, l, v, i, dark) { return '<a class="kpi glass' + (dark ? ' dark' : '') + '" href="#/' + c + '">' + ic(i) + '<span>' + l + '</span><b>' + v + '</b><small>عرض الكل ←</small></a>' }
+  function emptyHtml(i, t, s, add) { return '<div class="empty">' + ic(i) + '<b>' + t + '</b>' + s + (add ? '<div style="margin-top:14px"><a class="btn btn-dark" href="' + add + '">' + ic('plus') + ' أضف الآن</a></div>' : '') + '</div>' }
+  function metaOf(c, d) {
+    if (c === 'projects') return [label(O.status, d.status), d.area && D.docs.areas[d.area] ? ar(D.docs.areas[d.area].name) : '', d.startingPrice ? 'من ' + fmt(d.startingPrice) + ' درهم' : ''].filter(Boolean).join(' · ')
+    if (c === 'properties') return [label(O.purpose, d.purpose), label(O.types, d.type), d.price ? fmt(d.price) + ' درهم' : '', d.availability && d.availability !== 'available' ? label(O.avail, d.availability) : ''].filter(Boolean).join(' · ')
+    if (c === 'posts') return [label(O.cats, d.category), d.publishedAt ? new Intl.DateTimeFormat('ar-EG', { day: 'numeric', month: 'short', year: 'numeric' }).format(new Date(d.publishedAt)) : ''].filter(Boolean).join(' · ')
+    if (c === 'areas') return label(O.emirate, d.emirate)
+    return d.website || ''
+  }
+  function imageOf(c, d) { return d.heroImage || d.cover || d.image || d.logo || '' }
+  function rowHtml(c, d) {
+    var t = ar(d[COLS[c].title]) || d.slug, im = imageOf(c, d)
+    var pill = COLS[c].drafts ? (d._status === 'draft' ? '<span class="pill">مسودة</span>' : '<span class="pill live">منشور</span>') : ''
+    if (d.featured) pill += '<span class="pill star">مميز</span>'
+    return '<li class="row">' + (im ? '<img class="thumb" src="' + esc(imgUrl(im)) + '" alt="" loading="lazy">' : '<span class="thumb"></span>') +
+      '<a class="row-main" href="#/' + c + '/edit/' + encodeURIComponent(d.slug) + '"><b>' + esc(t) + '</b><small>' + esc(metaOf(c, d) || COLS[c].one) + '</small></a>' + pill +
+      '<div class="row-acts"><a class="icon-btn" href="#/' + c + '/edit/' + encodeURIComponent(d.slug) + '" title="تعديل" aria-label="تعديل">' + ic('edit') + '</a>' +
+      (d._status !== 'draft' ? '<a class="icon-btn" href="' + pageUrl(c, d.slug) + '" target="_blank" rel="noopener" title="عرض على الموقع" aria-label="عرض على الموقع">' + ic('eye') + '</a>' : '') +
+      '<button class="icon-btn" data-del="' + c + '|' + esc(d.slug) + '" title="حذف" aria-label="حذف">' + ic('trash') + '</button></div></li>'
+  }
+  function viewList(c) {
+    var M = COLS[c], docs = list(c)
+    var q = (viewList.q && viewList.q[c]) || '', f = (viewList.f && viewList.f[c]) || ''
+    var shown = docs.filter(function (d) {
+      if (f === 'live' && d._status === 'draft') return false
+      if (f === 'draft' && d._status !== 'draft') return false
+      return !q || JSON.stringify([d[M.title], d.slug]).toLowerCase().indexOf(q.toLowerCase()) >= 0
+    })
+    return '<div class="top"><div><h1>' + M.label + '</h1><p>' + docs.length + ' ' + M.one + (M.drafts ? ' · ' + docs.filter(function (d) { return d._status === 'draft' }).length + ' مسودة' : '') + '</p></div>' +
+      '<div class="acts"><a class="btn btn-dark" href="#/' + c + '/new">' + ic('plus') + ' ' + M.one + ' جديد' + (M.one === 'وحدة' || M.one === 'منطقة' ? 'ة' : '') + '</a></div></div>' +
+      '<div id="pub">' + pubHtml() + '</div>' +
+      '<section class="card glass"><div class="toolbar"><label class="search field">' + ic('search') + '<input class="in" type="search" placeholder="ابحث بالاسم…" value="' + esc(q) + '" data-q="' + c + '" aria-label="بحث"></label>' +
+      (M.drafts ? '<div class="seg" role="group" aria-label="الحالة">' + [['', 'الكل'], ['live', 'منشور'], ['draft', 'مسودة']].map(function (x) { return '<button data-f="' + c + '|' + x[0] + '" class="' + (f === x[0] ? 'on' : '') + '">' + x[1] + '</button>' }).join('') + '</div>' : '') +
+      '</div>' +
+      (shown.length ? '<ul class="rows">' + shown.map(function (d) { return rowHtml(c, d) }).join('') + '</ul>'
+        : docs.length ? emptyHtml('search', 'مفيش نتايج', 'جرّب كلمة تانية.') : emptyHtml(M.icon, 'لسه مفيش ' + M.label, 'أول ما تضيف، هيظهر هنا وعلى الموقع.', '#/' + c + '/new')) +
+      '</section>'
+  }
+
+  // ---------- form builder ----------
+  // field spec: { k: 'title', t: 'text'|'textarea'|'number'|'select'|'chips'|'check'|'image'|'gallery'|'rich'|'rows'|'rel'|'url', l: label, loc: true (has English), req, opts, hint, cols, sub }
+  var SPEC = {
+    projects: [
+      { sec: 'الأساسيات', icon: 'building', fields: [
+        { k: 'title', t: 'text', l: 'اسم المشروع', loc: 1, req: 1, ph: 'مثلاً: لاجونا ريزيدنسز' },
+        { row: [{ k: 'status', t: 'select', l: 'الحالة', opts: O.status, req: 1, def: 'offplan' }, { k: 'startingPrice', t: 'number', l: 'السعر يبدأ من (درهم)' }] },
+        { row: [{ k: 'area', t: 'rel', l: 'المنطقة', rel: 'areas' }, { k: 'developer', t: 'rel', l: 'المطوّر', rel: 'developers' }] },
+        { k: 'propertyTypes', t: 'chips', l: 'أنواع الوحدات', opts: O.types },
+        { row: [{ k: 'bedroomsMin', t: 'number', l: 'غرف من', hint: '0 = استوديو' }, { k: 'bedroomsMax', t: 'number', l: 'غرف إلى' }, { k: 'handover', t: 'text', l: 'التسليم', loc: 1, ph: 'الربع الثاني 2028' }] },
+        { row: [{ k: 'sizeFrom', t: 'number', l: 'المساحة من (قدم²)' }, { k: 'sizeTo', t: 'number', l: 'المساحة إلى (قدم²)' }] },
+        { k: 'summary', t: 'textarea', l: 'وصف قصير', loc: 1, hint: 'سطرين بيظهروا في الكارت وفي جوجل' },
+      ] },
+      { sec: 'الصور', icon: 'image', fields: [{ k: 'heroImage', t: 'image', l: 'الصورة الرئيسية', req: 1 }, { k: 'gallery', t: 'gallery', l: 'معرض الصور', sub: 'image' }] },
+      { sec: 'الشرح والمميزات', icon: 'edit', fields: [
+        { k: 'description', t: 'rich', l: 'شرح المشروع', loc: 1 },
+        { k: 'features', t: 'chips', l: 'مميزات', opts: O.features },
+        { k: 'amenities', t: 'rows', l: 'المرافق', sub: [{ k: 'name', t: 'text', l: 'المرفق', loc: 1, req: 1, ph: 'حمام سباحة' }], add: 'أضف مرفق' },
+        { k: 'paymentPlan', t: 'rows', l: 'خطة السداد', sub: [{ k: 'label', t: 'text', l: 'المرحلة', loc: 1, req: 1, ph: 'عند الحجز' }, { k: 'percent', t: 'number', l: 'النسبة %', req: 1 }], add: 'أضف مرحلة' },
+      ] },
+      { sec: 'الموقع والفيديو', icon: 'map', fields: [{ k: 'address', t: 'text', l: 'العنوان', loc: 1, hint: 'بيتعمل منه خريطة جوجل تلقائياً' }, { k: 'videoUrl', t: 'url', l: 'لينك فيديو (يوتيوب)' }] },
+    ],
+    properties: [
+      { sec: 'الأساسيات', icon: 'key', fields: [
+        { k: 'title', t: 'text', l: 'اسم الوحدة', loc: 1, req: 1, ph: 'مثلاً: شقة غرفتين بإطلالة على المارينا' },
+        { row: [{ k: 'purpose', t: 'select', l: 'بيع أو إيجار', opts: O.purpose, req: 1, def: 'sale' }, { k: 'type', t: 'select', l: 'النوع', opts: O.types, req: 1, def: 'apartment' }, { k: 'completion', t: 'select', l: 'الحالة', opts: O.completion, req: 1, def: 'ready' }] },
+        { row: [{ k: 'price', t: 'number', l: 'السعر (درهم)', hint: 'للإيجار: الإيجار السنوي' }, { k: 'size', t: 'number', l: 'المساحة (قدم²)' }] },
+        { row: [{ k: 'bedrooms', t: 'number', l: 'غرف النوم', hint: '0 = استوديو' }, { k: 'bathrooms', t: 'number', l: 'الحمامات' }] },
+        { row: [{ k: 'area', t: 'rel', l: 'المنطقة', rel: 'areas' }, { k: 'project', t: 'rel', l: 'تابعة لمشروع (اختياري)', rel: 'projects' }] },
+        { k: 'summary', t: 'textarea', l: 'وصف قصير', loc: 1 },
+      ] },
+      { sec: 'الصور', icon: 'image', fields: [{ k: 'heroImage', t: 'image', l: 'الصورة الرئيسية', req: 1 }, { k: 'gallery', t: 'gallery', l: 'صور أكتر', sub: 'image' }] },
+      { sec: 'التفاصيل', icon: 'edit', fields: [
+        { k: 'description', t: 'rich', l: 'الوصف', loc: 1 },
+        { k: 'features', t: 'rows', l: 'المميزات', sub: [{ k: 'name', t: 'text', l: 'الميزة', loc: 1, req: 1, ph: 'بلكونة كبيرة' }], add: 'أضف ميزة' },
+        { row: [{ k: 'address', t: 'text', l: 'العنوان', loc: 1 }, { k: 'mapsLink', t: 'url', l: 'لينك Google Maps' }] },
+        { k: 'videoUrl', t: 'url', l: 'لينك فيديو (يوتيوب)' },
+      ] },
+    ],
+    posts: [
+      { sec: 'المقال', icon: 'news', fields: [
+        { k: 'title', t: 'text', l: 'العنوان', loc: 1, req: 1 },
+        { k: 'excerpt', t: 'textarea', l: 'مقدمة قصيرة', loc: 1, hint: 'بتظهر في كارت المقال وفي جوجل' },
+        { k: 'content', t: 'rich', l: 'المحتوى', loc: 1, big: 1 },
+      ] },
+      { sec: 'الصورة والقسم', icon: 'image', fields: [{ k: 'cover', t: 'image', l: 'صورة الغلاف' }, { k: 'category', t: 'select', l: 'القسم', opts: O.cats, def: 'news' }] },
+    ],
+    areas: [
+      { sec: 'المنطقة', icon: 'map', fields: [
+        { row: [{ k: 'name', t: 'text', l: 'اسم المنطقة', loc: 1, req: 1 }, { k: 'emirate', t: 'select', l: 'الإمارة', opts: O.emirate, def: 'dubai' }] },
+        { k: 'image', t: 'image', l: 'صورة' },
+        { k: 'description', t: 'rich', l: 'دليل المنطقة', loc: 1 },
+        { k: 'features', t: 'rows', l: 'المميزات والخدمات', sub: [{ k: 'name', t: 'text', l: 'الميزة', loc: 1, req: 1, ph: 'مدارس دولية قريبة' }], add: 'أضف ميزة' },
+      ] },
+    ],
+    developers: [
+      { sec: 'المطوّر', icon: 'users', fields: [
+        { row: [{ k: 'name', t: 'text', l: 'اسم المطوّر', loc: 1, req: 1 }, { k: 'website', t: 'url', l: 'الموقع الرسمي' }] },
+        { k: 'logo', t: 'image', l: 'اللوجو' },
+        { k: 'description', t: 'rich', l: 'نبذة', loc: 1 },
+      ] },
+    ],
+    settings: [
+      { sec: 'بيانات التواصل', icon: 'whats', fields: [
+        { row: [{ k: 'phone', t: 'text', l: 'رقم التليفون', ltr: 1 }, { k: 'phone2', t: 'text', l: 'رقم تاني', ltr: 1 }] },
+        { row: [{ k: 'whatsapp', t: 'text', l: 'رقم الواتساب', ltr: 1, hint: 'أرقام بس، مثلاً 971561209110. الطلبات بتوصل عليه' }, { k: 'email', t: 'text', l: 'الإيميل', ltr: 1 }] },
+        { k: 'address', t: 'text', l: 'العنوان', loc: 1 }, { k: 'hours', t: 'text', l: 'مواعيد العمل', loc: 1 }, { k: 'reraNumber', t: 'text', l: 'رقم RERA / ORN', ltr: 1 },
+      ] },
+      { sec: 'أول الصفحة الرئيسية', icon: 'home', fields: [
+        { row: [{ k: 'heroTitle', t: 'text', l: 'العنوان الكبير', loc: 1 }, { k: 'heroHighlight', t: 'text', l: 'الجزء التاني من العنوان', loc: 1 }] },
+        { k: 'heroSubtitle', t: 'textarea', l: 'السطر اللي تحته', loc: 1 }, { k: 'heroImage', t: 'image', l: 'صورة الخلفية' },
+      ] },
+      { sec: 'السوشيال ميديا', icon: 'ext', fields: [
+        { row: [{ k: 'instagram', t: 'url', l: 'Instagram' }, { k: 'facebook', t: 'url', l: 'Facebook' }] },
+        { row: [{ k: 'tiktok', t: 'url', l: 'TikTok' }, { k: 'youtube', t: 'url', l: 'YouTube' }, { k: 'linkedin', t: 'url', l: 'LinkedIn' }] },
+      ] },
+    ],
+  }
+
+  var F = null // current form: { c, slug, isNew, doc }
+  var getP = function (o, k, loc) { var v = o[k]; if (loc) return v && typeof v === 'object' ? v[loc] : (loc === 'ar' ? v : '') ; return v }
+  function setP(o, k, loc, val) {
+    if (loc) { var v = o[k] && typeof o[k] === 'object' && !Array.isArray(o[k]) ? o[k] : {}; if (val === '' || val == null) delete v[loc]; else v[loc] = val; if (Object.keys(v).length) o[k] = v; else delete o[k] }
+    else if (val === '' || val == null || (Array.isArray(val) && !val.length && false)) delete o[k]
+    else o[k] = val
+  }
+
+  function input(f, obj, path, loc) {
+    var id = 'f-' + path.replace(/\W/g, '_') + (loc ? '-' + loc : '')
+    var v = f.loc ? getP(obj, f.k, loc || 'ar') : obj[f.k]
+    var attrs = ' id="' + id + '" data-path="' + esc(path) + '"' + (loc ? ' data-loc="' + loc + '"' : '') + (f.ph && loc !== 'en' ? ' placeholder="' + esc(f.ph) + '"' : '') + (f.ltr || loc === 'en' || f.t === 'url' ? ' class="ltr" dir="ltr"' : '')
+    var lab = f.l + (loc === 'en' ? ' (English)' : '')
+    var wrap = function (inner) { return '<div class="field' + (f.req && loc !== 'en' ? ' req' : '') + '"><label for="' + id + '">' + esc(lab) + '</label>' + inner + (f.hint && loc !== 'en' ? '<span class="hint">' + esc(f.hint) + '</span>' : '') + '</div>' }
+    switch (f.t) {
+      case 'text': case 'url': return wrap('<input type="' + (f.t === 'url' ? 'url' : 'text') + '"' + attrs + ' value="' + esc(v) + '">')
+      case 'number': return wrap('<input type="number" inputmode="numeric" min="0"' + attrs + ' value="' + esc(v) + '">')
+      case 'textarea': return wrap('<textarea' + attrs + '>' + esc(v) + '</textarea>')
+      case 'rich': return wrap('<div class="tools" data-for="' + id + '"><button type="button" data-ins="## ">عنوان</button><button type="button" data-ins="- ">نقطة</button></div><textarea' + attrs + ' data-rich="1" class="' + (f.big ? 'big' : '') + (loc === 'en' ? ' ltr' : '') + '">' + esc(textFromLexical(v)) + '</textarea>' + (loc !== 'en' ? '<span class="hint">اكتب عادي. سيب سطر فاضي بين الفقرات، وابدأ السطر بـ ## لعنوان أو - لنقطة.</span>' : ''))
+      case 'select': return wrap('<select' + attrs + '>' + (f.req ? '' : '<option value="">—</option>') + f.opts.map(function (o) { return '<option value="' + o[0] + '"' + ((v || f.def) === o[0] ? ' selected' : '') + '>' + o[1] + '</option>' }).join('') + '</select>')
+      case 'rel': return wrap('<select' + attrs + '><option value="">—</option>' + list(f.rel).map(function (d) { return '<option value="' + esc(d.slug) + '"' + (v === d.slug ? ' selected' : '') + '>' + esc(ar(d[COLS[f.rel].title]) || d.slug) + '</option>' }).join('') + '</select>')
+      case 'chips': return '<div class="field"><span class="lbl">' + esc(f.l) + '</span><div class="chips" data-path="' + esc(path) + '" data-chips="1">' + f.opts.map(function (o) { return '<button type="button" class="chip' + ((v || []).indexOf(o[0]) >= 0 ? ' on' : '') + '" data-v="' + o[0] + '">' + o[1] + '</button>' }).join('') + '</div></div>'
+      case 'image': return '<div class="field' + (f.req ? ' req' : '') + '"><label>' + esc(f.l) + '</label>' + imageBox(path, v) + '</div>'
+      case 'gallery': return '<div class="field"><label>' + esc(f.l) + '</label><div class="pics" data-gallery="' + esc(path) + '">' + (v || []).map(function (g, i) { return '<div class="pic"><img src="' + esc(imgUrl(g.image)) + '" alt=""><button type="button" class="x" data-gdel="' + esc(path) + '|' + i + '" aria-label="شيل الصورة">' + ic('x') + '</button></div>' }).join('') +
+        '<label class="drop pic" style="aspect-ratio:4/3;display:grid;place-items:center">' + '<span>' + ic('plus') + '<small>أضف صور</small></span><input type="file" accept="image/*" multiple data-gadd="' + esc(path) + '"></label></div></div>'
+      case 'rows': {
+        var cols = []
+        f.sub.forEach(function (s) { cols.push({ s: s, loc: s.loc ? 'ar' : '' }); if (s.loc) cols.push({ s: s, loc: 'en' }) })
+        var head = '<div class="r r-head">' + cols.map(function (x) { return '<span>' + esc(x.s.l + (x.loc === 'en' ? ' (English)' : '')) + '</span>' }).join('') + '<span class="r-x"></span></div>'
+        var body = (v || []).map(function (row, i) {
+          return '<div class="r">' + cols.map(function (x) {
+            var val = x.s.loc ? getP(row, x.s.k, x.loc) : row[x.s.k], pth = path + '.' + i + '.' + x.s.k
+            return '<input class="in' + (x.loc === 'en' ? ' ltr' : '') + '"' + (x.loc === 'en' ? ' dir="ltr"' : '') + ' type="' + (x.s.t === 'number' ? 'number' : 'text') + '" data-path="' + esc(pth) + '"' + (x.loc ? ' data-loc="' + x.loc + '"' : '') + ' value="' + esc(val) + '" placeholder="' + esc(x.loc === 'en' ? 'English' : (x.s.ph || x.s.l)) + '" aria-label="' + esc(x.s.l) + '">'
+          }).join('') + '<button type="button" class="icon-btn r-x" data-rdel="' + esc(path) + '|' + i + '" aria-label="مسح">' + ic('trash') + '</button></div>'
+        }).join('')
+        return '<div class="field"><span class="lbl">' + esc(f.l) + '</span><div class="rowset" style="--cols:' + cols.length + '">' + ((v || []).length ? head + body : '') + '<div><button type="button" class="btn btn-glass" data-radd="' + esc(path) + '">' + ic('plus') + ' ' + esc(f.add || 'أضف') + '</button></div></div></div>'
+      }
+    }
+    return ''
+  }
+  function imageBox(path, v) {
+    return '<div data-img="' + esc(path) + '">' + (v ? '<div class="pic"><img src="' + esc(imgUrl(v)) + '" alt=""><button type="button" class="x" data-idel="' + esc(path) + '" aria-label="شيل الصورة">' + ic('x') + '</button>' + (pending[v] ? '<span class="tag">صورة جديدة</span>' : '') + '</div>'
+      : '<div class="drop">' + ic('upload') + '<b>ارفع صورة</b><small>اسحبها هنا أو اضغط للاختيار</small><input type="file" accept="image/*" data-iadd="' + esc(path) + '"></div><div style="margin-top:8px"><button type="button" class="btn btn-ghost" data-ilib="' + esc(path) + '">' + ic('image') + ' اختار من الصور المرفوعة</button></div>') + '</div>'
+  }
+  function fieldsHtml(fields, doc) {
+    var main = '', en = ''
+    fields.forEach(function (f) {
+      if (f.row) {
+        main += '<div class="grid' + (f.row.length === 3 ? '3' : '2') + '">' + f.row.map(function (x) { return input(x, doc, x.k, x.loc ? 'ar' : '') }).join('') + '</div>'
+        f.row.forEach(function (x) { if (x.loc) en += input(x, doc, x.k, 'en') })
+      } else {
+        main += input(f, doc, f.k, f.loc ? 'ar' : '')
+        if (f.loc) en += input(f, doc, f.k, 'en')
+      }
+    })
+    return { main: main, en: en }
+  }
+  function viewEdit(c, slug) {
+    var isSettings = c === 'settings'
+    var M = COLS[c] || { one: 'الإعدادات', drafts: false }
+    if (!F || F.c !== c || F.slug !== slug) {
+      var src = isSettings ? D.settings : slug ? D.docs[c][slug] : null
+      if (slug && !src && !isSettings) return emptyHtml('search', 'مش لاقيين الصفحة دي', 'يمكن اتمسحت.', '#/' + c)
+      F = { c: c, slug: slug, isNew: !slug && !isSettings, doc: clone(src || {}) }
+      if (F.isNew) SPEC[c].forEach(function (s) { s.fields.forEach(function (f) { (f.row || [f]).forEach(function (x) { if (x.def && F.doc[x.k] == null) F.doc[x.k] = x.def }) }) })
+    }
+    var d = F.doc, title = isSettings ? 'الإعدادات' : F.isNew ? (M.one === 'وحدة' ? 'وحدة جديدة' : M.one === 'منطقة' ? 'منطقة جديدة' : M.one + ' جديد') : (ar(d[M.title]) || slug)
+    var secs = SPEC[c].map(function (s) {
+      var h = fieldsHtml(s.fields, d)
+      return '<section class="card glass"><h2 class="sec-title">' + ic(s.icon) + s.sec + '</h2><div class="fields">' + h.main +
+        (h.en ? '<details class="en"><summary>' + ic('plus') + ' النسخة الإنجليزية (اختياري)</summary><div class="fields">' + h.en + '</div></details>' : '') + '</div></section>'
+    }).join('')
+    var live = d._status !== 'draft'
+    var aside = '<section class="card glass aside"><h2 class="sec-title">' + ic('check') + 'النشر</h2><div class="fields">' +
+      (M.drafts ? '<p class="sub" style="margin:0">' + (F.isNew ? 'لما تدوس نشر، هيظهر على الموقع خلال دقايق.' : live ? 'منشور على الموقع.' : 'مسودة: محفوظة ومش ظاهرة على الموقع.') + '</p>' : '') +
+      (c === 'projects' || c === 'properties' || c === 'areas' ? '<label class="switch"><input type="checkbox" data-path="featured"' + (d.featured ? ' checked' : '') + '> ' + (c === 'areas' ? 'تظهر في الرئيسية' : 'مميز (يظهر في الرئيسية)') + '</label>' : '') +
+      (c === 'properties' ? input({ k: 'availability', t: 'select', l: 'حالة الوحدة', opts: O.avail, req: 1, def: 'available' }, d, 'availability') + input({ k: 'refNo', t: 'text', l: 'رقم مرجعي (اختياري)', ltr: 1 }, d, 'refNo') : '') +
+      (!isSettings ? '<div class="field"><label for="f-slug">رابط الصفحة</label><input id="f-slug" class="ltr" dir="ltr" data-slug="1" value="' + esc(slug || F.typedSlug || '') + '" placeholder="بيتعمل تلقائياً من الاسم"' + (F.isNew ? '' : ' readonly') + '><span class="hint">' + (F.isNew ? 'يفضل إنجليزي قصير، مثلاً: marina-2br' : 'ثابت عشان اللينكات القديمة تفضل شغالة') + '</span></div>' : '') +
+      '<button class="btn btn-dark btn-block" data-save="publish">' + ic('check') + (isSettings ? ' حفظ ونشر' : M.drafts ? (live || F.isNew ? ' نشر' : ' نشر على الموقع') : ' حفظ ونشر') + '</button>' +
+      (M.drafts ? '<button class="btn btn-glass btn-block" data-save="draft">حفظ كمسودة</button>' : '') +
+      (!F.isNew && !isSettings && live ? '<a class="btn btn-ghost btn-block" href="' + pageUrl(c, slug) + '" target="_blank" rel="noopener">' + ic('eye') + ' عرض على الموقع</a>' : '') +
+      (!F.isNew && !isSettings ? '<button class="btn btn-danger btn-block" data-del="' + c + '|' + esc(slug) + '">' + ic('trash') + ' حذف</button>' : '') +
+      '</div></section>'
+    return '<div class="top"><div><p class="kick">' + (isSettings ? 'بيانات الموقع' : '<a class="more" href="#/' + c + '">' + M.label + '</a>') + '</p><h1>' + esc(title) + '</h1></div></div>' +
+      '<div id="pub">' + pubHtml() + '</div>' +
+      '<div class="editor"><div class="stack">' + secs + '</div>' + aside + '</div>'
+  }
+
+  // read the form back into F.doc
+  function readForm() {
+    var d = F.doc
+    $$('#app [data-path]').forEach(function (el) {
+      var path = el.dataset.path, loc = el.dataset.loc || ''
+      if (el.dataset.chips) return
+      var parts = path.split('.'), o = d
+      for (var i = 0; i < parts.length - 1; i++) { if (o[parts[i]] == null) o[parts[i]] = /^\d+$/.test(parts[i + 1]) ? [] : {}; o = o[parts[i]] }
+      var k = parts[parts.length - 1], v
+      if (el.type === 'checkbox') v = el.checked || undefined
+      else if (el.type === 'number') v = el.value === '' ? undefined : Number(el.value)
+      else if (el.dataset.rich) v = el.value.trim() ? lexicalFromText(el.value, loc === 'en' ? 'ltr' : 'rtl') : undefined
+      else v = el.value.trim() === '' ? undefined : el.value.trim()
+      setP(o, k, loc, v)
+    })
+  }
+
+  function validate() {
+    var bad = null
+    $$('#app .field.req').forEach(function (fd) {
+      fd.classList.toggle('err', false)
+      var el = $('[data-path]', fd)
+      var img = $('[data-img]', fd)
+      var empty = img ? !$('img', img) : el && !String(el.value || '').trim()
+      if (empty) { fd.classList.toggle('err', true); bad = bad || fd }
+    })
+    if (bad) { bad.scrollIntoView({ behavior: 'smooth', block: 'center' }); toast('في خانات مطلوبة لسه فاضية', true) }
+    return !bad
+  }
+
+  function save(mode) {
+    readForm()
+    if (!validate()) return
+    var c = F.c, d = F.doc, isSettings = c === 'settings'
+    var changes = [], newFiles = []
+    var collect = function (v) {
+      if (typeof v === 'string' && pending[v] && newFiles.indexOf(v) < 0) newFiles.push(v)
+      else if (Array.isArray(v)) v.forEach(collect)
+      else if (v && typeof v === 'object') Object.keys(v).forEach(function (k) { collect(v[k]) })
+    }
+    collect(d)
+    var path, msg, slug = F.slug
+    if (isSettings) {
+      path = 'content/settings.json'; msg = 'تعديل إعدادات الموقع'
+      changes.push({ path: path, text: JSON.stringify(d, null, 2) + '\n' })
+    } else {
+      var M = COLS[c]
+      if (F.isNew) {
+        var want = slugify($('[data-slug]').value || (d[M.title] && (d[M.title].en || d[M.title].ar)))
+        if (!want) { toast('اكتب الاسم الأول', true); return }
+        slug = want; var n = 2
+        while (D.docs[c][slug]) slug = want + '-' + n++
+        d.createdAt = new Date().toISOString()
+      }
+      if (M.drafts) d._status = mode === 'draft' ? 'draft' : 'published'
+      if (c === 'posts' && d._status === 'published' && !d.publishedAt) d.publishedAt = new Date().toISOString()
+      if (c === 'projects') {
+        var addr = d.address && (d.address.en || d.address.ar)
+        if (addr && (!d.mapEmbedUrl || d._autoMap)) { d.mapEmbedUrl = 'https://www.google.com/maps?q=' + encodeURIComponent(addr) + '&output=embed'; d._autoMap = true }
+      }
+      var out = clone(d); delete out.slug
+      path = 'content/' + c + '/' + slug + '.json'
+      changes.push({ path: path, text: JSON.stringify(out, null, 2) + '\n' })
+      var t = ar(d[M.title])
+      msg = (F.isNew ? 'إضافة ' : mode === 'draft' ? 'حفظ مسودة ' : 'تعديل ') + M.one + ': ' + t
+    }
+    if (newFiles.length) {
+      var media = clone(D.media)
+      newFiles.forEach(function (f) {
+        changes.push({ path: 'content/media/' + f, base64: pending[f].base64 })
+        media.push({ file: f, alt: ar(d.title || d.name) || '' })
+      })
+      changes.push({ path: 'content/media.json', text: JSON.stringify(media, null, 2) + '\n' })
+    }
+    busy(true)
+    commit(changes, msg).then(function (sha) {
+      if (isSettings) D.settings = clone(d)
+      else D.docs[c][slug] = Object.assign(clone(d), { slug: slug })
+      newFiles.forEach(function (f) { D.media.push({ file: f, alt: ar(d.title || d.name) || '' }); if (D.mediaFiles.indexOf(f) < 0) D.mediaFiles.push(f); delete pending[f] })
+      dirty = false
+      F = null
+      watchPublish(sha)
+      toast(mode === 'draft' ? 'اتحفظت كمسودة' : 'اتحفظ، وبيتنشر على الموقع دلوقتي')
+      location.hash = isSettings ? '#/settings' : '#/' + c + '/edit/' + encodeURIComponent(slug)
+      render()
+      setTimeout(loadCommits, 2500)
+    }).catch(function (e) { toast('الحفظ ما نجحش: ' + shortErr(e), true) }).then(function () { busy(false) })
+  }
+  function shortErr(e) { var m = String(e && e.message || e); try { m = JSON.parse(m).message || m } catch (x) {} return m.slice(0, 140) }
+  function busy(on) { $$('[data-save]').forEach(function (b) { b.disabled = on; if (on) { b.dataset.t = b.innerHTML; b.innerHTML = '<span class="spin" style="width:16px;height:16px;border-color:rgba(255,255,255,.3);border-top-color:#fff"></span> جاري الحفظ…' } else if (b.dataset.t) b.innerHTML = b.dataset.t }) }
+
+  function remove(c, slug) {
+    var d = D.docs[c][slug], M = COLS[c]
+    modal('<h3>حذف ' + M.one + '؟</h3><p>«' + esc(ar(d[M.title]) || slug) + '» هيتشال من الموقع. الصور هتفضل محفوظة.</p><div class="acts"><button class="btn btn-dark" style="background:var(--bad)" data-ok>' + ic('trash') + ' احذف</button><button class="btn btn-glass" data-close>إلغاء</button></div>', function (box) {
+      $('[data-ok]', box).addEventListener('click', function () {
+        this.disabled = true; this.innerHTML = '<span class="spin"></span>'
+        commit([{ path: 'content/' + c + '/' + slug + '.json', remove: true }], 'حذف ' + M.one + ': ' + (ar(d[M.title]) || slug)).then(function (sha) {
+          delete D.docs[c][slug]; closeModal(); F = null; watchPublish(sha); toast('اتحذف، وبيتشال من الموقع دلوقتي')
+          if (route().action === 'edit') location.hash = '#/' + c; else render()
+          setTimeout(loadCommits, 2500)
+        }).catch(function (e) { closeModal(); toast('الحذف ما نجحش: ' + shortErr(e), true) })
+      })
+    })
+  }
+  function modal(html, after) {
+    closeModal()
+    var bg = document.createElement('div'); bg.className = 'modal-bg'; bg.dataset.modal = '1'
+    bg.innerHTML = '<div class="modal glass" role="dialog" aria-modal="true">' + html + '</div>'
+    bg.addEventListener('click', function (e) { if (e.target === bg || e.target.closest('[data-close]')) closeModal() })
+    document.body.appendChild(bg); if (after) after(bg)
+  }
+  function closeModal() { $$('[data-modal]').forEach(function (x) { x.parentNode.removeChild(x) }) }
+
+  // images: shrink big photos before upload
+  function readImage(file) {
+    return new Promise(function (res, rej) {
+      if (!/^image\//.test(file.type)) return rej(new Error('الملف لازم يكون صورة'))
+      var base = slugify(file.name.replace(/\.[^.]+$/, '')).replace(/[^a-z0-9-]/g, '') || 'image'
+      var name = base.slice(0, 40) + '-' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6) + '.jpg'
+      var url = URL.createObjectURL(file), img = new Image()
+      img.onload = function () {
+        var max = 2000, w = img.naturalWidth, h = img.naturalHeight, s = Math.min(1, max / Math.max(w, h))
+        var cv = document.createElement('canvas'); cv.width = Math.round(w * s); cv.height = Math.round(h * s)
+        var cx = cv.getContext('2d'); cx.fillStyle = '#fff'; cx.fillRect(0, 0, cv.width, cv.height); cx.drawImage(img, 0, 0, cv.width, cv.height)
+        var data = cv.toDataURL('image/jpeg', 0.86)
+        pending[name] = { base64: data.split(',')[1], url: data }
+        URL.revokeObjectURL(url); res(name)
+      }
+      img.onerror = function () { rej(new Error('مش قادرين نقرا الصورة')) }
+      img.src = url
+    })
+  }
+  function setAt(path, v) {
+    var parts = path.split('.'), o = F.doc
+    for (var i = 0; i < parts.length - 1; i++) { if (o[parts[i]] == null) o[parts[i]] = {}; o = o[parts[i]] }
+    if (v == null) delete o[parts[parts.length - 1]]; else o[parts[parts.length - 1]] = v
+  }
+  function getAt(path) { return path.split('.').reduce(function (o, k) { return o == null ? o : o[k] }, F.doc) }
+  function rerender() { var y = window.scrollY; readForm(); render(); window.scrollTo(0, y); dirty = true }
+
+  function viewLogin(err) {
+    var tokenUrl = 'https://github.com/settings/personal-access-tokens/new?name=' + encodeURIComponent('Yellowstone dashboard') + '&description=' + encodeURIComponent('Dashboard for the Yellowstone website') + '&target_name=' + encodeURIComponent(CFG.owner) + '&expires_in=365&contents=write&actions=read'
+    return '<div class="login"><form class="glass" data-login>' +
+      '<div class="brand"><b>Y</b><span><strong>YELLOWSTONE</strong><small>REAL ESTATE</small></span></div>' +
+      '<h1>لوحة التحكم</h1><p class="lead">ضيف وعدّل المشاريع والوحدات والمقالات، وهتظهر على الموقع تلقائياً.</p>' +
+      (err ? '<div class="err-box">' + esc(err) + '</div>' : '') +
+      '<ol class="steps"><li><span>اعمل مفتاح دخول من جيت هاب (مرة واحدة بس): <a href="' + tokenUrl + '" target="_blank" rel="noopener"><b>اضغط هنا</b></a></span></li>' +
+      '<li><span>في «Repository access» اختار الريبو <b dir="ltr">' + esc(CFG.repo) + '</b>، وفي الصلاحيات خلّي <b dir="ltr">Contents</b> = Read and write و <b dir="ltr">Actions</b> = Read.</span></li>' +
+      '<li><span>انسخ المفتاح والصقه هنا.</span></li></ol>' +
+      '<div class="field"><label for="tk">مفتاح الدخول</label><input id="tk" class="ltr" dir="ltr" type="password" autocomplete="off" placeholder="github_pat_…" required></div>' +
+      '<button class="btn btn-dark btn-block" style="margin-top:14px" type="submit">دخول</button>' +
+      '<p class="note">المفتاح بيتحفظ على الجهاز ده بس، ومحدش غيرك يقدر يعدّل.</p></form></div>'
+  }
+  function logout() { token = null; store.del(TOKEN_KEY); D.loaded = false; render() }
+
+  // ---------- render ----------
+  function render() {
+    var app = $('#app'), r = route()
+    if (!token) { app.innerHTML = viewLogin(); return }
+    if (!D.loaded) {
+      app.innerHTML = '<div class="boot"><div style="text-align:center"><span class="spin"></span><p style="color:var(--slate)">بنجهز اللوحة…</p></div></div>'
+      if (!render.loading) {
+        render.loading = true
+        gh(R('')).then(function (repo) {
+          if (!repo.permissions || !repo.permissions.push) throw new Error('المفتاح ده مش معاه صلاحية تعديل على الريبو.')
+          return loadAll()
+        }).then(function () { render.loading = false; render() }).catch(function (e) {
+          render.loading = false
+          var m = e.status === 404 ? 'المفتاح مش شايف الريبو ' + CFG.repo + '. اتأكد إنك اخترته في Repository access.' : shortErr(e)
+          token = null; store.del(TOKEN_KEY); app.innerHTML = viewLogin(m)
+        })
+      }
+      return
+    }
+    var inner
+    if (r.name === 'home') inner = viewHome()
+    else if (r.name === 'settings') inner = viewEdit('settings', '')
+    else if (COLS[r.name] && r.action === 'new') inner = viewEdit(r.name, '')
+    else if (COLS[r.name] && r.action === 'edit') inner = viewEdit(r.name, r.slug)
+    else if (COLS[r.name]) inner = viewList(r.name)
+    else inner = viewHome()
+    if (!(r.action === 'new' || r.action === 'edit' || r.name === 'settings')) F = null
+    app.innerHTML = shell(inner)
+    document.title = (r.name === 'home' ? 'لوحة التحكم' : (COLS[r.name] ? COLS[r.name].label : 'الإعدادات')) + ' · يلوستون'
+  }
+
+  // ---------- events ----------
+  document.addEventListener('submit', function (e) {
+    if (!e.target.matches('[data-login]')) return
+    e.preventDefault()
+    var v = $('#tk').value.trim(); if (!v) return
+    token = v; store.set(TOKEN_KEY, v); render()
+  })
+  document.addEventListener('input', function (e) {
+    if (e.target.matches('[data-q]')) {
+      viewList.q = viewList.q || {}; viewList.q[e.target.dataset.q] = e.target.value
+      var pos = e.target.selectionStart; render(); var s = $('[data-q]'); if (s) { s.focus(); s.setSelectionRange(pos, pos) }
+      return
+    }
+    if (e.target.matches('[data-slug]') && F) F.typedSlug = e.target.value
+    if (e.target.closest('.editor')) dirty = true
+  })
+  document.addEventListener('change', function (e) {
+    var t = e.target
+    if (t.matches('[data-iadd]')) {
+      var p = t.dataset.iadd; if (!t.files[0]) return
+      readImage(t.files[0]).then(function (n) { readForm(); setAt(p, n); rerender() }).catch(function (er) { toast(er.message, true) })
+    } else if (t.matches('[data-gadd]')) {
+      var gp = t.dataset.gadd, files = Array.prototype.slice.call(t.files)
+      Promise.all(files.map(readImage)).then(function (names) {
+        readForm(); var arr = getAt(gp) || []; names.forEach(function (n) { arr.push({ image: n }) }); setAt(gp, arr); rerender()
+      }).catch(function (er) { toast(er.message, true) })
+    }
+  })
+  document.addEventListener('dragover', function (e) { var d = e.target.closest && e.target.closest('.drop'); if (d) { e.preventDefault(); d.classList.toggle('over', true) } })
+  document.addEventListener('dragleave', function (e) { var d = e.target.closest && e.target.closest('.drop'); if (d) d.classList.toggle('over', false) })
+  document.addEventListener('drop', function (e) {
+    var d = e.target.closest && e.target.closest('.drop'); if (!d) return
+    e.preventDefault(); var inp = $('input[type=file]', d); if (!inp || !e.dataTransfer.files.length) return
+    var dt = new DataTransfer(); Array.prototype.slice.call(e.dataTransfer.files).forEach(function (f) { dt.items.add(f) }); inp.files = dt.files
+    inp.dispatchEvent(new Event('change', { bubbles: true }))
+  })
+  document.addEventListener('click', function (e) {
+    var t = e.target.closest('button, a'); if (!t) return
+    if (t.matches('[data-logout]')) { e.preventDefault(); modal('<h3>تخرج من اللوحة؟</h3><p>هتحتاج مفتاح الدخول تاني عشان تدخل من الجهاز ده.</p><div class="acts"><button class="btn btn-dark" data-ok>خروج</button><button class="btn btn-glass" data-close>إلغاء</button></div>', function (b) { $('[data-ok]', b).onclick = function () { closeModal(); logout() } }); return }
+    if (t.matches('[data-add]')) { sheet([['#/posts/new', 'مقال جديد', 'news'], ['#/projects/new', 'مشروع جديد', 'building'], ['#/properties/new', 'وحدة جديدة', 'key']]); return }
+    if (t.matches('[data-more]')) { sheet([['#/properties', 'الوحدات', 'key'], ['#/areas', 'المناطق', 'map'], ['#/developers', 'المطوّرون', 'users'], ['#/settings', 'الإعدادات', 'gear'], [CFG.site, 'افتح الموقع', 'ext']]); return }
+    if (t.matches('[data-del]')) { e.preventDefault(); var x = t.dataset.del.split('|'); remove(x[0], x.slice(1).join('|')); return }
+    if (t.matches('[data-f]')) { var y = t.dataset.f.split('|'); viewList.f = viewList.f || {}; viewList.f[y[0]] = y[1]; render(); return }
+    if (t.matches('[data-save]')) { e.preventDefault(); save(t.dataset.save); return }
+    if (t.matches('.chip') && t.parentNode.dataset.chips) {
+      t.classList.toggle('on'); readForm()
+      setAt(t.parentNode.dataset.path, $$('.chip.on', t.parentNode).map(function (b) { return b.dataset.v })); dirty = true; return
+    }
+    if (t.matches('[data-ins]')) {
+      var ta = document.getElementById(t.parentNode.dataset.for); if (!ta) return
+      var s = ta.selectionStart, before = ta.value.slice(0, s), lineStart = before.lastIndexOf('\n') + 1
+      ta.value = ta.value.slice(0, lineStart) + t.dataset.ins + ta.value.slice(lineStart); ta.focus(); ta.setSelectionRange(s + t.dataset.ins.length, s + t.dataset.ins.length); dirty = true; return
+    }
+    if (t.matches('[data-idel]')) { readForm(); setAt(t.dataset.idel, null); rerender(); return }
+    if (t.matches('[data-gdel]')) { var g = t.dataset.gdel.split('|'); readForm(); var arr = getAt(g[0]) || []; arr.splice(Number(g[1]), 1); setAt(g[0], arr); rerender(); return }
+    if (t.matches('[data-radd]')) { readForm(); var ra = getAt(t.dataset.radd) || []; ra.push({}); setAt(t.dataset.radd, ra); rerender(); return }
+    if (t.matches('[data-rdel]')) { var rr = t.dataset.rdel.split('|'); readForm(); var rl = getAt(rr[0]) || []; rl.splice(Number(rr[1]), 1); setAt(rr[0], rl); rerender(); return }
+    if (t.matches('[data-ilib]')) {
+      var path = t.dataset.ilib
+      var files = D.mediaFiles.slice().reverse()
+      modal('<h3>اختار صورة</h3><p>الصور اللي اترفعت قبل كده.</p><div class="lib">' + files.map(function (f) { return '<button type="button" data-pick="' + esc(f) + '"><img src="' + esc(imgUrl(f)) + '" alt="" loading="lazy"></button>' }).join('') + '</div><div class="acts"><button class="btn btn-glass" data-close>إلغاء</button></div>', function (b) {
+        $$('[data-pick]', b).forEach(function (btn) { btn.onclick = function () { closeModal(); readForm(); setAt(path, btn.dataset.pick); rerender() } })
+      })
+      return
+    }
+  })
+
+  render()
+})()

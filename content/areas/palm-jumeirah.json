@@ -1,0 +1,118 @@
+{
+  "name": {
+    "ar": "نخلة جميرا",
+    "en": "Palm Jumeirah"
+  },
+  "emirate": "dubai",
+  "image": "x13.jpg",
+  "description": {
+    "ar": {
+      "root": {
+        "type": "root",
+        "version": 1,
+        "direction": "rtl",
+        "format": "",
+        "indent": 0,
+        "children": [
+          {
+            "type": "paragraph",
+            "version": 1,
+            "direction": "rtl",
+            "format": "",
+            "indent": 0,
+            "textFormat": 0,
+            "textStyle": "",
+            "children": [
+              {
+                "type": "text",
+                "version": 1,
+                "text": "الجزيرة الأشهر في دبي، تجمع الفنادق العالمية والشواطئ الخاصة والشقق والفلل الفاخرة المطلّة على البحر.",
+                "detail": 0,
+                "format": 0,
+                "mode": "normal",
+                "style": ""
+              }
+            ]
+          },
+          {
+            "type": "paragraph",
+            "version": 1,
+            "direction": "rtl",
+            "format": "",
+            "indent": 0,
+            "textFormat": 0,
+            "textStyle": "",
+            "children": [
+              {
+                "type": "text",
+                "version": 1,
+                "text": "عنوان للسكن الراقي، وتحافظ عقاراتها على قيمتها على المدى الطويل.",
+                "detail": 0,
+                "format": 0,
+                "mode": "normal",
+                "style": ""
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "en": {
+      "root": {
+        "type": "root",
+        "children": [
+          {
+            "type": "paragraph",
+            "children": [
+              {
+                "type": "text",
+                "text": "Dubai’s most famous island, with top hotels, private beaches, and luxury sea-view apartments and villas.",
+                "format": 0,
+                "detail": 0,
+                "mode": "normal",
+                "style": "",
+                "version": 1
+              }
+            ],
+            "direction": "ltr",
+            "format": "",
+            "indent": 0,
+            "version": 1,
+            "textFormat": 0,
+            "textStyle": ""
+          },
+          {
+            "type": "paragraph",
+            "children": [
+              {
+                "type": "text",
+                "text": "A top address for luxury living, and homes here keep their value over time.",
+                "format": 0,
+                "detail": 0,
+                "mode": "normal",
+                "style": "",
+                "version": 1
+              }
+            ],
+            "direction": "ltr",
+            "format": "",
+            "indent": 0,
+            "version": 1,
+            "textFormat": 0,
+            "textStyle": ""
+          }
+        ],
+        "direction": "ltr",
+        "format": "",
+        "indent": 0,
+        "version": 1
+      }
+    }
+  },
+  "features": [],
+  "seo": {},
+  "slug": "palm-jumeirah",
+  "featured": true,
+  "_order": 3,
+  "createdAt": "2026-11-25T20:06:49.095Z"
+}

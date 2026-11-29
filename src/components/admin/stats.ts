@@ -100,10 +100,10 @@ export const pct = (now: number, before: number) => (before ? Math.round(((now -
 export const fmtNum = (n: number) => new Intl.NumberFormat('en-US').format(n)
 
 export const pageName = (path: string) => {
-  const map: Record<string, string> = { '/': 'الرئيسية', '/projects': 'كل المشاريع', '/properties': 'كل العقارات', '/blog': 'المدونة', '/areas': 'المناطق', '/developers': 'المطوّرين', '/contact': 'تواصل معنا', '/about': 'من نحن' }
+  const map: Record<string, string> = { '/': 'الرئيسية', '/projects': 'كل المشاريع', '/properties': 'كل الوحدات', '/blog': 'المدونة', '/areas': 'المناطق', '/developers': 'المطوّرين', '/contact': 'تواصل معنا', '/about': 'من نحن' }
   if (map[path]) return map[path]
   const m = path.match(/^\/(projects|properties|blog|areas|developers)\/(.+)$/)
   if (!m) return path
-  const t = { projects: 'مشروع', properties: 'عقار', blog: 'مقال', areas: 'منطقة', developers: 'مطوّر' }[m[1] as 'projects']
+  const t = { projects: 'مشروع', properties: 'وحدة', blog: 'مقال', areas: 'منطقة', developers: 'مطوّر' }[m[1] as 'projects']
   return `${t}: ${decodeURIComponent(m[2]).replace(/-/g, ' ')}`
 }

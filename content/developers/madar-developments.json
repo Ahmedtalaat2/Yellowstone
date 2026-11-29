@@ -1,0 +1,74 @@
+{
+  "name": {
+    "ar": "مدار للتطوير العقاري",
+    "en": "Madar Developments"
+  },
+  "description": {
+    "ar": {
+      "root": {
+        "type": "root",
+        "version": 1,
+        "direction": "rtl",
+        "format": "",
+        "indent": 0,
+        "children": [
+          {
+            "type": "paragraph",
+            "version": 1,
+            "direction": "rtl",
+            "format": "",
+            "indent": 0,
+            "textFormat": 0,
+            "textStyle": "",
+            "children": [
+              {
+                "type": "text",
+                "version": 1,
+                "text": "مطوّر عقاري يعمل في دبي منذ أكثر من خمسة عشر عاماً، ويركّز على المجتمعات السكنية المتكاملة والوحدات الفاخرة في مواقع قريبة من مراكز الأعمال. تتميّز مشاريعه بجودة التشطيب والالتزام بمواعيد التسليم.",
+                "detail": 0,
+                "format": 0,
+                "mode": "normal",
+                "style": ""
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "en": {
+      "root": {
+        "type": "root",
+        "children": [
+          {
+            "type": "paragraph",
+            "children": [
+              {
+                "type": "text",
+                "text": "A Dubai developer with more than 15 years of work. It builds complete communities and luxury homes close to business districts, known for good finishing and on-time handover.",
+                "format": 0,
+                "detail": 0,
+                "mode": "normal",
+                "style": "",
+                "version": 1
+              }
+            ],
+            "direction": "ltr",
+            "format": "",
+            "indent": 0,
+            "version": 1,
+            "textFormat": 0,
+            "textStyle": ""
+          }
+        ],
+        "direction": "ltr",
+        "format": "",
+        "indent": 0,
+        "version": 1
+      }
+    }
+  },
+  "seo": {},
+  "slug": "madar-developments",
+  "_order": 0,
+  "createdAt": "2026-11-25T20:06:49.114Z"
+}

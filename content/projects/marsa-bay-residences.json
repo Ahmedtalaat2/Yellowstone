@@ -1,0 +1,281 @@
+{
+  "title": {
+    "ar": "مارسا باي ريزيدنسز",
+    "en": "Marsa Bay Residences"
+  },
+  "developer": "ofuq-developments",
+  "area": "dubai-marina",
+  "status": "ready",
+  "propertyTypes": [
+    "apartment"
+  ],
+  "startingPrice": 1650000,
+  "handover": {
+    "ar": "جاهز للتسليم الفوري",
+    "en": "Ready now"
+  },
+  "bedroomsMin": 1,
+  "bedroomsMax": 3,
+  "sizeFrom": 760,
+  "sizeTo": 1900,
+  "features": [
+    "waterfront",
+    "freehold"
+  ],
+  "summary": {
+    "ar": "شقق جاهزة مطلّة على مرسى دبي مارينا، مناسبة للسكن وللاستثمار الإيجاري.",
+    "en": "Ready apartments with marina views, good for living or renting out."
+  },
+  "heroImage": "x16.jpg",
+  "gallery": [
+    {
+      "image": "x03.jpg"
+    },
+    {
+      "image": "x06.jpg"
+    },
+    {
+      "image": "x04.jpg"
+    }
+  ],
+  "floorPlans": [],
+  "description": {
+    "ar": {
+      "root": {
+        "type": "root",
+        "version": 1,
+        "direction": "rtl",
+        "format": "",
+        "indent": 0,
+        "children": [
+          {
+            "type": "paragraph",
+            "version": 1,
+            "direction": "rtl",
+            "format": "",
+            "indent": 0,
+            "textFormat": 0,
+            "textStyle": "",
+            "children": [
+              {
+                "type": "text",
+                "version": 1,
+                "text": "مارسا باي ريزيدنسز برج سكني مكتمل على ممشى دبي مارينا، بشقق من غرفة إلى ثلاث غرف نوم بإطلالات على المرسى والبحر.",
+                "detail": 0,
+                "format": 0,
+                "mode": "normal",
+                "style": ""
+              }
+            ]
+          },
+          {
+            "type": "paragraph",
+            "version": 1,
+            "direction": "rtl",
+            "format": "",
+            "indent": 0,
+            "textFormat": 0,
+            "textStyle": "",
+            "children": [
+              {
+                "type": "text",
+                "version": 1,
+                "text": "يتميّز بموقعه القريب من محطتي المترو والترام وشاطئ جي بي آر، وبطلب إيجاري ثابت على مدار العام.",
+                "detail": 0,
+                "format": 0,
+                "mode": "normal",
+                "style": ""
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "en": {
+      "root": {
+        "type": "root",
+        "children": [
+          {
+            "type": "paragraph",
+            "children": [
+              {
+                "type": "text",
+                "text": "Marsa Bay Residences is a finished tower on Dubai Marina Walk, with 1 to 3 bedroom apartments and views of the marina and the sea.",
+                "format": 0,
+                "detail": 0,
+                "mode": "normal",
+                "style": "",
+                "version": 1
+              }
+            ],
+            "direction": "ltr",
+            "format": "",
+            "indent": 0,
+            "version": 1,
+            "textFormat": 0,
+            "textStyle": ""
+          },
+          {
+            "type": "paragraph",
+            "children": [
+              {
+                "type": "text",
+                "text": "It is close to the Metro, the Tram and JBR Beach, and rental demand stays steady all year.",
+                "format": 0,
+                "detail": 0,
+                "mode": "normal",
+                "style": "",
+                "version": 1
+              }
+            ],
+            "direction": "ltr",
+            "format": "",
+            "indent": 0,
+            "version": 1,
+            "textFormat": 0,
+            "textStyle": ""
+          }
+        ],
+        "direction": "ltr",
+        "format": "",
+        "indent": 0,
+        "version": 1
+      }
+    }
+  },
+  "highlights": [
+    {
+      "title": {
+        "ar": "على الممشى",
+        "en": "On the walk"
+      },
+      "text": {
+        "ar": "مباشرة",
+        "en": "Right on it"
+      }
+    },
+    {
+      "title": {
+        "ar": "جاهز للسكن",
+        "en": "Ready to move"
+      },
+      "text": {
+        "ar": "استلام فوري",
+        "en": "Get the keys now"
+      }
+    },
+    {
+      "title": {
+        "ar": "3 دقائق",
+        "en": "3 minutes"
+      },
+      "text": {
+        "ar": "إلى محطة الترام",
+        "en": "To the Tram"
+      }
+    }
+  ],
+  "amenities": [
+    {
+      "name": {
+        "ar": "مسبح",
+        "en": "Pool"
+      }
+    },
+    {
+      "name": {
+        "ar": "نادٍ رياضي",
+        "en": "Gym"
+      }
+    },
+    {
+      "name": {
+        "ar": "ساونا",
+        "en": "Sauna"
+      }
+    },
+    {
+      "name": {
+        "ar": "مواقف خاصة",
+        "en": "Private parking"
+      }
+    },
+    {
+      "name": {
+        "ar": "أمن على مدار الساعة",
+        "en": "24/7 security"
+      }
+    }
+  ],
+  "paymentPlan": [
+    {
+      "label": {
+        "ar": "عند توقيع العقد",
+        "en": "On signing"
+      },
+      "percent": 100
+    }
+  ],
+  "units": [
+    {
+      "type": "apartment",
+      "bedrooms": 1,
+      "size": 760,
+      "price": 1650000
+    },
+    {
+      "type": "apartment",
+      "bedrooms": 2,
+      "size": 1250,
+      "price": 2550000
+    },
+    {
+      "type": "apartment",
+      "bedrooms": 3,
+      "size": 1900,
+      "price": 3800000
+    }
+  ],
+  "address": {
+    "ar": "ممشى دبي مارينا، دبي",
+    "en": "Dubai Marina Walk, Dubai"
+  },
+  "nearby": [
+    {
+      "place": {
+        "ar": "شاطئ جي بي آر",
+        "en": "JBR Beach"
+      },
+      "minutes": 5
+    },
+    {
+      "place": {
+        "ar": "مول دبي مارينا",
+        "en": "Dubai Marina Mall"
+      },
+      "minutes": 3
+    },
+    {
+      "place": {
+        "ar": "نخلة جميرا",
+        "en": "Palm Jumeirah"
+      },
+      "minutes": 10
+    },
+    {
+      "place": {
+        "ar": "مطار آل مكتوم الدولي",
+        "en": "Al Maktoum International Airport"
+      },
+      "minutes": 30
+    }
+  ],
+  "seo": {},
+  "slug": "marsa-bay-residences",
+  "featured": false,
+  "rating": 4,
+  "sortOrder": 5,
+  "_status": "published",
+  "_order": 4,
+  "createdAt": "2026-11-28T13:38:06.314Z"
+}

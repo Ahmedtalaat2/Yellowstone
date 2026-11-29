@@ -1,0 +1,349 @@
+{
+  "title": {
+    "ar": "لاجونا ريزيدنسز",
+    "en": "Laguna Residences"
+  },
+  "developer": "ofuq-developments",
+  "area": "palm-jumeirah",
+  "status": "offplan",
+  "propertyTypes": [
+    "apartment",
+    "penthouse"
+  ],
+  "startingPrice": 2650000,
+  "handover": {
+    "ar": "الربع الثاني 2028",
+    "en": "Q2 2028"
+  },
+  "bedroomsMin": 1,
+  "bedroomsMax": 4,
+  "sizeFrom": 850,
+  "sizeTo": 5200,
+  "features": [
+    "waterfront",
+    "luxury",
+    "golden-visa"
+  ],
+  "summary": {
+    "ar": "شقق وبنتهاوس مطلّة على البحر في نخلة جميرا، مع شاطئ خاص ومرافق بمستوى الفنادق.",
+    "en": "Sea-view apartments and penthouses on Palm Jumeirah, with a private beach and hotel-level facilities."
+  },
+  "heroImage": "x13.jpg",
+  "gallery": [
+    {
+      "image": "x03.jpg"
+    },
+    {
+      "image": "x06.jpg"
+    },
+    {
+      "image": "x16.jpg"
+    }
+  ],
+  "floorPlans": [],
+  "description": {
+    "ar": {
+      "root": {
+        "type": "root",
+        "version": 1,
+        "direction": "rtl",
+        "format": "",
+        "indent": 0,
+        "children": [
+          {
+            "type": "paragraph",
+            "version": 1,
+            "direction": "rtl",
+            "format": "",
+            "indent": 0,
+            "textFormat": 0,
+            "textStyle": "",
+            "children": [
+              {
+                "type": "text",
+                "version": 1,
+                "text": "لاجونا ريزيدنسز برجان سكنيان على الواجهة البحرية لنخلة جميرا، بإطلالات مفتوحة على الخليج العربي وأفق دبي.",
+                "detail": 0,
+                "format": 0,
+                "mode": "normal",
+                "style": ""
+              }
+            ]
+          },
+          {
+            "type": "paragraph",
+            "version": 1,
+            "direction": "rtl",
+            "format": "",
+            "indent": 0,
+            "textFormat": 0,
+            "textStyle": "",
+            "children": [
+              {
+                "type": "text",
+                "version": 1,
+                "text": "تبدأ الوحدات من شقق بغرفة نوم واحدة وصولاً إلى بنتهاوس من أربع غرف بتراس خاص ومسبح، مع خدمات استقبال وكونسيرج على مدار الساعة.",
+                "detail": 0,
+                "format": 0,
+                "mode": "normal",
+                "style": ""
+              }
+            ]
+          },
+          {
+            "type": "paragraph",
+            "version": 1,
+            "direction": "rtl",
+            "format": "",
+            "indent": 0,
+            "textFormat": 0,
+            "textStyle": "",
+            "children": [
+              {
+                "type": "text",
+                "version": 1,
+                "text": "خيار مناسب للسكن الفاخر أو للاستثمار في الإيجارات قصيرة المدة، في واحدة من أكثر مناطق دبي طلباً من الزوار.",
+                "detail": 0,
+                "format": 0,
+                "mode": "normal",
+                "style": ""
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "en": {
+      "root": {
+        "type": "root",
+        "children": [
+          {
+            "type": "paragraph",
+            "children": [
+              {
+                "type": "text",
+                "text": "Laguna Residences is two towers on the Palm Jumeirah waterfront, with open views of the sea and the Dubai skyline.",
+                "format": 0,
+                "detail": 0,
+                "mode": "normal",
+                "style": "",
+                "version": 1
+              }
+            ],
+            "direction": "ltr",
+            "format": "",
+            "indent": 0,
+            "version": 1,
+            "textFormat": 0,
+            "textStyle": ""
+          },
+          {
+            "type": "paragraph",
+            "children": [
+              {
+                "type": "text",
+                "text": "Units range from 1 bedroom apartments to 4 bedroom penthouses with a private terrace and pool, plus 24/7 reception and concierge.",
+                "format": 0,
+                "detail": 0,
+                "mode": "normal",
+                "style": "",
+                "version": 1
+              }
+            ],
+            "direction": "ltr",
+            "format": "",
+            "indent": 0,
+            "version": 1,
+            "textFormat": 0,
+            "textStyle": ""
+          },
+          {
+            "type": "paragraph",
+            "children": [
+              {
+                "type": "text",
+                "text": "A good choice for luxury living or for short-term rentals, in one of the areas visitors love most.",
+                "format": 0,
+                "detail": 0,
+                "mode": "normal",
+                "style": "",
+                "version": 1
+              }
+            ],
+            "direction": "ltr",
+            "format": "",
+            "indent": 0,
+            "version": 1,
+            "textFormat": 0,
+            "textStyle": ""
+          }
+        ],
+        "direction": "ltr",
+        "format": "",
+        "indent": 0,
+        "version": 1
+      }
+    }
+  },
+  "highlights": [
+    {
+      "title": {
+        "ar": "شاطئ خاص",
+        "en": "Private beach"
+      },
+      "text": {
+        "ar": "لسكان المشروع فقط",
+        "en": "For residents only"
+      }
+    },
+    {
+      "title": {
+        "ar": "إطلالة بحرية",
+        "en": "Sea views"
+      },
+      "text": {
+        "ar": "من جميع الوحدات",
+        "en": "From every unit"
+      }
+    },
+    {
+      "title": {
+        "ar": "بنتهاوس",
+        "en": "Penthouses"
+      },
+      "text": {
+        "ar": "بمسبح وتراس خاص",
+        "en": "With private pool and terrace"
+      }
+    }
+  ],
+  "amenities": [
+    {
+      "name": {
+        "ar": "شاطئ خاص",
+        "en": "Private beach"
+      }
+    },
+    {
+      "name": {
+        "ar": "مسبح لا متناهي",
+        "en": "Infinity pool"
+      }
+    },
+    {
+      "name": {
+        "ar": "سبا ونادٍ صحي",
+        "en": "Spa and wellness club"
+      }
+    },
+    {
+      "name": {
+        "ar": "خدمة كونسيرج",
+        "en": "Concierge"
+      }
+    },
+    {
+      "name": {
+        "ar": "مواقف بخدمة صفّ السيارات",
+        "en": "Valet parking"
+      }
+    },
+    {
+      "name": {
+        "ar": "صالة للمقيمين",
+        "en": "Residents’ lounge"
+      }
+    }
+  ],
+  "paymentPlan": [
+    {
+      "label": {
+        "ar": "عند الحجز",
+        "en": "On booking"
+      },
+      "percent": 20
+    },
+    {
+      "label": {
+        "ar": "خلال فترة البناء",
+        "en": "During construction"
+      },
+      "percent": 50
+    },
+    {
+      "label": {
+        "ar": "عند الاستلام",
+        "en": "On handover"
+      },
+      "percent": 30
+    }
+  ],
+  "units": [
+    {
+      "type": "apartment",
+      "bedrooms": 1,
+      "size": 850,
+      "price": 2650000
+    },
+    {
+      "type": "apartment",
+      "bedrooms": 2,
+      "size": 1350,
+      "price": 3900000
+    },
+    {
+      "type": "apartment",
+      "bedrooms": 3,
+      "size": 2100,
+      "price": 6200000
+    },
+    {
+      "type": "penthouse",
+      "bedrooms": 4,
+      "size": 5200,
+      "price": 18500000
+    }
+  ],
+  "address": {
+    "ar": "الهلال الشرقي، نخلة جميرا، دبي",
+    "en": "East Crescent, Palm Jumeirah, Dubai"
+  },
+  "nearby": [
+    {
+      "place": {
+        "ar": "أتلانتس النخلة",
+        "en": "Atlantis The Palm"
+      },
+      "minutes": 7
+    },
+    {
+      "place": {
+        "ar": "دبي مارينا",
+        "en": "Dubai Marina"
+      },
+      "minutes": 12
+    },
+    {
+      "place": {
+        "ar": "مول الإمارات",
+        "en": "Mall of the Emirates"
+      },
+      "minutes": 18
+    },
+    {
+      "place": {
+        "ar": "مطار دبي الدولي",
+        "en": "Dubai International Airport"
+      },
+      "minutes": 35
+    }
+  ],
+  "seo": {},
+  "slug": "laguna-residences",
+  "featured": true,
+  "rating": 5,
+  "sortOrder": 2,
+  "_status": "published",
+  "_order": 1,
+  "createdAt": "2026-11-25T20:06:49.200Z"
+}

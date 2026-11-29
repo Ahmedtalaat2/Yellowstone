@@ -5,7 +5,7 @@ import { useT } from './LangProvider'
 
 type Variant = 'viewing' | 'recommendations' | 'contact' | 'brochure'
 
-export function LeadForm({ variant = 'contact', projectId, brochureUrl }: { variant?: Variant; projectId?: number; brochureUrl?: string }) {
+export function LeadForm({ variant = 'contact', projectId, propertyId, brochureUrl }: { variant?: Variant; projectId?: number; propertyId?: number; brochureUrl?: string }) {
   const [state, setState] = useState<'idle' | 'sending' | 'ok' | 'err'>('idle')
   const f = useT().form
   const copy = { viewing: f.viewing, recommendations: f.recommendations, contact: f.contact, brochure: f.brochure }
@@ -25,6 +25,7 @@ export function LeadForm({ variant = 'contact', projectId, brochureUrl }: { vari
       preferredTime: fd.get('preferredTime') || undefined,
       message: fd.get('message') || undefined,
       project: projectId,
+      property: propertyId,
       source: variant === 'contact' ? 'website' : variant,
       pageUrl: window.location.href,
       utmSource: qs.get('utm_source') || undefined,

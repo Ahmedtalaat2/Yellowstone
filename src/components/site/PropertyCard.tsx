@@ -1,0 +1,44 @@
+import Link from 'next/link'
+import type { Property } from '@/payload-types'
+import { formatNumber, formatPrice, mediaUrl, typeLabel, waLink } from '@/lib/format'
+import { IcArea, IcBed, IcPhone, IcPin, IcWhatsApp } from './Icons'
+import { lp, t, type Lang } from '@/lib/i18n'
+
+export function PropertyCard({ p, whatsapp, phone, lang = 'ar' }: { p: Property; whatsapp?: string | null; phone?: string | null; lang?: Lang }) {
+  const tp = t(lang).prop
+  const u = t(lang).units
+  const c = t(lang).card
+  const href = lp(lang, `/properties/${p.slug}`)
+  const area = typeof p.area === 'object' ? p.area : null
+  const img = mediaUrl(p.heroImage, 'card')
+  const beds = p.bedrooms === 0 ? u.studio : p.bedrooms ? `${p.bedrooms} ${tp.beds}` : ''
+  const taken = p.availability && p.availability !== 'available'
+  return (
+    <article className={`card${taken ? ' is-taken' : ''}`} data-purpose={p.purpose || ''}>
+      <Link href={href} className="card-media">
+        {img && <img src={img} alt={p.title} loading="lazy" />}
+        <span className={`badge${p.purpose === 'sale' ? ' gold' : ''}`}>{p.purpose === 'rent' ? tp.rent : tp.sale}</span>
+        {taken && <span className="badge count">{tp.avail[p.availability as string]}</span>}
+      </Link>
+      <div className="card-body">
+        <div className="card-dev">{typeLabel(p.type, lang)}{p.completion === 'offplan' ? ` · ${tp.offplan}` : ''}</div>
+        <h3><Link href={href}>{p.title}</Link></h3>
+        {area && <div className="card-loc"><IcPin style={{ width: 15, height: 15 }} /> {area.name}</div>}
+        <div className="card-meta">
+          {beds && <span><IcBed style={{ width: 15, height: 15 }} />{beds}</span>}
+          {p.size ? <span><IcArea style={{ width: 15, height: 15 }} />{formatNumber(p.size)} {u.sqft}</span> : null}
+        </div>
+        <div className="card-foot">
+          <div className="card-price">
+            <small>{p.purpose === 'rent' ? tp.yearly : c.price}</small>
+            <b>{p.price ? formatPrice(p.price, lang) : c.onRequest}</b>
+          </div>
+          <div className="card-acts">
+            <a className="sq btn-wa" href={waLink(whatsapp, tp.wa(p.title))} target="_blank" rel="noopener" aria-label={c.whatsapp}><IcWhatsApp /></a>
+            {phone && <a className="sq btn-dark" href={`tel:${phone.replace(/\s/g, '')}`} aria-label={c.call}><IcPhone /></a>}
+          </div>
+        </div>
+      </div>
+    </article>
+  )
+}

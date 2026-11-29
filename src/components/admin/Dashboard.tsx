@@ -98,7 +98,7 @@ export async function Dashboard({ payload, user, searchParams }: { payload: Payl
         {admin && stats && <Kpi icon={faUsers} label={`الزوار · ${range.label}`} value={fmtNum(stats.visitors)} sub={`${fmtNum(stats.views)} مشاهدة`} href="/admin/analytics" />}
         {admin && <Kpi icon={faUserClock} label="زوار اليوم" value={fmtNum(todayVisitors)} href="/admin/analytics?range=today" />}
         {canProjects && <Kpi icon={faBuilding} label="مشاريع منشورة" value={fmtNum(published.totalDocs)} href="/admin/collections/projects" />}
-        {canProjects && <Kpi icon={faHouseChimney} label="العقارات" value={fmtNum(properties.totalDocs)} href="/admin/collections/properties" />}
+        {canProjects && <Kpi icon={faHouseChimney} label="الوحدات" value={fmtNum(properties.totalDocs)} href="/admin/collections/properties" />}
         {canPosts && <Kpi icon={faNewspaper} label="مقالات منشورة" value={fmtNum(posts.totalDocs)} href="/admin/collections/posts" />}
         {canLeads && <Kpi icon={faInbox} label={ownOnly ? 'طلباتك الجديدة' : 'طلبات جديدة'} value={fmtNum(newLeads.totalDocs)} sub={`${fmtNum(todayLeads.totalDocs)} النهارده`} href="/admin/collections/leads?where[leadStatus][equals]=new" strong />}
       </section>

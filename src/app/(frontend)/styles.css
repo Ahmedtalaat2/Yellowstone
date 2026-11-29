@@ -914,3 +914,7 @@ html[dir="ltr"] .table td { white-space: nowrap; }
 /* Over the hero photo the logo turns white with a soft shadow so it reads on light skies; back to brand yellow once scrolled */
 .header .logo { transition: color .6s, text-shadow .6s; }
 .header.transparent:not(.scrolled) .logo { color: #fff; text-shadow: 0 1px 2px rgba(0,0,0,.45), 0 3px 14px rgba(0,0,0,.35); }
+
+/* units (single properties) */
+.card.is-taken .card-media img { filter: grayscale(.55); opacity: .85; }
+.pf-chips .chip { text-decoration: none; }

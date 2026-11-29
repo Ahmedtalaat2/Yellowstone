@@ -23,7 +23,7 @@ export const availabilityOptions = [
 export const Properties: CollectionConfig = {
   slug: 'properties',
   hooks: refreshSite,
-  labels: { singular: { ar: 'عقار', en: 'Property' }, plural: { ar: 'العقارات', en: 'Properties' } },
+  labels: { singular: { ar: 'وحدة', en: 'Unit' }, plural: { ar: 'الوحدات', en: 'Units' } },
   admin: {
     hidden: hiddenUnless('projects'),
     useAsTitle: 'title',
@@ -46,13 +46,13 @@ export const Properties: CollectionConfig = {
         {
           label: { ar: 'الأساسيات', en: 'Basics' },
           fields: [
-            { name: 'title', type: 'text', required: true, localized: true, label: { ar: 'اسم العقار', en: 'Title' }, admin: { placeholder: 'مثلاً: شقة غرفتين بإطلالة على المارينا' } },
+            { name: 'title', type: 'text', required: true, localized: true, label: { ar: 'اسم الوحدة', en: 'Title' }, admin: { placeholder: 'مثلاً: شقة غرفتين بإطلالة على المارينا' } },
             {
               type: 'row',
               fields: [
                 { name: 'purpose', type: 'select', required: true, defaultValue: 'sale', options: purposeOptions, label: { ar: 'بيع أو إيجار', en: 'Purpose' } },
                 { name: 'completion', type: 'select', required: true, defaultValue: 'ready', options: completionOptions, label: { ar: 'جاهز أو على الخارطة', en: 'Completion' } },
-                { name: 'type', type: 'select', required: true, defaultValue: 'apartment', options: propertyTypeOptions, label: { ar: 'نوع العقار', en: 'Type' } },
+                { name: 'type', type: 'select', required: true, defaultValue: 'apartment', options: propertyTypeOptions, label: { ar: 'نوع الوحدة', en: 'Type' } },
               ],
             },
             {
@@ -111,6 +111,6 @@ export const Properties: CollectionConfig = {
     slugField('title'),
     { name: 'availability', type: 'select', defaultValue: 'available', options: availabilityOptions, label: { ar: 'حالة التوفر', en: 'Availability' }, admin: { position: 'sidebar' } },
     { name: 'refNo', type: 'text', label: { ar: 'رقم مرجعي (اختياري)', en: 'Reference no.' }, admin: { position: 'sidebar' } },
-    { name: 'featured', type: 'checkbox', label: { ar: 'عقار مميز', en: 'Featured' }, admin: { position: 'sidebar' } },
+    { name: 'featured', type: 'checkbox', label: { ar: 'وحدة مميزة', en: 'Featured' }, admin: { position: 'sidebar' } },
   ],
 }

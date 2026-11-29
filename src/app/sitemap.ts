@@ -6,19 +6,21 @@ export const revalidate = 3600
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const site = process.env.NEXT_PUBLIC_SITE_URL || 'https://yellowstonedxb.ae'
   const payload = await getPayloadClient()
-  const [projects, posts, areas, devs] = await Promise.all(
-    (['projects', 'posts', 'areas', 'developers'] as const).map((c) => payload.find({ collection: c, overrideAccess: false, limit: 5000, depth: 0, select: { slug: true, updatedAt: true } })),
+  const [projects, posts, areas, devs, props] = await Promise.all(
+    (['projects', 'posts', 'areas', 'developers', 'properties'] as const).map((c) => payload.find({ collection: c, overrideAccess: false, limit: 5000, depth: 0, select: { slug: true, updatedAt: true } })),
   )
   const map = (base: string, docs: { slug?: string | null; updatedAt: string }[], priority: number) =>
     docs.map((d) => ({ url: `${site}/${base}/${encodeURI(d.slug || '')}`, lastModified: d.updatedAt, priority }))
   const ar = [
     { url: site, priority: 1, changeFrequency: 'daily' },
     { url: `${site}/projects`, priority: 0.9, changeFrequency: 'daily' },
+    { url: `${site}/properties`, priority: 0.9, changeFrequency: 'daily' },
     { url: `${site}/blog`, priority: 0.8, changeFrequency: 'daily' },
     { url: `${site}/areas`, priority: 0.7 },
     { url: `${site}/developers`, priority: 0.7 },
     { url: `${site}/contact`, priority: 0.5 },
     ...map('projects', projects.docs, 0.9),
+    ...map('properties', props.docs, 0.8),
     ...map('blog', posts.docs, 0.7),
     ...map('areas', areas.docs, 0.7),
     ...map('developers', devs.docs, 0.6),

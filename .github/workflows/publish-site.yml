@@ -1,0 +1,65 @@
+# Builds the website from content/ and publishes it (with the dashboard) to GitHub Pages (branch gh-pages).
+# Runs after every change made from the dashboard, and after code changes.
+name: Publish site
+
+on:
+  push:
+    branches: [main]
+    paths: ['content/**', 'src/**', 'scripts/**', 'admin-static/**', 'package-lock.json', '.github/workflows/publish-site.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: publish-site
+  cancel-in-progress: true
+
+jobs:
+  publish:
+    if: github.repository == 'Ahmedtalaat2/Yellowstone'
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    env:
+      DATABASE_URL: file:./build.db
+      NEXT_TELEMETRY_DISABLED: '1'
+      NODE_OPTIONS: --no-deprecation --max-old-space-size=6000
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install
+        run: npm ci --no-audit --no-fund
+
+      - name: Load content into a fresh database
+        run: |
+          export PAYLOAD_SECRET="$(openssl rand -hex 24)"
+          echo "PAYLOAD_SECRET=$PAYLOAD_SECRET" >> "$GITHUB_ENV"
+          NODE_ENV=development npx payload run src/content-sync/import.ts
+
+      - name: Build the site
+        run: npx next build
+
+      - name: Make the static copy
+        run: |
+          npx next start -p 3000 > server.log 2>&1 &
+          for i in $(seq 1 60); do curl -sf http://localhost:3000/ > /dev/null && break; sleep 2; done
+          python3 scripts/static/export.py out-static
+          mkdir -p out-static/admin
+          cp -r admin-static/. out-static/admin/
+          date -u +%Y-%m-%dT%H:%M:%SZ > out-static/admin/published.txt
+          echo "${GITHUB_SHA}" >> out-static/admin/published.txt
+
+      - name: Publish to gh-pages
+        run: |
+          cd out-static
+          git init -q -b gh-pages
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -qm "Publish site from ${GITHUB_SHA::7}"
+          git push -qf "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" gh-pages

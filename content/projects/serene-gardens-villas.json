@@ -1,0 +1,346 @@
+{
+  "title": {
+    "ar": "فلل سيرين جاردنز",
+    "en": "Serene Gardens Villas"
+  },
+  "developer": "madar-developments",
+  "area": "dubai-hills-estate",
+  "status": "offplan",
+  "propertyTypes": [
+    "villa",
+    "townhouse"
+  ],
+  "startingPrice": 4200000,
+  "handover": {
+    "ar": "الربع الرابع 2028",
+    "en": "Q4 2028"
+  },
+  "bedroomsMin": 3,
+  "bedroomsMax": 5,
+  "sizeFrom": 2400,
+  "sizeTo": 5800,
+  "features": [
+    "golden-visa",
+    "freehold",
+    "luxury"
+  ],
+  "summary": {
+    "ar": "فلل وتاون هاوس من 3 إلى 5 غرف نوم وسط الحدائق في دبي هيلز إستيت، بتشطيبات فاخرة وخطة سداد مريحة حتى الاستلام.",
+    "en": "3 to 5 bedroom villas and townhouses among gardens in Dubai Hills Estate, with luxury finishing and an easy plan until handover."
+  },
+  "heroImage": "x03.jpg",
+  "gallery": [
+    {
+      "image": "x06.jpg"
+    },
+    {
+      "image": "x04.jpg"
+    },
+    {
+      "image": "x12.jpg"
+    },
+    {
+      "image": "x08.jpg"
+    }
+  ],
+  "floorPlans": [],
+  "description": {
+    "ar": {
+      "root": {
+        "type": "root",
+        "version": 1,
+        "direction": "rtl",
+        "format": "",
+        "indent": 0,
+        "children": [
+          {
+            "type": "paragraph",
+            "version": 1,
+            "direction": "rtl",
+            "format": "",
+            "indent": 0,
+            "textFormat": 0,
+            "textStyle": "",
+            "children": [
+              {
+                "type": "text",
+                "version": 1,
+                "text": "سيرين جاردنز مجتمع سكني هادئ داخل دبي هيلز إستيت، صُمّم للعائلات التي تبحث عن مساحة واسعة وخصوصية دون الابتعاد عن قلب المدينة.",
+                "detail": 0,
+                "format": 0,
+                "mode": "normal",
+                "style": ""
+              }
+            ]
+          },
+          {
+            "type": "paragraph",
+            "version": 1,
+            "direction": "rtl",
+            "format": "",
+            "indent": 0,
+            "textFormat": 0,
+            "textStyle": "",
+            "children": [
+              {
+                "type": "text",
+                "version": 1,
+                "text": "تتوزع الفلل حول حدائق مركزية وممرات للمشي، ولكل وحدة حديقة خاصة ومواقف مغطاة، مع واجهات زجاجية واسعة تُدخل الضوء الطبيعي إلى كل الغرف.",
+                "detail": 0,
+                "format": 0,
+                "mode": "normal",
+                "style": ""
+              }
+            ]
+          },
+          {
+            "type": "paragraph",
+            "version": 1,
+            "direction": "rtl",
+            "format": "",
+            "indent": 0,
+            "textFormat": 0,
+            "textStyle": "",
+            "children": [
+              {
+                "type": "text",
+                "version": 1,
+                "text": "المشروع مؤهل للإقامة الذهبية، ويقع على بُعد دقائق من دبي هيلز مول والمدارس الدولية ومستشفى كينغز كوليدج.",
+                "detail": 0,
+                "format": 0,
+                "mode": "normal",
+                "style": ""
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "en": {
+      "root": {
+        "type": "root",
+        "children": [
+          {
+            "type": "paragraph",
+            "children": [
+              {
+                "type": "text",
+                "text": "Serene Gardens is a calm community in Dubai Hills Estate, made for families who want space and privacy close to the city.",
+                "format": 0,
+                "detail": 0,
+                "mode": "normal",
+                "style": "",
+                "version": 1
+              }
+            ],
+            "direction": "ltr",
+            "format": "",
+            "indent": 0,
+            "version": 1,
+            "textFormat": 0,
+            "textStyle": ""
+          },
+          {
+            "type": "paragraph",
+            "children": [
+              {
+                "type": "text",
+                "text": "The villas sit around central gardens and walking paths. Each home has a private garden, covered parking and big windows that let in natural light.",
+                "format": 0,
+                "detail": 0,
+                "mode": "normal",
+                "style": "",
+                "version": 1
+              }
+            ],
+            "direction": "ltr",
+            "format": "",
+            "indent": 0,
+            "version": 1,
+            "textFormat": 0,
+            "textStyle": ""
+          },
+          {
+            "type": "paragraph",
+            "children": [
+              {
+                "type": "text",
+                "text": "The project qualifies for the Golden Visa, and it is minutes from Dubai Hills Mall, international schools and King’s College Hospital.",
+                "format": 0,
+                "detail": 0,
+                "mode": "normal",
+                "style": "",
+                "version": 1
+              }
+            ],
+            "direction": "ltr",
+            "format": "",
+            "indent": 0,
+            "version": 1,
+            "textFormat": 0,
+            "textStyle": ""
+          }
+        ],
+        "direction": "ltr",
+        "format": "",
+        "indent": 0,
+        "version": 1
+      }
+    }
+  },
+  "highlights": [
+    {
+      "title": {
+        "ar": "حديقة خاصة",
+        "en": "Private garden"
+      },
+      "text": {
+        "ar": "لكل فيلا وتاون هاوس",
+        "en": "For every villa and townhouse"
+      }
+    },
+    {
+      "title": {
+        "ar": "إقامة ذهبية",
+        "en": "Golden Visa"
+      },
+      "text": {
+        "ar": "للوحدات من 2 مليون درهم",
+        "en": "For units from AED 2M"
+      }
+    },
+    {
+      "title": {
+        "ar": "15 دقيقة",
+        "en": "15 minutes"
+      },
+      "text": {
+        "ar": "إلى وسط مدينة دبي",
+        "en": "To Downtown Dubai"
+      }
+    }
+  ],
+  "amenities": [
+    {
+      "name": {
+        "ar": "حمّام سباحة للعائلات",
+        "en": "Family pool"
+      }
+    },
+    {
+      "name": {
+        "ar": "نادٍ رياضي مجهّز",
+        "en": "Fully equipped gym"
+      }
+    },
+    {
+      "name": {
+        "ar": "ممشى ومسار للدراجات",
+        "en": "Walking and cycling track"
+      }
+    },
+    {
+      "name": {
+        "ar": "منطقة ألعاب للأطفال",
+        "en": "Kids play area"
+      }
+    },
+    {
+      "name": {
+        "ar": "نادٍ اجتماعي",
+        "en": "Social club"
+      }
+    },
+    {
+      "name": {
+        "ar": "أمن على مدار الساعة",
+        "en": "24/7 security"
+      }
+    }
+  ],
+  "paymentPlan": [
+    {
+      "label": {
+        "ar": "عند الحجز",
+        "en": "On booking"
+      },
+      "percent": 20
+    },
+    {
+      "label": {
+        "ar": "خلال فترة البناء",
+        "en": "During construction"
+      },
+      "percent": 50
+    },
+    {
+      "label": {
+        "ar": "عند الاستلام",
+        "en": "On handover"
+      },
+      "percent": 30
+    }
+  ],
+  "units": [
+    {
+      "type": "townhouse",
+      "bedrooms": 3,
+      "size": 2400,
+      "price": 4200000
+    },
+    {
+      "type": "villa",
+      "bedrooms": 4,
+      "size": 3900,
+      "price": 6450000
+    },
+    {
+      "type": "villa",
+      "bedrooms": 5,
+      "size": 5800,
+      "price": 9100000
+    }
+  ],
+  "address": {
+    "ar": "دبي هيلز إستيت، دبي",
+    "en": "Dubai Hills Estate, Dubai"
+  },
+  "nearby": [
+    {
+      "place": {
+        "ar": "دبي هيلز مول",
+        "en": "Dubai Hills Mall"
+      },
+      "minutes": 5
+    },
+    {
+      "place": {
+        "ar": "وسط مدينة دبي",
+        "en": "Downtown Dubai"
+      },
+      "minutes": 15
+    },
+    {
+      "place": {
+        "ar": "مطار دبي الدولي",
+        "en": "Dubai International Airport"
+      },
+      "minutes": 25
+    },
+    {
+      "place": {
+        "ar": "دبي مارينا",
+        "en": "Dubai Marina"
+      },
+      "minutes": 20
+    }
+  ],
+  "seo": {},
+  "slug": "serene-gardens-villas",
+  "featured": true,
+  "rating": 4.5,
+  "sortOrder": 1,
+  "_status": "published",
+  "_order": 0,
+  "createdAt": "2026-11-25T20:06:49.136Z"
+}

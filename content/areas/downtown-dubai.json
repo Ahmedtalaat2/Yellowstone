@@ -1,0 +1,118 @@
+{
+  "name": {
+    "ar": "وسط مدينة دبي",
+    "en": "Downtown Dubai"
+  },
+  "emirate": "dubai",
+  "image": "x14.jpg",
+  "description": {
+    "ar": {
+      "root": {
+        "type": "root",
+        "version": 1,
+        "direction": "rtl",
+        "format": "",
+        "indent": 0,
+        "children": [
+          {
+            "type": "paragraph",
+            "version": 1,
+            "direction": "rtl",
+            "format": "",
+            "indent": 0,
+            "textFormat": 0,
+            "textStyle": "",
+            "children": [
+              {
+                "type": "text",
+                "version": 1,
+                "text": "قلب دبي النابض، حيث برج خليفة ودبي مول ونافورة دبي. منطقة مثالية للسكن العصري وللاستثمار في الإيجارات قصيرة المدة.",
+                "detail": 0,
+                "format": 0,
+                "mode": "normal",
+                "style": ""
+              }
+            ]
+          },
+          {
+            "type": "paragraph",
+            "version": 1,
+            "direction": "rtl",
+            "format": "",
+            "indent": 0,
+            "textFormat": 0,
+            "textStyle": "",
+            "children": [
+              {
+                "type": "text",
+                "version": 1,
+                "text": "تتميّز بالطلب المرتفع على الشقق المفروشة وبسهولة الوصول إلى شارع الشيخ زايد ومترو دبي.",
+                "detail": 0,
+                "format": 0,
+                "mode": "normal",
+                "style": ""
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "en": {
+      "root": {
+        "type": "root",
+        "children": [
+          {
+            "type": "paragraph",
+            "children": [
+              {
+                "type": "text",
+                "text": "The heart of Dubai, home to Burj Khalifa, Dubai Mall and the Dubai Fountain. Great for modern city living and short-term rentals.",
+                "format": 0,
+                "detail": 0,
+                "mode": "normal",
+                "style": "",
+                "version": 1
+              }
+            ],
+            "direction": "ltr",
+            "format": "",
+            "indent": 0,
+            "version": 1,
+            "textFormat": 0,
+            "textStyle": ""
+          },
+          {
+            "type": "paragraph",
+            "children": [
+              {
+                "type": "text",
+                "text": "Furnished apartments are in high demand, and Sheikh Zayed Road and the Metro are close by.",
+                "format": 0,
+                "detail": 0,
+                "mode": "normal",
+                "style": "",
+                "version": 1
+              }
+            ],
+            "direction": "ltr",
+            "format": "",
+            "indent": 0,
+            "version": 1,
+            "textFormat": 0,
+            "textStyle": ""
+          }
+        ],
+        "direction": "ltr",
+        "format": "",
+        "indent": 0,
+        "version": 1
+      }
+    }
+  },
+  "features": [],
+  "seo": {},
+  "slug": "downtown-dubai",
+  "featured": true,
+  "_order": 1,
+  "createdAt": "2026-11-25T20:06:49.076Z"
+}

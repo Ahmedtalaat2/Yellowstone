@@ -390,3 +390,33 @@ a.ys-kpi:hover { border-color: var(--ys-mist); transform: translateY(-1px); }
   .list-controls, .list-header { flex-wrap: wrap; gap: 8px; }
   .search-filter { width: 100%; }
 }
+
+/* ============ Glass layer (2026-11-29): same look as the GitHub dashboard ============ */
+body {
+  background:
+    radial-gradient(42vw 42vw at 100% 0%, rgba(220, 217, 209, .9), transparent 70%),
+    radial-gradient(36vw 36vw at 0% 100%, rgba(207, 211, 207, .9), transparent 70%),
+    linear-gradient(160deg, #F7F6F3 0%, #EEEDE9 100%) fixed;
+  min-height: 100vh;
+}
+.template-default, .template-default__wrap, .collection-list, .collection-edit, .global-edit { background: transparent !important; }
+.app-header__bg { background: rgba(247, 246, 243, .72) !important; backdrop-filter: blur(18px) saturate(1.4); border-bottom-color: rgba(255, 255, 255, .7) !important; }
+.nav { background: rgba(255, 255, 255, .58) !important; backdrop-filter: blur(22px) saturate(1.4); border-inline-end-color: rgba(255, 255, 255, .85) !important; }
+.nav .nav__link.active, .nav a[aria-current='page'] { box-shadow: 0 8px 18px -10px rgba(13, 20, 17, .6); }
+.ys-card, .ys-kpi:not(.strong), .table table, .doc-fields__main .render-fields > .field-type.tabs-field, .collapsible, .array-field__row, .doc-controls {
+  background: rgba(255, 255, 255, .62) !important;
+  backdrop-filter: blur(22px) saturate(1.4);
+  border-color: rgba(255, 255, 255, .85) !important;
+  box-shadow: 0 1px 1px rgba(13, 20, 17, .03), 0 12px 32px -16px rgba(13, 20, 17, .18) !important;
+}
+.ys-card, .ys-kpi { border-radius: 20px !important; }
+.ys-kpi.strong { background: rgba(13, 20, 17, .9) !important; }
+.table thead th { background: rgba(255, 255, 255, .5) !important; }
+.table tbody tr { background: transparent !important; }
+.table tbody tr:hover { background: rgba(255, 255, 255, .75) !important; }
+input:not([type=checkbox]):not([type=radio]), textarea, .react-select .rs__control, .field-type input, .field-type textarea {
+  background: rgba(255, 255, 255, .78) !important;
+}
+.ys-item, .ys-bars li > a, .ys-bars li > div { border-radius: 14px; }
+.ys-mbar { background: rgba(255, 255, 255, .7) !important; backdrop-filter: blur(22px) saturate(1.4); border-color: rgba(255, 255, 255, .85) !important; }
+.ys-sheet { background: rgba(255, 255, 255, .82) !important; backdrop-filter: blur(22px) saturate(1.4); }

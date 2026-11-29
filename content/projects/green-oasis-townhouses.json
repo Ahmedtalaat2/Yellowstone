@@ -1,0 +1,288 @@
+{
+  "title": {
+    "ar": "تاون هاوس الواحة الخضراء",
+    "en": "Green Oasis Townhouses"
+  },
+  "developer": "ofuq-developments",
+  "area": "dubai-hills-estate",
+  "status": "offplan",
+  "propertyTypes": [
+    "townhouse"
+  ],
+  "startingPrice": 2800000,
+  "handover": {
+    "ar": "الربع الأول 2029",
+    "en": "Q1 2029"
+  },
+  "bedroomsMin": 3,
+  "bedroomsMax": 4,
+  "sizeFrom": 2100,
+  "sizeTo": 2900,
+  "features": [
+    "post-handover",
+    "freehold"
+  ],
+  "summary": {
+    "ar": "تاون هاوس عائلي من 3 و4 غرف نوم بخطة سداد تمتد ثلاث سنوات بعد الاستلام.",
+    "en": "Family townhouses with 3 and 4 bedrooms, and a plan that runs 3 years after handover."
+  },
+  "heroImage": "x11.jpg",
+  "gallery": [
+    {
+      "image": "x12.jpg"
+    },
+    {
+      "image": "x10.jpg"
+    },
+    {
+      "image": "x08.jpg"
+    }
+  ],
+  "floorPlans": [],
+  "description": {
+    "ar": {
+      "root": {
+        "type": "root",
+        "version": 1,
+        "direction": "rtl",
+        "format": "",
+        "indent": 0,
+        "children": [
+          {
+            "type": "paragraph",
+            "version": 1,
+            "direction": "rtl",
+            "format": "",
+            "indent": 0,
+            "textFormat": 0,
+            "textStyle": "",
+            "children": [
+              {
+                "type": "text",
+                "version": 1,
+                "text": "الواحة الخضراء مجتمع من التاون هاوس صُمّم حول حديقة مركزية كبيرة، بمساحات لعب آمنة للأطفال وممرات مظللة للمشي.",
+                "detail": 0,
+                "format": 0,
+                "mode": "normal",
+                "style": ""
+              }
+            ]
+          },
+          {
+            "type": "paragraph",
+            "version": 1,
+            "direction": "rtl",
+            "format": "",
+            "indent": 0,
+            "textFormat": 0,
+            "textStyle": "",
+            "children": [
+              {
+                "type": "text",
+                "version": 1,
+                "text": "أبرز ما يميّز المشروع خطة السداد: 50% فقط حتى الاستلام، والباقي على ثلاث سنوات بعده، ما يجعله خياراً مريحاً للعائلات وللمستثمرين.",
+                "detail": 0,
+                "format": 0,
+                "mode": "normal",
+                "style": ""
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "en": {
+      "root": {
+        "type": "root",
+        "children": [
+          {
+            "type": "paragraph",
+            "children": [
+              {
+                "type": "text",
+                "text": "Green Oasis is a townhouse community built around a big central park, with safe play areas for kids and shaded walking paths.",
+                "format": 0,
+                "detail": 0,
+                "mode": "normal",
+                "style": "",
+                "version": 1
+              }
+            ],
+            "direction": "ltr",
+            "format": "",
+            "indent": 0,
+            "version": 1,
+            "textFormat": 0,
+            "textStyle": ""
+          },
+          {
+            "type": "paragraph",
+            "children": [
+              {
+                "type": "text",
+                "text": "The best part is the payment plan: only 50% until handover, and the rest over 3 years after. Easy for families and investors.",
+                "format": 0,
+                "detail": 0,
+                "mode": "normal",
+                "style": "",
+                "version": 1
+              }
+            ],
+            "direction": "ltr",
+            "format": "",
+            "indent": 0,
+            "version": 1,
+            "textFormat": 0,
+            "textStyle": ""
+          }
+        ],
+        "direction": "ltr",
+        "format": "",
+        "indent": 0,
+        "version": 1
+      }
+    }
+  },
+  "highlights": [
+    {
+      "title": {
+        "ar": "50% بعد الاستلام",
+        "en": "50% after handover"
+      },
+      "text": {
+        "ar": "على ثلاث سنوات",
+        "en": "Over 3 years"
+      }
+    },
+    {
+      "title": {
+        "ar": "حديقة مركزية",
+        "en": "Central park"
+      },
+      "text": {
+        "ar": "بمساحة واسعة",
+        "en": "Big open space"
+      }
+    },
+    {
+      "title": {
+        "ar": "مدارس دولية",
+        "en": "International schools"
+      },
+      "text": {
+        "ar": "على بُعد دقائق",
+        "en": "Minutes away"
+      }
+    }
+  ],
+  "amenities": [
+    {
+      "name": {
+        "ar": "حديقة مركزية",
+        "en": "Central park"
+      }
+    },
+    {
+      "name": {
+        "ar": "مسبح للعائلات",
+        "en": "Family pool"
+      }
+    },
+    {
+      "name": {
+        "ar": "ملاعب رياضية",
+        "en": "Sports courts"
+      }
+    },
+    {
+      "name": {
+        "ar": "منطقة ألعاب للأطفال",
+        "en": "Kids play area"
+      }
+    },
+    {
+      "name": {
+        "ar": "محلات ومقاهٍ",
+        "en": "Shops and cafés"
+      }
+    },
+    {
+      "name": {
+        "ar": "أمن على مدار الساعة",
+        "en": "24/7 security"
+      }
+    }
+  ],
+  "paymentPlan": [
+    {
+      "label": {
+        "ar": "عند الحجز",
+        "en": "On booking"
+      },
+      "percent": 10
+    },
+    {
+      "label": {
+        "ar": "خلال فترة البناء",
+        "en": "During construction"
+      },
+      "percent": 40
+    },
+    {
+      "label": {
+        "ar": "بعد الاستلام على 3 سنوات",
+        "en": "After handover, over 3 years"
+      },
+      "percent": 50
+    }
+  ],
+  "units": [
+    {
+      "type": "townhouse",
+      "bedrooms": 3,
+      "size": 2100,
+      "price": 2800000
+    },
+    {
+      "type": "townhouse",
+      "bedrooms": 4,
+      "size": 2900,
+      "price": 3650000
+    }
+  ],
+  "address": {
+    "ar": "دبي هيلز إستيت، دبي",
+    "en": "Dubai Hills Estate, Dubai"
+  },
+  "nearby": [
+    {
+      "place": {
+        "ar": "دبي هيلز مول",
+        "en": "Dubai Hills Mall"
+      },
+      "minutes": 7
+    },
+    {
+      "place": {
+        "ar": "وسط مدينة دبي",
+        "en": "Downtown Dubai"
+      },
+      "minutes": 17
+    },
+    {
+      "place": {
+        "ar": "مطار دبي الدولي",
+        "en": "Dubai International Airport"
+      },
+      "minutes": 25
+    }
+  ],
+  "seo": {},
+  "slug": "green-oasis-townhouses",
+  "featured": true,
+  "rating": 4.5,
+  "sortOrder": 4,
+  "_status": "published",
+  "_order": 3,
+  "createdAt": "2026-11-25T20:06:49.314Z"
+}

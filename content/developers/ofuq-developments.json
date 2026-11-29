@@ -1,0 +1,74 @@
+{
+  "name": {
+    "ar": "أفق للتطوير العقاري",
+    "en": "Ofuq Developments"
+  },
+  "description": {
+    "ar": {
+      "root": {
+        "type": "root",
+        "version": 1,
+        "direction": "rtl",
+        "format": "",
+        "indent": 0,
+        "children": [
+          {
+            "type": "paragraph",
+            "version": 1,
+            "direction": "rtl",
+            "format": "",
+            "indent": 0,
+            "textFormat": 0,
+            "textStyle": "",
+            "children": [
+              {
+                "type": "text",
+                "version": 1,
+                "text": "مطوّر متخصص في المشاريع المطلّة على الماء والأبراج السكنية الحديثة. يقدّم خطط سداد مرنة تمتد إلى ما بعد الاستلام، ويهتم بالمساحات الخضراء والمرافق العائلية داخل كل مشروع.",
+                "detail": 0,
+                "format": 0,
+                "mode": "normal",
+                "style": ""
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "en": {
+      "root": {
+        "type": "root",
+        "children": [
+          {
+            "type": "paragraph",
+            "children": [
+              {
+                "type": "text",
+                "text": "A developer focused on waterfront projects and modern towers. It offers flexible payment plans that continue after handover, and adds green spaces and family facilities to every project.",
+                "format": 0,
+                "detail": 0,
+                "mode": "normal",
+                "style": "",
+                "version": 1
+              }
+            ],
+            "direction": "ltr",
+            "format": "",
+            "indent": 0,
+            "version": 1,
+            "textFormat": 0,
+            "textStyle": ""
+          }
+        ],
+        "direction": "ltr",
+        "format": "",
+        "indent": 0,
+        "version": 1
+      }
+    }
+  },
+  "seo": {},
+  "slug": "ofuq-developments",
+  "_order": 1,
+  "createdAt": "2026-11-25T20:06:49.121Z"
+}

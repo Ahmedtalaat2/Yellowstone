@@ -1,0 +1,516 @@
+{
+  "title": {
+    "ar": "كيف تختار بين العقار الجاهز والعقار على الخارطة؟",
+    "en": "Ready or off-plan: which one should you buy?"
+  },
+  "cover": "x14.jpg",
+  "excerpt": {
+    "ar": "مقارنة عملية بين العقار الجاهز والعقار على الخارطة من حيث السعر وخطة السداد والعائد ووقت الاستلام.",
+    "en": "A simple comparison of ready and off-plan homes: price, payment plan, return and handover time."
+  },
+  "content": {
+    "ar": {
+      "root": {
+        "type": "root",
+        "version": 1,
+        "direction": "rtl",
+        "format": "",
+        "indent": 0,
+        "children": [
+          {
+            "type": "paragraph",
+            "version": 1,
+            "direction": "rtl",
+            "format": "",
+            "indent": 0,
+            "textFormat": 0,
+            "textStyle": "",
+            "children": [
+              {
+                "type": "text",
+                "version": 1,
+                "text": "من أكثر الأسئلة التي نسمعها من عملائنا: هل أشتري وحدة جاهزة أم على الخارطة؟ لا توجد إجابة واحدة صحيحة، والأمر يعتمد على هدفك وسيولتك.",
+                "detail": 0,
+                "format": 0,
+                "mode": "normal",
+                "style": ""
+              }
+            ]
+          },
+          {
+            "type": "heading",
+            "tag": "h2",
+            "version": 1,
+            "direction": "rtl",
+            "format": "",
+            "indent": 0,
+            "children": [
+              {
+                "type": "text",
+                "version": 1,
+                "text": "العقار الجاهز",
+                "detail": 0,
+                "format": 0,
+                "mode": "normal",
+                "style": ""
+              }
+            ]
+          },
+          {
+            "type": "list",
+            "listType": "bullet",
+            "tag": "ul",
+            "start": 1,
+            "version": 1,
+            "direction": "rtl",
+            "format": "",
+            "indent": 0,
+            "children": [
+              {
+                "type": "listitem",
+                "value": 1,
+                "version": 1,
+                "direction": "rtl",
+                "format": "",
+                "indent": 0,
+                "children": [
+                  {
+                    "type": "text",
+                    "version": 1,
+                    "text": "تستلم الوحدة فوراً وتبدأ السكن أو التأجير مباشرة",
+                    "detail": 0,
+                    "format": 0,
+                    "mode": "normal",
+                    "style": ""
+                  }
+                ]
+              },
+              {
+                "type": "listitem",
+                "value": 2,
+                "version": 1,
+                "direction": "rtl",
+                "format": "",
+                "indent": 0,
+                "children": [
+                  {
+                    "type": "text",
+                    "version": 1,
+                    "text": "ترى الوحدة على الطبيعة قبل الشراء",
+                    "detail": 0,
+                    "format": 0,
+                    "mode": "normal",
+                    "style": ""
+                  }
+                ]
+              },
+              {
+                "type": "listitem",
+                "value": 3,
+                "version": 1,
+                "direction": "rtl",
+                "format": "",
+                "indent": 0,
+                "children": [
+                  {
+                    "type": "text",
+                    "version": 1,
+                    "text": "يحتاج عادةً إلى دفع كامل المبلغ أو تمويل بنكي",
+                    "detail": 0,
+                    "format": 0,
+                    "mode": "normal",
+                    "style": ""
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "heading",
+            "tag": "h2",
+            "version": 1,
+            "direction": "rtl",
+            "format": "",
+            "indent": 0,
+            "children": [
+              {
+                "type": "text",
+                "version": 1,
+                "text": "العقار على الخارطة",
+                "detail": 0,
+                "format": 0,
+                "mode": "normal",
+                "style": ""
+              }
+            ]
+          },
+          {
+            "type": "list",
+            "listType": "bullet",
+            "tag": "ul",
+            "start": 1,
+            "version": 1,
+            "direction": "rtl",
+            "format": "",
+            "indent": 0,
+            "children": [
+              {
+                "type": "listitem",
+                "value": 1,
+                "version": 1,
+                "direction": "rtl",
+                "format": "",
+                "indent": 0,
+                "children": [
+                  {
+                    "type": "text",
+                    "version": 1,
+                    "text": "سعر دخول أقل من الجاهز في المنطقة نفسها",
+                    "detail": 0,
+                    "format": 0,
+                    "mode": "normal",
+                    "style": ""
+                  }
+                ]
+              },
+              {
+                "type": "listitem",
+                "value": 2,
+                "version": 1,
+                "direction": "rtl",
+                "format": "",
+                "indent": 0,
+                "children": [
+                  {
+                    "type": "text",
+                    "version": 1,
+                    "text": "خطة سداد مقسّطة خلال البناء وأحياناً بعد الاستلام",
+                    "detail": 0,
+                    "format": 0,
+                    "mode": "normal",
+                    "style": ""
+                  }
+                ]
+              },
+              {
+                "type": "listitem",
+                "value": 3,
+                "version": 1,
+                "direction": "rtl",
+                "format": "",
+                "indent": 0,
+                "children": [
+                  {
+                    "type": "text",
+                    "version": 1,
+                    "text": "فرصة لارتفاع القيمة حتى موعد التسليم",
+                    "detail": 0,
+                    "format": 0,
+                    "mode": "normal",
+                    "style": ""
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "heading",
+            "tag": "h2",
+            "version": 1,
+            "direction": "rtl",
+            "format": "",
+            "indent": 0,
+            "children": [
+              {
+                "type": "text",
+                "version": 1,
+                "text": "كيف تختار؟",
+                "detail": 0,
+                "format": 0,
+                "mode": "normal",
+                "style": ""
+              }
+            ]
+          },
+          {
+            "type": "paragraph",
+            "version": 1,
+            "direction": "rtl",
+            "format": "",
+            "indent": 0,
+            "textFormat": 0,
+            "textStyle": "",
+            "children": [
+              {
+                "type": "text",
+                "version": 1,
+                "text": "إذا كنت تبحث عن دخل إيجاري فوري فالجاهز أنسب لك. وإذا كانت سيولتك محدودة وتفكر في المدى المتوسط، فالعقار على الخارطة مع مطوّر موثوق خيار ممتاز. تواصل معنا ونرشّح لك الأنسب حسب ميزانيتك.",
+                "detail": 0,
+                "format": 0,
+                "mode": "normal",
+                "style": ""
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "en": {
+      "root": {
+        "type": "root",
+        "children": [
+          {
+            "type": "paragraph",
+            "children": [
+              {
+                "type": "text",
+                "text": "One question we hear a lot: should I buy a ready home or an off-plan one? There is no single right answer. It depends on your goal and your budget.",
+                "format": 0,
+                "detail": 0,
+                "mode": "normal",
+                "style": "",
+                "version": 1
+              }
+            ],
+            "direction": "ltr",
+            "format": "",
+            "indent": 0,
+            "version": 1,
+            "textFormat": 0,
+            "textStyle": ""
+          },
+          {
+            "type": "heading",
+            "children": [
+              {
+                "type": "text",
+                "text": "Ready homes",
+                "format": 0,
+                "detail": 0,
+                "mode": "normal",
+                "style": "",
+                "version": 1
+              }
+            ],
+            "direction": "ltr",
+            "format": "",
+            "indent": 0,
+            "version": 1,
+            "tag": "h2"
+          },
+          {
+            "type": "list",
+            "children": [
+              {
+                "type": "listitem",
+                "children": [
+                  {
+                    "type": "text",
+                    "text": "You get the keys now and can live in it or rent it out right away",
+                    "format": 0,
+                    "detail": 0,
+                    "mode": "normal",
+                    "style": "",
+                    "version": 1
+                  }
+                ],
+                "direction": "ltr",
+                "format": "",
+                "indent": 0,
+                "version": 1,
+                "value": 1
+              },
+              {
+                "type": "listitem",
+                "children": [
+                  {
+                    "type": "text",
+                    "text": "You can see the home before you buy",
+                    "format": 0,
+                    "detail": 0,
+                    "mode": "normal",
+                    "style": "",
+                    "version": 1
+                  }
+                ],
+                "direction": "ltr",
+                "format": "",
+                "indent": 0,
+                "version": 1,
+                "value": 2
+              },
+              {
+                "type": "listitem",
+                "children": [
+                  {
+                    "type": "text",
+                    "text": "You usually pay the full price or use a bank loan",
+                    "format": 0,
+                    "detail": 0,
+                    "mode": "normal",
+                    "style": "",
+                    "version": 1
+                  }
+                ],
+                "direction": "ltr",
+                "format": "",
+                "indent": 0,
+                "version": 1,
+                "value": 3
+              }
+            ],
+            "direction": "ltr",
+            "format": "",
+            "indent": 0,
+            "version": 1,
+            "listType": "bullet",
+            "start": 1,
+            "tag": "ul"
+          },
+          {
+            "type": "heading",
+            "children": [
+              {
+                "type": "text",
+                "text": "Off-plan homes",
+                "format": 0,
+                "detail": 0,
+                "mode": "normal",
+                "style": "",
+                "version": 1
+              }
+            ],
+            "direction": "ltr",
+            "format": "",
+            "indent": 0,
+            "version": 1,
+            "tag": "h2"
+          },
+          {
+            "type": "list",
+            "children": [
+              {
+                "type": "listitem",
+                "children": [
+                  {
+                    "type": "text",
+                    "text": "Lower price than ready homes in the same area",
+                    "format": 0,
+                    "detail": 0,
+                    "mode": "normal",
+                    "style": "",
+                    "version": 1
+                  }
+                ],
+                "direction": "ltr",
+                "format": "",
+                "indent": 0,
+                "version": 1,
+                "value": 1
+              },
+              {
+                "type": "listitem",
+                "children": [
+                  {
+                    "type": "text",
+                    "text": "Pay in parts while it is built, and sometimes after handover",
+                    "format": 0,
+                    "detail": 0,
+                    "mode": "normal",
+                    "style": "",
+                    "version": 1
+                  }
+                ],
+                "direction": "ltr",
+                "format": "",
+                "indent": 0,
+                "version": 1,
+                "value": 2
+              },
+              {
+                "type": "listitem",
+                "children": [
+                  {
+                    "type": "text",
+                    "text": "The value may go up before handover",
+                    "format": 0,
+                    "detail": 0,
+                    "mode": "normal",
+                    "style": "",
+                    "version": 1
+                  }
+                ],
+                "direction": "ltr",
+                "format": "",
+                "indent": 0,
+                "version": 1,
+                "value": 3
+              }
+            ],
+            "direction": "ltr",
+            "format": "",
+            "indent": 0,
+            "version": 1,
+            "listType": "bullet",
+            "start": 1,
+            "tag": "ul"
+          },
+          {
+            "type": "heading",
+            "children": [
+              {
+                "type": "text",
+                "text": "How to choose?",
+                "format": 0,
+                "detail": 0,
+                "mode": "normal",
+                "style": "",
+                "version": 1
+              }
+            ],
+            "direction": "ltr",
+            "format": "",
+            "indent": 0,
+            "version": 1,
+            "tag": "h2"
+          },
+          {
+            "type": "paragraph",
+            "children": [
+              {
+                "type": "text",
+                "text": "If you want rental income now, a ready home is better for you. If your cash is limited and you are thinking a few years ahead, off-plan with a trusted developer is a great choice. Contact us and we will suggest the best fit for your budget.",
+                "format": 0,
+                "detail": 0,
+                "mode": "normal",
+                "style": "",
+                "version": 1
+              }
+            ],
+            "direction": "ltr",
+            "format": "",
+            "indent": 0,
+            "version": 1,
+            "textFormat": 0,
+            "textStyle": ""
+          }
+        ],
+        "direction": "ltr",
+        "format": "",
+        "indent": 0,
+        "version": 1
+      }
+    }
+  },
+  "relatedProjects": [
+    "the-square-residence",
+    "laguna-residences"
+  ],
+  "seo": {},
+  "slug": "ready-vs-offplan",
+  "category": "investment",
+  "publishedAt": "2026-11-25T20:06:49.377Z",
+  "_status": "published",
+  "_order": 1,
+  "createdAt": "2026-11-25T20:06:49.378Z"
+}

@@ -1,0 +1,418 @@
+{
+  "title": {
+    "ar": "دليل المناطق: ما الذي يميّز المجتمعات العائلية في دبي؟",
+    "en": "Area guide: what makes a good family community in Dubai?"
+  },
+  "cover": "x12.jpg",
+  "excerpt": {
+    "ar": "المدارس والمساحات الخضراء والخدمات اليومية: ما الذي تبحث عنه العائلات عند اختيار مجتمعها السكني في دبي؟",
+    "en": "Schools, parks and daily needs: what families look for when they choose where to live in Dubai."
+  },
+  "content": {
+    "ar": {
+      "root": {
+        "type": "root",
+        "version": 1,
+        "direction": "rtl",
+        "format": "",
+        "indent": 0,
+        "children": [
+          {
+            "type": "paragraph",
+            "version": 1,
+            "direction": "rtl",
+            "format": "",
+            "indent": 0,
+            "textFormat": 0,
+            "textStyle": "",
+            "children": [
+              {
+                "type": "text",
+                "version": 1,
+                "text": "اختيار المجتمع السكني للعائلة لا يتعلق بالوحدة فقط، بل بنمط الحياة اليومي من المدرسة إلى الحديقة إلى السوبرماركت.",
+                "detail": 0,
+                "format": 0,
+                "mode": "normal",
+                "style": ""
+              }
+            ]
+          },
+          {
+            "type": "heading",
+            "tag": "h2",
+            "version": 1,
+            "direction": "rtl",
+            "format": "",
+            "indent": 0,
+            "children": [
+              {
+                "type": "text",
+                "version": 1,
+                "text": "ما الذي تبحث عنه العائلات؟",
+                "detail": 0,
+                "format": 0,
+                "mode": "normal",
+                "style": ""
+              }
+            ]
+          },
+          {
+            "type": "list",
+            "listType": "bullet",
+            "tag": "ul",
+            "start": 1,
+            "version": 1,
+            "direction": "rtl",
+            "format": "",
+            "indent": 0,
+            "children": [
+              {
+                "type": "listitem",
+                "value": 1,
+                "version": 1,
+                "direction": "rtl",
+                "format": "",
+                "indent": 0,
+                "children": [
+                  {
+                    "type": "text",
+                    "version": 1,
+                    "text": "مدارس دولية قريبة",
+                    "detail": 0,
+                    "format": 0,
+                    "mode": "normal",
+                    "style": ""
+                  }
+                ]
+              },
+              {
+                "type": "listitem",
+                "value": 2,
+                "version": 1,
+                "direction": "rtl",
+                "format": "",
+                "indent": 0,
+                "children": [
+                  {
+                    "type": "text",
+                    "version": 1,
+                    "text": "حدائق ومساحات آمنة للأطفال",
+                    "detail": 0,
+                    "format": 0,
+                    "mode": "normal",
+                    "style": ""
+                  }
+                ]
+              },
+              {
+                "type": "listitem",
+                "value": 3,
+                "version": 1,
+                "direction": "rtl",
+                "format": "",
+                "indent": 0,
+                "children": [
+                  {
+                    "type": "text",
+                    "version": 1,
+                    "text": "مراكز تسوق وخدمات يومية",
+                    "detail": 0,
+                    "format": 0,
+                    "mode": "normal",
+                    "style": ""
+                  }
+                ]
+              },
+              {
+                "type": "listitem",
+                "value": 4,
+                "version": 1,
+                "direction": "rtl",
+                "format": "",
+                "indent": 0,
+                "children": [
+                  {
+                    "type": "text",
+                    "version": 1,
+                    "text": "سهولة الوصول إلى الطرق الرئيسية",
+                    "detail": 0,
+                    "format": 0,
+                    "mode": "normal",
+                    "style": ""
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "heading",
+            "tag": "h2",
+            "version": 1,
+            "direction": "rtl",
+            "format": "",
+            "indent": 0,
+            "children": [
+              {
+                "type": "text",
+                "version": 1,
+                "text": "مجتمعات تستحق النظر",
+                "detail": 0,
+                "format": 0,
+                "mode": "normal",
+                "style": ""
+              }
+            ]
+          },
+          {
+            "type": "paragraph",
+            "version": 1,
+            "direction": "rtl",
+            "format": "",
+            "indent": 0,
+            "textFormat": 0,
+            "textStyle": "",
+            "children": [
+              {
+                "type": "text",
+                "version": 1,
+                "text": "دبي هيلز إستيت من أبرز الخيارات بفضل مساحاتها الخضراء ومدارسها ومستشفاها وقربها من وسط المدينة. وتوفّر مشاريع التاون هاوس فيه توازناً جيداً بين المساحة والسعر.",
+                "detail": 0,
+                "format": 0,
+                "mode": "normal",
+                "style": ""
+              }
+            ]
+          },
+          {
+            "type": "paragraph",
+            "version": 1,
+            "direction": "rtl",
+            "format": "",
+            "indent": 0,
+            "textFormat": 0,
+            "textStyle": "",
+            "children": [
+              {
+                "type": "text",
+                "version": 1,
+                "text": "إذا كنت تبحث عن بيت لعائلتك، أخبرنا باحتياجاتك ونرسل لك الخيارات المناسبة.",
+                "detail": 0,
+                "format": 0,
+                "mode": "normal",
+                "style": ""
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "en": {
+      "root": {
+        "type": "root",
+        "children": [
+          {
+            "type": "paragraph",
+            "children": [
+              {
+                "type": "text",
+                "text": "Choosing where your family lives is not only about the home. It is about daily life, from school to the park to the supermarket.",
+                "format": 0,
+                "detail": 0,
+                "mode": "normal",
+                "style": "",
+                "version": 1
+              }
+            ],
+            "direction": "ltr",
+            "format": "",
+            "indent": 0,
+            "version": 1,
+            "textFormat": 0,
+            "textStyle": ""
+          },
+          {
+            "type": "heading",
+            "children": [
+              {
+                "type": "text",
+                "text": "What do families look for?",
+                "format": 0,
+                "detail": 0,
+                "mode": "normal",
+                "style": "",
+                "version": 1
+              }
+            ],
+            "direction": "ltr",
+            "format": "",
+            "indent": 0,
+            "version": 1,
+            "tag": "h2"
+          },
+          {
+            "type": "list",
+            "children": [
+              {
+                "type": "listitem",
+                "children": [
+                  {
+                    "type": "text",
+                    "text": "International schools nearby",
+                    "format": 0,
+                    "detail": 0,
+                    "mode": "normal",
+                    "style": "",
+                    "version": 1
+                  }
+                ],
+                "direction": "ltr",
+                "format": "",
+                "indent": 0,
+                "version": 1,
+                "value": 1
+              },
+              {
+                "type": "listitem",
+                "children": [
+                  {
+                    "type": "text",
+                    "text": "Parks and safe spaces for kids",
+                    "format": 0,
+                    "detail": 0,
+                    "mode": "normal",
+                    "style": "",
+                    "version": 1
+                  }
+                ],
+                "direction": "ltr",
+                "format": "",
+                "indent": 0,
+                "version": 1,
+                "value": 2
+              },
+              {
+                "type": "listitem",
+                "children": [
+                  {
+                    "type": "text",
+                    "text": "Malls and daily services",
+                    "format": 0,
+                    "detail": 0,
+                    "mode": "normal",
+                    "style": "",
+                    "version": 1
+                  }
+                ],
+                "direction": "ltr",
+                "format": "",
+                "indent": 0,
+                "version": 1,
+                "value": 3
+              },
+              {
+                "type": "listitem",
+                "children": [
+                  {
+                    "type": "text",
+                    "text": "Easy access to main roads",
+                    "format": 0,
+                    "detail": 0,
+                    "mode": "normal",
+                    "style": "",
+                    "version": 1
+                  }
+                ],
+                "direction": "ltr",
+                "format": "",
+                "indent": 0,
+                "version": 1,
+                "value": 4
+              }
+            ],
+            "direction": "ltr",
+            "format": "",
+            "indent": 0,
+            "version": 1,
+            "listType": "bullet",
+            "start": 1,
+            "tag": "ul"
+          },
+          {
+            "type": "heading",
+            "children": [
+              {
+                "type": "text",
+                "text": "Communities worth a look",
+                "format": 0,
+                "detail": 0,
+                "mode": "normal",
+                "style": "",
+                "version": 1
+              }
+            ],
+            "direction": "ltr",
+            "format": "",
+            "indent": 0,
+            "version": 1,
+            "tag": "h2"
+          },
+          {
+            "type": "paragraph",
+            "children": [
+              {
+                "type": "text",
+                "text": "Dubai Hills Estate is one of the best choices, with green spaces, schools, a hospital, and a short drive to Downtown. Its townhouse projects give a good balance of space and price.",
+                "format": 0,
+                "detail": 0,
+                "mode": "normal",
+                "style": "",
+                "version": 1
+              }
+            ],
+            "direction": "ltr",
+            "format": "",
+            "indent": 0,
+            "version": 1,
+            "textFormat": 0,
+            "textStyle": ""
+          },
+          {
+            "type": "paragraph",
+            "children": [
+              {
+                "type": "text",
+                "text": "Looking for a family home? Tell us what you need and we will send you the right options.",
+                "format": 0,
+                "detail": 0,
+                "mode": "normal",
+                "style": "",
+                "version": 1
+              }
+            ],
+            "direction": "ltr",
+            "format": "",
+            "indent": 0,
+            "version": 1,
+            "textFormat": 0,
+            "textStyle": ""
+          }
+        ],
+        "direction": "ltr",
+        "format": "",
+        "indent": 0,
+        "version": 1
+      }
+    }
+  },
+  "relatedProjects": [
+    "serene-gardens-villas",
+    "green-oasis-townhouses"
+  ],
+  "seo": {},
+  "slug": "family-communities-dubai",
+  "category": "guides",
+  "publishedAt": "2026-11-25T20:06:49.395Z",
+  "_status": "published",
+  "_order": 2,
+  "createdAt": "2026-11-25T20:06:49.396Z"
+}

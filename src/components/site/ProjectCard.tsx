@@ -17,7 +17,7 @@ export function ProjectCard({ p, whatsapp, phone, variant, lang = 'ar' }: { p: P
   if (variant === 'overlay') {
     const bigImg = mediaUrl(p.heroImage, 'hero') || img
     return (
-      <article className="ocard">
+      <article className="ocard" data-status={p.status || ''} data-types={(p.propertyTypes ?? []).join(' ')} data-price={p.startingPrice ?? ''} data-bmin={p.bedroomsMin ?? ''} data-bmax={p.bedroomsMax ?? ''} data-q={[p.title, area?.name, dev?.name, area?.slug, dev?.slug].filter(Boolean).join(' ')}>
         {bigImg && <img className="ocard-img" src={bigImg} alt={p.title} loading="lazy" />}
         <div className="ocard-shade" />
         <div className="ocard-top">
@@ -40,7 +40,7 @@ export function ProjectCard({ p, whatsapp, phone, variant, lang = 'ar' }: { p: P
     )
   }
   return (
-    <article className="card">
+    <article className="card" data-status={p.status || ''} data-types={(p.propertyTypes ?? []).join(' ')} data-price={p.startingPrice ?? ''} data-bmin={p.bedroomsMin ?? ''} data-bmax={p.bedroomsMax ?? ''} data-q={[p.title, area?.name, dev?.name, area?.slug, dev?.slug].filter(Boolean).join(' ')}>
       <Link href={href} className="card-media">
         {img && <img src={img} alt={p.title} loading="lazy" />}
         <span className={`badge${p.status === 'offplan' ? ' gold' : ''}`}>{statusLabel(p.status, lang)}</span>

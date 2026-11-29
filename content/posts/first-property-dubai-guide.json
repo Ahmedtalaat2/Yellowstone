@@ -1,0 +1,573 @@
+{
+  "title": {
+    "ar": "دليل شراء أول عقار في دبي: الخطوات الأساسية",
+    "en": "Buying your first home in Dubai: the key steps"
+  },
+  "cover": "x03.jpg",
+  "excerpt": {
+    "ar": "خطوات واضحة لشراء عقارك الأول في دبي: من تحديد الميزانية واختيار المنطقة إلى التسجيل لدى دائرة الأراضي والأملاك.",
+    "en": "Clear steps to buy your first home in Dubai: from setting a budget and picking an area to registering with the Dubai Land Department."
+  },
+  "content": {
+    "ar": {
+      "root": {
+        "type": "root",
+        "version": 1,
+        "direction": "rtl",
+        "format": "",
+        "indent": 0,
+        "children": [
+          {
+            "type": "paragraph",
+            "version": 1,
+            "direction": "rtl",
+            "format": "",
+            "indent": 0,
+            "textFormat": 0,
+            "textStyle": "",
+            "children": [
+              {
+                "type": "text",
+                "version": 1,
+                "text": "شراء أول عقار في دبي قرار كبير، لكنه أبسط مما يبدو إذا عرفت الخطوات من البداية. في هذا الدليل نلخّص لك الطريق من الفكرة حتى استلام المفتاح.",
+                "detail": 0,
+                "format": 0,
+                "mode": "normal",
+                "style": ""
+              }
+            ]
+          },
+          {
+            "type": "heading",
+            "tag": "h2",
+            "version": 1,
+            "direction": "rtl",
+            "format": "",
+            "indent": 0,
+            "children": [
+              {
+                "type": "text",
+                "version": 1,
+                "text": "1. حدّد هدفك وميزانيتك",
+                "detail": 0,
+                "format": 0,
+                "mode": "normal",
+                "style": ""
+              }
+            ]
+          },
+          {
+            "type": "paragraph",
+            "version": 1,
+            "direction": "rtl",
+            "format": "",
+            "indent": 0,
+            "textFormat": 0,
+            "textStyle": "",
+            "children": [
+              {
+                "type": "text",
+                "version": 1,
+                "text": "هل تشتري للسكن أم للاستثمار؟ الإجابة تحدد المنطقة ونوع الوحدة. احسب ميزانيتك كاملة، ولا تنسَ رسوم التسجيل لدى دائرة الأراضي والأملاك وقدرها 4% من قيمة العقار، إضافة إلى رسوم الوساطة والخدمات.",
+                "detail": 0,
+                "format": 0,
+                "mode": "normal",
+                "style": ""
+              }
+            ]
+          },
+          {
+            "type": "heading",
+            "tag": "h2",
+            "version": 1,
+            "direction": "rtl",
+            "format": "",
+            "indent": 0,
+            "children": [
+              {
+                "type": "text",
+                "version": 1,
+                "text": "2. اختر المنطقة المناسبة",
+                "detail": 0,
+                "format": 0,
+                "mode": "normal",
+                "style": ""
+              }
+            ]
+          },
+          {
+            "type": "paragraph",
+            "version": 1,
+            "direction": "rtl",
+            "format": "",
+            "indent": 0,
+            "textFormat": 0,
+            "textStyle": "",
+            "children": [
+              {
+                "type": "text",
+                "version": 1,
+                "text": "لكل منطقة في دبي طابعها: وسط المدينة ودبي مارينا للحياة العصرية والإيجار القوي، ودبي هيلز إستيت للعائلات، والخليج التجاري لأسعار دخول متوسطة وعائد جيد.",
+                "detail": 0,
+                "format": 0,
+                "mode": "normal",
+                "style": ""
+              }
+            ]
+          },
+          {
+            "type": "heading",
+            "tag": "h2",
+            "version": 1,
+            "direction": "rtl",
+            "format": "",
+            "indent": 0,
+            "children": [
+              {
+                "type": "text",
+                "version": 1,
+                "text": "3. جاهز أم على الخارطة؟",
+                "detail": 0,
+                "format": 0,
+                "mode": "normal",
+                "style": ""
+              }
+            ]
+          },
+          {
+            "type": "paragraph",
+            "version": 1,
+            "direction": "rtl",
+            "format": "",
+            "indent": 0,
+            "textFormat": 0,
+            "textStyle": "",
+            "children": [
+              {
+                "type": "text",
+                "version": 1,
+                "text": "العقار الجاهز يمنحك سكناً أو دخلاً فورياً، والعقار على الخارطة يمنحك سعراً أقل وخطة سداد مقسّطة. اختر ما يناسب سيولتك وأهدافك.",
+                "detail": 0,
+                "format": 0,
+                "mode": "normal",
+                "style": ""
+              }
+            ]
+          },
+          {
+            "type": "heading",
+            "tag": "h2",
+            "version": 1,
+            "direction": "rtl",
+            "format": "",
+            "indent": 0,
+            "children": [
+              {
+                "type": "text",
+                "version": 1,
+                "text": "4. الحجز والتسجيل",
+                "detail": 0,
+                "format": 0,
+                "mode": "normal",
+                "style": ""
+              }
+            ]
+          },
+          {
+            "type": "list",
+            "listType": "bullet",
+            "tag": "ul",
+            "start": 1,
+            "version": 1,
+            "direction": "rtl",
+            "format": "",
+            "indent": 0,
+            "children": [
+              {
+                "type": "listitem",
+                "value": 1,
+                "version": 1,
+                "direction": "rtl",
+                "format": "",
+                "indent": 0,
+                "children": [
+                  {
+                    "type": "text",
+                    "version": 1,
+                    "text": "توقيع اتفاقية البيع والشراء",
+                    "detail": 0,
+                    "format": 0,
+                    "mode": "normal",
+                    "style": ""
+                  }
+                ]
+              },
+              {
+                "type": "listitem",
+                "value": 2,
+                "version": 1,
+                "direction": "rtl",
+                "format": "",
+                "indent": 0,
+                "children": [
+                  {
+                    "type": "text",
+                    "version": 1,
+                    "text": "دفع مقدم الحجز",
+                    "detail": 0,
+                    "format": 0,
+                    "mode": "normal",
+                    "style": ""
+                  }
+                ]
+              },
+              {
+                "type": "listitem",
+                "value": 3,
+                "version": 1,
+                "direction": "rtl",
+                "format": "",
+                "indent": 0,
+                "children": [
+                  {
+                    "type": "text",
+                    "version": 1,
+                    "text": "التسجيل المبدئي في نظام أوقود للمشاريع على الخارطة",
+                    "detail": 0,
+                    "format": 0,
+                    "mode": "normal",
+                    "style": ""
+                  }
+                ]
+              },
+              {
+                "type": "listitem",
+                "value": 4,
+                "version": 1,
+                "direction": "rtl",
+                "format": "",
+                "indent": 0,
+                "children": [
+                  {
+                    "type": "text",
+                    "version": 1,
+                    "text": "استلام سند الملكية عند اكتمال الدفع",
+                    "detail": 0,
+                    "format": 0,
+                    "mode": "normal",
+                    "style": ""
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "paragraph",
+            "version": 1,
+            "direction": "rtl",
+            "format": "",
+            "indent": 0,
+            "textFormat": 0,
+            "textStyle": "",
+            "children": [
+              {
+                "type": "text",
+                "version": 1,
+                "text": "فريق يلوستون العقارية يرافقك في كل خطوة، من اختيار المشروع حتى استلام الوحدة.",
+                "detail": 0,
+                "format": 0,
+                "mode": "normal",
+                "style": ""
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "en": {
+      "root": {
+        "type": "root",
+        "children": [
+          {
+            "type": "paragraph",
+            "children": [
+              {
+                "type": "text",
+                "text": "Buying your first home in Dubai is a big step, but it is easier than it looks if you know the steps. Here is the path from idea to keys.",
+                "format": 0,
+                "detail": 0,
+                "mode": "normal",
+                "style": "",
+                "version": 1
+              }
+            ],
+            "direction": "ltr",
+            "format": "",
+            "indent": 0,
+            "version": 1,
+            "textFormat": 0,
+            "textStyle": ""
+          },
+          {
+            "type": "heading",
+            "children": [
+              {
+                "type": "text",
+                "text": "1. Set your goal and budget",
+                "format": 0,
+                "detail": 0,
+                "mode": "normal",
+                "style": "",
+                "version": 1
+              }
+            ],
+            "direction": "ltr",
+            "format": "",
+            "indent": 0,
+            "version": 1,
+            "tag": "h2"
+          },
+          {
+            "type": "paragraph",
+            "children": [
+              {
+                "type": "text",
+                "text": "Are you buying to live in or to invest? The answer decides the area and the type of home. Plan your full budget, and remember the Dubai Land Department fee of 4% of the price, plus agency and service fees.",
+                "format": 0,
+                "detail": 0,
+                "mode": "normal",
+                "style": "",
+                "version": 1
+              }
+            ],
+            "direction": "ltr",
+            "format": "",
+            "indent": 0,
+            "version": 1,
+            "textFormat": 0,
+            "textStyle": ""
+          },
+          {
+            "type": "heading",
+            "children": [
+              {
+                "type": "text",
+                "text": "2. Pick the right area",
+                "format": 0,
+                "detail": 0,
+                "mode": "normal",
+                "style": "",
+                "version": 1
+              }
+            ],
+            "direction": "ltr",
+            "format": "",
+            "indent": 0,
+            "version": 1,
+            "tag": "h2"
+          },
+          {
+            "type": "paragraph",
+            "children": [
+              {
+                "type": "text",
+                "text": "Each area has its own feel: Downtown and Dubai Marina for city life and strong rent, Dubai Hills Estate for families, and Business Bay for mid-range prices and good returns.",
+                "format": 0,
+                "detail": 0,
+                "mode": "normal",
+                "style": "",
+                "version": 1
+              }
+            ],
+            "direction": "ltr",
+            "format": "",
+            "indent": 0,
+            "version": 1,
+            "textFormat": 0,
+            "textStyle": ""
+          },
+          {
+            "type": "heading",
+            "children": [
+              {
+                "type": "text",
+                "text": "3. Ready or off-plan?",
+                "format": 0,
+                "detail": 0,
+                "mode": "normal",
+                "style": "",
+                "version": 1
+              }
+            ],
+            "direction": "ltr",
+            "format": "",
+            "indent": 0,
+            "version": 1,
+            "tag": "h2"
+          },
+          {
+            "type": "paragraph",
+            "children": [
+              {
+                "type": "text",
+                "text": "A ready home gives you a place to live or rent now. Off-plan gives you a lower price and a payment plan. Choose what fits your cash and your goals.",
+                "format": 0,
+                "detail": 0,
+                "mode": "normal",
+                "style": "",
+                "version": 1
+              }
+            ],
+            "direction": "ltr",
+            "format": "",
+            "indent": 0,
+            "version": 1,
+            "textFormat": 0,
+            "textStyle": ""
+          },
+          {
+            "type": "heading",
+            "children": [
+              {
+                "type": "text",
+                "text": "4. Booking and registration",
+                "format": 0,
+                "detail": 0,
+                "mode": "normal",
+                "style": "",
+                "version": 1
+              }
+            ],
+            "direction": "ltr",
+            "format": "",
+            "indent": 0,
+            "version": 1,
+            "tag": "h2"
+          },
+          {
+            "type": "list",
+            "children": [
+              {
+                "type": "listitem",
+                "children": [
+                  {
+                    "type": "text",
+                    "text": "Sign the sale agreement",
+                    "format": 0,
+                    "detail": 0,
+                    "mode": "normal",
+                    "style": "",
+                    "version": 1
+                  }
+                ],
+                "direction": "ltr",
+                "format": "",
+                "indent": 0,
+                "version": 1,
+                "value": 1
+              },
+              {
+                "type": "listitem",
+                "children": [
+                  {
+                    "type": "text",
+                    "text": "Pay the booking deposit",
+                    "format": 0,
+                    "detail": 0,
+                    "mode": "normal",
+                    "style": "",
+                    "version": 1
+                  }
+                ],
+                "direction": "ltr",
+                "format": "",
+                "indent": 0,
+                "version": 1,
+                "value": 2
+              },
+              {
+                "type": "listitem",
+                "children": [
+                  {
+                    "type": "text",
+                    "text": "Register in the Oqood system for off-plan projects",
+                    "format": 0,
+                    "detail": 0,
+                    "mode": "normal",
+                    "style": "",
+                    "version": 1
+                  }
+                ],
+                "direction": "ltr",
+                "format": "",
+                "indent": 0,
+                "version": 1,
+                "value": 3
+              },
+              {
+                "type": "listitem",
+                "children": [
+                  {
+                    "type": "text",
+                    "text": "Get the title deed once you finish paying",
+                    "format": 0,
+                    "detail": 0,
+                    "mode": "normal",
+                    "style": "",
+                    "version": 1
+                  }
+                ],
+                "direction": "ltr",
+                "format": "",
+                "indent": 0,
+                "version": 1,
+                "value": 4
+              }
+            ],
+            "direction": "ltr",
+            "format": "",
+            "indent": 0,
+            "version": 1,
+            "listType": "bullet",
+            "start": 1,
+            "tag": "ul"
+          },
+          {
+            "type": "paragraph",
+            "children": [
+              {
+                "type": "text",
+                "text": "The Yellowstone team is with you at every step, from choosing the project to getting your keys.",
+                "format": 0,
+                "detail": 0,
+                "mode": "normal",
+                "style": "",
+                "version": 1
+              }
+            ],
+            "direction": "ltr",
+            "format": "",
+            "indent": 0,
+            "version": 1,
+            "textFormat": 0,
+            "textStyle": ""
+          }
+        ],
+        "direction": "ltr",
+        "format": "",
+        "indent": 0,
+        "version": 1
+      }
+    }
+  },
+  "relatedProjects": [
+    "the-square-residence"
+  ],
+  "seo": {},
+  "slug": "first-property-dubai-guide",
+  "category": "tips",
+  "publishedAt": "2026-11-25T20:06:49.361Z",
+  "_status": "published",
+  "_order": 0,
+  "createdAt": "2026-11-25T20:06:49.362Z"
+}

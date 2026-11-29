@@ -1,0 +1,279 @@
+{
+  "title": {
+    "ar": "ذا سكوير ريزيدنس",
+    "en": "The Square Residence"
+  },
+  "developer": "madar-developments",
+  "area": "downtown-dubai",
+  "status": "ready",
+  "propertyTypes": [
+    "studio",
+    "apartment"
+  ],
+  "startingPrice": 1450000,
+  "handover": {
+    "ar": "جاهز للتسليم الفوري",
+    "en": "Ready now"
+  },
+  "bedroomsMin": 0,
+  "bedroomsMax": 2,
+  "sizeFrom": 480,
+  "sizeTo": 1350,
+  "features": [
+    "furnished",
+    "freehold"
+  ],
+  "summary": {
+    "ar": "شقق مفروشة جاهزة للسكن في وسط مدينة دبي، على بُعد خطوات من دبي مول وبرج خليفة.",
+    "en": "Furnished, ready apartments in Downtown Dubai, a short walk from Dubai Mall and Burj Khalifa."
+  },
+  "heroImage": "x14.jpg",
+  "gallery": [
+    {
+      "image": "x04.jpg"
+    },
+    {
+      "image": "x06.jpg"
+    }
+  ],
+  "floorPlans": [],
+  "description": {
+    "ar": {
+      "root": {
+        "type": "root",
+        "version": 1,
+        "direction": "rtl",
+        "format": "",
+        "indent": 0,
+        "children": [
+          {
+            "type": "paragraph",
+            "version": 1,
+            "direction": "rtl",
+            "format": "",
+            "indent": 0,
+            "textFormat": 0,
+            "textStyle": "",
+            "children": [
+              {
+                "type": "text",
+                "version": 1,
+                "text": "ذا سكوير ريزيدنس برج سكني مكتمل في وسط مدينة دبي، يضم استوديوهات وشقق من غرفة وغرفتين نوم مفروشة بالكامل وجاهزة للاستلام.",
+                "detail": 0,
+                "format": 0,
+                "mode": "normal",
+                "style": ""
+              }
+            ]
+          },
+          {
+            "type": "paragraph",
+            "version": 1,
+            "direction": "rtl",
+            "format": "",
+            "indent": 0,
+            "textFormat": 0,
+            "textStyle": "",
+            "children": [
+              {
+                "type": "text",
+                "version": 1,
+                "text": "يناسب المشروع المستثمر الذي يريد دخلاً إيجارياً من اليوم الأول، كما يناسب من يبحث عن سكن عصري في قلب المدينة.",
+                "detail": 0,
+                "format": 0,
+                "mode": "normal",
+                "style": ""
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "en": {
+      "root": {
+        "type": "root",
+        "children": [
+          {
+            "type": "paragraph",
+            "children": [
+              {
+                "type": "text",
+                "text": "The Square Residence is a finished tower in Downtown Dubai, with studios, 1 and 2 bedroom apartments. All are fully furnished and ready.",
+                "format": 0,
+                "detail": 0,
+                "mode": "normal",
+                "style": "",
+                "version": 1
+              }
+            ],
+            "direction": "ltr",
+            "format": "",
+            "indent": 0,
+            "version": 1,
+            "textFormat": 0,
+            "textStyle": ""
+          },
+          {
+            "type": "paragraph",
+            "children": [
+              {
+                "type": "text",
+                "text": "Great for investors who want rent from day one, or for anyone who wants a modern home in the city centre.",
+                "format": 0,
+                "detail": 0,
+                "mode": "normal",
+                "style": "",
+                "version": 1
+              }
+            ],
+            "direction": "ltr",
+            "format": "",
+            "indent": 0,
+            "version": 1,
+            "textFormat": 0,
+            "textStyle": ""
+          }
+        ],
+        "direction": "ltr",
+        "format": "",
+        "indent": 0,
+        "version": 1
+      }
+    }
+  },
+  "highlights": [
+    {
+      "title": {
+        "ar": "جاهز للسكن",
+        "en": "Ready to move"
+      },
+      "text": {
+        "ar": "استلام فوري",
+        "en": "Get the keys now"
+      }
+    },
+    {
+      "title": {
+        "ar": "مفروش بالكامل",
+        "en": "Fully furnished"
+      },
+      "text": {
+        "ar": "بتصميم داخلي عصري",
+        "en": "Modern interiors"
+      }
+    },
+    {
+      "title": {
+        "ar": "5 دقائق",
+        "en": "5 minutes"
+      },
+      "text": {
+        "ar": "سيراً إلى دبي مول",
+        "en": "Walk to Dubai Mall"
+      }
+    }
+  ],
+  "amenities": [
+    {
+      "name": {
+        "ar": "مسبح على السطح",
+        "en": "Rooftop pool"
+      }
+    },
+    {
+      "name": {
+        "ar": "نادٍ رياضي",
+        "en": "Gym"
+      }
+    },
+    {
+      "name": {
+        "ar": "ردهة استقبال فندقية",
+        "en": "Hotel-style lobby"
+      }
+    },
+    {
+      "name": {
+        "ar": "مواقف خاصة",
+        "en": "Private parking"
+      }
+    },
+    {
+      "name": {
+        "ar": "أمن على مدار الساعة",
+        "en": "24/7 security"
+      }
+    }
+  ],
+  "paymentPlan": [
+    {
+      "label": {
+        "ar": "عند توقيع العقد",
+        "en": "On signing"
+      },
+      "percent": 100
+    }
+  ],
+  "units": [
+    {
+      "type": "studio",
+      "bedrooms": 0,
+      "size": 480,
+      "price": 1450000
+    },
+    {
+      "type": "apartment",
+      "bedrooms": 1,
+      "size": 820,
+      "price": 2150000
+    },
+    {
+      "type": "apartment",
+      "bedrooms": 2,
+      "size": 1350,
+      "price": 3350000
+    }
+  ],
+  "address": {
+    "ar": "بوليفارد محمد بن راشد، وسط مدينة دبي",
+    "en": "Mohammed Bin Rashid Boulevard, Downtown Dubai"
+  },
+  "nearby": [
+    {
+      "place": {
+        "ar": "دبي مول",
+        "en": "Dubai Mall"
+      },
+      "minutes": 5
+    },
+    {
+      "place": {
+        "ar": "محطة مترو برج خليفة",
+        "en": "Burj Khalifa Metro"
+      },
+      "minutes": 7
+    },
+    {
+      "place": {
+        "ar": "مركز دبي المالي العالمي",
+        "en": "DIFC"
+      },
+      "minutes": 8
+    },
+    {
+      "place": {
+        "ar": "مطار دبي الدولي",
+        "en": "Dubai International Airport"
+      },
+      "minutes": 15
+    }
+  ],
+  "seo": {},
+  "slug": "the-square-residence",
+  "featured": true,
+  "rating": 4,
+  "sortOrder": 3,
+  "_status": "published",
+  "_order": 2,
+  "createdAt": "2026-11-25T20:06:49.264Z"
+}

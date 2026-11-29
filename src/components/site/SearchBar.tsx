@@ -38,7 +38,7 @@ export function SearchBar({ areas }: { areas: { slug: string; name: string }[] }
     <div className="search-wrap reveal d3">
       <div className="search-tabs" role="tablist" aria-label={a.tabsLabel}>
         {tabs.map((t) => (
-          <button key={t.v} type="button" role="tab" aria-selected={status === t.v} className={status === t.v ? 'on' : ''} onClick={() => setStatus(t.v)}>
+          <button key={t.v} data-v={t.v} type="button" role="tab" aria-selected={status === t.v} className={status === t.v ? 'on' : ''} onClick={() => setStatus(t.v)}>
             {t.l}
           </button>
         ))}

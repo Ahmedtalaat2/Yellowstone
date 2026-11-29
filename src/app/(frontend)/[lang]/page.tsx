@@ -3,6 +3,7 @@ import { getPayloadClient, getSettings } from '@/lib/payload'
 import { Shell } from '@/components/site/Shell'
 import { Skyline } from '@/components/site/Skyline'
 import { SearchBar } from '@/components/site/SearchBar'
+import { PropertyCard } from '@/components/site/PropertyCard'
 import { ProjectCard } from '@/components/site/ProjectCard'
 import { PostCard } from '@/components/site/PostCard'
 import { LeadForm } from '@/components/site/LeadForm'
@@ -17,13 +18,14 @@ export default async function Home({ params }: { params: Promise<{ lang: string 
   const L = (x: string) => lp(lang, x)
   const payload = await getPayloadClient()
   const s = await getSettings(lang)
-  const [featured, areas, posts, projCount, devCount, areaCount] = await Promise.all([
+  const [featured, areas, posts, projCount, devCount, areaCount, units] = await Promise.all([
     payload.find({ collection: 'projects', overrideAccess: false, where: { featured: { equals: true } }, limit: 8, depth: 1, sort: ['sortOrder', '-createdAt'], locale: lang }),
     payload.find({ collection: 'areas', limit: 5, depth: 1, sort: '-featured', locale: lang }),
     payload.find({ collection: 'posts', overrideAccess: false, limit: 3, depth: 1, sort: '-publishedAt', locale: lang }),
     payload.count({ collection: 'projects', overrideAccess: false, where: { _status: { equals: 'published' } } }),
     payload.count({ collection: 'developers' }),
     payload.count({ collection: 'areas' }),
+    payload.find({ collection: 'properties', overrideAccess: false, limit: 3, depth: 1, sort: ['-featured', '-createdAt'], locale: lang }),
   ])
   let projects = featured.docs
   if (projects.length < 4) {
@@ -73,6 +75,18 @@ export default async function Home({ params }: { params: Promise<{ lang: string 
           )}
         </div>
       </section>
+
+      {units.docs.length > 0 && (
+        <section className="section" style={{ paddingTop: 0 }}>
+          <div className="container">
+            <div className="section-head">
+              <div><h2 className="h2">{t(lang).prop.latest}</h2></div>
+              <Link href={L('/properties')} className="more">{t(lang).prop.allUnits}</Link>
+            </div>
+            <div className="grid">{units.docs.map((p) => <PropertyCard key={p.id} p={p} whatsapp={s.whatsapp} phone={s.phone} lang={lang} />)}</div>
+          </div>
+        </section>
+      )}
 
       {areas.docs.length > 0 && (
         <section className="section" style={{ paddingTop: 0 }}>
