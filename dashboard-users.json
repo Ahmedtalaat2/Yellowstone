@@ -15,26 +15,6 @@
         "iv": "RH8XV5+gQRSlhj1l",
         "ct": "46R6rrm/rjvx4oikq+Y6Lb18f5TaR8weXhFxePLV2/m9tYQrG7sATm2Uk9FNfevX"
       }
-    },
-    {
-      "id": "umx2w2oqi",
-      "user": "amr",
-      "created": "2026-11-30T06:30:32.634Z",
-      "name": "عمر نجيب",
-      "role": "staff",
-      "perms": [
-        "projects",
-        "properties",
-        "posts",
-        "catalog"
-      ],
-      "active": false,
-      "salt": "9lRbomwhlDrpETvkiSEeEg==",
-      "iter": 310000,
-      "key": {
-        "iv": "Fcq2CN1/XrJF9+5L",
-        "ct": "s6W++gow2w62cf0F690qIN10om8uaUn6tGf2WNYR6Um4Aehsmc/zJomc3zDU5yp4"
-      }
     }
   ],
   "token": {
