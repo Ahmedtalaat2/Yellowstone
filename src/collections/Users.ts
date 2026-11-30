@@ -11,7 +11,8 @@ export const Users: CollectionConfig = {
     group: { ar: 'الإعدادات', en: 'Settings' },
     hidden: ({ user }) => !isAdmin(user as any),
   },
-  auth: true,
+  // Staff log in with a username (no e-mail needed); the manager can still use e-mail.
+  auth: { loginWithUsername: { allowEmailLogin: true, requireEmail: false, requireUsername: false } },
   endpoints: [githubLogin],
   access: {
     create: adminOnly,
@@ -21,7 +22,12 @@ export const Users: CollectionConfig = {
   },
   fields: [
     { name: 'name', type: 'text', required: true, label: { ar: 'الاسم', en: 'Name' } },
-    { name: 'phone', type: 'text', label: { ar: 'الموبايل', en: 'Phone' } },
+    { name: 'phone', type: 'text', label: { ar: 'الموبايل', en: 'Phone' }, admin: { hidden: true } },
+    {
+      name: 'passwordHelper',
+      type: 'ui',
+      admin: { components: { Field: '/components/admin/PasswordMaker#PasswordMaker' } },
+    },
     {
       name: 'role',
       type: 'select',
@@ -39,10 +45,11 @@ export const Users: CollectionConfig = {
       type: 'select',
       hasMany: true,
       label: { ar: 'الأقسام المسموحة للموظف', en: 'Allowed sections' },
-      defaultValue: ['leads_own'],
+      defaultValue: [],
       access: { create: adminOnlyField, update: adminOnlyField },
       options: [...sectionOptions],
       admin: {
+        components: { Field: '/components/admin/PermissionChips#PermissionChips' },
         condition: (data) => data?.role !== 'admin',
         description: {
           ar: 'اختار الموظف يقدر يدخل على إيه. الحذف والمستخدمين للمدير بس.',

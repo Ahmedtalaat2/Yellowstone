@@ -3,6 +3,7 @@ import type { Access, FieldAccess, PayloadRequest, Where } from 'payload'
 /** Sections an employee can be given. The manager (admin) always has everything. */
 export const sectionOptions = [
   { label: { ar: 'المشاريع', en: 'Projects' }, value: 'projects' },
+  { label: { ar: 'الوحدات', en: 'Units' }, value: 'properties' },
   { label: { ar: 'المقالات والأخبار', en: 'Blog' }, value: 'posts' },
   { label: { ar: 'المناطق والمطوّرين', en: 'Areas & developers' }, value: 'catalog' },
   { label: { ar: 'الصور والملفات', en: 'Media library' }, value: 'media' },

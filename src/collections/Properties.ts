@@ -34,8 +34,8 @@ export const Properties: CollectionConfig = {
   },
   versions: { drafts: true },
   access: {
-    create: canSection('projects'),
-    update: canSection('projects'),
+    create: canSection('projects', 'properties'),
+    update: canSection('projects', 'properties'),
     delete: adminOnly,
     read: ({ req }) => (req.user ? true : { _status: { equals: 'published' } }),
   },
