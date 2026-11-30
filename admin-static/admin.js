@@ -161,13 +161,28 @@
     if (token) headers.Authorization = 'Bearer ' + token
     if (opts.body) headers['Content-Type'] = 'application/json'
     return fetch(CFG.api + path, { method: opts.method || 'GET', headers: headers, body: opts.body ? JSON.stringify(opts.body) : undefined, cache: 'no-store' }).then(function (r) {
-      if (r.status === 401) { logout(); throw new Error('انتهت صلاحية مفتاح الدخول، ادخل تاني.') }
+      if (r.status === 401) {
+        // the manager may have put in a new GitHub key: pick it up and try once more
+        if (S && S.k && !opts.retried) return refreshToken().then(function (ok) {
+          if (ok) return gh(path, Object.assign({}, opts, { retried: true }))
+          logout(); throw new Error('انتهت صلاحية الدخول، ادخل تاني.')
+        })
+        logout(); throw new Error('انتهت صلاحية مفتاح الدخول، ادخل تاني.')
+      }
       if (!r.ok) return r.text().then(function (t) { var e = new Error(t || r.statusText); e.status = r.status; throw e })
       if (r.status === 204) return null
       return opts.raw ? r.text() : r.json()
     })
   }
   var R = function (p) { return '/repos/' + CFG.owner + '/' + CFG.repo + p }
+  /** read the accounts file without a key and unlock the current GitHub key with our data key */
+  function refreshToken() {
+    return fetch(CFG.api + R('/contents/dashboard-users.json?ref=' + CFG.branch), { headers: { Accept: 'application/vnd.github.raw+json' }, cache: 'no-store' })
+      .then(function (r) { return r.ok ? r.json() : null }).then(function (v) {
+        if (!v || !v.token || !S || !S.k || v.token.ct === S.tct) return false
+        return aesKey(fromB64(S.k)).then(function (K) { return unseal(K, v.token) }).then(function (tb) { S.token = token = dec.decode(tb); S.tct = v.token.ct; saveSession(); return true })
+      }).catch(function () { return false })
+  }
 
   function pool(items, n, fn) {
     var i = 0, out = new Array(items.length)
@@ -211,7 +226,12 @@
   function updateVault(fn, msg) {
     return fetchVault().then(function (v) {
       v = v || { v: 1, users: [] }
-      return Promise.resolve(fn(v)).then(function () { return commit([{ path: VAULT, text: JSON.stringify(v, null, 2) + '\n' }], msg) }).then(function () { V = v; return v })
+      return Promise.resolve(fn(v)).then(function () { return commit([{ path: VAULT, text: JSON.stringify(v, null, 2) + '\n' }], msg) }).then(function () {
+        V = v
+        var me = S && v.users.filter(function (y) { return y.id === S.uid })[0]
+        if (me) { S.salt = me.salt; if (v.token) S.tct = v.token.ct; saveSession() }
+        return v
+      })
     })
   }
   function login(user, pw) {
@@ -224,12 +244,47 @@
       if (!u.key) throw new Error('الحساب ده محتاج كلمة سر جديدة من المدير.')
       return unwrap(u, pw).catch(function () { throw bad }).then(function (kRaw) {
         return aesKey(kRaw).then(function (K) { return unseal(K, v.token) }).then(function (tb) {
-          S = { token: dec.decode(tb), k: toB64(kRaw), uid: u.id, name: u.name, user: u.user, role: u.role, perms: u.perms || [] }
+          S = { token: dec.decode(tb), k: toB64(kRaw), uid: u.id, name: u.name, user: u.user, role: u.role, perms: u.perms || [], salt: u.salt, tct: v.token.ct }
           token = S.token; V = v; saveSession()
         })
       })
     })
   }
+
+  // ---------- live account check: changes by the manager apply at once ----------
+  var SYNC_MS = window.YS_SYNC || 15000
+  function kickOut(msg) { closeModal(); dirty = false; logout(); render.err = msg; render() }
+  /** re-read the accounts file; returns false when this person can no longer work */
+  function syncAccount() {
+    if (!S || S.viaToken || !D.loaded) return Promise.resolve(true)
+    return fetchVault().then(function (v) {
+      if (!S) return false
+      var u = v && v.users.filter(function (y) { return y.id === S.uid })[0]
+      if (!u) { kickOut('حسابك اتشال من اللوحة. كلم المدير.'); return false }
+      if (u.active === false) { kickOut('حسابك اتوقف. كلم المدير.'); return false }
+      if (!u.key || u.salt !== S.salt && S.salt) { kickOut(u.key ? 'كلمة السر بتاعتك اتغيّرت. ادخل بالجديدة.' : 'المدير قفل الحساب لحد ما يديك كلمة سر جديدة.'); return false }
+      V = v
+      var before = JSON.stringify([S.role, (S.perms || []).slice().sort(), S.name])
+      S.name = u.name; S.role = u.role; S.perms = u.perms || []; S.salt = u.salt
+      var after = JSON.stringify([S.role, S.perms.slice().sort(), S.name])
+      var tokChange = v.token && v.token.ct !== S.tct
+      var done = tokChange && S.k ? aesKey(fromB64(S.k)).then(function (K) { return unseal(K, v.token) }).then(function (tb) { S.token = token = dec.decode(tb); S.tct = v.token.ct }).catch(function () { kickOut('اتعمل تغيير في الحسابات. ادخل تاني.'); return 'out' }) : Promise.resolve()
+      return done.then(function (x) {
+        if (x === 'out') return false
+        saveSession()
+        if (before !== after) {
+          var y = window.scrollY
+          if (F && $('.editor')) readForm()
+          render(); window.scrollTo(0, y)
+          toast('صلاحياتك اتحدّثت من المدير')
+        }
+        return true
+      })
+    }).catch(function () { return true }) // offline for a moment: try again next time
+  }
+  setInterval(function () { if (document.visibilityState === 'visible') syncAccount() }, SYNC_MS)
+  document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'visible') syncAccount() })
+  window.addEventListener('focus', function () { syncAccount() })
 
   // ---------- data ----------
   var COLS = {
@@ -654,7 +709,11 @@
       changes.push({ path: 'content/media.json', text: JSON.stringify(media, null, 2) + '\n' })
     }
     busy(true)
-    commit(changes, msg).then(function (sha) {
+    syncAccount().then(function (ok) {
+      if (!ok) throw { quiet: true }
+      if (!can(c)) throw new Error('صلاحيتك على القسم ده اتشالت')
+      return commit(changes, msg)
+    }).then(function (sha) {
       if (isSettings) D.settings = clone(d)
       else D.docs[c][slug] = Object.assign(clone(d), { slug: slug })
       newFiles.forEach(function (f) { D.media.push({ file: f, alt: ar(d.title || d.name) || '' }); if (D.mediaFiles.indexOf(f) < 0) D.mediaFiles.push(f); delete pending[f] })
@@ -665,7 +724,7 @@
       location.hash = isSettings ? '#/settings' : '#/' + c + '/edit/' + encodeURIComponent(slug)
       render()
       setTimeout(loadCommits, 2500)
-    }).catch(function (e) { toast('الحفظ ما نجحش: ' + shortErr(e), true) }).then(function () { busy(false) })
+    }).catch(function (e) { if (!e.quiet) toast('الحفظ ما نجحش: ' + shortErr(e), true) }).then(function () { busy(false) })
   }
   function shortErr(e) { var m = String(e && e.message || e); try { m = JSON.parse(m).message || m } catch (x) {} return m.slice(0, 140) }
   function busy(on) { $$('[data-save]').forEach(function (b) { b.disabled = on; if (on) { b.dataset.t = b.innerHTML; b.innerHTML = '<span class="spin" style="width:16px;height:16px;border-color:rgba(255,255,255,.3);border-top-color:#fff"></span> جاري الحفظ…' } else if (b.dataset.t) b.innerHTML = b.dataset.t }) }
@@ -676,11 +735,15 @@
     modal('<h3>حذف ' + M.one + '؟</h3><p>«' + esc(ar(d[M.title]) || slug) + '» هيتشال من الموقع. الصور هتفضل محفوظة.</p><div class="acts"><button class="btn btn-dark" style="background:var(--bad)" data-ok>' + ic('trash') + ' احذف</button><button class="btn btn-glass" data-close>إلغاء</button></div>', function (box) {
       $('[data-ok]', box).addEventListener('click', function () {
         this.disabled = true; this.innerHTML = '<span class="spin"></span>'
-        commit([{ path: 'content/' + c + '/' + slug + '.json', remove: true }], 'حذف ' + M.one + ': ' + (ar(d[M.title]) || slug)).then(function (sha) {
+        syncAccount().then(function (ok) {
+          if (!ok) throw { quiet: true }
+          if (!can(c)) throw new Error('صلاحيتك على القسم ده اتشالت')
+          return commit([{ path: 'content/' + c + '/' + slug + '.json', remove: true }], 'حذف ' + M.one + ': ' + (ar(d[M.title]) || slug))
+        }).then(function (sha) {
           delete D.docs[c][slug]; closeModal(); F = null; watchPublish(sha); toast('اتحذف، وبيتشال من الموقع دلوقتي')
           if (route().action === 'edit') location.hash = '#/' + c; else render()
           setTimeout(loadCommits, 2500)
-        }).catch(function (e) { closeModal(); toast('الحذف ما نجحش: ' + shortErr(e), true) })
+        }).catch(function (e) { closeModal(); if (!e.quiet) toast('الحذف ما نجحش: ' + shortErr(e), true) })
       })
     })
   }
@@ -767,7 +830,7 @@
         v.users = (v.users || []).filter(function (u) { return u.user !== user }).map(function (u) { delete u.key; delete u.salt; return u })
         v.users.unshift(Object.assign({ id: id, name: name, user: user, role: 'admin', perms: [], active: true, created: new Date().toISOString() }, x[1]))
       }, reset ? 'الحسابات: حساب مدير جديد' : 'الحسابات: إنشاء حساب المدير').then(function () {
-        S = { token: token, k: toB64(kRaw), uid: id, name: name, user: user, role: 'admin', perms: [] }; saveSession()
+        S = { token: token, k: toB64(kRaw), uid: id, name: name, user: user, role: 'admin', perms: [], salt: x[1].salt, tct: x[0].ct }; saveSession()
       })
     })
   }
@@ -905,7 +968,8 @@
           if (!S.viaToken) {
             var u = V && V.users.filter(function (y) { return y.id === S.uid })[0]
             if (!u || u.active === false || !u.key) { logout(); render.err = 'الحساب ده اتقفل أو اتشال. كلم المدير.'; render(); return }
-            S.name = u.name; S.role = u.role; S.perms = u.perms || []; saveSession()
+            if (S.salt && u.salt !== S.salt) { logout(); render.err = 'كلمة السر بتاعتك اتغيّرت. ادخل بالجديدة.'; render(); return }
+            S.name = u.name; S.role = u.role; S.perms = u.perms || []; S.salt = u.salt; saveSession()
           } else if (!V) render.setup = 'first'
           render()
         }).catch(function (e) {
@@ -920,6 +984,7 @@
     }
     var inner
     var colName = r.name === 'settings' ? 'settings' : COLS[r.name] ? r.name : 'home'
+    if (!can(colName)) dirty = false
     if (!can(colName)) inner = emptyHtml('key', 'القسم ده مش متاح ليك', 'لو محتاجه، اطلب من المدير يديك صلاحية.', '')
     else if (r.name === 'home') inner = viewHome()
     else if (r.name === 'settings' && r.action === 'team') inner = viewTeam()
