@@ -9,6 +9,7 @@ import { has, isAdmin } from '../../access'
 import { BarList, Legend, VisitsChart } from './Charts'
 import { dubaiDay, fmtNum, getRange, isDemo, loadViews, summarize } from './stats'
 import '@fortawesome/fontawesome-svg-core/styles.css'
+import { T, dateLoc, setLang } from './lang.server'
 
 type Any = Record<string, any>
 
@@ -21,16 +22,17 @@ export const sourceLabel: Record<string, string> = {
 const serviceLabel: Record<string, string> = { buy: 'شراء', invest: 'استثمار', rent: 'إيجار', sell: 'بيع', manage: 'إدارة أملاك', advice: 'استشارة' }
 
 const fmtDate = (d?: string) =>
-  d ? new Intl.DateTimeFormat('ar-EG', { day: 'numeric', month: 'short', timeZone: 'Asia/Dubai' }).format(new Date(d)) : '—'
+  d ? new Intl.DateTimeFormat(dateLoc(), { day: 'numeric', month: 'short', timeZone: 'Asia/Dubai' }).format(new Date(d)) : '—'
 const name = (v: any) => (v && typeof v === 'object' ? v.name || v.title || '' : '')
 
 function startOfDubaiDay() {
   return new Date(new Date(dubaiDay() + 'T00:00:00Z').getTime() - 4 * 3600e3).toISOString()
 }
 
-export async function Dashboard({ payload, user, searchParams }: { payload: Payload; user?: Any; searchParams?: Record<string, string | string[] | undefined> }) {
+export async function Dashboard({ payload, user, searchParams, i18n }: { payload: Payload; user?: Any; searchParams?: Record<string, string | string[] | undefined>; i18n?: { language?: string } }) {
+  setLang(i18n?.language)
   const u = user as any
-  const opts = { overrideAccess: false, user, locale: 'ar' as const }
+  const opts = { overrideAccess: false, user, locale: (i18n?.language === 'en' ? 'en' : 'ar') as 'ar' | 'en' }
   const canProjects = has(u, 'projects')
   const canPosts = has(u, 'posts')
   const canLeads = has(u, 'leads_all', 'leads_own')
@@ -71,52 +73,52 @@ export async function Dashboard({ payload, user, searchParams }: { payload: Payl
   }
 
   const hi = u?.name || u?.email?.split('@')[0] || ''
-  const today = new Intl.DateTimeFormat('ar-EG', { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'Asia/Dubai' }).format(new Date())
+  const today = new Intl.DateTimeFormat(dateLoc(), { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'Asia/Dubai' }).format(new Date())
 
   return (
     <div className="ys-dash">
       <header className="ys-dash-head">
         <div>
           <p className="ys-kicker">{today}</p>
-          <h1>أهلاً{hi ? ` ${hi}` : ''}</h1>
+          <h1>{T('أهلاً')}{hi ? ` ${hi}` : ''}</h1>
         </div>
         <div className="ys-dash-actions">
           <form action={canProjects ? '/admin/collections/projects' : '/admin/collections/leads'} className="ys-search">
             <FontAwesomeIcon icon={faMagnifyingGlass} />
-            <input name="search" placeholder={canProjects ? 'ابحث عن مشروع...' : 'ابحث عن عميل...'} aria-label="بحث" />
+            <input name="search" placeholder={canProjects ? T('ابحث عن مشروع...') : T('ابحث عن عميل...')} aria-label={T('بحث')} />
           </form>
-          {canPosts && <a className="ys-btn ys-btn-line" href="/admin/collections/posts/create"><FontAwesomeIcon icon={faPlus} /> مقال جديد</a>}
-          {canProjects && <a className="ys-btn ys-btn-dark" href="/admin/collections/projects/create"><FontAwesomeIcon icon={faPlus} /> مشروع جديد</a>}
+          {canPosts && <a className="ys-btn ys-btn-line" href="/admin/collections/posts/create"><FontAwesomeIcon icon={faPlus} /> {T('مقال جديد')}</a>}
+          {canProjects && <a className="ys-btn ys-btn-dark" href="/admin/collections/projects/create"><FontAwesomeIcon icon={faPlus} /> {T('مشروع جديد')}</a>}
         </div>
       </header>
 
       {demo && (
-        <p className="ys-demo"><FontAwesomeIcon icon={faCircleInfo} /> أرقام الزيارات الحالية بيانات تجريبية للعرض فقط. الأرقام الحقيقية بتتسجل تلقائياً من أول ما الموقع يشتغل.</p>
+        <p className="ys-demo"><FontAwesomeIcon icon={faCircleInfo} /> {T('أرقام الزيارات الحالية بيانات تجريبية للعرض فقط. الأرقام الحقيقية بتتسجل تلقائياً من أول ما الموقع يشتغل.')}</p>
       )}
 
-      <section className="ys-kpis" aria-label="أرقام سريعة">
-        {admin && stats && <Kpi icon={faUsers} label={`الزوار · ${range.label}`} value={fmtNum(stats.visitors)} sub={`${fmtNum(stats.views)} مشاهدة`} href="/admin/analytics" />}
-        {admin && <Kpi icon={faUserClock} label="زوار اليوم" value={fmtNum(todayVisitors)} href="/admin/analytics?range=today" />}
-        {canProjects && <Kpi icon={faBuilding} label="مشاريع منشورة" value={fmtNum(published.totalDocs)} href="/admin/collections/projects" />}
-        {canProjects && <Kpi icon={faHouseChimney} label="الوحدات" value={fmtNum(properties.totalDocs)} href="/admin/collections/properties" />}
-        {canPosts && <Kpi icon={faNewspaper} label="مقالات منشورة" value={fmtNum(posts.totalDocs)} href="/admin/collections/posts" />}
-        {canLeads && <Kpi icon={faInbox} label={ownOnly ? 'طلباتك الجديدة' : 'طلبات جديدة'} value={fmtNum(newLeads.totalDocs)} sub={`${fmtNum(todayLeads.totalDocs)} النهارده`} href="/admin/collections/leads?where[leadStatus][equals]=new" strong />}
+      <section className="ys-kpis" aria-label={T('أرقام سريعة')}>
+        {admin && stats && <Kpi icon={faUsers} label={`${T('الزوار')} · ${range.label}`} value={fmtNum(stats.visitors)} sub={`${fmtNum(stats.views)} ${T('مشاهدة')}`} href="/admin/analytics" />}
+        {admin && <Kpi icon={faUserClock} label={T('زوار اليوم')} value={fmtNum(todayVisitors)} href="/admin/analytics?range=today" />}
+        {canProjects && <Kpi icon={faBuilding} label={T('مشاريع منشورة')} value={fmtNum(published.totalDocs)} href="/admin/collections/projects" />}
+        {canProjects && <Kpi icon={faHouseChimney} label={T('الوحدات')} value={fmtNum(properties.totalDocs)} href="/admin/collections/properties" />}
+        {canPosts && <Kpi icon={faNewspaper} label={T('مقالات منشورة')} value={fmtNum(posts.totalDocs)} href="/admin/collections/posts" />}
+        {canLeads && <Kpi icon={faInbox} label={ownOnly ? T('طلباتك الجديدة') : T('طلبات جديدة')} value={fmtNum(newLeads.totalDocs)} sub={`${fmtNum(todayLeads.totalDocs)} ${T('النهارده')}`} href="/admin/collections/leads?where[leadStatus][equals]=new" strong />}
       </section>
 
       {admin && stats && (
         <div className="ys-grid-2">
           <section className="ys-card">
             <div className="ys-card-head">
-              <h2>الزيارات</h2>
-              <nav className="ys-seg" aria-label="الفترة">
-                {[['7', '7 أيام'], ['30', '30 يوم']].map(([k, l]) => <a key={k} href={`/admin?range=${k}`} className={range.key === k ? 'on' : ''}>{l}</a>)}
+              <h2>{T('الزيارات')}</h2>
+              <nav className="ys-seg" aria-label={T('الفترة')}>
+                {[['7', '7 أيام'], ['30', '30 يوم']].map(([k, l]) => <a key={k} href={`/admin?range=${k}`} className={range.key === k ? 'on' : ''}>{T(l)}</a>)}
               </nav>
             </div>
             <VisitsChart series={stats.series} />
             <Legend />
           </section>
           <section className="ys-card">
-            <div className="ys-card-head"><h2>مصادر الزيارات</h2><a href="/admin/analytics" className="ys-more">التفاصيل <FontAwesomeIcon icon={faArrowLeft} /></a></div>
+            <div className="ys-card-head"><h2>{T('مصادر الزيارات')}</h2><a href="/admin/analytics" className="ys-more">{T('التفاصيل')} <FontAwesomeIcon icon={faArrowLeft} /></a></div>
             <BarList items={stats.sources.slice(0, 6).map((s) => ({ key: s.key, label: s.label, value: s.value }))} />
           </section>
         </div>
@@ -126,8 +128,8 @@ export async function Dashboard({ payload, user, searchParams }: { payload: Payl
         {canLeads && (
           <section className="ys-card">
             <div className="ys-card-head">
-              <h2>{ownOnly ? 'آخر طلباتك' : 'آخر طلبات العملاء'}</h2>
-              <a href="/admin/collections/leads" className="ys-more">الكل <FontAwesomeIcon icon={faArrowLeft} /></a>
+              <h2>{ownOnly ? T('آخر طلباتك') : T('آخر طلبات العملاء')}</h2>
+              <a href="/admin/collections/leads" className="ys-more">{T('الكل')} <FontAwesomeIcon icon={faArrowLeft} /></a>
             </div>
             <ul className="ys-list">
               {(leads.docs as Any[]).map((l) => (
@@ -136,50 +138,50 @@ export async function Dashboard({ payload, user, searchParams }: { payload: Payl
                     <span className="ys-avatar" aria-hidden="true">{(l.name || '').replace(/\(.*?\)/g, '').trim().slice(0, 1) || '؟'}</span>
                     <span className="ys-item-txt">
                       <b>{l.name}</b>
-                      <small>{[serviceLabel[l.service], name(l.project) || name(l.property), sourceLabel[l.source], fmtDate(l.createdAt)].filter(Boolean).join(' · ')}</small>
+                      <small>{[serviceLabel[l.service] && T(serviceLabel[l.service]), name(l.project) || name(l.property), sourceLabel[l.source] && T(sourceLabel[l.source]), fmtDate(l.createdAt)].filter(Boolean).join(' · ')}</small>
                     </span>
                   </a>
-                  <span className={`ys-pill lead-${l.leadStatus || 'new'}`}>{leadStatusLabel[l.leadStatus] || 'جديد'}</span>
+                  <span className={`ys-pill lead-${l.leadStatus || 'new'}`}>{T(leadStatusLabel[l.leadStatus] || 'جديد')}</span>
                   <span className="ys-row-actions"><Contact phone={l.phone} /></span>
                 </li>
               ))}
             </ul>
-            {leads.docs.length === 0 && <p className="ys-empty">{ownOnly ? 'لا توجد طلبات مسندة لك حتى الآن.' : 'لا توجد طلبات بعد. أول ما عميل يملأ نموذج في الموقع هيظهر هنا.'}</p>}
+            {leads.docs.length === 0 && <p className="ys-empty">{ownOnly ? T('لا توجد طلبات مسندة لك حتى الآن.') : T('لا توجد طلبات بعد. أول ما عميل يملأ نموذج في الموقع هيظهر هنا.')}</p>}
           </section>
         )}
 
         {canProjects && (
           <section className="ys-card">
             <div className="ys-card-head">
-              <h2>آخر المشاريع المضافة</h2>
-              <a href="/admin/collections/projects" className="ys-more">الكل <FontAwesomeIcon icon={faArrowLeft} /></a>
+              <h2>{T('آخر المشاريع المضافة')}</h2>
+              <a href="/admin/collections/projects" className="ys-more">{T('الكل')} <FontAwesomeIcon icon={faArrowLeft} /></a>
             </div>
             <ul className="ys-list">
               {(projects.docs as Any[]).map((p) => (
                 <li key={p.id} className="ys-item">
                   <a className="ys-item-main" href={`/admin/collections/projects/${p.id}`}>
                     <Thumb p={p} />
-                    <span className="ys-item-txt"><b>{p.title || 'بدون اسم'}</b><small>{[name(p.area), name(p.developer)].filter(Boolean).join(' · ') || '—'}</small></span>
+                    <span className="ys-item-txt"><b>{p.title || T('بدون اسم')}</b><small>{[name(p.area), name(p.developer)].filter(Boolean).join(' · ') || '—'}</small></span>
                   </a>
                   <StatusPill p={p} />
                   <span className="ys-row-actions ys-hide-s"><ProjActions p={p} /></span>
                 </li>
               ))}
             </ul>
-            {projects.docs.length === 0 && <p className="ys-empty">لا توجد مشاريع بعد. ابدأ بإضافة أول مشروع.</p>}
+            {projects.docs.length === 0 && <p className="ys-empty">{T('لا توجد مشاريع بعد. ابدأ بإضافة أول مشروع.')}</p>}
           </section>
         )}
       </div>
 
       {admin && stats && (
         <section className="ys-card">
-          <div className="ys-card-head"><h2>أكثر المشاريع مشاهدة · {range.label}</h2><a href="/admin/analytics" className="ys-more">الإحصائيات <FontAwesomeIcon icon={faArrowLeft} /></a></div>
-          <BarList items={topProjects} empty="لم يشاهد أحد صفحات المشاريع في هذه الفترة بعد." />
+          <div className="ys-card-head"><h2>{T('أكثر المشاريع مشاهدة')} · {range.label}</h2><a href="/admin/analytics" className="ys-more">{T('الإحصائيات')} <FontAwesomeIcon icon={faArrowLeft} /></a></div>
+          <BarList items={topProjects} empty={T('لم يشاهد أحد صفحات المشاريع في هذه الفترة بعد.')} />
         </section>
       )}
 
       {!canProjects && !canLeads && !canPosts && (
-        <section className="ys-card"><p className="ys-empty">اختر القسم الذي تحتاجه من القائمة.</p></section>
+        <section className="ys-card"><p className="ys-empty">{T('اختر القسم الذي تحتاجه من القائمة.')}</p></section>
       )}
     </div>
   )
@@ -204,15 +206,15 @@ function Thumb({ p }: { p: Any }) {
 }
 
 export function StatusPill({ p }: { p: Any }) {
-  return p._status === 'published' ? <span className="ys-pill pub">منشور</span> : <span className="ys-pill draft">مسودة</span>
+  return p._status === 'published' ? <span className="ys-pill pub">{T('منشور')}</span> : <span className="ys-pill draft">{T('مسودة')}</span>
 }
 
 function ProjActions({ p }: { p: Any }) {
   return (
     <>
-      <a href={`/admin/collections/projects/${p.id}`} title="تعديل" aria-label="تعديل"><FontAwesomeIcon icon={faPen} /></a>
+      <a href={`/admin/collections/projects/${p.id}`} title={T('تعديل')} aria-label={T('تعديل')}><FontAwesomeIcon icon={faPen} /></a>
       {p.slug && p._status === 'published' && (
-        <a href={`/projects/${p.slug}`} target="_blank" rel="noreferrer" title="عرض في الموقع" aria-label="عرض في الموقع"><FontAwesomeIcon icon={faEye} /></a>
+        <a href={`/projects/${p.slug}`} target="_blank" rel="noreferrer" title={T('عرض في الموقع')} aria-label={T('عرض في الموقع')}><FontAwesomeIcon icon={faEye} /></a>
       )}
     </>
   )
@@ -224,8 +226,8 @@ export function Contact({ phone }: { phone?: string }) {
   const wa = digits.replace(/^\+/, '').replace(/^00/, '')
   return (
     <>
-      <a href={`tel:${digits}`} title="اتصال" aria-label="اتصال"><FontAwesomeIcon icon={faPhone} /></a>
-      <a href={`https://wa.me/${wa}`} target="_blank" rel="noreferrer" title="واتساب" aria-label="واتساب" className="wa"><FontAwesomeIcon icon={faWhatsapp} /></a>
+      <a href={`tel:${digits}`} title={T('اتصال')} aria-label={T('اتصال')}><FontAwesomeIcon icon={faPhone} /></a>
+      <a href={`https://wa.me/${wa}`} target="_blank" rel="noreferrer" title={T('واتساب')} aria-label={T('واتساب')} className="wa"><FontAwesomeIcon icon={faWhatsapp} /></a>
     </>
   )
 }

@@ -4,6 +4,7 @@ import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import { useAuth } from '@payloadcms/ui'
 import { isAdmin } from '../../access'
+import { useT } from './useT'
 
 function Item({ id, href, label, active }: { id: string; href: string; label: string; active: boolean }) {
   return (
@@ -18,10 +19,11 @@ function Item({ id, href, label, active }: { id: string; href: string; label: st
 export function NavHome() {
   const path = usePathname() || ''
   const { user } = useAuth()
+  const { T } = useT()
   return (
     <>
-      <Item id="nav-home" href="/admin" label="الرئيسية" active={path === '/admin' || path === '/admin/'} />
-      {isAdmin(user as any) && <Item id="nav-analytics" href="/admin/analytics" label="الإحصائيات والتقارير" active={path.startsWith('/admin/analytics')} />}
+      <Item id="nav-home" href="/admin" label={T('الرئيسية')} active={path === '/admin' || path === '/admin/'} />
+      {isAdmin(user as any) && <Item id="nav-analytics" href="/admin/analytics" label={T('الإحصائيات والتقارير')} active={path.startsWith('/admin/analytics')} />}
     </>
   )
 }

@@ -1,4 +1,5 @@
 import type { Payload } from 'payload'
+import { T } from './lang.server'
 
 /** Data layer for the dashboard and analytics screens (server only). Reads our own page-views table. */
 
@@ -26,7 +27,7 @@ export function getRange(sp: Record<string, string | string[] | undefined> = {},
   }
   const days: string[] = []
   for (let d = from; d <= to; d = addDays(d, 1)) days.push(d)
-  const label = key === 'today' ? 'اليوم' : key === '30' ? 'آخر 30 يوم' : key === '90' ? 'آخر 90 يوم' : key === 'custom' ? `${from} ← ${to}` : 'آخر 7 أيام'
+  const label = key === 'today' ? T('اليوم') : key === '30' ? T('آخر 30 يوم') : key === '90' ? T('آخر 90 يوم') : key === 'custom' ? `${from} ← ${to}` : T('آخر 7 أيام')
   return { key, from, to, days, label }
 }
 
@@ -37,7 +38,7 @@ export const previousRange = (r: Range): Range => {
   const from = addDays(to, -(n - 1))
   const days: string[] = []
   for (let d = from; d <= to; d = addDays(d, 1)) days.push(d)
-  return { key: 'prev', from, to, days, label: 'الفترة السابقة' }
+  return { key: 'prev', from, to, days, label: T('الفترة السابقة') }
 }
 
 type View = { day: string; visitor: string; source?: string | null; kind?: string | null; refId?: number | null; path: string; device?: string | null }
@@ -54,10 +55,11 @@ export async function loadViews(payload: Payload, r: Range): Promise<View[]> {
   return res.docs as unknown as View[]
 }
 
-export const sourceNames: Record<string, string> = {
+const sourceNamesAr: Record<string, string> = {
   direct: 'دخول مباشر', google: 'جوجل', search: 'محركات بحث أخرى', instagram: 'إنستجرام', facebook: 'فيسبوك',
   whatsapp: 'واتساب', tiktok: 'تيك توك', social: 'سوشيال ميديا أخرى', campaign: 'حملات إعلانية', other: 'مواقع أخرى', internal: 'من داخل الموقع',
 }
+export const sourceNames: Record<string, string> = new Proxy(sourceNamesAr, { get: (o, k: string) => (o[k] ? T(o[k]) : undefined) })
 
 export function summarize(views: View[], r: Range) {
   const visitors = new Set(views.map((v) => v.visitor))
@@ -101,9 +103,9 @@ export const fmtNum = (n: number) => new Intl.NumberFormat('en-US').format(n)
 
 export const pageName = (path: string) => {
   const map: Record<string, string> = { '/': 'الرئيسية', '/projects': 'كل المشاريع', '/properties': 'كل الوحدات', '/blog': 'المدونة', '/areas': 'المناطق', '/developers': 'المطوّرين', '/contact': 'تواصل معنا', '/about': 'من نحن' }
-  if (map[path]) return map[path]
+  if (map[path]) return T(map[path])
   const m = path.match(/^\/(projects|properties|blog|areas|developers)\/(.+)$/)
   if (!m) return path
   const t = { projects: 'مشروع', properties: 'وحدة', blog: 'مقال', areas: 'منطقة', developers: 'مطوّر' }[m[1] as 'projects']
-  return `${t}: ${decodeURIComponent(m[2]).replace(/-/g, ' ')}`
+  return `${T(t)}: ${decodeURIComponent(m[2]).replace(/-/g, ' ')}`
 }

@@ -2,6 +2,8 @@
 import React, { useCallback, useEffect, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { useAuth } from '@payloadcms/ui'
+import { useT } from './useT'
+import { tr } from './dict'
 
 /** المستخدمين والصلاحيات: one simple page, like the old dashboard. List, add, edit, delete. */
 
@@ -14,7 +16,7 @@ const PERMS: { v: string; l: string }[] = [
   { v: 'settings', l: 'إعدادات الموقع' },
 ]
 const LABELS: Record<string, string> = { leads_all: 'كل الليدز', leads_own: 'الليدز المسندة ليه بس' }
-const permLabel = (v: string) => PERMS.find((p) => p.v === v)?.l || LABELS[v] || v
+const permLabel = (v: string, T: (s: string) => string) => T(PERMS.find((p) => p.v === v)?.l || LABELS[v] || v)
 
 type Staff = {
   id: number | string
@@ -31,14 +33,17 @@ const INK = '#0D1411'
 const LINE = '#D9DCDB'
 const MUTED = '#5B6461'
 
+let LANG = 'ar'
+const TT = (a: string) => tr(LANG, a)
+
 async function api(path: string, init?: RequestInit) {
   const r = await fetch(path, { credentials: 'include', headers: { 'Content-Type': 'application/json' }, ...init })
   const d = await r.json().catch(() => ({}))
   if (!r.ok) {
     const e = d?.errors?.[0]
     const field = e?.data?.errors?.[0]
-    let msg = field?.message || e?.message || 'حصلت مشكلة، جرّب تاني.'
-    if (/username/i.test(field?.path || '') || /username/i.test(msg)) msg = 'اسم المستخدم ده موجود قبل كده، اختار اسم تاني.'
+    let msg = field?.message || e?.message || TT('حصلت مشكلة، جرّب تاني.')
+    if (/username/i.test(field?.path || '') || /username/i.test(msg)) msg = TT('اسم المستخدم ده موجود قبل كده، اختار اسم تاني.')
     throw new Error(msg)
   }
   return d
@@ -71,6 +76,8 @@ const label: React.CSSProperties = { display: 'block', fontWeight: 600, margin: 
 
 export function StaffManager() {
   const { user } = useAuth() as { user: any }
+  const { T, lang } = useT()
+  LANG = lang
   const [list, setList] = useState<Staff[] | null>(null)
   const [err, setErr] = useState('')
   const [draft, setDraft] = useState<Draft | null>(null)
@@ -91,7 +98,7 @@ export function StaffManager() {
   }, [load])
 
   if (user && user.role !== 'admin') {
-    return <Shell><p>الصفحة دي للمدير بس.</p></Shell>
+    return <Shell><p>{T('الصفحة دي للمدير بس.')}</p></Shell>
   }
 
   const openNew = () => setDraft({ name: '', username: '', password: '', role: 'staff', permissions: [], active: true })
@@ -101,9 +108,9 @@ export function StaffManager() {
   async function save() {
     if (!draft) return
     const isNew = draft.id == null
-    if (!draft.name.trim()) return setErr('اكتب اسم الموظف.')
-    if (!draft.username.trim()) return setErr('اكتب اسم المستخدم.')
-    if (isNew && draft.password.length < 6) return setErr('كلمة السر لازم تبقى 6 حروف على الأقل.')
+    if (!draft.name.trim()) return setErr(T('اكتب اسم الموظف.'))
+    if (!draft.username.trim()) return setErr(T('اكتب اسم المستخدم.'))
+    if (isNew && draft.password.length < 6) return setErr(T('كلمة السر لازم تبقى 6 حروف على الأقل.'))
     setBusy(true)
     setErr('')
     const body: Record<string, unknown> = {
@@ -117,7 +124,7 @@ export function StaffManager() {
     try {
       if (isNew) await api('/api/users', { method: 'POST', body: JSON.stringify(body) })
       else await api(`/api/users/${draft.id}`, { method: 'PATCH', body: JSON.stringify(body) })
-      setNote(draft.password ? `اتحفظ. ابعت للموظف: اسم المستخدم ${body.username} وكلمة السر ${draft.password}` : 'اتحفظ.')
+      setNote(draft.password ? `${T('اتحفظ. ابعت للموظف: اسم المستخدم')} ${body.username} ${T('وكلمة السر')} ${draft.password}` : T('اتحفظ.'))
       setDraft(null)
       await load()
     } catch (e) {
@@ -133,7 +140,7 @@ export function StaffManager() {
     try {
       await api(`/api/users/${id}`, { method: 'DELETE' })
       setConfirmDel(null)
-      setNote('اتمسح الحساب.')
+      setNote(T('اتمسح الحساب.'))
       await load()
     } catch (e) {
       setErr((e as Error).message)
@@ -155,22 +162,22 @@ export function StaffManager() {
     <Shell>
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12, flexWrap: 'wrap', marginBottom: 20 }}>
         <div>
-          <h1 style={{ margin: 0, fontSize: 28 }}>المستخدمين والصلاحيات</h1>
-          <p style={{ margin: '6px 0 0', color: MUTED }}>كل موظف بيدخل باسم مستخدم وكلمة سر، وبيشوف الأقسام اللي انت تختارها بس.</p>
+          <h1 style={{ margin: 0, fontSize: 28 }}>{T('المستخدمين والصلاحيات')}</h1>
+          <p style={{ margin: '6px 0 0', color: MUTED }}>{T('كل موظف بيدخل باسم مستخدم وكلمة سر، وبيشوف الأقسام اللي انت تختارها بس.')}</p>
         </div>
-        <button type="button" style={btn(true)} onClick={openNew}>+ إضافة موظف</button>
+        <button type="button" style={btn(true)} onClick={openNew}>{T('+ إضافة موظف')}</button>
       </div>
 
       {note && (
-        <p role="status" style={{ background: '#F2F4F3', border: `1px solid ${LINE}`, borderRadius: 10, padding: '12px 14px', margin: '0 0 16px', direction: 'rtl' }}>
+        <p role="status" style={{ background: '#F2F4F3', border: `1px solid ${LINE}`, borderRadius: 10, padding: '12px 14px', margin: '0 0 16px' }}>
           {note}{' '}
-          <button type="button" onClick={() => setNote('')} style={{ ...btn(), padding: '4px 10px', fontSize: 12, marginInlineStart: 8 }}>تمام</button>
+          <button type="button" onClick={() => setNote('')} style={{ ...btn(), padding: '4px 10px', fontSize: 12, marginInlineStart: 8 }}>{T('تمام')}</button>
         </p>
       )}
       {err && !draft && <p role="alert" style={{ color: '#B42318' }}>{err}</p>}
 
       {list === null ? (
-        <p style={{ color: MUTED }}>بنحمّل…</p>
+        <p style={{ color: MUTED }}>{T('بنحمّل…')}</p>
       ) : (
         <div style={{ display: 'grid', gap: 12 }}>
           {list.map((s) => {
@@ -184,40 +191,40 @@ export function StaffManager() {
                     <div style={{ fontWeight: 700, fontSize: 17 }}>
                       {s.name || '—'}{' '}
                       <span style={{ fontSize: 12, fontWeight: 600, padding: '3px 10px', borderRadius: 999, background: admin ? INK : '#F2F4F3', color: admin ? '#fff' : INK, marginInlineStart: 6 }}>
-                        {admin ? 'مدير' : 'موظف'}
+                        {admin ? T('مدير') : T('موظف')}
                       </span>
-                      {off && <span style={{ fontSize: 12, color: '#B42318', marginInlineStart: 8 }}>متوقف</span>}
-                      {me && <span style={{ fontSize: 12, color: MUTED, marginInlineStart: 8 }}>(انت)</span>}
+                      {off && <span style={{ fontSize: 12, color: '#B42318', marginInlineStart: 8 }}>{T('متوقف')}</span>}
+                      {me && <span style={{ fontSize: 12, color: MUTED, marginInlineStart: 8 }}>{T('(انت)')}</span>}
                     </div>
-                    <div style={{ color: MUTED, marginTop: 4, direction: 'ltr', textAlign: 'right' }}>{s.username || s.email || '—'}</div>
+                    <div style={{ color: MUTED, marginTop: 4, unicodeBidi: 'plaintext' }}>{s.username || s.email || '—'}</div>
                   </div>
                   <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
-                    <button type="button" style={btn()} onClick={() => openEdit(s)}>تعديل</button>
+                    <button type="button" style={btn()} onClick={() => openEdit(s)}>{T('تعديل')}</button>
                     {!me && (
-                      <button type="button" style={btn()} onClick={() => toggleActive(s)}>{off ? 'تشغيل' : 'إيقاف'}</button>
+                      <button type="button" style={btn()} onClick={() => toggleActive(s)}>{off ? T('تشغيل') : T('إيقاف')}</button>
                     )}
                     {!me &&
                       (confirmDel === s.id ? (
                         <>
                           <button type="button" disabled={busy} style={{ ...btn(), borderColor: '#B42318', background: '#B42318', color: '#fff' }} onClick={() => remove(s.id)}>
-                            متأكد، احذف
+                            {T('متأكد، احذف')}
                           </button>
-                          <button type="button" style={btn()} onClick={() => setConfirmDel(null)}>لا</button>
+                          <button type="button" style={btn()} onClick={() => setConfirmDel(null)}>{T('لا')}</button>
                         </>
                       ) : (
-                        <button type="button" style={{ ...btn(), color: '#B42318' }} onClick={() => setConfirmDel(s.id)}>حذف</button>
+                        <button type="button" style={{ ...btn(), color: '#B42318' }} onClick={() => setConfirmDel(s.id)}>{T('حذف')}</button>
                       ))}
                   </div>
                 </div>
                 <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6, marginTop: 12 }}>
                   {admin ? (
-                    <span style={{ color: MUTED, fontSize: 13 }}>كل الصلاحيات</span>
+                    <span style={{ color: MUTED, fontSize: 13 }}>{T('كل الصلاحيات')}</span>
                   ) : (s.permissions || []).length ? (
                     (s.permissions || []).map((p) => (
-                      <span key={p} style={{ fontSize: 13, padding: '4px 12px', borderRadius: 999, border: `1px solid ${LINE}` }}>{permLabel(p)}</span>
+                      <span key={p} style={{ fontSize: 13, padding: '4px 12px', borderRadius: 999, border: `1px solid ${LINE}` }}>{permLabel(p, T)}</span>
                     ))
                   ) : (
-                    <span style={{ color: MUTED, fontSize: 13 }}>مالوش صلاحيات لسه</span>
+                    <span style={{ color: MUTED, fontSize: 13 }}>{T('مالوش صلاحيات لسه')}</span>
                   )}
                 </div>
               </div>
@@ -233,16 +240,16 @@ export function StaffManager() {
           onClick={(e) => e.target === e.currentTarget && !busy && setDraft(null)}
           style={{ position: 'fixed', inset: 0, background: 'rgba(13,20,17,.45)', zIndex: 100000, display: 'flex', justifyContent: 'flex-end' }}
         >
-          <div className="ys-staff-panel" style={{ background: '#fff', padding: '24px 24px 20px', width: '100%', maxWidth: 480, height: '100dvh', boxSizing: 'border-box', display: 'flex', flexDirection: 'column', gap: 16, direction: 'rtl', boxShadow: '0 0 40px rgba(13,20,17,.18)' }}>
-            <h2 style={{ margin: 0, fontSize: 22 }}>{draft.id == null ? 'إضافة موظف' : 'تعديل الموظف'}</h2>
+          <div className="ys-staff-panel" style={{ background: '#fff', padding: '24px 24px 20px', width: '100%', maxWidth: 480, height: '100dvh', boxSizing: 'border-box', display: 'flex', flexDirection: 'column', gap: 16, boxShadow: '0 0 40px rgba(13,20,17,.18)' }}>
+            <h2 style={{ margin: 0, fontSize: 22 }}>{draft.id == null ? T('إضافة موظف') : T('تعديل الموظف')}</h2>
 
             <div>
-            <label style={label} htmlFor="st-name">الاسم</label>
-            <input id="st-name" style={input} value={draft.name} onChange={(e) => setDraft({ ...draft, name: e.target.value })} placeholder="مثلاً: عمر نجيب" />
+            <label style={label} htmlFor="st-name">{T('الاسم')}</label>
+            <input id="st-name" style={input} value={draft.name} onChange={(e) => setDraft({ ...draft, name: e.target.value })} placeholder={T('مثلاً: عمر نجيب')} />
             </div>
 
             <div>
-            <label style={label} htmlFor="st-user">اسم المستخدم (بيدخل بيه)</label>
+            <label style={label} htmlFor="st-user">{T('اسم المستخدم (بيدخل بيه)')}</label>
             <input
               id="st-user"
               style={{ ...input, direction: 'ltr' }}
@@ -254,7 +261,7 @@ export function StaffManager() {
             </div>
 
             <div>
-            <label style={label} htmlFor="st-pass">{draft.id == null ? 'كلمة السر' : 'كلمة سر جديدة (سيبها فاضية لو مش هتغيرها)'}</label>
+            <label style={label} htmlFor="st-pass">{draft.id == null ? T('كلمة السر') : T('كلمة سر جديدة (سيبها فاضية لو مش هتغيرها)')}</label>
             <input
               id="st-pass"
               style={{ ...input, direction: 'ltr' }}
@@ -265,9 +272,9 @@ export function StaffManager() {
             </div>
 
             <div>
-            <label style={label}>الدور</label>
+            <label style={label}>{T('الدور')}</label>
             <div style={{ display: 'flex', gap: 8 }}>
-              {[['staff', 'موظف'], ['admin', 'مدير (كل حاجة)']].map(([v, l]) => (
+              {[['staff', T('موظف')], ['admin', T('مدير (كل حاجة)')]].map(([v, l]) => (
                 <button key={v} type="button" aria-pressed={draft.role === v} style={{ ...btn(draft.role === v), flex: 1 }} onClick={() => setDraft({ ...draft, role: v })}>
                   {l}
                 </button>
@@ -277,7 +284,7 @@ export function StaffManager() {
 
             {draft.role !== 'admin' && (
               <div>
-                <label style={label}>يقدر يضيف ويعدّل في</label>
+                <label style={label}>{T('يقدر يضيف ويعدّل في')}</label>
                 <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
                   {PERMS.map((p) => {
                     const on = draft.permissions.includes(p.v)
@@ -291,7 +298,7 @@ export function StaffManager() {
                         }
                         style={{ padding: '7px 14px', borderRadius: 999, border: `1px solid ${on ? INK : LINE}`, background: on ? INK : '#fff', color: on ? '#fff' : INK, fontSize: 14, cursor: 'pointer', fontFamily: 'inherit' }}
                       >
-                        {p.l}
+                        {T(p.l)}
                       </button>
                     )
                   })}
@@ -303,10 +310,10 @@ export function StaffManager() {
 
             <div style={{ display: 'flex', gap: 8, marginTop: 'auto' }}>
               <button type="button" disabled={busy} style={{ ...btn(true), flex: 1, opacity: busy ? 0.6 : 1 }} onClick={save}>
-                {busy ? 'بنحفظ…' : 'حفظ'}
+                {busy ? T('بنحفظ…') : T('حفظ')}
               </button>
               <button type="button" disabled={busy} style={btn()} onClick={() => { setDraft(null); setErr('') }}>
-                إلغاء
+                {T('إلغاء')}
               </button>
             </div>
           </div>
@@ -317,5 +324,5 @@ export function StaffManager() {
 }
 
 function Shell({ children }: { children: React.ReactNode }) {
-  return <div style={{ padding: 'calc(var(--base, 20px) * 2) var(--gutter-h, 24px)', direction: 'rtl', color: INK }}>{children}</div>
+  return <div style={{ padding: 'calc(var(--base, 20px) * 2) var(--gutter-h, 24px)', color: INK }}>{children}</div>
 }

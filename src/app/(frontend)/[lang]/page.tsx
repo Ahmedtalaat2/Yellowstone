@@ -27,10 +27,12 @@ export default async function Home({ params }: { params: Promise<{ lang: string 
     payload.count({ collection: 'areas' }),
     payload.find({ collection: 'properties', overrideAccess: false, limit: 3, depth: 1, sort: ['-featured', '-createdAt'], locale: lang }),
   ])
+  // featured projects first, then the newest ones fill the rest of the row
   let projects = featured.docs
-  if (projects.length < 4) {
-    const latest = await payload.find({ collection: 'projects', overrideAccess: false, limit: 8, depth: 1, sort: '-createdAt', locale: lang })
-    projects = latest.docs
+  if (projects.length < 8) {
+    const ids = projects.map((p) => p.id)
+    const latest = await payload.find({ collection: 'projects', overrideAccess: false, where: ids.length ? { id: { not_in: ids } } : undefined, limit: 8 - projects.length, depth: 1, sort: '-createdAt', locale: lang })
+    projects = [...projects, ...latest.docs]
   }
   const heroVideo = typeof s.heroVideo === 'object' && s.heroVideo?.url ? s.heroVideo.url : null
   const heroImage = mediaUrl(s.heroImage, 'hero') || (typeof s.heroImage === 'object' ? s.heroImage?.url : '') || ''

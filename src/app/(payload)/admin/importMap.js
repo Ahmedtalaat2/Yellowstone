@@ -22,12 +22,14 @@ import { UnderlineFeatureClient as UnderlineFeatureClient_e70f5e05f09f93e00b997e
 import { BoldFeatureClient as BoldFeatureClient_e70f5e05f09f93e00b997edb1ef0c864 } from '@payloadcms/richtext-lexical/client'
 import { ItalicFeatureClient as ItalicFeatureClient_e70f5e05f09f93e00b997edb1ef0c864 } from '@payloadcms/richtext-lexical/client'
 import { SeoPreview as SeoPreview_752ed51552c58b98feed87d2595b772d } from '../../../components/admin/SeoPreview'
+import { ProjectsList as ProjectsList_12815c95e990f8b7581474f368129137 } from '../../../components/admin/ProjectsList'
 import { PasswordMaker as PasswordMaker_ff23ba5467a374b285cd50a408b82d7b } from '../../../components/admin/PasswordMaker'
 import { PermissionChips as PermissionChips_309b6adc8670ca7e7a658a2cf565d2a3 } from '../../../components/admin/PermissionChips'
 import { StaffManager as StaffManager_968586199fcdb3f1d9156ed9228ed289 } from '../../../components/admin/StaffManager'
 import { Icon as Icon_91a09b539d3c86b0aebf520e7564ce08 } from '../../../components/admin/Logo'
 import { Logo as Logo_91a09b539d3c86b0aebf520e7564ce08 } from '../../../components/admin/Logo'
 import { RecoverLink as RecoverLink_435be7c0f9ad1861e3dc5c45d4efefe8 } from '../../../components/admin/RecoverLink'
+import { NavFooter as NavFooter_3b9e48c0766d631a740babd8ba41f9aa } from '../../../components/admin/NavFooter'
 import { NavBrand as NavBrand_d7dd6c791c113ce8ff240c7282294e70 } from '../../../components/admin/NavBrand'
 import { NavHome as NavHome_87b591596d21f57e5a57f95f7f1d62c4 } from '../../../components/admin/NavHome'
 import { MobileBar as MobileBar_2d9145ca51aad318fd47438cdd60f4a7 } from '../../../components/admin/MobileBar'
@@ -63,12 +65,14 @@ export const importMap = {
   "@payloadcms/richtext-lexical/client#BoldFeatureClient": BoldFeatureClient_e70f5e05f09f93e00b997edb1ef0c864,
   "@payloadcms/richtext-lexical/client#ItalicFeatureClient": ItalicFeatureClient_e70f5e05f09f93e00b997edb1ef0c864,
   "/components/admin/SeoPreview#SeoPreview": SeoPreview_752ed51552c58b98feed87d2595b772d,
+  "/components/admin/ProjectsList#ProjectsList": ProjectsList_12815c95e990f8b7581474f368129137,
   "/components/admin/PasswordMaker#PasswordMaker": PasswordMaker_ff23ba5467a374b285cd50a408b82d7b,
   "/components/admin/PermissionChips#PermissionChips": PermissionChips_309b6adc8670ca7e7a658a2cf565d2a3,
   "/components/admin/StaffManager#StaffManager": StaffManager_968586199fcdb3f1d9156ed9228ed289,
   "/components/admin/Logo#Icon": Icon_91a09b539d3c86b0aebf520e7564ce08,
   "/components/admin/Logo#Logo": Logo_91a09b539d3c86b0aebf520e7564ce08,
   "/components/admin/RecoverLink#RecoverLink": RecoverLink_435be7c0f9ad1861e3dc5c45d4efefe8,
+  "/components/admin/NavFooter#NavFooter": NavFooter_3b9e48c0766d631a740babd8ba41f9aa,
   "/components/admin/NavBrand#NavBrand": NavBrand_d7dd6c791c113ce8ff240c7282294e70,
   "/components/admin/NavHome#NavHome": NavHome_87b591596d21f57e5a57f95f7f1d62c4,
   "/components/admin/MobileBar#MobileBar": MobileBar_2d9145ca51aad318fd47438cdd60f4a7,

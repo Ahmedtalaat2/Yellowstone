@@ -43,6 +43,7 @@ export default buildConfig({
       beforeNav: ['/components/admin/NavBrand#NavBrand'],
       providers: ['/components/admin/MobileBar#MobileBar'],
       beforeNavLinks: ['/components/admin/NavHome#NavHome'],
+      afterNavLinks: ['/components/admin/NavFooter#NavFooter'],
       afterLogin: ['/components/admin/RecoverLink#RecoverLink'],
       views: {
         dashboard: { Component: '/components/admin/Dashboard#Dashboard' },
