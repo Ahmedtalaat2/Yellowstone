@@ -1,0 +1,24 @@
+{
+  "v": 1,
+  "users": [
+    {
+      "id": "umx2vs62w",
+      "name": "احمد",
+      "user": "ahmed",
+      "role": "admin",
+      "perms": [],
+      "active": true,
+      "created": "2026-11-30T06:22:27.569Z",
+      "salt": "5rBGfTuCAS2sJH318Xzrog==",
+      "iter": 310000,
+      "key": {
+        "iv": "RH8XV5+gQRSlhj1l",
+        "ct": "46R6rrm/rjvx4oikq+Y6Lb18f5TaR8weXhFxePLV2/m9tYQrG7sATm2Uk9FNfevX"
+      }
+    }
+  ],
+  "token": {
+    "iv": "YLGs+b3vxazvpepi",
+    "ct": "KCV0XegIC54L91IC8ymzMRZ9t341jtVeJzRAWzDGIcCBP1SDayfBiLpp5fpeToTpJAKwbvs0rteW4Z1RkLq+v4XrLSyUhrQZFFeJShwhF8YSHxnqb57vSfAYkAlTeMbfg6D9HSFkFDoydxvaAw=="
+  }
+}
