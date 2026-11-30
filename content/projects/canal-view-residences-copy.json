@@ -1,0 +1,287 @@
+{
+  "title": {
+    "ar": "كانال فيو ريزيدنسز (نسخة)",
+    "en": "Canal View Residences (copy)"
+  },
+  "developer": "ofuq-developments",
+  "area": "palm-jumeirah",
+  "status": "ready",
+  "propertyTypes": [
+    "villa"
+  ],
+  "startingPrice": 1050000,
+  "handover": {
+    "ar": "2027",
+    "en": "Q3 2027"
+  },
+  "bedroomsMin": 1,
+  "bedroomsMax": 2,
+  "sizeFrom": 430,
+  "sizeTo": 1250,
+  "features": [
+    "golden-visa",
+    "waterfront",
+    "luxury",
+    "furnished",
+    "freehold"
+  ],
+  "summary": {
+    "ar": "استوديوهات وشقق على قناة دبي المائية في الخليج التجاري، بخطة سداد 60/40.",
+    "en": "Studios and apartments on the Dubai Water Canal in Business Bay, with a 60/40 payment plan."
+  },
+  "heroImage": "x10.jpg",
+  "gallery": [
+    {
+      "image": "x14.jpg"
+    },
+    {
+      "image": "x03.jpg"
+    },
+    {
+      "image": "x06.jpg"
+    }
+  ],
+  "floorPlans": [],
+  "description": {
+    "ar": {
+      "root": {
+        "type": "root",
+        "version": 1,
+        "direction": "rtl",
+        "format": "",
+        "indent": 0,
+        "children": [
+          {
+            "type": "paragraph",
+            "textFormat": 0,
+            "textStyle": "",
+            "children": [
+              {
+                "type": "text",
+                "version": 1,
+                "text": "كانال فيو ريزيدنسز برج سكني جديد على ضفاف قناة دبي المائية، يجمع بين قرب مراكز الأعمال وهدوء الممشى المائي.",
+                "detail": 0,
+                "format": 0,
+                "mode": "normal",
+                "style": ""
+              }
+            ],
+            "version": 1,
+            "direction": "rtl",
+            "format": "",
+            "indent": 0
+          },
+          {
+            "type": "paragraph",
+            "textFormat": 0,
+            "textStyle": "",
+            "children": [
+              {
+                "type": "text",
+                "version": 1,
+                "text": "أسعار الدخول المتوسطة والطلب القوي على الإيجار في الخليج التجاري تجعل المشروع من أفضل الخيارات للمستثمر الأول.",
+                "detail": 0,
+                "format": 0,
+                "mode": "normal",
+                "style": ""
+              }
+            ],
+            "version": 1,
+            "direction": "rtl",
+            "format": "",
+            "indent": 0
+          }
+        ]
+      }
+    },
+    "en": {
+      "root": {
+        "type": "root",
+        "version": 1,
+        "direction": "ltr",
+        "format": "",
+        "indent": 0,
+        "children": [
+          {
+            "type": "paragraph",
+            "textFormat": 0,
+            "textStyle": "",
+            "children": [
+              {
+                "type": "text",
+                "version": 1,
+                "text": "Canal View Residences is a new tower on the Dubai Water Canal. You get quick access to business districts and a calm walk by the water.",
+                "detail": 0,
+                "format": 0,
+                "mode": "normal",
+                "style": ""
+              }
+            ],
+            "version": 1,
+            "direction": "ltr",
+            "format": "",
+            "indent": 0
+          },
+          {
+            "type": "paragraph",
+            "textFormat": 0,
+            "textStyle": "",
+            "children": [
+              {
+                "type": "text",
+                "version": 1,
+                "text": "Mid-range prices and strong rental demand in Business Bay make it a great first investment.",
+                "detail": 0,
+                "format": 0,
+                "mode": "normal",
+                "style": ""
+              }
+            ],
+            "version": 1,
+            "direction": "ltr",
+            "format": "",
+            "indent": 0
+          }
+        ]
+      }
+    }
+  },
+  "highlights": [
+    {
+      "title": {
+        "ar": "إطلالة على القناة",
+        "en": "Canal views"
+      },
+      "text": {
+        "ar": "من معظم الوحدات",
+        "en": "From most units"
+      }
+    },
+    {
+      "title": {
+        "ar": "خطة 60/40",
+        "en": "60/40 plan"
+      },
+      "text": {
+        "ar": "خلال البناء وعند الاستلام",
+        "en": "During building and at handover"
+      }
+    },
+    {
+      "title": {
+        "ar": "دقائق",
+        "en": "Minutes"
+      },
+      "text": {
+        "ar": "إلى وسط المدينة",
+        "en": "To Downtown"
+      }
+    }
+  ],
+  "amenities": [
+    {
+      "name": {
+        "ar": "مسبح على السطح",
+        "en": "Rooftop pool"
+      }
+    },
+    {
+      "name": {
+        "ar": "نادٍ رياضي",
+        "en": "Gym"
+      }
+    },
+    {
+      "name": {
+        "ar": "مساحة عمل مشتركة",
+        "en": "Co-working space"
+      }
+    },
+    {
+      "name": {
+        "ar": "منطقة شواء",
+        "en": "BBQ area"
+      }
+    },
+    {}
+  ],
+  "paymentPlan": [
+    {
+      "label": {
+        "ar": "عند الحجز",
+        "en": "On booking"
+      },
+      "percent": 20
+    },
+    {
+      "label": {
+        "ar": "خلال فترة البناء",
+        "en": "During construction"
+      },
+      "percent": 40
+    },
+    {
+      "label": {
+        "ar": "عند الاستلام",
+        "en": "On handover"
+      },
+      "percent": 40
+    }
+  ],
+  "units": [
+    {
+      "type": "studio",
+      "bedrooms": 0,
+      "size": 420,
+      "price": 1050000
+    },
+    {
+      "type": "apartment",
+      "bedrooms": 1,
+      "size": 780,
+      "price": 1650000
+    },
+    {
+      "type": "apartment",
+      "bedrooms": 2,
+      "size": 1250,
+      "price": 2600000
+    }
+  ],
+  "address": {
+    "ar": "الخليج التجاري، دبي",
+    "en": "Business Bay, Dubai"
+  },
+  "nearby": [
+    {
+      "place": {
+        "ar": "دبي مول",
+        "en": "Dubai Mall"
+      },
+      "minutes": 8
+    },
+    {
+      "place": {
+        "ar": "مركز دبي المالي العالمي",
+        "en": "DIFC"
+      },
+      "minutes": 10
+    },
+    {
+      "place": {
+        "ar": "مطار دبي الدولي",
+        "en": "Dubai International Airport"
+      },
+      "minutes": 15
+    }
+  ],
+  "seo": {},
+  "rating": 4.5,
+  "sortOrder": 6,
+  "_status": "published",
+  "_order": 5,
+  "featured": true,
+  "createdAt": "2026-11-30T07:10:40.603Z",
+  "mapEmbedUrl": "https://www.google.com/maps?q=Business%20Bay%2C%20Dubai&output=embed",
+  "_autoMap": true
+}
