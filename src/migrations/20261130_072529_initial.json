@@ -1280,7 +1280,7 @@
         },
         "status": {
           "name": "status",
-          "type": "enum_projects_status",
+          "type": "enum_projects_build_status",
           "typeSchema": "public",
           "primaryKey": false,
           "notNull": false,
@@ -3068,7 +3068,7 @@
         },
         "version_status": {
           "name": "version_status",
-          "type": "enum__projects_v_version_status",
+          "type": "enum_projects_build_status",
           "typeSchema": "public",
           "primaryKey": false,
           "notNull": false,
@@ -7311,6 +7311,12 @@
           "primaryKey": false,
           "notNull": false
         },
+        "_objectkey": {
+          "name": "_objectkey",
+          "type": "varchar",
+          "primaryKey": false,
+          "notNull": false
+        },
         "updated_at": {
           "name": "updated_at",
           "type": "timestamp(3) with time zone",
@@ -9302,6 +9308,211 @@
       "checkConstraints": {},
       "isRLSEnabled": false
     },
+    "public.site_settings_team": {
+      "name": "site_settings_team",
+      "schema": "",
+      "columns": {
+        "_order": {
+          "name": "_order",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "_parent_id": {
+          "name": "_parent_id",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "id": {
+          "name": "id",
+          "type": "varchar",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "photo_id": {
+          "name": "photo_id",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false
+        }
+      },
+      "indexes": {
+        "site_settings_team_order_idx": {
+          "name": "site_settings_team_order_idx",
+          "columns": [
+            {
+              "expression": "_order",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "site_settings_team_parent_id_idx": {
+          "name": "site_settings_team_parent_id_idx",
+          "columns": [
+            {
+              "expression": "_parent_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "site_settings_team_photo_idx": {
+          "name": "site_settings_team_photo_idx",
+          "columns": [
+            {
+              "expression": "photo_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {
+        "site_settings_team_photo_id_media_id_fk": {
+          "name": "site_settings_team_photo_id_media_id_fk",
+          "tableFrom": "site_settings_team",
+          "tableTo": "media",
+          "columnsFrom": [
+            "photo_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "set null",
+          "onUpdate": "no action"
+        },
+        "site_settings_team_parent_id_fk": {
+          "name": "site_settings_team_parent_id_fk",
+          "tableFrom": "site_settings_team",
+          "tableTo": "site_settings",
+          "columnsFrom": [
+            "_parent_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "public.site_settings_team_locales": {
+      "name": "site_settings_team_locales",
+      "schema": "",
+      "columns": {
+        "name": {
+          "name": "name",
+          "type": "varchar",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "role": {
+          "name": "role",
+          "type": "varchar",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "id": {
+          "name": "id",
+          "type": "serial",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "_locale": {
+          "name": "_locale",
+          "type": "_locales",
+          "typeSchema": "public",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "_parent_id": {
+          "name": "_parent_id",
+          "type": "varchar",
+          "primaryKey": false,
+          "notNull": true
+        }
+      },
+      "indexes": {
+        "site_settings_team_locales_locale_parent_id_unique": {
+          "name": "site_settings_team_locales_locale_parent_id_unique",
+          "columns": [
+            {
+              "expression": "_locale",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "_parent_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": true,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "site_settings_team_locales_parent_id_idx": {
+          "name": "site_settings_team_locales_parent_id_idx",
+          "columns": [
+            {
+              "expression": "_parent_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {
+        "site_settings_team_locales_parent_id_fk": {
+          "name": "site_settings_team_locales_parent_id_fk",
+          "tableFrom": "site_settings_team_locales",
+          "tableTo": "site_settings_team",
+          "columnsFrom": [
+            "_parent_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
     "public.site_settings": {
       "name": "site_settings",
       "schema": "",
@@ -9519,6 +9730,18 @@
           "notNull": false,
           "default": "'أحدث المشاريع من كبار المطوّرين، بخطط سداد مرنة وبيانات رسمية موثّقة.'"
         },
+        "about_intro": {
+          "name": "about_intro",
+          "type": "varchar",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "about_story": {
+          "name": "about_story",
+          "type": "varchar",
+          "primaryKey": false,
+          "notNull": false
+        },
         "id": {
           "name": "id",
           "type": "serial",
@@ -9642,6 +9865,15 @@
         "penthouse",
         "studio",
         "commercial"
+      ]
+    },
+    "public.enum_projects_build_status": {
+      "name": "enum_projects_build_status",
+      "schema": "public",
+      "values": [
+        "offplan",
+        "ready",
+        "rent"
       ]
     },
     "public.enum_projects_status": {
@@ -9953,6 +10185,6 @@
     "tables": {},
     "columns": {}
   },
-  "id": "58287198-9f72-4d03-97f6-43cf4326594f",
+  "id": "ebcc1942-b282-40dd-a05b-7fbcfb0637fb",
   "prevId": "00000000-0000-0000-0000-000000000000"
 }

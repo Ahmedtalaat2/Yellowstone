@@ -1,6 +1,7 @@
 import { sqliteAdapter } from '@payloadcms/db-sqlite'
 import { postgresAdapter } from '@payloadcms/db-postgres'
 import { vercelBlobStorage } from '@payloadcms/storage-vercel-blob'
+import { s3Storage } from '@payloadcms/storage-s3'
 import { lexicalEditor } from '@payloadcms/richtext-lexical'
 import { ar } from '@payloadcms/translations/languages/ar'
 import { en } from '@payloadcms/translations/languages/en'
@@ -19,6 +20,7 @@ import { Leads } from './collections/Leads'
 import { Properties } from './collections/Properties'
 import { PageViews } from './collections/PageViews'
 import { SiteSettings } from './globals/SiteSettings'
+import { migrations } from './migrations'
 
 const dbUrl = process.env.DATABASE_URL || process.env.POSTGRES_URL || ''
 const usePostgres = /^postgres(ql)?:/.test(dbUrl)
@@ -61,7 +63,12 @@ export default buildConfig({
   typescript: { outputFile: path.resolve(dirname, 'payload-types.ts') },
   // Local dev: SQLite file. Production (Vercel): Postgres via DATABASE_URL / POSTGRES_URL.
   db: usePostgres
-    ? postgresAdapter({ pool: { connectionString: dbUrl }, migrationDir: path.resolve(dirname, 'migrations') })
+    ? postgresAdapter({
+        pool: { connectionString: dbUrl },
+        migrationDir: path.resolve(dirname, 'migrations'),
+        // Coolify / any server: bring the database up to date when the app starts.
+        prodMigrations: migrations,
+      })
     : sqliteAdapter({ client: { url: dbUrl } }),
   sharp,
   plugins: [
@@ -70,6 +77,21 @@ export default buildConfig({
       enabled: Boolean(process.env.BLOB_READ_WRITE_TOKEN),
       collections: { media: true },
       token: process.env.BLOB_READ_WRITE_TOKEN || '',
+    }),
+    // Media goes to Supabase Storage (S3-compatible) when S3_BUCKET is set.
+    s3Storage({
+      enabled: Boolean(process.env.S3_BUCKET),
+      collections: { media: true },
+      bucket: process.env.S3_BUCKET || '',
+      config: {
+        endpoint: process.env.S3_ENDPOINT,
+        region: process.env.S3_REGION || 'us-east-1',
+        forcePathStyle: true,
+        credentials: {
+          accessKeyId: process.env.S3_ACCESS_KEY_ID || '',
+          secretAccessKey: process.env.S3_SECRET_ACCESS_KEY || '',
+        },
+      },
     }),
   ],
 })

@@ -94,7 +94,7 @@ export const Projects: CollectionConfig = {
             {
               type: 'row',
               fields: [
-                { name: 'status', type: 'select', required: true, defaultValue: 'offplan', options: statusOptions, label: { ar: 'الحالة', en: 'Status' } },
+                { name: 'status', type: 'select', enumName: 'enum_projects_build_status', required: true, defaultValue: 'offplan', options: statusOptions, label: { ar: 'الحالة', en: 'Status' } },
                 { name: 'propertyTypes', type: 'select', hasMany: true, options: propertyTypeOptions, label: { ar: 'أنواع الوحدات', en: 'Property types' } },
               ],
             },

@@ -712,6 +712,14 @@
     })
   }
 
+  // remove list rows left completely empty, so a blank row never blocks publishing
+  function isBlank(v) { return v == null || v === '' || (Array.isArray(v) ? v.every(isBlank) : typeof v === 'object' ? Object.keys(v).every(function (k) { return isBlank(v[k]) }) : false) }
+  function prune(v) {
+    if (Array.isArray(v)) return v.filter(function (x) { return !(x && typeof x === 'object' && !Array.isArray(x) && isBlank(x)) }).map(prune)
+    if (v && typeof v === 'object') { Object.keys(v).forEach(function (k) { v[k] = prune(v[k]) }); return v }
+    return v
+  }
+
   function validate() {
     var bad = null
     $$('#app .field.req').forEach(function (fd) {
@@ -730,6 +738,7 @@
     if (!can(F.c)) { toast('مش مسموح لك تعدّل هنا.', true); return }
     readForm()
     if (!validate()) return
+    F.doc = prune(F.doc)
     var c = F.c, d = F.doc, isSettings = c === 'settings'
     var changes = [], newFiles = []
     var collect = function (v) {

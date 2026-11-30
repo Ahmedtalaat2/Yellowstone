@@ -1,0 +1,11 @@
+node_modules
+.next
+out-static
+*.db
+*.db-*
+.env
+.env.*
+!.env.example
+media
+.git
+server.log

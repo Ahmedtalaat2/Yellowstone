@@ -7,6 +7,8 @@ const __filename = fileURLToPath(import.meta.url)
 const dirname = path.dirname(__filename)
 
 const nextConfig: NextConfig = {
+  // Self-contained server build for Docker (Coolify); the GitHub Pages build keeps the normal output.
+  output: process.env.NEXT_STANDALONE ? 'standalone' : undefined,
   images: {
     localPatterns: [
       {

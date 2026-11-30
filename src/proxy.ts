@@ -11,13 +11,16 @@ export function proxy(req: NextRequest) {
     return NextResponse.next({ request: { headers } })
   }
   if (pathname === '/ar' || pathname.startsWith('/ar/')) {
+    // our own rewrite below (some servers run the proxy again on it): let it through
+    if (req.headers.get('x-lang') === 'ar') return NextResponse.next()
     const url = req.nextUrl.clone(); url.pathname = pathname.slice(3) || '/'
     return NextResponse.redirect(url, 308)
   }
   const url = req.nextUrl.clone()
   url.pathname = `/ar${pathname === '/' ? '' : pathname}`
   url.search = search
-  return NextResponse.rewrite(url)
+  const headers = new Headers(req.headers); headers.set('x-lang', 'ar')
+  return NextResponse.rewrite(url, { request: { headers } })
 }
 
 export const config = {
