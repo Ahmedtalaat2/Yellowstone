@@ -1,6 +1,6 @@
 /* Yellowstone dashboard (GitHub Pages edition).
  * Content lives in the repo under content/. Saving makes one commit through the GitHub API;
- * the "Publish site" workflow then rebuilds the website (about 3-5 minutes). */
+ * the "Publish site" workflow then rebuilds the website (about 2 minutes). */
 (function () {
   'use strict'
 
@@ -341,34 +341,55 @@
     return Object.keys(D.docs[c]).map(function (k) { return D.docs[c][k] }).sort(function (a, b) { return String(b.createdAt || '').localeCompare(String(a.createdAt || '')) })
   }
   var imgUrl = function (file) { return !file ? '' : pending[file] ? pending[file].url : CFG.raw + 'content/media/' + encodeURIComponent(file) }
-  var pageUrl = function (c, slug) { return CFG.site + COLS[c].page + '-' + encodeURIComponent(slug) + '.html' }
+  var pageUrl = function (c, slug) { return CFG.site + COLS[c].page + '-' + encodeURIComponent(slug) + '.html?v=' + Math.floor(Date.now() / 60000).toString(36) }
 
   // ---------- publishing status ----------
   var PUB = { state: 'idle', sha: null, since: 0 }
-  function watchPublish(sha) {
-    PUB = { state: 'busy', sha: sha, since: Date.now() }
+  // Two steps on GitHub: "Publish site" builds the pages, then GitHub Pages puts them online.
+  function watchPublish(sha, link) {
+    clearTimeout(watchPublish.t); clearInterval(watchPublish.clock)
+    PUB = { state: 'build', sha: sha, since: Date.now(), link: link || PUB.link || '' }
     paintPub()
+    watchPublish.clock = setInterval(function () { if (PUB.state === 'build' || PUB.state === 'deploy') paintPub(); else clearInterval(watchPublish.clock) }, 1000)
     var tries = 0
     ;(function poll() {
       tries++
-      gh(R('/actions/runs?branch=' + CFG.branch + '&per_page=5')).then(function (r) {
-        var run = (r.workflow_runs || []).filter(function (x) { return x.head_sha === sha && /publish/i.test(x.name || '') })[0]
-        if (run && run.status === 'completed') {
-          PUB.state = run.conclusion === 'success' ? 'done' : 'fail'
-          PUB.doneAt = Date.now()
-          paintPub(); return
+      gh(R('/actions/runs?per_page=12')).then(function (r) {
+        var runs = r.workflow_runs || []
+        var build = runs.filter(function (x) { return x.head_sha === PUB.sha && /^publish site$/i.test(x.name || '') })[0]
+        if (build && build.status === 'completed') {
+          if (build.conclusion === 'cancelled') {
+            // a newer save started its own build, which includes this change too: follow that one
+            var newer = runs.filter(function (x) { return /^publish site$/i.test(x.name || '') && x.head_sha !== PUB.sha })[0]
+            if (newer) PUB.sha = newer.head_sha
+          } else if (build.conclusion !== 'success') { PUB.state = 'fail'; paintPub(); return }
+          else {
+            if (PUB.state === 'build') { PUB.state = 'deploy'; PUB.built = Date.now(); paintPub() }
+            var short = PUB.sha.slice(0, 7)
+            var dep = runs.filter(function (x) { return /pages build and deployment/i.test(x.name || '') && String(x.display_title || (x.head_commit && x.head_commit.message) || '').indexOf(short) >= 0 })[0]
+            if (dep && dep.status === 'completed') {
+              PUB.state = dep.conclusion === 'success' ? 'done' : 'fail'; PUB.doneAt = Date.now(); paintPub(); return
+            }
+            // GitHub Pages usually finishes within a minute of the build; don't wait forever for its status
+            if (Date.now() - PUB.built > 150000) { PUB.state = 'done'; PUB.doneAt = Date.now(); paintPub(); return }
+          }
         }
-        if (tries < 80) setTimeout(poll, 8000)
-      }).catch(function () {
-        PUB.state = 'nostatus'; paintPub()
-      })
+        if (tries < 120) watchPublish.t = setTimeout(poll, 5000)
+      }).catch(function () { PUB.state = 'nostatus'; paintPub() })
     })()
   }
+  function secs(ms) { var x = Math.max(0, Math.round(ms / 1000)); return x < 60 ? x + ' ثانية' : Math.floor(x / 60) + ':' + String(x % 60).padStart(2, '0') + ' دقيقة' }
   function pubHtml() {
-    if (PUB.state === 'busy') return '<div class="pub glass busy"><span class="dot"></span><div><b>جاري النشر على الموقع…</b><small>التعديل اتحفظ، والموقع بيتحدّث دلوقتي. بياخد من 3 لـ 5 دقايق.</small></div><span class="spin"></span></div>'
-    if (PUB.state === 'done') return '<div class="pub glass"><span class="dot"></span><div><b>اتنشر على الموقع</b><small>لو مش ظاهر، اعمل تحديث للصفحة بعد دقيقة.</small></div><a class="btn btn-glass" href="' + CFG.site + '" target="_blank" rel="noopener">' + ic('ext') + ' افتح الموقع</a></div>'
+    var step = function (on, done, t) { return '<li class="' + (done ? 'done' : on ? 'on' : '') + '">' + (done ? ic('check') : on ? '<span class="spin"></span>' : '<i></i>') + t + '</li>' }
+    if (PUB.state === 'build' || PUB.state === 'deploy') {
+      var dep = PUB.state === 'deploy'
+      return '<div class="pub glass busy"><span class="dot"></span><div><b>جاري النشر على الموقع…</b><small>مرّ ' + secs(Date.now() - PUB.since) + ' · عادةً بياخد حوالي دقيقتين. تقدر تكمّل شغلك عادي.</small>' +
+        '<ol class="pub-steps">' + step(false, true, 'اتحفظ') + step(!dep, dep, 'بنجهّز صفحات الموقع') + step(dep, false, 'بنرفعها على الموقع') + '</ol></div></div>'
+    }
+    var open = PUB.link || CFG.site + '?v=' + (PUB.doneAt || Date.now()).toString(36)
+    if (PUB.state === 'done') return '<div class="pub glass"><span class="dot"></span><div><b>اتنشر على الموقع</b><small>خد ' + secs(PUB.doneAt - PUB.since) + '. لو فتحت الصفحة قبل كده ولسه شايف القديم، اعمل تحديث (Refresh).</small></div><a class="btn btn-glass" href="' + esc(open) + '" target="_blank" rel="noopener">' + ic('ext') + (PUB.link ? ' افتح الصفحة' : ' افتح الموقع') + '</a></div>'
     if (PUB.state === 'fail') return '<div class="pub glass fail"><span class="dot"></span><div><b>النشر موقف</b><small>التعديل محفوظ، بس تحديث الموقع ما كملش. جرّب تحفظ تاني، ولو فضلت المشكلة كلمنا.</small></div></div>'
-    if (PUB.state === 'nostatus') return '<div class="pub glass busy"><span class="dot"></span><div><b>التعديل اتحفظ</b><small>هيظهر على الموقع خلال 3 لـ 5 دقايق.</small></div></div>'
+    if (PUB.state === 'nostatus') return '<div class="pub glass busy"><span class="dot"></span><div><b>التعديل اتحفظ</b><small>هيظهر على الموقع خلال دقيقتين تقريباً.</small></div></div>'
     return ''
   }
   function paintPub() { var el = $('#pub'); if (el) el.innerHTML = pubHtml() }
@@ -761,7 +782,7 @@
       newFiles.forEach(function (f) { D.media.push({ file: f, alt: ar(d.title || d.name) || '' }); if (D.mediaFiles.indexOf(f) < 0) D.mediaFiles.push(f); delete pending[f] })
       dirty = false
       F = null
-      watchPublish(sha)
+      watchPublish(sha, !isSettings && d._status !== 'draft' ? pageUrl(c, slug) : '')
       toast(mode === 'draft' ? 'اتحفظت كمسودة' : 'اتحفظ، وبيتنشر على الموقع دلوقتي')
       location.hash = isSettings ? '#/settings' : '#/' + c + '/edit/' + encodeURIComponent(slug)
       render()

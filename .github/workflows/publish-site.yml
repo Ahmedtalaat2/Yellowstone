@@ -41,6 +41,13 @@ jobs:
           echo "PAYLOAD_SECRET=$PAYLOAD_SECRET" >> "$GITHUB_ENV"
           NODE_ENV=development npx payload run src/content-sync/import.ts
 
+      - name: Reuse the last build's cache
+        uses: actions/cache@v4
+        with:
+          path: .next/cache
+          key: next-${{ hashFiles('package-lock.json') }}-${{ hashFiles('src/**') }}
+          restore-keys: next-${{ hashFiles('package-lock.json') }}-
+
       - name: Build the site
         run: npx next build
 
