@@ -423,3 +423,6 @@ input:not([type=checkbox]):not([type=radio]), textarea, .react-select .rs__contr
 
 /* the e-mail "forgot password" needs an e-mail service; the GitHub-key link below the form replaces it */
 .login a[href$="/forgot"], .login__form a[href$="/forgot"] { display: none !important; }
+
+/* "use another way": only the GitHub key box */
+.ys-key-mode .login__form { display: none !important; }

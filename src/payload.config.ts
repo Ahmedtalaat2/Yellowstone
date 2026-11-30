@@ -50,7 +50,12 @@ export default buildConfig({
       },
     },
   },
-  i18n: { supportedLanguages: { ar, en }, fallbackLanguage: 'ar' },
+  i18n: {
+    supportedLanguages: { ar, en },
+    fallbackLanguage: 'ar',
+    // the login box asks for the username (an e-mail still works there too)
+    translations: { ar: { authentication: { emailOrUsername: 'اسم المستخدم' } }, en: { authentication: { emailOrUsername: 'Username' } } },
+  },
   localization: {
     locales: [
       { label: 'العربية', code: 'ar', rtl: true },
