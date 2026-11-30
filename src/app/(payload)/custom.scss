@@ -631,3 +631,9 @@ html[dir='ltr'] .ys-more svg, html[dir='ltr'] .ys-dash .fa-arrow-left { transfor
   .nav .nav__link { font-size: 16px; padding: 10px 14px; }
   .ys-nav-brand { padding-bottom: 10px; }
 }
+/* phones: no top bar (hamburger + account icon); the bottom bar's "القائمة" opens the menu */
+@media (max-width: 768px) {
+  .app-header { display: none !important; }
+  :root { --app-header-height: 0px; }
+  .ys-plist, .ys-dash, .collection-list__wrap, .collection-edit, .doc-header { padding-top: 16px; }
+}
