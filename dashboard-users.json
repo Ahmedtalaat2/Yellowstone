@@ -24,7 +24,8 @@
       "role": "staff",
       "perms": [
         "properties",
-        "posts"
+        "posts",
+        "catalog"
       ],
       "active": true,
       "salt": "9lRbomwhlDrpETvkiSEeEg==",
