@@ -119,8 +119,42 @@
     }).join('\n\n')
   }
 
+  // ---------- session ----------
+  // S = { token, k (data key, base64), uid, name, user, role: 'admin'|'staff', perms: [] } or { token, viaToken: true, role: 'admin' }
+  var SESS_KEY = 'ys-session'
+  var S = null
+  try { S = JSON.parse(store.get(SESS_KEY) || 'null') } catch (e) { S = null }
+  if (!S && store.get(TOKEN_KEY)) S = { token: store.get(TOKEN_KEY), viaToken: true, role: 'admin', name: 'المدير' }
+  var token = S ? S.token : null
+  function saveSession() { store.set(SESS_KEY, JSON.stringify(S)); store.del(TOKEN_KEY) }
+  var PERMS = [['projects', 'المشاريع'], ['properties', 'الوحدات'], ['posts', 'المقالات'], ['catalog', 'المناطق والمطوّرين']]
+  var isAdmin = function () { return !!S && S.role === 'admin' }
+  var can = function (c) {
+    if (!S) return false
+    if (isAdmin()) return true
+    if (c === 'settings' || c === 'home') return c === 'home'
+    return (S.perms || []).indexOf(c === 'areas' || c === 'developers' ? 'catalog' : c) >= 0
+  }
+
+  // ---------- passwords (the GitHub key is kept encrypted; each account unlocks it with its own password) ----------
+  var enc = new TextEncoder(), dec = new TextDecoder(), ITER = 310000
+  var toB64 = function (u8) { var s = ''; for (var i = 0; i < u8.length; i += 0x8000) s += String.fromCharCode.apply(null, u8.subarray(i, i + 0x8000)); return btoa(s) }
+  var fromB64 = function (b) { var x = atob(b), u = new Uint8Array(x.length); for (var i = 0; i < x.length; i++) u[i] = x.charCodeAt(i); return u }
+  var rnd = function (n) { return crypto.getRandomValues(new Uint8Array(n)) }
+  function pwKey(pw, salt, iter) {
+    return crypto.subtle.importKey('raw', enc.encode(pw), 'PBKDF2', false, ['deriveKey']).then(function (b) {
+      return crypto.subtle.deriveKey({ name: 'PBKDF2', salt: fromB64(salt), iterations: iter || ITER, hash: 'SHA-256' }, b, { name: 'AES-GCM', length: 256 }, false, ['encrypt', 'decrypt'])
+    })
+  }
+  var aesKey = function (raw) { return crypto.subtle.importKey('raw', raw, 'AES-GCM', false, ['encrypt', 'decrypt']) }
+  function seal(key, bytes) { var iv = rnd(12); return crypto.subtle.encrypt({ name: 'AES-GCM', iv: iv }, key, bytes).then(function (ct) { return { iv: toB64(iv), ct: toB64(new Uint8Array(ct)) } }) }
+  function unseal(key, box) { return crypto.subtle.decrypt({ name: 'AES-GCM', iv: fromB64(box.iv) }, key, fromB64(box.ct)).then(function (b) { return new Uint8Array(b) }) }
+  function wrapFor(kRaw, pw) { var salt = toB64(rnd(16)); return pwKey(pw, salt, ITER).then(function (k) { return seal(k, kRaw) }).then(function (box) { return { salt: salt, iter: ITER, key: box } }) }
+  function unwrap(u, pw) { return pwKey(pw, u.salt, u.iter).then(function (k) { return unseal(k, u.key) }) }
+  function sealToken(kRaw, t) { return aesKey(kRaw).then(function (K) { return seal(K, enc.encode(t)) }) }
+  var newPassword = function () { var a = 'abcdefghjkmnpqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ23456789', r = rnd(12), o = ''; for (var i = 0; i < 12; i++) o += a[r[i] % a.length]; return o }
+
   // ---------- GitHub ----------
-  var token = store.get(TOKEN_KEY)
   function gh(path, opts) {
     opts = opts || {}
     var headers = { Accept: opts.raw ? 'application/vnd.github.raw+json' : 'application/vnd.github+json', 'X-GitHub-Api-Version': '2022-11-28' }
@@ -158,12 +192,42 @@
     }).then(function (tree) {
       return gh(R('/git/trees'), { method: 'POST', body: { base_tree: baseTree, tree: tree } })
     }).then(function (t) {
-      return gh(R('/git/commits'), { method: 'POST', body: { message: message, tree: t.sha, parents: [ref] } })
+      var who = S && S.name && !S.viaToken ? ' — ' + S.name : ''
+      return gh(R('/git/commits'), { method: 'POST', body: { message: message + who, tree: t.sha, parents: [ref] } })
     }).then(function (c) {
       return gh(R('/git/refs/heads/' + CFG.branch), { method: 'PATCH', body: { sha: c.sha } }).then(function () { return c.sha })
     }).catch(function (e) {
       if (!retry && e.status === 422) return commit(changes, message, true)
       throw e
+    })
+  }
+
+  // ---------- accounts file ----------
+  var VAULT = 'dashboard-users.json', V = null
+  function fetchVault() {
+    return gh(R('/contents/' + VAULT + '?ref=' + CFG.branch), { raw: true }).then(function (t) { return JSON.parse(t) }).catch(function (e) { if (e.status === 404) return null; throw e })
+  }
+  /** read the latest accounts file, change it, save it as one commit */
+  function updateVault(fn, msg) {
+    return fetchVault().then(function (v) {
+      v = v || { v: 1, users: [] }
+      return Promise.resolve(fn(v)).then(function () { return commit([{ path: VAULT, text: JSON.stringify(v, null, 2) + '\n' }], msg) }).then(function () { V = v; return v })
+    })
+  }
+  function login(user, pw) {
+    return fetchVault().then(function (v) {
+      if (!v) { var e = new Error('لسه مفيش حسابات. ادخل بمفتاح جيت هاب مرة واحدة علشان تعمل حساب المدير.'); e.novault = true; throw e }
+      var u = v.users.filter(function (x) { return x.user === user.trim().toLowerCase() })[0]
+      var bad = new Error('اسم المستخدم أو كلمة السر غلط.')
+      if (!u) throw bad
+      if (u.active === false) throw new Error('الحساب ده موقوف. كلم المدير.')
+      if (!u.key) throw new Error('الحساب ده محتاج كلمة سر جديدة من المدير.')
+      return unwrap(u, pw).catch(function () { throw bad }).then(function (kRaw) {
+        return aesKey(kRaw).then(function (K) { return unseal(K, v.token) }).then(function (tb) {
+          S = { token: dec.decode(tb), k: toB64(kRaw), uid: u.id, name: u.name, user: u.user, role: u.role, perms: u.perms || [] }
+          token = S.token; V = v; saveSession()
+        })
+      })
     })
   }
 
@@ -251,8 +315,8 @@
   // ---------- shell ----------
   function navLinks() {
     var r = route().name
-    var items = [['home', 'الرئيسية', 'home']].concat(['projects', 'properties', 'posts'].map(function (c) { return [c, COLS[c].label, COLS[c].icon] }))
-    var sec = ['areas', 'developers'].map(function (c) { return [c, COLS[c].label, COLS[c].icon] }).concat([['settings', 'الإعدادات', 'gear']])
+    var items = [['home', 'الرئيسية', 'home']].concat(['projects', 'properties', 'posts'].filter(can).map(function (c) { return [c, COLS[c].label, COLS[c].icon] }))
+    var sec = ['areas', 'developers'].filter(can).map(function (c) { return [c, COLS[c].label, COLS[c].icon] }).concat(can('settings') ? [['settings', 'الإعدادات', 'gear']] : [])
     var a = function (x) { var n = D.docs[x[0]] ? Object.keys(D.docs[x[0]]).length : null; return '<a href="#/' + x[0] + '" class="' + (r === x[0] ? 'on' : '') + '">' + ic(x[2]) + '<span>' + x[1] + '</span>' + (n != null ? '<span class="n">' + n + '</span>' : '') + '</a>' }
     return { main: items.map(a).join(''), sec: sec.map(a).join('') }
   }
@@ -262,16 +326,18 @@
     return '<div class="shell"><aside class="side glass">' +
       '<a class="brand" href="#/home"><b>Y</b><span><strong>YELLOWSTONE</strong><small>لوحة التحكم</small></span></a>' +
       '<nav class="nav" aria-label="الأقسام">' + n.main + '<div class="nav-sep"></div>' + n.sec + '</nav>' +
+      '<div class="who"><span class="av">' + esc((S.name || '؟').trim().charAt(0)) + '</span><span><b>' + esc(S.name || '') + '</b><small>' + (isAdmin() ? 'مدير' : 'موظف') + '</small></span></div>' +
       '<div class="side-foot nav"><a href="' + CFG.site + '" target="_blank" rel="noopener">' + ic('ext') + '<span>افتح الموقع</span></a><a href="#" data-logout>' + ic('out') + '<span>خروج</span></a></div>' +
       '</aside><main>' + inner + '</main></div>' +
-      '<nav class="mbar glass" aria-label="الأقسام">' + mb('home', 'الرئيسية', 'home') + mb('projects', 'المشاريع', 'building') +
-      '<button class="fab" data-add aria-label="إضافة">' + ic('plus') + '</button>' + mb('posts', 'المقالات', 'news') +
+      '<nav class="mbar glass" aria-label="الأقسام">' + mb('home', 'الرئيسية', 'home') + (can('projects') ? mb('projects', 'المشاريع', 'building') : '') +
+      (addItems().length ? '<button class="fab" data-add aria-label="إضافة">' + ic('plus') + '</button>' : '') + (can('posts') ? mb('posts', 'المقالات', 'news') : '') +
       '<button data-more class="' + (['areas', 'developers', 'settings', 'properties'].indexOf(r) >= 0 ? 'on' : '') + '">' + ic('menu') + 'المزيد</button></nav>'
   }
+  function addItems() { return [['#/posts/new', 'مقال جديد', 'news', 'posts'], ['#/projects/new', 'مشروع جديد', 'building', 'projects'], ['#/properties/new', 'وحدة جديدة', 'key', 'properties']].filter(function (x) { return can(x[3]) }) }
   function sheet(items) {
     closeSheet()
     var bg = document.createElement('div'); bg.className = 'modal-bg'; bg.style.background = 'rgba(13,20,17,.18)'; bg.dataset.sheet = '1'
-    bg.innerHTML = '<div class="sheet glass">' + items.map(function (x) { return '<a href="' + x[0] + '">' + ic(x[2]) + x[1] + '</a>' }).join('') + '</div>'
+    bg.innerHTML = '<div class="sheet glass">' + items.map(function (x) { return '<a href="' + x[0] + '"' + (x[0] === '#logout' ? ' data-logout' : '') + '>' + ic(x[2]) + x[1] + '</a>' }).join('') + '</div>'
     bg.addEventListener('click', function () { closeSheet() })
     document.body.appendChild(bg)
   }
@@ -280,24 +346,26 @@
   // ---------- views ----------
   function viewHome() {
     var cnt = function (c, pub) { return list(c).filter(function (d) { return !pub || d._status !== 'draft' }).length }
-    var drafts = ['projects', 'properties', 'posts'].reduce(function (a, c) { return a + list(c).filter(function (d) { return d._status === 'draft' }).length }, 0)
+    var mine = ['projects', 'properties', 'posts'].filter(can)
+    var drafts = mine.reduce(function (a, c) { return a + list(c).filter(function (d) { return d._status === 'draft' }).length }, 0)
     var hr = new Date().getHours(), hi = hr < 12 ? 'صباح الخير' : 'مساء الخير'
-    var recent = ['projects', 'properties', 'posts'].reduce(function (a, c) { return a.concat(list(c).slice(0, 4).map(function (d) { return { c: c, d: d } })) }, [])
+    var recent = mine.reduce(function (a, c) { return a.concat(list(c).slice(0, 4).map(function (d) { return { c: c, d: d } })) }, [])
       .sort(function (a, b) { return String(b.d.createdAt || '').localeCompare(String(a.d.createdAt || '')) }).slice(0, 5)
     var feed = D.commits.length ? '<ul class="feed">' + D.commits.map(function (c) { return '<li><i></i><div>' + esc(c.commit.message.split('\n')[0]) + '<small>' + timeAgo(c.commit.author.date) + '</small></div></li>' }).join('') + '</ul>' : '<p class="sub">لسه مفيش تعديلات.</p>'
     return '<div class="top"><div><p class="kick">' + new Intl.DateTimeFormat('ar-EG', { weekday: 'long', day: 'numeric', month: 'long' }).format(new Date()) + '</p><h1>' + hi + ' 👋</h1><p>كل اللي بتضيفه هنا بيظهر على الموقع تلقائياً.</p></div>' +
-      '<div class="acts"><a class="btn btn-glass" href="#/posts/new">' + ic('plus') + ' مقال جديد</a><a class="btn btn-dark" href="#/projects/new">' + ic('plus') + ' مشروع جديد</a></div></div>' +
+      '<div class="acts">' + (can('posts') ? '<a class="btn btn-glass" href="#/posts/new">' + ic('plus') + ' مقال جديد</a>' : '') + (can('projects') ? '<a class="btn btn-dark" href="#/projects/new">' + ic('plus') + ' مشروع جديد</a>' : '') + '</div></div>' +
       '<div id="pub">' + pubHtml() + '</div>' +
       '<section class="kpis">' +
-      kpi('projects', 'مشاريع منشورة', cnt('projects', true), 'building', false) +
-      kpi('properties', 'وحدات منشورة', cnt('properties', true), 'key', false) +
-      kpi('posts', 'مقالات منشورة', cnt('posts', true), 'news', false) +
+      (can('projects') ? kpi('projects', 'مشاريع منشورة', cnt('projects', true), 'building', false) : '') +
+      (can('properties') ? kpi('properties', 'وحدات منشورة', cnt('properties', true), 'key', false) : '') +
+      (can('posts') ? kpi('posts', 'مقالات منشورة', cnt('posts', true), 'news', false) : '') +
       '<div class="kpi glass dark">' + ic('edit') + '<span>مسودات</span><b>' + drafts + '</b><small>محفوظة ومش ظاهرة على الموقع</small></div>' +
       '</section>' +
       '<div class="cols"><section class="card glass"><div class="card-head"><h2>أضف بسرعة</h2></div><div class="quick">' +
-      '<a href="#/posts/new">' + ic('news') + '<span><b>مقال جديد</b><small>خبر أو نصيحة أو دليل</small></span></a>' +
-      '<a href="#/projects/new">' + ic('building') + '<span><b>مشروع جديد</b><small>مشروع كامل من مطوّر</small></span></a>' +
-      '<a href="#/properties/new">' + ic('key') + '<span><b>وحدة جديدة</b><small>شقة أو فيلا للبيع أو الإيجار</small></span></a>' +
+      (can('posts') ? '<a href="#/posts/new">' + ic('news') + '<span><b>مقال جديد</b><small>خبر أو نصيحة أو دليل</small></span></a>' : '') +
+      (can('projects') ? '<a href="#/projects/new">' + ic('building') + '<span><b>مشروع جديد</b><small>مشروع كامل من مطوّر</small></span></a>' : '') +
+      (can('properties') ? '<a href="#/properties/new">' + ic('key') + '<span><b>وحدة جديدة</b><small>شقة أو فيلا للبيع أو الإيجار</small></span></a>' : '') +
+      (!mine.length ? '<p class="sub" style="margin:0">مفيش أقسام متاحة ليك لسه. كلم المدير يديك صلاحية.</p>' : '') +
       '</div>' +
       '<div class="card-head" style="margin-top:22px"><h2>آخر الإضافات</h2></div>' +
       (recent.length ? '<ul class="rows">' + recent.map(function (x) { return rowHtml(x.c, x.d) }).join('') + '</ul>' : emptyHtml('home', 'لسه مفيش محتوى', 'ابدأ بإضافة أول مشروع أو مقال.')) +
@@ -505,7 +573,7 @@
       (!F.isNew && !isSettings && live ? '<a class="btn btn-ghost btn-block" href="' + pageUrl(c, slug) + '" target="_blank" rel="noopener">' + ic('eye') + ' عرض على الموقع</a>' : '') +
       (!F.isNew && !isSettings ? '<button class="btn btn-danger btn-block" data-del="' + c + '|' + esc(slug) + '">' + ic('trash') + ' حذف</button>' : '') +
       '</div></section>'
-    return '<div class="top"><div><p class="kick">' + (isSettings ? 'بيانات الموقع' : '<a class="more" href="#/' + c + '">' + M.label + '</a>') + '</p><h1>' + esc(title) + '</h1></div></div>' +
+    return '<div class="top"><div><p class="kick">' + (isSettings ? 'للمدير فقط' : '<a class="more" href="#/' + c + '">' + M.label + '</a>') + '</p><h1>' + esc(title) + '</h1></div></div>' + (isSettings ? settingsTabs('site') : '') +
       '<div id="pub">' + pubHtml() + '</div>' +
       '<div class="editor"><div class="stack">' + secs + '</div>' + aside + '</div>'
   }
@@ -541,6 +609,7 @@
   }
 
   function save(mode) {
+    if (!can(F.c)) { toast('مش مسموح لك تعدّل هنا.', true); return }
     readForm()
     if (!validate()) return
     var c = F.c, d = F.doc, isSettings = c === 'settings'
@@ -602,6 +671,7 @@
   function busy(on) { $$('[data-save]').forEach(function (b) { b.disabled = on; if (on) { b.dataset.t = b.innerHTML; b.innerHTML = '<span class="spin" style="width:16px;height:16px;border-color:rgba(255,255,255,.3);border-top-color:#fff"></span> جاري الحفظ…' } else if (b.dataset.t) b.innerHTML = b.dataset.t }) }
 
   function remove(c, slug) {
+    if (!can(c)) { toast('مش مسموح لك تحذف هنا.', true); return }
     var d = D.docs[c][slug], M = COLS[c]
     modal('<h3>حذف ' + M.one + '؟</h3><p>«' + esc(ar(d[M.title]) || slug) + '» هيتشال من الموقع. الصور هتفضل محفوظة.</p><div class="acts"><button class="btn btn-dark" style="background:var(--bad)" data-ok>' + ic('trash') + ' احذف</button><button class="btn btn-glass" data-close>إلغاء</button></div>', function (box) {
       $('[data-ok]', box).addEventListener('click', function () {
@@ -650,42 +720,209 @@
   function getAt(path) { return path.split('.').reduce(function (o, k) { return o == null ? o : o[k] }, F.doc) }
   function rerender() { var y = window.scrollY; readForm(); render(); window.scrollTo(0, y); dirty = true }
 
-  function viewLogin(err) {
+  function viewLogin(err, mode) {
+    var head = '<div class="brand"><b>Y</b><span><strong>YELLOWSTONE</strong><small>REAL ESTATE</small></span></div><h1>لوحة التحكم</h1>'
+    if (mode !== 'token') {
+      return '<div class="login"><form class="glass" data-login="pw">' + head + '<p class="lead">ادخل باسم المستخدم وكلمة السر.</p>' +
+        (err ? '<div class="err-box">' + esc(err) + '</div>' : '') +
+        '<div class="fields"><div class="field"><label for="lu">اسم المستخدم</label><input id="lu" class="ltr" dir="ltr" autocomplete="username" autocapitalize="none" required></div>' +
+        '<div class="field"><label for="lp">كلمة السر</label><input id="lp" class="ltr" dir="ltr" type="password" autocomplete="current-password" required></div></div>' +
+        '<button class="btn btn-dark btn-block" style="margin-top:16px" type="submit">دخول</button>' +
+        '<p class="note">نسيت كلمة السر؟ المدير يقدر يعملك واحدة جديدة.<br><button type="button" class="linkbtn" data-mode="token">دخول المدير بمفتاح جيت هاب (أول مرة أو للطوارئ)</button></p></form></div>'
+    }
     var tokenUrl = 'https://github.com/settings/personal-access-tokens/new?name=' + encodeURIComponent('Yellowstone dashboard') + '&description=' + encodeURIComponent('Dashboard for the Yellowstone website') + '&target_name=' + encodeURIComponent(CFG.owner) + '&expires_in=365&contents=write&actions=read'
-    return '<div class="login"><form class="glass" data-login>' +
-      '<div class="brand"><b>Y</b><span><strong>YELLOWSTONE</strong><small>REAL ESTATE</small></span></div>' +
-      '<h1>لوحة التحكم</h1><p class="lead">ضيف وعدّل المشاريع والوحدات والمقالات، وهتظهر على الموقع تلقائياً.</p>' +
+    return '<div class="login"><form class="glass" data-login="token">' + head + '<p class="lead">للمدير بس: أول مرة، أو لو نسيت كلمة السر.</p>' +
       (err ? '<div class="err-box">' + esc(err) + '</div>' : '') +
-      '<ol class="steps"><li><span>اعمل مفتاح دخول من جيت هاب (مرة واحدة بس): <a href="' + tokenUrl + '" target="_blank" rel="noopener"><b>اضغط هنا</b></a></span></li>' +
+      '<ol class="steps"><li><span>اعمل مفتاح دخول من جيت هاب: <a href="' + tokenUrl + '" target="_blank" rel="noopener"><b>اضغط هنا</b></a></span></li>' +
       '<li><span>في «Repository access» اختار الريبو <b dir="ltr">' + esc(CFG.repo) + '</b>، وفي الصلاحيات خلّي <b dir="ltr">Contents</b> = Read and write و <b dir="ltr">Actions</b> = Read.</span></li>' +
-      '<li><span>انسخ المفتاح والصقه هنا.</span></li></ol>' +
+      '<li><span>انسخ المفتاح والصقه هنا. بعدها هتعمل اسم مستخدم وكلمة سر وتدخل بيهم على طول.</span></li></ol>' +
       '<div class="field"><label for="tk">مفتاح الدخول</label><input id="tk" class="ltr" dir="ltr" type="password" autocomplete="off" placeholder="github_pat_…" required></div>' +
       '<button class="btn btn-dark btn-block" style="margin-top:14px" type="submit">دخول</button>' +
-      '<p class="note">المفتاح بيتحفظ على الجهاز ده بس، ومحدش غيرك يقدر يعدّل.</p></form></div>'
+      '<p class="note"><button type="button" class="linkbtn" data-mode="pw">رجوع للدخول بكلمة السر</button></p></form></div>'
   }
-  function logout() { token = null; store.del(TOKEN_KEY); D.loaded = false; render() }
+  function viewSetup(err, reset) {
+    return '<div class="login"><form class="glass" data-setup>' +
+      '<div class="brand"><b>Y</b><span><strong>YELLOWSTONE</strong><small>REAL ESTATE</small></span></div>' +
+      '<h1>' + (reset ? 'حساب مدير جديد' : 'اعمل حساب المدير') + '</h1><p class="lead">' + (reset ? 'الحسابات التانية هتفضل موجودة بس محتاجة كلمات سر جديدة منك.' : 'خطوة أخيرة: من هنا ورايح هتدخل باسم مستخدم وكلمة سر، والمفتاح هيتحفظ متشفّر.') + '</p>' +
+      (err ? '<div class="err-box">' + esc(err) + '</div>' : '') +
+      '<div class="fields"><div class="field"><label for="sn">اسمك</label><input id="sn" required value="' + esc(S && S.name !== 'المدير' ? S.name : '') + '" placeholder="مثلاً: أحمد"></div>' +
+      '<div class="field"><label for="su">اسم المستخدم</label><input id="su" class="ltr" dir="ltr" autocapitalize="none" required placeholder="ahmed"><span class="hint">حروف إنجليزي صغيرة وأرقام</span></div>' +
+      '<div class="field"><label for="sp">كلمة السر</label><input id="sp" class="ltr" dir="ltr" type="password" autocomplete="new-password" required><span class="hint">8 حروف على الأقل. خليها قوية: حروف وأرقام.</span></div>' +
+      '<div class="field"><label for="sp2">اكتب كلمة السر تاني</label><input id="sp2" class="ltr" dir="ltr" type="password" autocomplete="new-password" required></div></div>' +
+      '<button class="btn btn-dark btn-block" style="margin-top:16px" type="submit" data-setupbtn>حفظ ودخول</button>' +
+      (reset ? '<p class="note"><a class="linkbtn" href="#/home" data-cancelreset>إلغاء</a></p>' : '') + '</form></div>'
+  }
+  function checkPw(pw, pw2) {
+    if (pw.length < 8) return 'كلمة السر لازم تبقى 8 حروف على الأقل.'
+    if (!/[A-Za-z]/.test(pw) || !/\d/.test(pw)) return 'خلي كلمة السر فيها حروف وأرقام.'
+    if (pw2 != null && pw !== pw2) return 'كلمتين السر مش زي بعض.'
+    return ''
+  }
+  var USER_RE = /^[a-z0-9._-]{3,30}$/
+  function setupAdmin(name, user, pw, reset) {
+    var kRaw = rnd(32), id = 'u' + Date.now().toString(36)
+    return Promise.all([sealToken(kRaw, token), wrapFor(kRaw, pw)]).then(function (x) {
+      return updateVault(function (v) {
+        v.token = x[0]
+        v.users = (v.users || []).filter(function (u) { return u.user !== user }).map(function (u) { delete u.key; delete u.salt; return u })
+        v.users.unshift(Object.assign({ id: id, name: name, user: user, role: 'admin', perms: [], active: true, created: new Date().toISOString() }, x[1]))
+      }, reset ? 'الحسابات: حساب مدير جديد' : 'الحسابات: إنشاء حساب المدير').then(function () {
+        S = { token: token, k: toB64(kRaw), uid: id, name: name, user: user, role: 'admin', perms: [] }; saveSession()
+      })
+    })
+  }
+
+  // ---------- team (manager only) ----------
+  function settingsTabs(on) {
+    return '<div class="seg tabs" role="tablist"><a href="#/settings" class="' + (on === 'site' ? 'on' : '') + '">' + ic('gear') + ' بيانات الموقع</a><a href="#/settings/team" class="' + (on === 'team' ? 'on' : '') + '">' + ic('users') + ' الحسابات والموظفين</a></div>'
+  }
+  function permText(u) { return u.role === 'admin' ? 'كل الصلاحيات + الإعدادات' : (u.perms || []).length ? PERMS.filter(function (p) { return u.perms.indexOf(p[0]) >= 0 }).map(function (p) { return p[1] }).join('، ') : 'من غير صلاحيات' }
+  function viewTeam() {
+    var top = '<div class="top"><div><p class="kick">للمدير فقط</p><h1>الإعدادات</h1></div></div>' + settingsTabs('team')
+    if (S.viaToken) {
+      return top + '<section class="card glass"><h2 class="sec-title">' + ic('key') + 'انت داخل بمفتاح جيت هاب</h2><p class="sub">علشان تدير الموظفين ادخل باسم المستخدم وكلمة السر بتوعك. لو نسيت كلمة السر، اعمل حساب مدير جديد من هنا.</p>' +
+        '<div class="acts" style="justify-content:flex-start"><button class="btn btn-dark" data-reset>' + ic('plus') + ' حساب مدير جديد</button></div></section>'
+    }
+    var users = (V && V.users) || []
+    var rows = users.map(function (u) {
+      var me = u.id === S.uid
+      var pills = '<span class="pill' + (u.role === 'admin' ? ' star' : '') + '">' + (u.role === 'admin' ? 'مدير' : 'موظف') + '</span>' +
+        (u.active === false ? '<span class="pill">موقوف</span>' : !u.key ? '<span class="pill warn">محتاج كلمة سر</span>' : '')
+      return '<li class="row"><span class="av">' + esc((u.name || '؟').trim().charAt(0)) + '</span><div class="row-main"><b>' + esc(u.name) + (me ? ' (انت)' : '') + '</b><small><span dir="ltr">@' + esc(u.user) + '</span> · ' + esc(permText(u)) + '</small></div>' + pills +
+        '<div class="row-acts"><button class="icon-btn" data-uedit="' + esc(u.id) + '" title="تعديل" aria-label="تعديل">' + ic('edit') + '</button>' +
+        (me ? '' : '<button class="icon-btn" data-udel="' + esc(u.id) + '" title="حذف" aria-label="حذف">' + ic('trash') + '</button>') + '</div></li>'
+    }).join('')
+    return top +
+      '<section class="card glass"><div class="card-head"><h2>الموظفين</h2><button class="btn btn-dark" data-uadd>' + ic('plus') + ' إضافة موظف</button></div>' +
+      '<p class="sub" style="margin-top:-6px">كل موظف بيدخل باسم مستخدم وكلمة سر، ويشوف بس الأقسام اللي اخترتها له. الإعدادات بتظهر للمدير بس.</p>' +
+      '<ul class="rows">' + rows + '</ul></section>' +
+      '<div class="cols"><section class="card glass"><h2 class="sec-title">' + ic('key') + 'كلمة السر بتاعتي</h2><form class="fields" data-mypw>' +
+      '<div class="field"><label for="mp0">كلمة السر الحالية</label><input id="mp0" class="ltr" dir="ltr" type="password" autocomplete="current-password" required></div>' +
+      '<div class="field"><label for="mp1">كلمة السر الجديدة</label><input id="mp1" class="ltr" dir="ltr" type="password" autocomplete="new-password" required><span class="hint">8 حروف على الأقل، حروف وأرقام.</span></div>' +
+      '<div class="field"><label for="mp2">اكتبها تاني</label><input id="mp2" class="ltr" dir="ltr" type="password" autocomplete="new-password" required></div>' +
+      '<div><button class="btn btn-dark" type="submit">' + ic('check') + ' غيّر كلمة السر</button></div></form></section>' +
+      '<section class="card glass"><h2 class="sec-title">' + ic('gear') + 'مفتاح جيت هاب</h2><p class="sub">ده المفتاح اللي اللوحة بتنشر بيه على الموقع، ومحفوظ متشفّر. غيّره لو انتهت صلاحيته، أو بعد ما تحذف موظف علشان تقفل عليه أي دخول قديم.</p>' +
+      '<div class="acts" style="justify-content:flex-start"><button class="btn btn-glass" data-tok>' + ic('key') + ' تغيير المفتاح</button></div></section></div>'
+  }
+  function userModal(u) {
+    var isNew = !u; u = u || { role: 'staff', perms: ['posts'], active: true }
+    var me = !isNew && u.id === S.uid
+    modal('<h3>' + (isNew ? 'إضافة موظف' : 'تعديل ' + esc(u.name)) + '</h3><p>' + (isNew ? 'اديله اسم المستخدم وكلمة السر علشان يدخل.' : 'سيب كلمة السر فاضية لو مش عايز تغيّرها.') + '</p>' +
+      '<form class="fields" data-uform><div class="grid2"><div class="field req"><label for="un">الاسم</label><input id="un" required value="' + esc(u.name || '') + '"></div>' +
+      '<div class="field req"><label for="uu">اسم المستخدم</label><input id="uu" class="ltr" dir="ltr" autocapitalize="none" required value="' + esc(u.user || '') + '"' + (isNew ? '' : ' readonly') + ' placeholder="sara"></div></div>' +
+      '<div class="field' + (isNew || !u.key ? ' req' : '') + '"><label for="upw">كلمة السر' + (isNew || !u.key ? '' : ' الجديدة') + '</label><div class="pw-row"><input id="upw" class="ltr" dir="ltr" type="text" autocomplete="off"><button type="button" class="btn btn-glass" data-genpw>اعمل واحدة</button></div><span class="hint">8 حروف على الأقل، حروف وأرقام. انسخها وابعتها له.</span></div>' +
+      (me ? '' : '<div class="field"><label for="ur">النوع</label><select id="ur"><option value="staff"' + (u.role !== 'admin' ? ' selected' : '') + '>موظف: يشوف الأقسام اللي تختارها بس</option><option value="admin"' + (u.role === 'admin' ? ' selected' : '') + '>مدير: كل حاجة + الإعدادات والموظفين</option></select></div>') +
+      '<div class="field" data-permbox' + (u.role === 'admin' ? ' hidden' : '') + '><span class="lbl">يقدر يضيف ويعدّل في</span><div class="chips">' + PERMS.map(function (p) { return '<button type="button" class="chip' + ((u.perms || []).indexOf(p[0]) >= 0 ? ' on' : '') + '" data-perm="' + p[0] + '">' + p[1] + '</button>' }).join('') + '</div></div>' +
+      (me || isNew ? '' : '<label class="switch"><input type="checkbox" id="ua"' + (u.active !== false ? ' checked' : '') + '> الحساب شغال</label>') +
+      '<div class="acts"><button class="btn btn-dark" type="submit">' + ic('check') + ' حفظ</button><button type="button" class="btn btn-glass" data-close>إلغاء</button></div></form>', function (b) {
+      $('#ur', b) && $('#ur', b).addEventListener('change', function () { $('[data-permbox]', b).hidden = this.value === 'admin' })
+      $('[data-genpw]', b).onclick = function () { $('#upw', b).value = newPassword() }
+      $$('[data-perm]', b).forEach(function (x) { x.onclick = function () { x.classList.toggle('on') } })
+      $('[data-uform]', b).addEventListener('submit', function (e) {
+        e.preventDefault()
+        var name = $('#un', b).value.trim(), user = $('#uu', b).value.trim().toLowerCase(), pw = $('#upw', b).value
+        var role = me ? 'admin' : $('#ur', b).value, perms = $$('[data-perm].on', b).map(function (x) { return x.dataset.perm })
+        var active = me || isNew ? true : $('#ua', b).checked
+        if (!name) return toast('اكتب الاسم', true)
+        if (!USER_RE.test(user)) return toast('اسم المستخدم: حروف إنجليزي صغيرة وأرقام، 3 حروف على الأقل', true)
+        if (isNew && V && V.users.some(function (x) { return x.user === user })) return toast('اسم المستخدم ده موجود، اختار غيره', true)
+        if (pw || isNew || !u.key) { var er = checkPw(pw); if (er) return toast(er, true) }
+        var btn = $('[type=submit]', b); btn.disabled = true; btn.innerHTML = '<span class="spin" style="width:16px;height:16px"></span> جاري الحفظ…'
+        var kRaw = fromB64(S.k)
+        ;(pw ? wrapFor(kRaw, pw) : Promise.resolve(null)).then(function (w) {
+          return updateVault(function (v) {
+            var x = isNew ? { id: 'u' + Date.now().toString(36), user: user, created: new Date().toISOString() } : v.users.filter(function (y) { return y.id === u.id })[0]
+            if (!x) throw new Error('الحساب ده اتشال')
+            x.name = name; x.role = role; x.perms = role === 'admin' ? [] : perms; x.active = active
+            if (w) Object.assign(x, w)
+            if (isNew) v.users.push(x)
+          }, (isNew ? 'الحسابات: إضافة ' : 'الحسابات: تعديل ') + name)
+        }).then(function () { closeModal(); toast(isNew ? 'اتضاف. ابعتله اسم المستخدم وكلمة السر.' : 'اتحفظ'); render() })
+          .catch(function (er2) { btn.disabled = false; btn.innerHTML = ic('check') + ' حفظ'; toast('الحفظ ما نجحش: ' + shortErr(er2), true) })
+      })
+    })
+  }
+  function removeUser(id) {
+    var u = V.users.filter(function (x) { return x.id === id })[0]; if (!u) return
+    modal('<h3>حذف ' + esc(u.name) + '؟</h3><p>مش هيقدر يدخل اللوحة تاني. علشان أمان كامل، غيّر مفتاح جيت هاب بعدها.</p><div class="acts"><button class="btn btn-dark" style="background:var(--bad)" data-ok>' + ic('trash') + ' احذف</button><button class="btn btn-glass" data-close>إلغاء</button></div>', function (b) {
+      $('[data-ok]', b).onclick = function () {
+        this.disabled = true; this.innerHTML = '<span class="spin"></span>'
+        updateVault(function (v) { v.users = v.users.filter(function (x) { return x.id !== id }) }, 'الحسابات: حذف ' + u.name)
+          .then(function () { closeModal(); toast('اتحذف'); render() }).catch(function (e) { closeModal(); toast('الحذف ما نجحش: ' + shortErr(e), true) })
+      }
+    })
+  }
+  function tokenModal() {
+    var tokenUrl = 'https://github.com/settings/personal-access-tokens/new?name=' + encodeURIComponent('Yellowstone dashboard') + '&target_name=' + encodeURIComponent(CFG.owner) + '&expires_in=365&contents=write&actions=read'
+    modal('<h3>تغيير مفتاح جيت هاب</h3><p>اعمل مفتاح جديد <a href="' + tokenUrl + '" target="_blank" rel="noopener"><b>من هنا</b></a> بنفس الصلاحيات (الريبو ' + esc(CFG.repo) + '، Contents: Read and write، Actions: Read)، والصقه تحت. بعدها امسح المفتاح القديم من جيت هاب.</p>' +
+      '<form class="fields" data-tform><div class="field req"><label for="nt">المفتاح الجديد</label><input id="nt" class="ltr" dir="ltr" type="password" autocomplete="off" placeholder="github_pat_…" required></div>' +
+      '<label class="switch"><input type="checkbox" id="lock"> اقفل كل الحسابات التانية لحد ما أديهم كلمات سر جديدة</label><span class="hint" style="margin-top:-6px">استخدمها بعد حذف موظف، علشان أي نسخة قديمة عنده ما تشتغلش.</span>' +
+      '<div class="field" data-lockpw hidden><label for="cp">كلمة السر بتاعتك (للتأكيد)</label><input id="cp" class="ltr" dir="ltr" type="password" autocomplete="current-password"></div>' +
+      '<div class="acts"><button class="btn btn-dark" type="submit">' + ic('check') + ' حفظ المفتاح</button><button type="button" class="btn btn-glass" data-close>إلغاء</button></div></form>', function (b) {
+      $('#lock', b).onchange = function () { $('[data-lockpw]', b).hidden = !this.checked }
+      $('[data-tform]', b).addEventListener('submit', function (e) {
+        e.preventDefault()
+        var nt = $('#nt', b).value.trim(), lock = $('#lock', b).checked, cp = $('#cp', b).value
+        var btn = $('[type=submit]', b); btn.disabled = true; btn.innerHTML = '<span class="spin" style="width:16px;height:16px"></span> بنجرّب المفتاح…'
+        var fail = function (m) { btn.disabled = false; btn.innerHTML = ic('check') + ' حفظ المفتاح'; toast(m, true) }
+        fetch(CFG.api + R(''), { headers: { Authorization: 'Bearer ' + nt, Accept: 'application/vnd.github+json' }, cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null }).then(function (repo) {
+          if (!repo || !repo.permissions || !repo.permissions.push) return fail('المفتاح ده مش شغال أو مش معاه صلاحية تعديل على الريبو.')
+          var me = V.users.filter(function (x) { return x.id === S.uid })[0]
+          var kRaw = lock ? rnd(32) : fromB64(S.k)
+          var mine = lock ? unwrap(me, cp).catch(function () { throw new Error('كلمة السر غلط') }).then(function () { return wrapFor(kRaw, cp) }) : Promise.resolve(null)
+          return mine.then(function (w) { return sealToken(kRaw, nt).then(function (box) { return { w: w, box: box } }) }).then(function (x) {
+            token = nt
+            return updateVault(function (v) {
+              v.token = x.box
+              if (lock) v.users.forEach(function (u) { if (u.id === S.uid) Object.assign(u, x.w); else { delete u.key; delete u.salt } })
+            }, lock ? 'الحسابات: مفتاح جديد وقفل باقي الحسابات' : 'الحسابات: مفتاح جديد')
+          }).then(function () {
+            S.token = nt; S.k = toB64(kRaw); saveSession(); closeModal()
+            toast(lock ? 'اتغيّر. ادّي كل موظف كلمة سر جديدة من «تعديل».' : 'المفتاح اتغيّر. امسح القديم من جيت هاب.'); render()
+          })
+        }).catch(function (er) { token = S.token; fail(shortErr(er)) })
+      })
+    })
+  }
+
+  function logout() { S = null; token = null; V = null; store.del(TOKEN_KEY); store.del(SESS_KEY); D.loaded = false; render.setup = ''; render.mode = 'pw'; render() }
 
   // ---------- render ----------
   function render() {
     var app = $('#app'), r = route()
-    if (!token) { app.innerHTML = viewLogin(); return }
+    if (!token) { app.innerHTML = viewLogin(render.err, render.mode); render.err = ''; return }
+    if (render.setup) { app.innerHTML = viewSetup(render.setupErr, render.setup === 'reset'); render.setupErr = ''; return }
     if (!D.loaded) {
       app.innerHTML = '<div class="boot"><div style="text-align:center"><span class="spin"></span><p style="color:var(--slate)">بنجهز اللوحة…</p></div></div>'
       if (!render.loading) {
         render.loading = true
         gh(R('')).then(function (repo) {
           if (!repo.permissions || !repo.permissions.push) throw new Error('المفتاح ده مش معاه صلاحية تعديل على الريبو.')
-          return loadAll()
-        }).then(function () { render.loading = false; render() }).catch(function (e) {
+          return Promise.all([loadAll(), fetchVault()])
+        }).then(function (x) {
+          render.loading = false
+          V = x[1]
+          if (!S.viaToken) {
+            var u = V && V.users.filter(function (y) { return y.id === S.uid })[0]
+            if (!u || u.active === false || !u.key) { logout(); render.err = 'الحساب ده اتقفل أو اتشال. كلم المدير.'; render(); return }
+            S.name = u.name; S.role = u.role; S.perms = u.perms || []; saveSession()
+          } else if (!V) render.setup = 'first'
+          render()
+        }).catch(function (e) {
           render.loading = false
           var m = e.status === 404 ? 'المفتاح مش شايف الريبو ' + CFG.repo + '. اتأكد إنك اخترته في Repository access.' : shortErr(e)
-          token = null; store.del(TOKEN_KEY); app.innerHTML = viewLogin(m)
+          var wasToken = S && S.viaToken
+          S = null; token = null; store.del(TOKEN_KEY); store.del(SESS_KEY); D.loaded = false
+          render.err = wasToken ? m : 'مش قادرين نوصل للوحة دلوقتي: ' + m; render.mode = wasToken ? 'token' : 'pw'; render()
         })
       }
       return
     }
     var inner
-    if (r.name === 'home') inner = viewHome()
+    var colName = r.name === 'settings' ? 'settings' : COLS[r.name] ? r.name : 'home'
+    if (!can(colName)) inner = emptyHtml('key', 'القسم ده مش متاح ليك', 'لو محتاجه، اطلب من المدير يديك صلاحية.', '')
+    else if (r.name === 'home') inner = viewHome()
+    else if (r.name === 'settings' && r.action === 'team') inner = viewTeam()
     else if (r.name === 'settings') inner = viewEdit('settings', '')
     else if (COLS[r.name] && r.action === 'new') inner = viewEdit(r.name, '')
     else if (COLS[r.name] && r.action === 'edit') inner = viewEdit(r.name, r.slug)
@@ -698,10 +935,40 @@
 
   // ---------- events ----------
   document.addEventListener('submit', function (e) {
-    if (!e.target.matches('[data-login]')) return
+    var f = e.target
+    if (f.matches('[data-setup]')) {
+      e.preventDefault()
+      var name = $('#sn').value.trim(), user = $('#su').value.trim().toLowerCase(), pw = $('#sp').value, er = checkPw(pw, $('#sp2').value)
+      if (!name) er = 'اكتب اسمك'
+      else if (!USER_RE.test(user)) er = 'اسم المستخدم: حروف إنجليزي صغيرة وأرقام، 3 حروف على الأقل'
+      if (er) { render.setupErr = er; render(); return }
+      var sb = $('[data-setupbtn]'); sb.disabled = true; sb.innerHTML = '<span class="spin" style="width:16px;height:16px"></span> جاري الحفظ…'
+      setupAdmin(name, user, pw, render.setup === 'reset').then(function () { render.setup = ''; toast('تمام! من هنا ورايح ادخل بـ ' + user + ' وكلمة السر.'); location.hash = '#/home'; render() })
+        .catch(function (x) { render.setupErr = 'الحفظ ما نجحش: ' + shortErr(x); render() })
+      return
+    }
+    if (f.matches('[data-mypw]')) {
+      e.preventDefault()
+      var p0 = $('#mp0').value, p1 = $('#mp1').value, er2 = checkPw(p1, $('#mp2').value)
+      if (er2) { toast(er2, true); return }
+      var me = V.users.filter(function (x) { return x.id === S.uid })[0], mb = $('button[type=submit]', f)
+      mb.disabled = true
+      unwrap(me, p0).catch(function () { throw new Error('كلمة السر الحالية غلط') }).then(function (kRaw) { return wrapFor(kRaw, p1) }).then(function (w) {
+        return updateVault(function (v) { v.users.forEach(function (u) { if (u.id === S.uid) Object.assign(u, w) }) }, 'الحسابات: تغيير كلمة السر')
+      }).then(function () { toast('كلمة السر اتغيّرت'); render() }).catch(function (x) { mb.disabled = false; toast(shortErr(x), true) })
+      return
+    }
+    if (!f.matches('[data-login]')) return
     e.preventDefault()
-    var v = $('#tk').value.trim(); if (!v) return
-    token = v; store.set(TOKEN_KEY, v); render()
+    if (f.dataset.login === 'token') {
+      var v = $('#tk').value.trim(); if (!v) return
+      S = { token: v, viaToken: true, role: 'admin', name: 'المدير' }; token = v; saveSession(); render()
+      return
+    }
+    var lb = $('button[type=submit]', f); lb.disabled = true; lb.innerHTML = '<span class="spin" style="width:16px;height:16px"></span> بنتأكد…'
+    login($('#lu').value, $('#lp').value).then(function () { D.loaded = false; render() }).catch(function (x) {
+      render.err = shortErr(x); render.mode = x.novault ? 'token' : 'pw'; render()
+    })
   })
   document.addEventListener('input', function (e) {
     if (e.target.matches('[data-q]')) {
@@ -734,9 +1001,16 @@
   })
   document.addEventListener('click', function (e) {
     var t = e.target.closest('button, a'); if (!t) return
-    if (t.matches('[data-logout]')) { e.preventDefault(); modal('<h3>تخرج من اللوحة؟</h3><p>هتحتاج مفتاح الدخول تاني عشان تدخل من الجهاز ده.</p><div class="acts"><button class="btn btn-dark" data-ok>خروج</button><button class="btn btn-glass" data-close>إلغاء</button></div>', function (b) { $('[data-ok]', b).onclick = function () { closeModal(); logout() } }); return }
-    if (t.matches('[data-add]')) { sheet([['#/posts/new', 'مقال جديد', 'news'], ['#/projects/new', 'مشروع جديد', 'building'], ['#/properties/new', 'وحدة جديدة', 'key']]); return }
-    if (t.matches('[data-more]')) { sheet([['#/properties', 'الوحدات', 'key'], ['#/areas', 'المناطق', 'map'], ['#/developers', 'المطوّرون', 'users'], ['#/settings', 'الإعدادات', 'gear'], [CFG.site, 'افتح الموقع', 'ext']]); return }
+    if (t.matches('[data-logout]')) { e.preventDefault(); modal('<h3>تخرج من اللوحة؟</h3><p>هتحتاج اسم المستخدم وكلمة السر تاني عشان تدخل من الجهاز ده.</p><div class="acts"><button class="btn btn-dark" data-ok>خروج</button><button class="btn btn-glass" data-close>إلغاء</button></div>', function (b) { $('[data-ok]', b).onclick = function () { closeModal(); logout() } }); return }
+    if (t.matches('[data-mode]')) { e.preventDefault(); render.mode = t.dataset.mode; render.err = ''; render(); return }
+    if (t.matches('[data-cancelreset]')) { e.preventDefault(); render.setup = ''; render(); return }
+    if (t.matches('[data-reset]')) { render.setup = 'reset'; render(); return }
+    if (t.matches('[data-uadd]')) { userModal(null); return }
+    if (t.matches('[data-uedit]')) { userModal(clone(V.users.filter(function (x) { return x.id === t.dataset.uedit })[0])); return }
+    if (t.matches('[data-udel]')) { removeUser(t.dataset.udel); return }
+    if (t.matches('[data-tok]')) { tokenModal(); return }
+    if (t.matches('[data-add]')) { sheet(addItems()); return }
+    if (t.matches('[data-more]')) { sheet([['#/properties', 'الوحدات', 'key', 'properties'], ['#/areas', 'المناطق', 'map', 'areas'], ['#/developers', 'المطوّرون', 'users', 'developers'], ['#/settings', 'الإعدادات', 'gear', 'settings'], [CFG.site, 'افتح الموقع', 'ext', 'home'], ['#logout', 'خروج (' + (S.name || '') + ')', 'out', 'home']].filter(function (x) { return can(x[3]) })); return }
     if (t.matches('[data-del]')) { e.preventDefault(); var x = t.dataset.del.split('|'); remove(x[0], x.slice(1).join('|')); return }
     if (t.matches('[data-f]')) { var y = t.dataset.f.split('|'); viewList.f = viewList.f || {}; viewList.f[y[0]] = y[1]; render(); return }
     if (t.matches('[data-save]')) { e.preventDefault(); save(t.dataset.save); return }
