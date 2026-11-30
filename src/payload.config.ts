@@ -76,6 +76,21 @@ export default buildConfig({
   // First start on a new server (Coolify + Supabase): copy everything from content/ into the empty database.
   onInit: async (payload) => {
     if (!usePostgres || process.env.NEXT_PHASE === 'phase-production-build') return
+    // Manager account from the server settings (Coolify): ADMIN_EMAIL + ADMIN_PASSWORD.
+    // Creates it, or resets its password and makes it manager again, on every start.
+    const adminEmail = (process.env.ADMIN_EMAIL || '').trim().toLowerCase()
+    const adminPassword = process.env.ADMIN_PASSWORD || ''
+    if (adminEmail && adminPassword) {
+      try {
+        const found = await payload.find({ collection: 'users', where: { email: { equals: adminEmail } }, limit: 1, overrideAccess: true })
+        const data = { email: adminEmail, password: adminPassword, role: 'admin' as const }
+        if (found.docs[0]) await payload.update({ collection: 'users', id: found.docs[0].id, data: { ...data, loginAttempts: 0, lockUntil: null } as any, overrideAccess: true })
+        else await payload.create({ collection: 'users', data: { ...data, name: process.env.ADMIN_NAME || 'المدير' }, overrideAccess: true })
+        payload.logger.info(`Manager account ready: ${adminEmail}`)
+      } catch (e) {
+        payload.logger.error(`Could not set up the manager account: ${(e as Error).message}`)
+      }
+    }
     const root = path.resolve(process.cwd(), process.env.CONTENT_DIR || 'content')
     if (!fs.existsSync(root)) return
     const { totalDocs } = await payload.count({ collection: 'projects', overrideAccess: true })
