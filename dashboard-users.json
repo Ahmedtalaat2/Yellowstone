@@ -15,6 +15,21 @@
         "iv": "gd3M0ib2Wntp95kO",
         "ct": "/Fa3k4VNv/3pg8hFYJCc/F5goRJ12zaVe7lRexSUSEqlRGBwS2sQVf3dD5L4gIVR"
       }
+    },
+    {
+      "id": "umx3b30ci",
+      "user": "ahmed",
+      "created": "2026-11-30T13:30:41.922Z",
+      "name": "AHMED AL GAMAL",
+      "role": "admin",
+      "perms": [],
+      "active": true,
+      "salt": "9XZbupspf8OzdH+N6bjYBA==",
+      "iter": 310000,
+      "key": {
+        "iv": "yE/i9x8NGeyIGDug",
+        "ct": "vPJK0DwdUQ9X0bwoAK4aE0IRKW1DgOXBhS2+p66QyB6dwVsbOj3CTCvUYhNptV10"
+      }
     }
   ],
   "token": {
