@@ -23,6 +23,7 @@
       "name": "عمر نجيب",
       "role": "staff",
       "perms": [
+        "properties",
         "posts"
       ],
       "active": true,
