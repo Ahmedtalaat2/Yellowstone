@@ -9,6 +9,8 @@ Images are copied to media/, styles to assets/site.css, and assets/site.js repla
 import os, re, sys, shutil, urllib.parse, urllib.request, urllib.error
 
 B = os.environ.get('SITE_SERVER', 'http://localhost:3000')
+# public address of the static copy, used for share previews (WhatsApp, Facebook, X)
+PUBLIC = os.environ.get('PUBLIC_URL', 'https://ahmedtalaat2.github.io/Yellowstone').rstrip('/')
 OUT = sys.argv[1] if len(sys.argv) > 1 else 'out-static'
 HERE = os.path.dirname(os.path.abspath(__file__))
 os.makedirs(os.path.join(OUT, 'media'), exist_ok=True)
@@ -58,14 +60,41 @@ HEAD = ('<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="p
         '<link rel="stylesheet" href="assets/site.css">')
 
 imgs = set()
+try:  # default share image: the home page photo from the site settings
+    import json
+    _hero = json.load(open(os.path.join(HERE, '..', '..', 'content', 'settings.json'))).get('heroImage')
+except Exception:
+    _hero = None
+DEFAULT_IMG = PUBLIC + '/media/' + urllib.parse.quote(_hero) if _hero else ''
+if _hero:
+    imgs.add('/api/media/file/' + urllib.parse.quote(_hero))
 
 
-def fix(html):
+def share_tags(html, f):
+    """Point share-preview images at the static copy and make sure every page has one."""
+    def meta(m):
+        name = m.group(2)
+        imgs.add('/api/media/file/' + name)
+        return m.group(1) + PUBLIC + '/media/' + name + '"'
+    html = re.sub(r'(<meta (?:property|name)="(?:og|twitter):image" content=")[^"]*?/api/media/file/([^"]+)"', meta, html)
+    extra = '<meta property="og:url" content="' + PUBLIC + '/' + urllib.parse.quote(f) + '"/>'
+    if 'og:image' not in html and DEFAULT_IMG:
+        extra += '<meta property="og:image" content="' + DEFAULT_IMG + '"/><meta name="twitter:image" content="' + DEFAULT_IMG + '"/>'
+    if 'og:title' not in html:
+        t = re.search(r'<title>(.*?)</title>', html, re.S)
+        if t:
+            extra += '<meta property="og:title" content="' + t.group(1) + '"/>'
+    return html.replace('</head>', extra + '</head>', 1)
+
+
+def fix(html, f='index.html'):
+    html = share_tags(html, f)
     html = re.sub(r'<script\b(?![^>]*application/ld\+json)[^>]*>.*?</script>', '', html, flags=re.S)
     html = re.sub(r'<link[^>]*rel="(stylesheet|preload|modulepreload|icon|canonical|alternate)"[^>]*/?>', '', html)
+    html = re.sub(r'https?://[^"\'\s]*?/api/media/file/', '/api/media/file/', html)
     for u in re.findall(r'/api/media/file/[^"\')\s&]+', html):
         imgs.add(u)
-    html = html.replace('/api/media/file/', 'media/')
+    html = re.sub(r'(?<!' + re.escape(PUBLIC) + r')/api/media/file/', 'media/', html)
 
     def link(m):
         h = m.group(1)
@@ -96,7 +125,7 @@ for p in paths:
         failed.append(p)
         continue
     f = fname(p)
-    open(os.path.join(OUT, f), 'w').write(fix(h))
+    open(os.path.join(OUT, f), 'w').write(fix(h, f))
     done.append(f)
 open(os.path.join(OUT, '404.html'), 'w').write(fix(get('/page-not-found-404', ok404=True)))
 

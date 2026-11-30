@@ -923,3 +923,46 @@ html[dir="ltr"] .table td { white-space: nowrap; }
 .page-title { padding: 34px 0 6px; }
 .page-title h1 { font-size: clamp(26px, 3.4vw, 40px); font-weight: 600; color: var(--ink); }
 .page-title p { color: var(--muted, #6b6b6b); margin-top: 6px; }
+
+/* About us */
+.about { padding: 40px 0 90px; }
+.about-head { max-width: 760px; margin-bottom: 36px; }
+.about-head h1 { font-size: clamp(30px, 4vw, 46px); font-weight: 600; color: var(--ink); }
+.about-intro { font-size: 19px; line-height: 1.9; color: var(--muted); margin-top: 10px; }
+.about-row { display: grid; grid-template-columns: 1.6fr 1fr; gap: 28px; align-items: start; margin-bottom: 44px; }
+.about-story h2, .about-sec h2 { font-size: 24px; font-weight: 600; margin-bottom: 14px; color: var(--ink); }
+.about-story p { line-height: 2; color: #3b3b3b; margin-bottom: 14px; }
+.about-license { border: 1px solid var(--line); border-radius: 18px; padding: 24px; background: #fff; display: flex; flex-direction: column; gap: 6px; }
+.about-license small { color: var(--muted); }
+.about-license b { font-size: 16px; }
+.about-license .num { font-size: 28px; font-weight: 600; color: var(--ink); letter-spacing: .5px; }
+.about-license p { font-size: 13.5px; color: var(--muted); margin: 4px 0 0; }
+.about-sec { margin-bottom: 44px; }
+.about-values { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
+.about-values div { border: 1px solid var(--line); border-radius: 18px; padding: 22px; background: #fff; }
+.about-values span { color: var(--gold); font-weight: 600; font-size: 13px; }
+.about-values b { display: block; font-size: 17px; margin: 6px 0 8px; }
+.about-values p { font-size: 14px; line-height: 1.8; color: var(--muted); margin: 0; }
+.team { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 18px; }
+.team figure { margin: 0; border-radius: 18px; overflow: hidden; background: #fff; border: 1px solid var(--line); }
+.team img, .team-av { width: 100%; aspect-ratio: 1; object-fit: cover; display: grid; place-items: center; background: var(--sand, #F8F4EE); font-size: 48px; font-weight: 600; color: var(--ink); }
+.team figcaption { padding: 14px 16px; }
+.team figcaption b { display: block; }
+.team figcaption small { color: var(--muted); }
+.about-cta { display: flex; align-items: center; justify-content: space-between; gap: 18px; flex-wrap: wrap; padding: 26px 28px; border-radius: 20px; background: var(--beige, #EDE3D3); }
+.about-cta b { font-size: 20px; }
+.about-cta p { margin: 4px 0 0; color: #4a4a4a; }
+@media (max-width: 900px) { .about-row { grid-template-columns: 1fr; } .about-values { grid-template-columns: 1fr 1fr; } }
+@media (max-width: 560px) { .about-values { grid-template-columns: 1fr; } .team { grid-template-columns: 1fr 1fr; } }
+
+/* payment plan calculator (inside the dark plan box) */
+.plan-calc { margin-top: 24px; padding: 20px; border-radius: 16px; background: rgba(255,255,255,.07); border: 1px solid rgba(255,255,255,.12); }
+.plan-calc .pc-title { display: block; font-size: 17px; margin-bottom: 10px; }
+.plan-calc .pc-label { display: block; font-size: 13px; opacity: .7; margin-bottom: 6px; }
+.plan-calc .input { width: 100%; max-width: 320px; text-align: start; color: #1E1E1E; background: #fff; }
+.pc-rows { list-style: none; margin: 14px 0 0; padding: 0; display: flex; flex-direction: column; }
+.pc-rows li { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 10px 0; border-top: 1px solid rgba(255,255,255,.1); font-size: 14.5px; }
+.pc-rows li small { opacity: .6; margin-inline-start: 6px; }
+.pc-rows li b { font-size: 16px; white-space: nowrap; }
+.pc-rows .pc-total b { color: #fff; font-size: 18px; }
+.pc-rows .pc-total { font-weight: 600; }

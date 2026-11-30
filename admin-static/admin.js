@@ -58,6 +58,8 @@
     whats: 'M4 20l1.3-4A8 8 0 1 1 8 18.8zM9 9.5c0 3 2.5 5.5 5.5 5.5l1.2-1.2-1.8-1-1 .8a4 4 0 0 1-2.5-2.5l.8-1-1-1.8z',
     menu: 'M4 6h16M4 12h16M4 18h16',
     up: 'M12 19V5M6 11l6-6 6 6', down: 'M12 5v14M6 13l6 6 6-6',
+    copy: 'M9 9h10a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H9a1 1 0 0 1-1-1V10a1 1 0 0 1 1-1zM5 15H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v1',
+    next: 'M15 6l-6 6 6 6', prev: 'M9 6l6 6-6 6',
   }
   var ic = function (n, cls) { return '<svg class="ico' + (cls ? ' ' + cls : '') + '" viewBox="0 0 24 24" aria-hidden="true"><path d="' + P[n] + '"/></svg>' }
 
@@ -71,6 +73,20 @@
   var ar = function (v) { return v && typeof v === 'object' ? (v.ar || v.en || '') : (v || '') }
   var slugify = function (v) {
     return String(v || '').trim().toLowerCase().replace(/[\s_]+/g, '-').replace(/[^\p{L}\p{N}-]+/gu, '').replace(/-+/g, '-').replace(/^-|-$/g, '')
+  }
+  var AR_LAT = { 'ا': 'a', 'أ': 'a', 'إ': 'i', 'آ': 'a', 'ب': 'b', 'ت': 't', 'ث': 'th', 'ج': 'j', 'ح': 'h', 'خ': 'kh', 'د': 'd', 'ذ': 'th', 'ر': 'r', 'ز': 'z', 'س': 's', 'ش': 'sh', 'ص': 's', 'ض': 'd', 'ط': 't', 'ظ': 'z', 'ع': 'a', 'غ': 'gh', 'ف': 'f', 'ق': 'q', 'ك': 'k', 'ل': 'l', 'م': 'm', 'ن': 'n', 'ه': 'h', 'ة': 'a', 'و': 'w', 'ي': 'y', 'ى': 'a', 'ء': '', 'ئ': 'e', 'ؤ': 'o', '٠': '0', '١': '1', '٢': '2', '٣': '3', '٤': '4', '٥': '5', '٦': '6', '٧': '7', '٨': '8', '٩': '9' }
+  var AR_STOP = ['في', 'من', 'على', 'علي', 'ما', 'قبل', 'بعد', 'إلى', 'الى', 'عن', 'مع', 'هل', 'و', 'أو', 'او', 'يا', 'كل', 'اللي', 'ده', 'دي', 'هذا', 'هذه', 'لك', 'ليك']
+  /** short Latin page address (marina-2br style) from any title, Arabic included */
+  var latinSlug = function (text) {
+    var words = String(text || '').replace(/[ً-ٰٟـ]/g, '').split(/\s+/).filter(function (w) { return w && AR_STOP.indexOf(w) < 0 }).slice(0, 6)
+    var out = words.map(function (w) { return w.replace(/^ال(?=..)/, '').split('').map(function (ch) { return AR_LAT[ch] != null ? AR_LAT[ch] : ch }).join('') }).join(' ')
+    var sl = slugify(out).replace(/[^a-z0-9-]/g, '').replace(/-+/g, '-').replace(/^-|-$/g, '')
+    if (sl.length > 60) sl = sl.slice(0, 60).replace(/-[^-]*$/, '')
+    return sl
+  }
+  var slugFor = function (typed, title) {
+    var src = String(typed || '').trim() || (title && (title.en || title.ar)) || ''
+    return /[^\x00-\x7F]/.test(src) ? latinSlug(src) : slugify(src).replace(/[^a-z0-9-]/g, '')
   }
   var b64utf8 = function (s) { var bytes = new TextEncoder().encode(s), bin = ''; for (var i = 0; i < bytes.length; i += 0x8000) bin += String.fromCharCode.apply(null, bytes.subarray(i, i + 0x8000)); return btoa(bin) }
   var timeAgo = function (iso) {
@@ -445,6 +461,7 @@
       '<a class="row-main" href="#/' + c + '/edit/' + encodeURIComponent(d.slug) + '"><b>' + esc(t) + '</b><small>' + esc(metaOf(c, d) || COLS[c].one) + '</small></a>' + pill +
       '<div class="row-acts"><a class="icon-btn" href="#/' + c + '/edit/' + encodeURIComponent(d.slug) + '" title="تعديل" aria-label="تعديل">' + ic('edit') + '</a>' +
       (d._status !== 'draft' ? '<a class="icon-btn" href="' + pageUrl(c, d.slug) + '" target="_blank" rel="noopener" title="عرض على الموقع" aria-label="عرض على الموقع">' + ic('eye') + '</a>' : '') +
+      (c === 'projects' || c === 'properties' ? '<button class="icon-btn" data-dup="' + c + '|' + esc(d.slug) + '" title="اعمل نسخة" aria-label="اعمل نسخة">' + ic('copy') + '</button>' : '') +
       '<button class="icon-btn" data-del="' + c + '|' + esc(d.slug) + '" title="حذف" aria-label="حذف">' + ic('trash') + '</button></div></li>'
   }
   function viewList(c) {
@@ -479,7 +496,8 @@
         { row: [{ k: 'sizeFrom', t: 'number', l: 'المساحة من (قدم²)' }, { k: 'sizeTo', t: 'number', l: 'المساحة إلى (قدم²)' }] },
         { k: 'summary', t: 'textarea', l: 'وصف قصير', loc: 1, hint: 'سطرين بيظهروا في الكارت وفي جوجل' },
       ] },
-      { sec: 'الصور', icon: 'image', fields: [{ k: 'heroImage', t: 'image', l: 'الصورة الرئيسية', req: 1 }, { k: 'gallery', t: 'gallery', l: 'معرض الصور', sub: 'image' }] },
+      { sec: 'الصور', icon: 'image', fields: [{ k: 'heroImage', t: 'image', l: 'الصورة الرئيسية', req: 1 }, { k: 'gallery', t: 'gallery', l: 'معرض الصور', sub: 'image' },
+        { k: 'floorPlans', t: 'gallery', l: 'مخططات الوحدات (Floor plans)', sub: 'image', add: 'أضف مخطط', hint: 'صورة لكل مخطط، واكتب تحتها نوعها', caps: [{ k: 'label', l: 'مثلاً: غرفتين نوم', en: 1 }] }] },
       { sec: 'الشرح والمميزات', icon: 'edit', fields: [
         { k: 'description', t: 'rich', l: 'شرح المشروع', loc: 1 },
         { k: 'features', t: 'chips', l: 'مميزات', opts: O.features },
@@ -538,6 +556,11 @@
         { row: [{ k: 'heroTitle', t: 'text', l: 'العنوان الكبير', loc: 1 }, { k: 'heroHighlight', t: 'text', l: 'الجزء التاني من العنوان', loc: 1 }] },
         { k: 'heroSubtitle', t: 'textarea', l: 'السطر اللي تحته', loc: 1 }, { k: 'heroImage', t: 'image', l: 'صورة الخلفية' },
       ] },
+      { sec: 'صفحة «من نحن»', icon: 'users', fields: [
+        { k: 'aboutIntro', t: 'textarea', l: 'مقدمة قصيرة', loc: 1, hint: 'أول سطرين في الصفحة' },
+        { k: 'aboutStory', t: 'textarea', l: 'قصتنا', loc: 1, hint: 'سيب سطر فاضي بين الفقرات' },
+        { k: 'team', t: 'gallery', l: 'فريق العمل', sub: 'photo', add: 'أضف صور الفريق', hint: 'ارفع صورة لكل شخص واكتب اسمه ومنصبه', caps: [{ k: 'name', l: 'الاسم', en: 1, req: 1 }, { k: 'role', l: 'المنصب', en: 1 }] },
+      ] },
       { sec: 'السوشيال ميديا', icon: 'ext', fields: [
         { row: [{ k: 'instagram', t: 'url', l: 'Instagram' }, { k: 'facebook', t: 'url', l: 'Facebook' }] },
         { row: [{ k: 'tiktok', t: 'url', l: 'TikTok' }, { k: 'youtube', t: 'url', l: 'YouTube' }, { k: 'linkedin', t: 'url', l: 'LinkedIn' }] },
@@ -568,8 +591,24 @@
       case 'rel': return wrap('<select' + attrs + '><option value="">—</option>' + list(f.rel).map(function (d) { return '<option value="' + esc(d.slug) + '"' + (v === d.slug ? ' selected' : '') + '>' + esc(ar(d[COLS[f.rel].title]) || d.slug) + '</option>' }).join('') + '</select>')
       case 'chips': return '<div class="field"><span class="lbl">' + esc(f.l) + '</span><div class="chips" data-path="' + esc(path) + '" data-chips="1">' + f.opts.map(function (o) { return '<button type="button" class="chip' + ((v || []).indexOf(o[0]) >= 0 ? ' on' : '') + '" data-v="' + o[0] + '">' + o[1] + '</button>' }).join('') + '</div></div>'
       case 'image': return '<div class="field' + (f.req ? ' req' : '') + '"><label>' + esc(f.l) + '</label>' + imageBox(path, v) + '</div>'
-      case 'gallery': return '<div class="field"><label>' + esc(f.l) + '</label><div class="pics" data-gallery="' + esc(path) + '">' + (v || []).map(function (g, i) { return '<div class="pic"><img src="' + esc(imgUrl(g.image)) + '" alt=""><button type="button" class="x" data-gdel="' + esc(path) + '|' + i + '" aria-label="شيل الصورة">' + ic('x') + '</button></div>' }).join('') +
-        '<label class="drop pic" style="aspect-ratio:4/3;display:grid;place-items:center">' + '<span>' + ic('plus') + '<small>أضف صور</small></span><input type="file" accept="image/*" multiple data-gadd="' + esc(path) + '"></label></div></div>'
+      case 'gallery': {
+        var gk = f.sub || 'image', items = v || []
+        var pics = items.map(function (g, i) {
+          var caps = (f.caps || []).map(function (c) {
+            var cp = path + '.' + i + '.' + c.k
+            return '<input class="in cap' + (c.req ? ' req-in' : '') + '" data-path="' + esc(cp) + '" data-loc="ar" value="' + esc(getP(g, c.k, 'ar')) + '" placeholder="' + esc(c.l) + '" aria-label="' + esc(c.l) + '">' +
+              (c.en ? '<input class="in cap ltr" dir="ltr" data-path="' + esc(cp) + '" data-loc="en" value="' + esc(getP(g, c.k, 'en')) + '" placeholder="English" aria-label="' + esc(c.l) + ' (English)">' : '')
+          }).join('')
+          return '<div class="pic-item"><div class="pic" draggable="true" data-gi="' + esc(path) + '|' + i + '" title="اسحب الصورة لتغيير ترتيبها"><img src="' + esc(imgUrl(g[gk])) + '" alt="" draggable="false">' +
+            '<button type="button" class="x" data-gdel="' + esc(path) + '|' + i + '" aria-label="شيل الصورة">' + ic('x') + '</button>' +
+            (items.length > 1 ? '<span class="pic-move"><button type="button" data-gmove="' + esc(path) + '|' + i + '|-1" aria-label="قدّمها"' + (i ? '' : ' disabled') + '>' + ic('prev') + '</button><span>' + (i + 1) + '</span><button type="button" data-gmove="' + esc(path) + '|' + i + '|1" aria-label="أخّرها"' + (i < items.length - 1 ? '' : ' disabled') + '>' + ic('next') + '</button></span>' : '') +
+            '</div>' + caps + '</div>'
+        }).join('')
+        return '<div class="field"><label>' + esc(f.l) + '</label>' + (f.hint ? '<span class="hint" style="margin:-2px 0 4px">' + esc(f.hint) + '</span>' : '') +
+          '<div class="pics' + (f.caps ? ' pics-cap' : '') + '" data-gallery="' + esc(path) + '">' + pics +
+          '<label class="drop pic" style="aspect-ratio:4/3;display:grid;place-items:center">' + '<span>' + ic('plus') + '<small>' + esc(f.add || 'أضف صور') + '</small></span><input type="file" accept="image/*" multiple data-gadd="' + esc(path) + '" data-gsub="' + gk + '"></label></div>' +
+          (items.length > 1 ? '<span class="hint">اسحب الصور أو استخدم الأسهم علشان ترتّبها. أول صورة بتظهر الأول.</span>' : '') + '</div>'
+      }
       case 'rows': {
         var cols = []
         f.sub.forEach(function (s) { cols.push({ s: s, loc: s.loc ? 'ar' : '' }); if (s.loc) cols.push({ s: s, loc: 'en' }) })
@@ -622,9 +661,11 @@
       (M.drafts ? '<p class="sub" style="margin:0">' + (F.isNew ? 'لما تدوس نشر، هيظهر على الموقع خلال دقايق.' : live ? 'منشور على الموقع.' : 'مسودة: محفوظة ومش ظاهرة على الموقع.') + '</p>' : '') +
       (c === 'projects' || c === 'properties' || c === 'areas' ? '<label class="switch"><input type="checkbox" data-path="featured"' + (d.featured ? ' checked' : '') + '> ' + (c === 'areas' ? 'تظهر في الرئيسية' : 'مميز (يظهر في الرئيسية)') + '</label>' : '') +
       (c === 'properties' ? input({ k: 'availability', t: 'select', l: 'حالة الوحدة', opts: O.avail, req: 1, def: 'available' }, d, 'availability') + input({ k: 'refNo', t: 'text', l: 'رقم مرجعي (اختياري)', ltr: 1 }, d, 'refNo') : '') +
-      (!isSettings ? '<div class="field"><label for="f-slug">رابط الصفحة</label><input id="f-slug" class="ltr" dir="ltr" data-slug="1" value="' + esc(slug || F.typedSlug || '') + '" placeholder="بيتعمل تلقائياً من الاسم"' + (F.isNew ? '' : ' readonly') + '><span class="hint">' + (F.isNew ? 'يفضل إنجليزي قصير، مثلاً: marina-2br' : 'ثابت عشان اللينكات القديمة تفضل شغالة') + '</span></div>' : '') +
+      (!isSettings ? '<div class="field"><label for="f-slug">رابط الصفحة</label><input id="f-slug" class="ltr" dir="ltr" data-slug="1" value="' + esc(slug || F.typedSlug || '') + '" placeholder="بيتعمل تلقائياً من الاسم"' + (F.isNew ? '' : ' readonly') + '><span class="hint">' + (F.isNew ? 'بيتعمل إنجليزي قصير لوحده من العنوان. تقدر تغيّره.' : 'ثابت عشان اللينكات القديمة تفضل شغالة') + '</span></div>' : '') +
       '<button class="btn btn-dark btn-block" data-save="publish">' + ic('check') + (isSettings ? ' حفظ ونشر' : M.drafts ? (live || F.isNew ? ' نشر' : ' نشر على الموقع') : ' حفظ ونشر') + '</button>' +
       (M.drafts ? '<button class="btn btn-glass btn-block" data-save="draft">حفظ كمسودة</button>' : '') +
+      (!isSettings ? '<button class="btn btn-glass btn-block" data-preview>' + ic('eye') + ' معاينة قبل النشر</button>' : '') +
+      (!F.isNew && (c === 'projects' || c === 'properties') ? '<button class="btn btn-ghost btn-block" data-dup="' + c + '|' + esc(slug) + '">' + ic('copy') + ' اعمل نسخة</button>' : '') +
       (!F.isNew && !isSettings && live ? '<a class="btn btn-ghost btn-block" href="' + pageUrl(c, slug) + '" target="_blank" rel="noopener">' + ic('eye') + ' عرض على الموقع</a>' : '') +
       (!F.isNew && !isSettings ? '<button class="btn btn-danger btn-block" data-del="' + c + '|' + esc(slug) + '">' + ic('trash') + ' حذف</button>' : '') +
       '</div></section>'
@@ -659,6 +700,7 @@
       var empty = img ? !$('img', img) : el && !String(el.value || '').trim()
       if (empty) { fd.classList.toggle('err', true); bad = bad || fd }
     })
+    $$('#app .req-in').forEach(function (el) { var empty = !el.value.trim(); el.classList.toggle('err', empty); if (empty && !bad) bad = el })
     if (bad) { bad.scrollIntoView({ behavior: 'smooth', block: 'center' }); toast('في خانات مطلوبة لسه فاضية', true) }
     return !bad
   }
@@ -682,7 +724,7 @@
     } else {
       var M = COLS[c]
       if (F.isNew) {
-        var want = slugify($('[data-slug]').value || (d[M.title] && (d[M.title].en || d[M.title].ar)))
+        var want = slugFor($('[data-slug]').value, d[M.title])
         if (!want) { toast('اكتب الاسم الأول', true); return }
         slug = want; var n = 2
         while (D.docs[c][slug]) slug = want + '-' + n++
@@ -747,6 +789,48 @@
       })
     })
   }
+  function duplicate(c, slug) {
+    var src = D.docs[c][slug]; if (!src || !can(c)) return
+    var d = clone(src); delete d.slug; delete d.createdAt; delete d.publishedAt; delete d.featured; delete d.refNo
+    d._status = 'draft'
+    var tk = COLS[c].title
+    if (d[tk] && typeof d[tk] === 'object') { if (d[tk].ar) d[tk].ar += ' (نسخة)'; if (d[tk].en) d[tk].en += ' (copy)' }
+    F = { c: c, slug: '', isNew: true, doc: d }
+    dirty = false
+    if (location.hash === '#/' + c + '/new') render(); else location.hash = '#/' + c + '/new'
+    setTimeout(function () { dirty = true; toast('دي نسخة. غيّر الاسم واللي محتاجه، وبعدين انشر.') }, 50)
+  }
+  function lexHtml(doc) {
+    if (!doc || !doc.root) return ''
+    var inl = function (n) { if (n.type === 'linebreak') return '<br>'; if (n.text != null) return esc(n.text); return (n.children || []).map(inl).join('') }
+    return doc.root.children.map(function (n) {
+      if (n.type === 'heading') return '<' + (n.tag === 'h3' ? 'h4' : 'h3') + '>' + inl(n) + '</' + (n.tag === 'h3' ? 'h4' : 'h3') + '>'
+      if (n.type === 'list') return '<ul>' + n.children.map(function (li) { return '<li>' + inl(li) + '</li>' }).join('') + '</ul>'
+      return '<p>' + inl(n) + '</p>'
+    }).join('')
+  }
+  function preview() {
+    readForm()
+    var c = F.c, d = F.doc, M = COLS[c], im = imageOf(c, d)
+    var title = ar(d[M.title]) || 'من غير عنوان'
+    var price = c === 'projects' ? (d.startingPrice ? 'يبدأ من ' + fmt(d.startingPrice) + ' درهم' : 'السعر عند الطلب') : c === 'properties' ? (d.price ? fmt(d.price) + ' درهم' + (d.purpose === 'rent' ? ' / سنوياً' : '') : 'السعر عند الطلب') : ''
+    var body = d.description || d.content
+    var gal = (d.gallery || []).map(function (g) { return g.image }).filter(Boolean)
+    var chips = c === 'projects' ? (d.propertyTypes || []).map(function (x) { return label(O.types, x) }).concat((d.features || []).map(function (x) { return label(O.features, x) })) : (d.features || d.amenities || []).map(function (x) { return typeof x === 'object' ? ar(x.name) : x })
+    var plan = d.paymentPlan || []
+    var html = '<div class="pv">' +
+      (im ? '<img class="pv-hero" src="' + esc(imgUrl(im)) + '" alt="">' : '<div class="pv-hero pv-noimg">' + ic('image') + '<small>مفيش صورة</small></div>') +
+      '<div class="pv-in"><p class="pv-meta">' + esc(metaOf(c, d) || M.one) + '</p><h2>' + esc(title) + '</h2>' +
+      (price ? '<p class="pv-price">' + esc(price) + '</p>' : '') +
+      (ar(d.summary || d.excerpt) ? '<p class="pv-lead">' + esc(ar(d.summary || d.excerpt)) + '</p>' : '') +
+      (chips.filter(Boolean).length ? '<div class="pv-chips">' + chips.filter(Boolean).map(function (x) { return '<span>' + esc(x) + '</span>' }).join('') + '</div>' : '') +
+      (body && body.ar ? '<div class="pv-body">' + lexHtml(body.ar) + '</div>' : '') +
+      (gal.length ? '<h3>الصور</h3><div class="pv-gal">' + gal.map(function (g) { return '<img src="' + esc(imgUrl(g)) + '" alt="">' }).join('') + '</div>' : '') +
+      ((d.floorPlans || []).length ? '<h3>مخططات الوحدات</h3><div class="pv-gal">' + d.floorPlans.map(function (g) { return '<figure><img src="' + esc(imgUrl(g.image)) + '" alt="">' + (ar(g.label) ? '<figcaption>' + esc(ar(g.label)) + '</figcaption>' : '') + '</figure>' }).join('') + '</div>' : '') +
+      (plan.length ? '<h3>خطة السداد</h3><div class="pv-plan">' + plan.map(function (st) { return '<div><b>' + esc(st.percent) + '%</b>' + esc(ar(st.label)) + '</div>' }).join('') + '</div>' : '') +
+      '</div></div>'
+    modal('<div class="pv-top"><div><h3>معاينة: ' + esc(title) + '</h3><p>شكل تقريبي للصفحة قبل النشر. الشكل النهائي بيبقى بتصميم الموقع.</p></div><button class="icon-btn" data-close aria-label="قفل">' + ic('x') + '</button></div>' + html, function (b) { $('.modal', b).classList.add('modal-wide') })
+  }
   function modal(html, after) {
     closeModal()
     var bg = document.createElement('div'); bg.className = 'modal-bg'; bg.dataset.modal = '1'
@@ -780,8 +864,15 @@
     for (var i = 0; i < parts.length - 1; i++) { if (o[parts[i]] == null) o[parts[i]] = {}; o = o[parts[i]] }
     if (v == null) delete o[parts[parts.length - 1]]; else o[parts[parts.length - 1]] = v
   }
+  function moveItem(path, from, to) {
+    readForm(); var arr = getAt(path) || []
+    if (to < 0 || to >= arr.length || from === to) return
+    var it = arr.splice(from, 1)[0]; arr.splice(to, 0, it); setAt(path, arr); redraw()
+  }
   function getAt(path) { return path.split('.').reduce(function (o, k) { return o == null ? o : o[k] }, F.doc) }
   function rerender() { var y = window.scrollY; readForm(); render(); window.scrollTo(0, y); dirty = true }
+  // redraw after a list changed shape (moved or removed items): the form was already read, so don't read the old screen again
+  function redraw() { var y = window.scrollY; render(); window.scrollTo(0, y); dirty = true }
 
   function viewLogin(err, mode) {
     var head = '<div class="brand"><b>Y</b><span><strong>YELLOWSTONE</strong><small>REAL ESTATE</small></span></div><h1>لوحة التحكم</h1>'
@@ -1042,6 +1133,9 @@
       return
     }
     if (e.target.matches('[data-slug]') && F) F.typedSlug = e.target.value
+    if (F && F.isNew && COLS[F.c] && e.target.dataset.path === COLS[F.c].title) {
+      var sl = $('[data-slug]'); if (sl) { var t1 = $('[data-path="' + COLS[F.c].title + '"][data-loc=ar]'), t2 = $('[data-path="' + COLS[F.c].title + '"][data-loc=en]'); sl.placeholder = slugFor('', { ar: t1 && t1.value, en: t2 && t2.value }) || 'بيتعمل تلقائياً من الاسم' }
+    }
     if (e.target.closest('.editor')) dirty = true
   })
   document.addEventListener('change', function (e) {
@@ -1052,10 +1146,22 @@
     } else if (t.matches('[data-gadd]')) {
       var gp = t.dataset.gadd, files = Array.prototype.slice.call(t.files)
       Promise.all(files.map(readImage)).then(function (names) {
-        readForm(); var arr = getAt(gp) || []; names.forEach(function (n) { arr.push({ image: n }) }); setAt(gp, arr); rerender()
+        readForm(); var arr = getAt(gp) || [], gsub = t.dataset.gsub || 'image'; names.forEach(function (n) { var o = {}; o[gsub] = n; arr.push(o) }); setAt(gp, arr); rerender()
       }).catch(function (er) { toast(er.message, true) })
     }
   })
+  // reorder pictures by dragging
+  var dragGi = null
+  document.addEventListener('dragstart', function (e) { var p = e.target.closest && e.target.closest('[data-gi]'); if (!p) return; dragGi = p.dataset.gi; e.dataTransfer.effectAllowed = 'move'; try { e.dataTransfer.setData('text/plain', dragGi) } catch (x) {} p.classList.add('dragging') })
+  document.addEventListener('dragend', function () { dragGi = null; $$('.pic.dragging, .pic.drop-on').forEach(function (x) { x.classList.remove('dragging'); x.classList.remove('drop-on') }) })
+  document.addEventListener('dragover', function (e) { if (!dragGi) return; var p = e.target.closest && e.target.closest('[data-gi]'); if (p && p.dataset.gi.split('|')[0] === dragGi.split('|')[0]) { e.preventDefault(); $$('.pic.drop-on').forEach(function (x) { x.classList.remove('drop-on') }); p.classList.add('drop-on') } })
+  document.addEventListener('drop', function (e) {
+    if (!dragGi) return
+    var p = e.target.closest && e.target.closest('[data-gi]'); if (!p) return
+    e.preventDefault(); e.stopPropagation()
+    var a = dragGi.split('|'), b = p.dataset.gi.split('|'); dragGi = null
+    if (a[0] === b[0]) moveItem(a[0], Number(a[1]), Number(b[1]))
+  }, true)
   document.addEventListener('dragover', function (e) { var d = e.target.closest && e.target.closest('.drop'); if (d) { e.preventDefault(); d.classList.toggle('over', true) } })
   document.addEventListener('dragleave', function (e) { var d = e.target.closest && e.target.closest('.drop'); if (d) d.classList.toggle('over', false) })
   document.addEventListener('drop', function (e) {
@@ -1089,9 +1195,12 @@
       ta.value = ta.value.slice(0, lineStart) + t.dataset.ins + ta.value.slice(lineStart); ta.focus(); ta.setSelectionRange(s + t.dataset.ins.length, s + t.dataset.ins.length); dirty = true; return
     }
     if (t.matches('[data-idel]')) { readForm(); setAt(t.dataset.idel, null); rerender(); return }
-    if (t.matches('[data-gdel]')) { var g = t.dataset.gdel.split('|'); readForm(); var arr = getAt(g[0]) || []; arr.splice(Number(g[1]), 1); setAt(g[0], arr); rerender(); return }
+    if (t.matches('[data-gmove]')) { var gm = t.dataset.gmove.split('|'); moveItem(gm[0], Number(gm[1]), Number(gm[1]) + Number(gm[2])); return }
+    if (t.matches('[data-preview]')) { e.preventDefault(); preview(); return }
+    if (t.matches('[data-dup]')) { e.preventDefault(); var dp = t.dataset.dup.split('|'); duplicate(dp[0], dp.slice(1).join('|')); return }
+    if (t.matches('[data-gdel]')) { var g = t.dataset.gdel.split('|'); readForm(); var arr = getAt(g[0]) || []; arr.splice(Number(g[1]), 1); setAt(g[0], arr); redraw(); return }
     if (t.matches('[data-radd]')) { readForm(); var ra = getAt(t.dataset.radd) || []; ra.push({}); setAt(t.dataset.radd, ra); rerender(); return }
-    if (t.matches('[data-rdel]')) { var rr = t.dataset.rdel.split('|'); readForm(); var rl = getAt(rr[0]) || []; rl.splice(Number(rr[1]), 1); setAt(rr[0], rl); rerender(); return }
+    if (t.matches('[data-rdel]')) { var rr = t.dataset.rdel.split('|'); readForm(); var rl = getAt(rr[0]) || []; rl.splice(Number(rr[1]), 1); setAt(rr[0], rl); redraw(); return }
     if (t.matches('[data-ilib]')) {
       var path = t.dataset.ilib
       var files = D.mediaFiles.slice().reverse()

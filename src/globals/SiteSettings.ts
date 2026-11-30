@@ -35,6 +35,23 @@ export const SiteSettings: GlobalConfig = {
           ],
         },
         {
+          label: { ar: 'من نحن', en: 'About us' },
+          fields: [
+            { name: 'aboutIntro', type: 'textarea', localized: true, label: { ar: 'مقدمة صفحة من نحن', en: 'About intro' } },
+            { name: 'aboutStory', type: 'textarea', localized: true, label: { ar: 'قصتنا', en: 'Our story' }, admin: { description: { ar: 'سيب سطر فاضي بين الفقرات', en: 'Leave an empty line between paragraphs' } } },
+            {
+              name: 'team',
+              type: 'array',
+              label: { ar: 'فريق العمل', en: 'Team' },
+              fields: [
+                { name: 'name', type: 'text', localized: true, required: true, label: { ar: 'الاسم', en: 'Name' } },
+                { name: 'role', type: 'text', localized: true, label: { ar: 'المنصب', en: 'Role' } },
+                { name: 'photo', type: 'upload', relationTo: 'media', label: { ar: 'الصورة', en: 'Photo' } },
+              ],
+            },
+          ],
+        },
+        {
           label: { ar: 'السوشيال والتتبع', en: 'Social & tracking' },
           fields: [
             { name: 'instagram', type: 'text', defaultValue: 'https://www.instagram.com/yellowstone_dubai/' },

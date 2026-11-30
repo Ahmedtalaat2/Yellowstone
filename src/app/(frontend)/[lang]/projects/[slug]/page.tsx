@@ -6,6 +6,7 @@ import { getPayloadClient, getSettings } from '@/lib/payload'
 import { Shell } from '@/components/site/Shell'
 import { LeadForm } from '@/components/site/LeadForm'
 import { Calculator } from '@/components/site/Calculator'
+import { PlanCalc } from '@/components/site/PlanCalc'
 import { ProjectCard } from '@/components/site/ProjectCard'
 import { IcDownload, IcPin, IcWhatsApp } from '@/components/site/Icons'
 import { asLang, lp, t, type Lang } from '@/lib/i18n'
@@ -135,6 +136,7 @@ export default async function ProjectPage({ params }: { params: Params }) {
                   <h2 style={{ margin: 0 }}>{tp.payment}</h2>
                   <div className="plan-bar">{plan.map((st, i) => <i key={st.id} style={{ width: `${(st.percent / (planTotal || 100)) * 100}%`, background: shades[i % shades.length] }} />)}</div>
                   <div className="plan-steps">{plan.map((st) => <div key={st.id}><b className="ltr">{st.percent}%</b>{st.label}</div>)}</div>
+                  <PlanCalc price={p.startingPrice} steps={plan.map((st) => ({ label: st.label, percent: st.percent }))} />
                   <p className="plan-note">{tp.planNote}</p>
                 </div>
               </section>

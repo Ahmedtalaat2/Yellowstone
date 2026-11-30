@@ -18,6 +18,7 @@ const navLinks = (lang: Lang) => {
     { href: '/areas', label: n.areas },
     { href: '/developers', label: n.developers },
     { href: '/blog', label: n.blog },
+    { href: '/about', label: n.about },
     { href: '/contact', label: n.contact },
   ].map((l) => ({ ...l, href: lp(lang, l.href) }))
 }

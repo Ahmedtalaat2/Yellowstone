@@ -52,8 +52,9 @@ const sp = path.join(root, 'settings.json')
 if (fs.existsSync(sp)) {
   const s = read(sp)
   const f = globalFields(payload, 'site-settings')
-  await payload.updateGlobal({ slug: 'site-settings', data: fromPortable(f, s, 'ar', ids) as any, locale: 'ar', ...o })
-  await payload.updateGlobal({ slug: 'site-settings', data: fromPortable(f, s, 'en', ids) as any, locale: 'en', ...o })
+  const saved = await payload.updateGlobal({ slug: 'site-settings', data: fromPortable(f, s, 'ar', ids) as any, locale: 'ar', ...o })
+  // keep the same list rows (team, …) so the English update adds to them instead of replacing them
+  await payload.updateGlobal({ slug: 'site-settings', data: fromPortable(f, s, 'en', ids, saved as any) as any, locale: 'en', ...o })
 }
 console.log(`imported ${n} docs, ${ids.media.size} images`)
 process.exit(0)

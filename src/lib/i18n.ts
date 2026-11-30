@@ -21,7 +21,7 @@ const ar = {
   brand: 'يلوستون العقارية',
   nav: {
     home: 'الرئيسية', projects: 'المشاريع', units: 'الوحدات', offplan: 'على الخارطة', ready: 'جاهز للسكن', areas: 'المناطق',
-    developers: 'المطوّرون', blog: 'المدونة', contact: 'تواصل معنا', book: 'احجز استشارة', menu: 'القائمة',
+    developers: 'المطوّرون', blog: 'المدونة', about: 'من نحن', contact: 'تواصل معنا', book: 'احجز استشارة', menu: 'القائمة',
     main: 'القائمة الرئيسية', mobile: 'قائمة الموبايل', switchTo: 'English', switchLabel: 'View the site in English',
   },
   footer: {
@@ -95,6 +95,7 @@ const ar = {
     unitsTitle: 'الوحدات المتاحة', th: ['النوع', 'غرف النوم', 'المساحة', 'السعر يبدأ من'], askUnit: 'اطلب التفاصيل ←',
     unitMsg: (type: string, beds: string, t: string) => `مرحباً، أرغب في تفاصيل وحدة ${type} ${beds} غرف في مشروع ${t}`,
     plan: 'مسقط', amenTitle: 'المرافق والخدمات', mapOf: (t: string) => `موقع ${t}`,
+    calcTitle: 'احسب دفعاتك', calcPrice: 'سعر الوحدة (درهم)', calcPh: 'اكتب سعر الوحدة اللي عاجباك', calcTotal: 'الإجمالي',
     planShort: 'خطة سداد', bookTitle: 'احجز معاينة أو اطلب عرض سعر', waBtn: 'تواصل عبر واتساب',
     brochure: 'البروشور وخطة السداد (PDF)', brochureSub: 'اكتب رقمك ليصلك الملف فوراً، ونرسل لك نسخة على واتساب.',
     similar: 'مشاريع مشابهة',
@@ -123,6 +124,12 @@ const ar = {
     wa: 'واتساب', waNow: 'راسلنا الآن', phone: 'الهاتف', email: 'البريد الإلكتروني', address: 'العنوان', hours: 'ساعات العمل',
     map: 'موقع المكتب', send: 'أرسل لنا رسالة', sendSub: 'نرد عادةً خلال ساعات العمل في نفس اليوم.',
   },
+  about: {
+    title: 'من نحن', metaDesc: 'تعرّف على يلوستون العقارية في دبي: فريقنا وطريقتنا في الشغل وترخيصنا العقاري.',
+    intro: 'شركة وساطة عقارية في دبي، نساعدك تشتري وتبيع وتأجّر وتستثمر بثقة ووضوح.',
+    story: 'قصتنا', values: 'إزاي بنشتغل', team: 'فريق العمل', licensed: 'شركة مرخّصة', rera: 'رقم التسجيل (RERA / ORN)',
+    reraSub: 'مسجّلين لدى مؤسسة التنظيم العقاري في دبي.', cta: 'عايز تتكلم مع حد من الفريق؟', ctaSub: 'كلمنا على واتساب ونرد عليك في أسرع وقت.', ctaBtn: 'كلمنا على واتساب',
+  },
   prop: {
     nav: 'الوحدات', title: 'وحدات للبيع والإيجار', sub: 'شقق وفلل وتاون هاوس متاحة الآن، بأسعار واضحة.',
     metaTitle: 'وحدات عقارية للبيع والإيجار في دبي', metaDesc: 'تصفّح الوحدات المتاحة للبيع والإيجار في دبي والإمارات: شقق وفلل وتاون هاوس مع السعر والمساحة وعدد الغرف.',
@@ -150,7 +157,7 @@ const en: Dict = {
   brand: 'Yellowstone Real Estate',
   nav: {
     home: 'Home', projects: 'Projects', units: 'Units', offplan: 'Off-plan', ready: 'Ready to move', areas: 'Areas',
-    developers: 'Developers', blog: 'Blog', contact: 'Contact us', book: 'Book a call', menu: 'Menu',
+    developers: 'Developers', blog: 'Blog', about: 'About us', contact: 'Contact us', book: 'Book a call', menu: 'Menu',
     main: 'Main menu', mobile: 'Mobile menu', switchTo: 'العربية', switchLabel: 'تصفّح الموقع بالعربي',
   },
   footer: {
@@ -224,6 +231,7 @@ const en: Dict = {
     unitsTitle: 'Available units', th: ['Type', 'Bedrooms', 'Size', 'Price from'], askUnit: 'Ask for details →',
     unitMsg: (type: string, beds: string, t: string) => `Hello, I would like details on a ${beds}-bed ${type} in ${t}`,
     plan: 'Floor plan', amenTitle: 'Amenities and services', mapOf: (t: string) => `${t} location`,
+    calcTitle: 'Work out your payments', calcPrice: 'Unit price (AED)', calcPh: 'Enter the unit price', calcTotal: 'Total',
     planShort: 'Payment plan', bookTitle: 'Book a viewing or ask for a price', waBtn: 'Chat on WhatsApp',
     brochure: 'Brochure and payment plan (PDF)', brochureSub: 'Enter your number to get the file now. We’ll also send a copy on WhatsApp.',
     similar: 'Similar projects',
@@ -251,6 +259,12 @@ const en: Dict = {
     metaDesc: 'Contact the Yellowstone Real Estate team in Dubai to book a viewing or a free consultation.',
     wa: 'WhatsApp', waNow: 'Message us now', phone: 'Phone', email: 'Email', address: 'Address', hours: 'Working hours',
     map: 'Office location', send: 'Send us a message', sendSub: 'We usually reply the same day during working hours.',
+  },
+  about: {
+    title: 'About us', metaDesc: 'Meet Yellowstone Real Estate in Dubai: our team, how we work and our license.',
+    intro: 'A real estate agency in Dubai. We help you buy, sell, rent and invest with clarity and confidence.',
+    story: 'Our story', values: 'How we work', team: 'Our team', licensed: 'Licensed agency', rera: 'Registration (RERA / ORN)',
+    reraSub: 'Registered with the Dubai Real Estate Regulatory Agency.', cta: 'Want to talk to our team?', ctaSub: 'Message us on WhatsApp and we will reply soon.', ctaBtn: 'Chat on WhatsApp',
   },
   prop: {
     nav: 'Units', title: 'Units for sale and rent', sub: 'Apartments, villas and townhouses you can get now, with clear prices.',

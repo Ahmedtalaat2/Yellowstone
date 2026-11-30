@@ -1207,6 +1207,19 @@ export interface SiteSetting {
    * Replaces the animated skyline
    */
   heroVideo?: (number | null) | Media;
+  aboutIntro?: string | null;
+  /**
+   * Leave an empty line between paragraphs
+   */
+  aboutStory?: string | null;
+  team?:
+    | {
+        name: string;
+        role?: string | null;
+        photo?: (number | null) | Media;
+        id?: string | null;
+      }[]
+    | null;
   instagram?: string | null;
   facebook?: string | null;
   linkedin?: string | null;
@@ -1234,6 +1247,16 @@ export interface SiteSettingsSelect<T extends boolean = true> {
   heroSubtitle?: T;
   heroImage?: T;
   heroVideo?: T;
+  aboutIntro?: T;
+  aboutStory?: T;
+  team?:
+    | T
+    | {
+        name?: T;
+        role?: T;
+        photo?: T;
+        id?: T;
+      };
   instagram?: T;
   facebook?: T;
   linkedin?: T;

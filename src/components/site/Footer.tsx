@@ -48,6 +48,7 @@ export function Footer({ s, lang = 'ar' }: { s: SiteSetting; lang?: Lang }) {
               <li><Link href={L('/areas')}>{t(lang).nav.areas}</Link></li>
               <li><Link href={L('/developers')}>{t(lang).nav.developers}</Link></li>
               <li><Link href={L('/blog')}>{t(lang).nav.blog}</Link></li>
+              <li><Link href={L('/about')}>{t(lang).nav.about}</Link></li>
               <li><Link href={L('/contact')}>{f.contact}</Link></li>
             </ul>
           </div>

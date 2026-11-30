@@ -18,6 +18,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { url: `${site}/blog`, priority: 0.8, changeFrequency: 'daily' },
     { url: `${site}/areas`, priority: 0.7 },
     { url: `${site}/developers`, priority: 0.7 },
+    { url: `${site}/about`, priority: 0.5 },
     { url: `${site}/contact`, priority: 0.5 },
     ...map('projects', projects.docs, 0.9),
     ...map('properties', props.docs, 0.8),

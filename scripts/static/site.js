@@ -126,4 +126,29 @@
       f.parentNode.replaceChild(ok, f)
     }, true)
   })
+
+  // payment plan calculator (project pages)
+  var nf = new Intl.NumberFormat('en-US', { maximumFractionDigits: 0 })
+  $$('[data-plancalc]').forEach(function (box) {
+    var en = box.dataset.cur === 'en', inp = $('[data-pc-price]', box)
+    var money = function (v) { return en ? 'AED ' + nf.format(v) : nf.format(v) + ' درهم' }
+    var paint = function () { var p = Number(inp.value) || 0; $$('[data-pc-pct]', box).forEach(function (b) { b.textContent = p > 0 ? money(p * Number(b.dataset.pcPct) / 100) : '—' }) }
+    inp.addEventListener('input', paint); paint()
+  })
+  // mortgage calculator
+  $$('.calc').forEach(function (box) {
+    var ins = $$('input', box), out = $('.res b', box), spans = $$('label span', box)
+    if (ins.length < 4 || !out) return
+    var en = document.documentElement.lang === 'en'
+    var paint = function () {
+      var p = Number(ins[0].value) || 0, down = Number(ins[1].value), years = Number(ins[2].value), rate = Number(ins[3].value)
+      if (spans[0]) spans[0].textContent = down + '%'
+      if (spans[1]) spans[1].textContent = en ? years + ' years' : years + ' سنة'
+      if (spans[2]) spans[2].textContent = rate + '%'
+      var loan = p * (1 - down / 100), r = rate / 100 / 12, n = years * 12
+      var m = r ? (loan * r) / (1 - Math.pow(1 + r, -n)) : loan / n
+      out.textContent = p > 0 ? (en ? 'AED ' + nf.format(m) : nf.format(m) + ' درهم') : '—'
+    }
+    ins.forEach(function (i) { i.addEventListener('input', paint) }); paint()
+  })
 })()
