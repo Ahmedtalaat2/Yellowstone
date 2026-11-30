@@ -24,6 +24,7 @@ import { ItalicFeatureClient as ItalicFeatureClient_e70f5e05f09f93e00b997edb1ef0
 import { SeoPreview as SeoPreview_752ed51552c58b98feed87d2595b772d } from '../../../components/admin/SeoPreview'
 import { Icon as Icon_91a09b539d3c86b0aebf520e7564ce08 } from '../../../components/admin/Logo'
 import { Logo as Logo_91a09b539d3c86b0aebf520e7564ce08 } from '../../../components/admin/Logo'
+import { RecoverLink as RecoverLink_435be7c0f9ad1861e3dc5c45d4efefe8 } from '../../../components/admin/RecoverLink'
 import { NavBrand as NavBrand_d7dd6c791c113ce8ff240c7282294e70 } from '../../../components/admin/NavBrand'
 import { NavHome as NavHome_87b591596d21f57e5a57f95f7f1d62c4 } from '../../../components/admin/NavHome'
 import { MobileBar as MobileBar_2d9145ca51aad318fd47438cdd60f4a7 } from '../../../components/admin/MobileBar'
@@ -31,6 +32,7 @@ import { Dashboard as Dashboard_16b88e9b8c48e393fa86591406efd08f } from '../../.
 import { Analytics as Analytics_1f6a64c0ab3f4f1e5c9fb34fe2be6495 } from '../../../components/admin/Analytics'
 import { CollectionCards as CollectionCards_f9c02e79a4aed9a3924487c0cd4cafb1 } from '@payloadcms/next/rsc'
 import { VercelBlobClientUploadHandler as VercelBlobClientUploadHandler_16c82c5e25f430251a3e3ba57219ff4e } from '@payloadcms/storage-vercel-blob/client'
+import { S3ClientUploadHandler as S3ClientUploadHandler_f97aa6c64367fa259c5bc0567239ef24 } from '@payloadcms/storage-s3/client'
 
 /** @type import('payload').ImportMap */
 export const importMap = {
@@ -60,11 +62,13 @@ export const importMap = {
   "/components/admin/SeoPreview#SeoPreview": SeoPreview_752ed51552c58b98feed87d2595b772d,
   "/components/admin/Logo#Icon": Icon_91a09b539d3c86b0aebf520e7564ce08,
   "/components/admin/Logo#Logo": Logo_91a09b539d3c86b0aebf520e7564ce08,
+  "/components/admin/RecoverLink#RecoverLink": RecoverLink_435be7c0f9ad1861e3dc5c45d4efefe8,
   "/components/admin/NavBrand#NavBrand": NavBrand_d7dd6c791c113ce8ff240c7282294e70,
   "/components/admin/NavHome#NavHome": NavHome_87b591596d21f57e5a57f95f7f1d62c4,
   "/components/admin/MobileBar#MobileBar": MobileBar_2d9145ca51aad318fd47438cdd60f4a7,
   "/components/admin/Dashboard#Dashboard": Dashboard_16b88e9b8c48e393fa86591406efd08f,
   "/components/admin/Analytics#Analytics": Analytics_1f6a64c0ab3f4f1e5c9fb34fe2be6495,
   "@payloadcms/next/rsc#CollectionCards": CollectionCards_f9c02e79a4aed9a3924487c0cd4cafb1,
-  "@payloadcms/storage-vercel-blob/client#VercelBlobClientUploadHandler": VercelBlobClientUploadHandler_16c82c5e25f430251a3e3ba57219ff4e
+  "@payloadcms/storage-vercel-blob/client#VercelBlobClientUploadHandler": VercelBlobClientUploadHandler_16c82c5e25f430251a3e3ba57219ff4e,
+  "@payloadcms/storage-s3/client#S3ClientUploadHandler": S3ClientUploadHandler_f97aa6c64367fa259c5bc0567239ef24
 }

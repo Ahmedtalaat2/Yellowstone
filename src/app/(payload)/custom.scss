@@ -420,3 +420,6 @@ input:not([type=checkbox]):not([type=radio]), textarea, .react-select .rs__contr
 .ys-item, .ys-bars li > a, .ys-bars li > div { border-radius: 14px; }
 .ys-mbar { background: rgba(255, 255, 255, .7) !important; backdrop-filter: blur(22px) saturate(1.4); border-color: rgba(255, 255, 255, .85) !important; }
 .ys-sheet { background: rgba(255, 255, 255, .82) !important; backdrop-filter: blur(22px) saturate(1.4); }
+
+/* the e-mail "forgot password" needs an e-mail service; the GitHub-key link below the form replaces it */
+.login a[href$="/forgot"], .login__form a[href$="/forgot"] { display: none !important; }

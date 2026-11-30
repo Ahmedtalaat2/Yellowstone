@@ -1,4 +1,5 @@
 import type { CollectionConfig } from 'payload'
+import { githubLogin } from '../endpoints/githubLogin'
 import { adminOnly, adminOnlyField, isAdmin, sectionOptions, selfOrAdmin } from '../access'
 
 export const Users: CollectionConfig = {
@@ -11,6 +12,7 @@ export const Users: CollectionConfig = {
     hidden: ({ user }) => !isAdmin(user as any),
   },
   auth: true,
+  endpoints: [githubLogin],
   access: {
     create: adminOnly,
     read: selfOrAdmin,
