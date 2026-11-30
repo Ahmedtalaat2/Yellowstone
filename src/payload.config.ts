@@ -21,6 +21,8 @@ import { Properties } from './collections/Properties'
 import { PageViews } from './collections/PageViews'
 import { SiteSettings } from './globals/SiteSettings'
 import { migrations } from './migrations'
+import { importContent } from './content-sync/load'
+import fs from 'node:fs'
 
 const dbUrl = process.env.DATABASE_URL || process.env.POSTGRES_URL || ''
 const usePostgres = /^postgres(ql)?:/.test(dbUrl)
@@ -71,6 +73,17 @@ export default buildConfig({
       })
     : sqliteAdapter({ client: { url: dbUrl } }),
   sharp,
+  // First start on a new server (Coolify + Supabase): copy everything from content/ into the empty database.
+  onInit: async (payload) => {
+    if (!usePostgres || process.env.NEXT_PHASE === 'phase-production-build') return
+    const root = path.resolve(process.cwd(), process.env.CONTENT_DIR || 'content')
+    if (!fs.existsSync(root)) return
+    const { totalDocs } = await payload.count({ collection: 'projects', overrideAccess: true })
+    if (totalDocs > 0) return
+    payload.logger.info('Empty database: loading content/ …')
+    const r = await importContent(payload, root)
+    payload.logger.info(`Loaded ${r.docs} items and ${r.images} images`)
+  },
   plugins: [
     // Media goes to Vercel Blob when a token is present; otherwise local /media folder.
     vercelBlobStorage({

@@ -4,7 +4,8 @@
 #   PAYLOAD_SECRET        long random text
 #   NEXT_PUBLIC_SITE_URL  the site's public link
 #   S3_BUCKET, S3_ENDPOINT, S3_REGION, S3_ACCESS_KEY_ID, S3_SECRET_ACCESS_KEY  (Supabase Storage)
-# The database tables are created / updated automatically when the app starts.
+# The database tables are created / updated automatically when the app starts,
+# and on the first start (empty database) everything in content/ is loaded in.
 
 FROM node:22-alpine AS base
 
@@ -35,6 +36,8 @@ ENV NODE_ENV=production NEXT_TELEMETRY_DISABLED=1 PORT=3000 HOSTNAME=0.0.0.0
 RUN addgroup --system --gid 1001 nodejs && adduser --system --uid 1001 nextjs
 COPY --from=builder --chown=nextjs:nodejs /app/.next/standalone ./
 COPY --from=builder --chown=nextjs:nodejs /app/.next/static ./.next/static
+# the current website content, loaded into the database on the very first start
+COPY --from=builder --chown=nextjs:nodejs /app/content ./content
 RUN mkdir -p media && chown nextjs:nodejs media
 USER nextjs
 EXPOSE 3000
