@@ -11,6 +11,8 @@ export const Users: CollectionConfig = {
     defaultColumns: ['name', 'email', 'role', 'permissions'],
     group: { ar: 'الإعدادات', en: 'Settings' },
     hidden: ({ user }) => !isAdmin(user as any),
+    // one simple page (list + add/edit/delete in a popup), like the old dashboard
+    components: { views: { list: { Component: '/components/admin/StaffManager#StaffManager' } } },
   },
   // Staff log in with a username (no e-mail needed); the manager can still use e-mail.
   auth: {
