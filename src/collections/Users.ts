@@ -1,5 +1,6 @@
 import type { CollectionConfig } from 'payload'
 import { githubLogin } from '../endpoints/githubLogin'
+import { plainHttpCookie } from '../auth/plainHttpCookie'
 import { adminOnly, adminOnlyField, isAdmin, sectionOptions, selfOrAdmin } from '../access'
 
 export const Users: CollectionConfig = {
@@ -12,7 +13,10 @@ export const Users: CollectionConfig = {
     hidden: ({ user }) => !isAdmin(user as any),
   },
   // Staff log in with a username (no e-mail needed); the manager can still use e-mail.
-  auth: { loginWithUsername: { allowEmailLogin: true, requireEmail: false, requireUsername: false } },
+  auth: {
+    loginWithUsername: { allowEmailLogin: true, requireEmail: false, requireUsername: false },
+    strategies: [plainHttpCookie],
+  },
   endpoints: [githubLogin],
   access: {
     create: adminOnly,
