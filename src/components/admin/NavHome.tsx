@@ -5,9 +5,9 @@ import { usePathname } from 'next/navigation'
 import { useAuth } from '@payloadcms/ui'
 import { isAdmin } from '../../access'
 
-function Item({ href, label, active }: { href: string; label: string; active: boolean }) {
+function Item({ id, href, label, active }: { id: string; href: string; label: string; active: boolean }) {
   return (
-    <Link href={href} className={`nav__link ys-nav-home${active ? ' is-active' : ''}`} prefetch={false}>
+    <Link id={id} href={href} className={`nav__link ys-nav-home${active ? ' is-active' : ''}`} prefetch={false}>
       {active && <div className="nav__link-indicator" />}
       <span className="nav__link-label">{label}</span>
     </Link>
@@ -20,8 +20,8 @@ export function NavHome() {
   const { user } = useAuth()
   return (
     <>
-      <Item href="/admin" label="الرئيسية" active={path === '/admin' || path === '/admin/'} />
-      {isAdmin(user as any) && <Item href="/admin/analytics" label="الإحصائيات والتقارير" active={path.startsWith('/admin/analytics')} />}
+      <Item id="nav-home" href="/admin" label="الرئيسية" active={path === '/admin' || path === '/admin/'} />
+      {isAdmin(user as any) && <Item id="nav-analytics" href="/admin/analytics" label="الإحصائيات والتقارير" active={path.startsWith('/admin/analytics')} />}
     </>
   )
 }

@@ -1,5 +1,6 @@
 'use client'
 import React, { useCallback, useEffect, useState } from 'react'
+import { createPortal } from 'react-dom'
 import { useAuth } from '@payloadcms/ui'
 
 /** المستخدمين والصلاحيات: one simple page, like the old dashboard. List, add, edit, delete. */
@@ -10,11 +11,10 @@ const PERMS: { v: string; l: string }[] = [
   { v: 'posts', l: 'المقالات' },
   { v: 'catalog', l: 'المناطق والمطوّرين' },
   { v: 'media', l: 'الصور والملفات' },
-  { v: 'leads_all', l: 'كل الليدز' },
-  { v: 'leads_own', l: 'الليدز المسندة ليه بس' },
   { v: 'settings', l: 'إعدادات الموقع' },
 ]
-const permLabel = (v: string) => PERMS.find((p) => p.v === v)?.l || v
+const LABELS: Record<string, string> = { leads_all: 'كل الليدز', leads_own: 'الليدز المسندة ليه بس' }
+const permLabel = (v: string) => PERMS.find((p) => p.v === v)?.l || LABELS[v] || v
 
 type Staff = {
   id: number | string
@@ -30,13 +30,6 @@ type Draft = { id?: Staff['id']; name: string; username: string; password: strin
 const INK = '#0D1411'
 const LINE = '#D9DCDB'
 const MUTED = '#5B6461'
-
-function makePassword() {
-  const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnpqrstuvwxyz23456789'
-  const a = new Uint32Array(10)
-  crypto.getRandomValues(a)
-  return Array.from(a, (n) => chars[n % chars.length]).join('')
-}
 
 async function api(path: string, init?: RequestInit) {
   const r = await fetch(path, { credentials: 'include', headers: { 'Content-Type': 'application/json' }, ...init })
@@ -65,7 +58,8 @@ const btn = (primary = false): React.CSSProperties => ({
 const input: React.CSSProperties = {
   width: '100%',
   boxSizing: 'border-box',
-  padding: '12px 14px',
+  padding: '8px 12px',
+  height: 40,
   border: `1px solid ${LINE}`,
   borderRadius: 10,
   fontSize: 15,
@@ -73,7 +67,7 @@ const input: React.CSSProperties = {
   background: '#fff',
   color: INK,
 }
-const label: React.CSSProperties = { display: 'block', fontWeight: 600, margin: '16px 0 8px', fontSize: 14 }
+const label: React.CSSProperties = { display: 'block', fontWeight: 600, margin: '0 0 6px', fontSize: 14 }
 
 export function StaffManager() {
   const { user } = useAuth() as { user: any }
@@ -100,7 +94,7 @@ export function StaffManager() {
     return <Shell><p>الصفحة دي للمدير بس.</p></Shell>
   }
 
-  const openNew = () => setDraft({ name: '', username: '', password: makePassword(), role: 'staff', permissions: [], active: true })
+  const openNew = () => setDraft({ name: '', username: '', password: '', role: 'staff', permissions: [], active: true })
   const openEdit = (s: Staff) =>
     setDraft({ id: s.id, name: s.name || '', username: s.username || '', password: '', role: s.role || 'staff', permissions: s.permissions || [], active: s.active !== false })
 
@@ -232,19 +226,22 @@ export function StaffManager() {
         </div>
       )}
 
-      {draft && (
+      {draft && typeof document !== 'undefined' && createPortal(
         <div
           role="dialog"
           aria-modal="true"
           onClick={(e) => e.target === e.currentTarget && !busy && setDraft(null)}
-          style={{ position: 'fixed', inset: 0, background: 'rgba(13,20,17,.45)', zIndex: 1000, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 16 }}
+          style={{ position: 'fixed', inset: 0, background: 'rgba(13,20,17,.45)', zIndex: 100000, display: 'flex', justifyContent: 'flex-end' }}
         >
-          <div style={{ background: '#fff', borderRadius: 16, padding: 24, width: '100%', maxWidth: 520, maxHeight: '90vh', overflowY: 'auto', direction: 'rtl' }}>
+          <div className="ys-staff-panel" style={{ background: '#fff', padding: '24px 24px 20px', width: '100%', maxWidth: 480, height: '100dvh', boxSizing: 'border-box', display: 'flex', flexDirection: 'column', gap: 16, direction: 'rtl', boxShadow: '0 0 40px rgba(13,20,17,.18)' }}>
             <h2 style={{ margin: 0, fontSize: 22 }}>{draft.id == null ? 'إضافة موظف' : 'تعديل الموظف'}</h2>
 
+            <div>
             <label style={label} htmlFor="st-name">الاسم</label>
             <input id="st-name" style={input} value={draft.name} onChange={(e) => setDraft({ ...draft, name: e.target.value })} placeholder="مثلاً: عمر نجيب" />
+            </div>
 
+            <div>
             <label style={label} htmlFor="st-user">اسم المستخدم (بيدخل بيه)</label>
             <input
               id="st-user"
@@ -254,21 +251,20 @@ export function StaffManager() {
               onChange={(e) => setDraft({ ...draft, username: e.target.value.replace(/\s+/g, '') })}
               placeholder="omar"
             />
-
-            <label style={label} htmlFor="st-pass">{draft.id == null ? 'كلمة السر' : 'كلمة سر جديدة (سيبها فاضية لو مش هتغيرها)'}</label>
-            <div style={{ display: 'flex', gap: 8 }}>
-              <input
-                id="st-pass"
-                style={{ ...input, direction: 'ltr' }}
-                value={draft.password}
-                autoComplete="new-password"
-                onChange={(e) => setDraft({ ...draft, password: e.target.value })}
-              />
-              <button type="button" style={{ ...btn(), whiteSpace: 'nowrap' }} onClick={() => setDraft({ ...draft, password: makePassword() })}>
-                اعمل كلمة سر
-              </button>
             </div>
 
+            <div>
+            <label style={label} htmlFor="st-pass">{draft.id == null ? 'كلمة السر' : 'كلمة سر جديدة (سيبها فاضية لو مش هتغيرها)'}</label>
+            <input
+              id="st-pass"
+              style={{ ...input, direction: 'ltr' }}
+              value={draft.password}
+              autoComplete="new-password"
+              onChange={(e) => setDraft({ ...draft, password: e.target.value })}
+            />
+            </div>
+
+            <div>
             <label style={label}>الدور</label>
             <div style={{ display: 'flex', gap: 8 }}>
               {[['staff', 'موظف'], ['admin', 'مدير (كل حاجة)']].map(([v, l]) => (
@@ -277,9 +273,10 @@ export function StaffManager() {
                 </button>
               ))}
             </div>
+            </div>
 
             {draft.role !== 'admin' && (
-              <>
+              <div>
                 <label style={label}>يقدر يضيف ويعدّل في</label>
                 <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
                   {PERMS.map((p) => {
@@ -290,22 +287,21 @@ export function StaffManager() {
                         type="button"
                         aria-pressed={on}
                         onClick={() =>
-                          setDraft({ ...draft, permissions: on ? draft.permissions.filter((x) => x !== p.v) : PERMS.map((o) => o.v).filter((x) => x === p.v || draft.permissions.includes(x)) })
+                          setDraft({ ...draft, permissions: on ? draft.permissions.filter((x) => x !== p.v) : [...draft.permissions, p.v] })
                         }
-                        style={{ padding: '9px 16px', borderRadius: 999, border: `1px solid ${on ? INK : LINE}`, background: on ? INK : '#fff', color: on ? '#fff' : INK, fontSize: 14, cursor: 'pointer', fontFamily: 'inherit' }}
+                        style={{ padding: '7px 14px', borderRadius: 999, border: `1px solid ${on ? INK : LINE}`, background: on ? INK : '#fff', color: on ? '#fff' : INK, fontSize: 14, cursor: 'pointer', fontFamily: 'inherit' }}
                       >
                         {p.l}
                       </button>
                     )
                   })}
                 </div>
-                <p style={{ color: MUTED, fontSize: 13, margin: '10px 0 0' }}>الحذف وإدارة الموظفين للمدير بس.</p>
-              </>
+              </div>
             )}
 
-            {err && <p role="alert" style={{ color: '#B42318', margin: '16px 0 0' }}>{err}</p>}
+            {err && <p role="alert" style={{ color: '#B42318', margin: 0 }}>{err}</p>}
 
-            <div style={{ display: 'flex', gap: 8, marginTop: 24 }}>
+            <div style={{ display: 'flex', gap: 8, marginTop: 'auto' }}>
               <button type="button" disabled={busy} style={{ ...btn(true), flex: 1, opacity: busy ? 0.6 : 1 }} onClick={save}>
                 {busy ? 'بنحفظ…' : 'حفظ'}
               </button>
@@ -315,11 +311,11 @@ export function StaffManager() {
             </div>
           </div>
         </div>
-      )}
+      , document.body)}
     </Shell>
   )
 }
 
 function Shell({ children }: { children: React.ReactNode }) {
-  return <div style={{ padding: 'calc(var(--base, 20px) * 2) var(--gutter-h, 24px)', maxWidth: 900, direction: 'rtl', color: INK }}>{children}</div>
+  return <div style={{ padding: 'calc(var(--base, 20px) * 2) var(--gutter-h, 24px)', direction: 'rtl', color: INK }}>{children}</div>
 }

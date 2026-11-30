@@ -14,6 +14,20 @@ export function MobileBar({ children }: { children?: React.ReactNode }) {
   const { navOpen, setNavOpen } = useNav()
   const [sheet, setSheet] = useState(false)
   useEffect(() => { setSheet(false) }, [path])
+  // computer: a closed sidebar stays as a bar of icons, so its links must stay clickable
+  useEffect(() => {
+    const wide = window.matchMedia('(min-width: 769px)')
+    const fix = () => {
+      const nav = document.querySelector('aside.nav')
+      if (nav && wide.matches && nav.hasAttribute('inert')) nav.removeAttribute('inert')
+    }
+    fix()
+    const nav = document.querySelector('aside.nav')
+    const mo = new MutationObserver(fix)
+    if (nav) mo.observe(nav, { attributes: true, attributeFilter: ['inert'] })
+    wide.addEventListener('change', fix)
+    return () => { mo.disconnect(); wide.removeEventListener('change', fix) }
+  }, [path, navOpen])
   const u = user as any
   const inAdmin = path.startsWith('/admin') && !/\/admin\/(login|logout|forgot|reset|create-first-user)/.test(path)
   if (!u || !inAdmin) return <>{children}</>
