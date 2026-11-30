@@ -41,7 +41,7 @@ export default buildConfig({
     components: {
       graphics: { Logo: '/components/admin/Logo#Logo', Icon: '/components/admin/Logo#Icon' },
       beforeNav: ['/components/admin/NavBrand#NavBrand'],
-      providers: ['/components/admin/MobileBar#MobileBar'],
+      providers: ['/components/admin/PasswordEye#PasswordEye', '/components/admin/MobileBar#MobileBar'],
       beforeNavLinks: ['/components/admin/NavHome#NavHome'],
       afterNavLinks: ['/components/admin/NavFooter#NavFooter'],
       afterLogin: ['/components/admin/RecoverLink#RecoverLink'],

@@ -262,13 +262,16 @@ export function StaffManager() {
 
             <div>
             <label style={label} htmlFor="st-pass">{draft.id == null ? T('كلمة السر') : T('كلمة سر جديدة (سيبها فاضية لو مش هتغيرها)')}</label>
+            <div style={{ position: 'relative' }}>
             <input
               id="st-pass"
+              type="password"
               style={{ ...input, direction: 'ltr' }}
               value={draft.password}
               autoComplete="new-password"
               onChange={(e) => setDraft({ ...draft, password: e.target.value })}
             />
+            </div>
             </div>
 
             <div>

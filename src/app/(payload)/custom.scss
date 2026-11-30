@@ -637,3 +637,17 @@ html[dir='ltr'] .ys-more svg, html[dir='ltr'] .ys-dash .fa-arrow-left { transfor
   :root { --app-header-height: 0px; }
   .ys-plist, .ys-dash, .collection-list__wrap, .collection-edit, .doc-header { padding-top: 16px; }
 }
+
+/* eye button that shows / hides a password */
+html[dir='rtl'] input.ys-has-eye { padding-left: 44px !important; }
+html[dir='ltr'] input.ys-has-eye { padding-right: 44px !important; }
+.ys-eye {
+  position: absolute; top: 50%; transform: translateY(-50%);
+  width: 34px; height: 34px; display: grid; place-items: center;
+  border: 0; border-radius: 8px; background: transparent; color: #6B6F6C; cursor: pointer; padding: 0; z-index: 2;
+}
+.ys-eye svg { width: 18px; height: 18px; }
+html[dir='rtl'] .ys-eye { left: 6px; }
+html[dir='ltr'] .ys-eye { right: 6px; }
+.ys-eye:hover, .ys-eye[aria-pressed='true'] { color: #0D1411; background: rgba(13, 20, 17, 0.06); }
+.ys-eye:focus-visible { outline: 2px solid #0D1411; outline-offset: 1px; }

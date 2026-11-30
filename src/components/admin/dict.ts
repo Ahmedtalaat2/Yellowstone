@@ -206,6 +206,9 @@ const EN: Record<string, string> = {
   'السابق': 'Previous',
   'التالي': 'Next',
   'من أصل': 'of',
+  // password eye
+  'إظهار كلمة السر': 'Show password',
+  'إخفاء كلمة السر': 'Hide password',
   // login
   'استخدم طريقة أخرى': 'Use another way',
   'مفتاح جيت هاب (API)': 'GitHub key (API)',

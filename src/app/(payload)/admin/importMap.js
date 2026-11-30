@@ -32,6 +32,7 @@ import { RecoverLink as RecoverLink_435be7c0f9ad1861e3dc5c45d4efefe8 } from '../
 import { NavFooter as NavFooter_3b9e48c0766d631a740babd8ba41f9aa } from '../../../components/admin/NavFooter'
 import { NavBrand as NavBrand_d7dd6c791c113ce8ff240c7282294e70 } from '../../../components/admin/NavBrand'
 import { NavHome as NavHome_87b591596d21f57e5a57f95f7f1d62c4 } from '../../../components/admin/NavHome'
+import { PasswordEye as PasswordEye_a834dd1a0a42bda0823366184ff2ea51 } from '../../../components/admin/PasswordEye'
 import { MobileBar as MobileBar_2d9145ca51aad318fd47438cdd60f4a7 } from '../../../components/admin/MobileBar'
 import { Dashboard as Dashboard_16b88e9b8c48e393fa86591406efd08f } from '../../../components/admin/Dashboard'
 import { Analytics as Analytics_1f6a64c0ab3f4f1e5c9fb34fe2be6495 } from '../../../components/admin/Analytics'
@@ -75,6 +76,7 @@ export const importMap = {
   "/components/admin/NavFooter#NavFooter": NavFooter_3b9e48c0766d631a740babd8ba41f9aa,
   "/components/admin/NavBrand#NavBrand": NavBrand_d7dd6c791c113ce8ff240c7282294e70,
   "/components/admin/NavHome#NavHome": NavHome_87b591596d21f57e5a57f95f7f1d62c4,
+  "/components/admin/PasswordEye#PasswordEye": PasswordEye_a834dd1a0a42bda0823366184ff2ea51,
   "/components/admin/MobileBar#MobileBar": MobileBar_2d9145ca51aad318fd47438cdd60f4a7,
   "/components/admin/Dashboard#Dashboard": Dashboard_16b88e9b8c48e393fa86591406efd08f,
   "/components/admin/Analytics#Analytics": Analytics_1f6a64c0ab3f4f1e5c9fb34fe2be6495,
