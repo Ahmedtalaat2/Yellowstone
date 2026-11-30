@@ -28,7 +28,7 @@
         "posts",
         "catalog"
       ],
-      "active": true,
+      "active": false,
       "salt": "9lRbomwhlDrpETvkiSEeEg==",
       "iter": 310000,
       "key": {
