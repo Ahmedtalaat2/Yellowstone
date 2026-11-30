@@ -127,14 +127,13 @@
   if (!S && store.get(TOKEN_KEY)) S = { token: store.get(TOKEN_KEY), viaToken: true, role: 'admin', name: 'المدير' }
   var token = S ? S.token : null
   function saveSession() { store.set(SESS_KEY, JSON.stringify(S)); store.del(TOKEN_KEY) }
-  var STAFF = ['posts', 'projects'] // employees can only add and edit posts and projects
   var PERMS = [['projects', 'المشاريع'], ['properties', 'الوحدات'], ['posts', 'المقالات'], ['catalog', 'المناطق والمطوّرين']]
   var isAdmin = function () { return !!S && S.role === 'admin' }
   var can = function (c) {
     if (!S) return false
     if (isAdmin()) return true
     if (c === 'settings' || c === 'home') return c === 'home'
-    return STAFF.indexOf(c) >= 0
+    return (S.perms || []).indexOf(c === 'areas' || c === 'developers' ? 'catalog' : c) >= 0
   }
 
   // ---------- passwords (the GitHub key is kept encrypted; each account unlocks it with its own password) ----------
@@ -777,7 +776,7 @@
   function settingsTabs(on) {
     return '<div class="seg tabs" role="tablist"><a href="#/settings" class="' + (on === 'site' ? 'on' : '') + '">' + ic('gear') + ' بيانات الموقع</a><a href="#/settings/team" class="' + (on === 'team' ? 'on' : '') + '">' + ic('users') + ' الحسابات والموظفين</a></div>'
   }
-  function permText(u) { return u.role === 'admin' ? 'كل الصلاحيات + الإعدادات' : 'ينشر مقالات ومشاريع بس' }
+  function permText(u) { return u.role === 'admin' ? 'كل الصلاحيات + الإعدادات' : (u.perms || []).length ? PERMS.filter(function (p) { return u.perms.indexOf(p[0]) >= 0 }).map(function (p) { return p[1] }).join('، ') : 'من غير صلاحيات' }
   function viewTeam() {
     var top = '<div class="top"><div><p class="kick">للمدير فقط</p><h1>الإعدادات</h1></div></div>' + settingsTabs('team')
     if (S.viaToken) {
@@ -795,7 +794,7 @@
     }).join('')
     return top +
       '<section class="card glass"><div class="card-head"><h2>الموظفين</h2><button class="btn btn-dark" data-uadd>' + ic('plus') + ' إضافة موظف</button></div>' +
-      '<p class="sub" style="margin-top:-6px">انت بس اللي بتعمل حسابات الموظفين. كل موظف بيدخل باسم المستخدم وكلمة السر اللي تديهمله، ويقدر ينشر مقالات ومشاريع بس. الإعدادات مش بتظهر له.</p>' +
+      '<p class="sub" style="margin-top:-6px">كل موظف بيدخل باسم مستخدم وكلمة سر، ويشوف بس الأقسام اللي اخترتها له. الإعدادات بتظهر للمدير بس.</p>' +
       '<ul class="rows">' + rows + '</ul></section>' +
       '<div class="cols"><section class="card glass"><h2 class="sec-title">' + ic('key') + 'كلمة السر بتاعتي</h2><form class="fields" data-mypw>' +
       '<div class="field"><label for="mp0">كلمة السر الحالية</label><input id="mp0" class="ltr" dir="ltr" type="password" autocomplete="current-password" required></div>' +
@@ -806,20 +805,23 @@
       '<div class="acts" style="justify-content:flex-start"><button class="btn btn-glass" data-tok>' + ic('key') + ' تغيير المفتاح</button></div></section></div>'
   }
   function userModal(u) {
-    var isNew = !u; u = u || { role: 'staff', perms: STAFF.slice(), active: true }
+    var isNew = !u; u = u || { role: 'staff', perms: ['posts'], active: true }
     var me = !isNew && u.id === S.uid
     modal('<h3>' + (isNew ? 'إضافة موظف' : 'تعديل ' + esc(u.name)) + '</h3><p>' + (isNew ? 'اديله اسم المستخدم وكلمة السر علشان يدخل.' : 'سيب كلمة السر فاضية لو مش عايز تغيّرها.') + '</p>' +
       '<form class="fields" data-uform><div class="grid2"><div class="field req"><label for="un">الاسم</label><input id="un" required value="' + esc(u.name || '') + '"></div>' +
       '<div class="field req"><label for="uu">اسم المستخدم</label><input id="uu" class="ltr" dir="ltr" autocapitalize="none" required value="' + esc(u.user || '') + '"' + (isNew ? '' : ' readonly') + ' placeholder="sara"></div></div>' +
       '<div class="field' + (isNew || !u.key ? ' req' : '') + '"><label for="upw">كلمة السر' + (isNew || !u.key ? '' : ' الجديدة') + '</label><div class="pw-row"><input id="upw" class="ltr" dir="ltr" type="text" autocomplete="off"><button type="button" class="btn btn-glass" data-genpw>اعمل واحدة</button></div><span class="hint">8 حروف على الأقل، حروف وأرقام. انسخها وابعتها له.</span></div>' +
-      '<div class="field"><span class="lbl">الصلاحيات</span><span class="hint" style="margin:0">' + (u.role === 'admin' ? 'مدير: كل حاجة + الإعدادات والموظفين.' : 'يضيف ويعدّل وينشر المقالات والمشاريع بس. مش بيشوف الإعدادات ولا الموظفين.') + '</span></div>' +
+      (me ? '' : '<div class="field"><label for="ur">النوع</label><select id="ur"><option value="staff"' + (u.role !== 'admin' ? ' selected' : '') + '>موظف: يشوف الأقسام اللي تختارها بس</option><option value="admin"' + (u.role === 'admin' ? ' selected' : '') + '>مدير: كل حاجة + الإعدادات والموظفين</option></select></div>') +
+      '<div class="field" data-permbox' + (u.role === 'admin' ? ' hidden' : '') + '><span class="lbl">يقدر يضيف ويعدّل في</span><div class="chips">' + PERMS.map(function (p) { return '<button type="button" class="chip' + ((u.perms || []).indexOf(p[0]) >= 0 ? ' on' : '') + '" data-perm="' + p[0] + '">' + p[1] + '</button>' }).join('') + '</div></div>' +
       (me || isNew ? '' : '<label class="switch"><input type="checkbox" id="ua"' + (u.active !== false ? ' checked' : '') + '> الحساب شغال</label>') +
       '<div class="acts"><button class="btn btn-dark" type="submit">' + ic('check') + ' حفظ</button><button type="button" class="btn btn-glass" data-close>إلغاء</button></div></form>', function (b) {
+      $('#ur', b) && $('#ur', b).addEventListener('change', function () { $('[data-permbox]', b).hidden = this.value === 'admin' })
       $('[data-genpw]', b).onclick = function () { $('#upw', b).value = newPassword() }
+      $$('[data-perm]', b).forEach(function (x) { x.onclick = function () { x.classList.toggle('on') } })
       $('[data-uform]', b).addEventListener('submit', function (e) {
         e.preventDefault()
         var name = $('#un', b).value.trim(), user = $('#uu', b).value.trim().toLowerCase(), pw = $('#upw', b).value
-        var role = isNew ? 'staff' : u.role, perms = role === 'admin' ? [] : STAFF.slice()
+        var role = me ? 'admin' : $('#ur', b).value, perms = $$('[data-perm].on', b).map(function (x) { return x.dataset.perm })
         var active = me || isNew ? true : $('#ua', b).checked
         if (!name) return toast('اكتب الاسم', true)
         if (!USER_RE.test(user)) return toast('اسم المستخدم: حروف إنجليزي صغيرة وأرقام، 3 حروف على الأقل', true)
