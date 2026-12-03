@@ -15,7 +15,8 @@ export function ProjectCard({ p, whatsapp, phone, variant, lang = 'ar' }: { p: P
   const types = (p.propertyTypes ?? []).map((x) => typeLabel(x, lang)).filter(Boolean).join(' · ')
   const beds = bedsLabel(p.bedroomsMin, p.bedroomsMax, lang)
   if (variant === 'overlay') {
-    const bigImg = mediaUrl(p.heroImage, 'hero') || img
+    // the big size only when it was made; otherwise the 800px card size (the original photo can be several MB)
+    const bigImg = (typeof p.heroImage === 'object' && p.heroImage?.sizes?.hero?.url) || img
     return (
       <article className="ocard" data-status={p.status || ''} data-types={(p.propertyTypes ?? []).join(' ')} data-price={p.startingPrice ?? ''} data-bmin={p.bedroomsMin ?? ''} data-bmax={p.bedroomsMax ?? ''} data-q={[p.title, area?.name, dev?.name, area?.slug, dev?.slug].filter(Boolean).join(' ')}>
         {bigImg && <img className="ocard-img" src={bigImg} alt={p.title} loading="lazy" />}

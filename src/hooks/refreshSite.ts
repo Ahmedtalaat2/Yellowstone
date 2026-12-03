@@ -1,11 +1,12 @@
-import { revalidatePath } from 'next/cache'
+import { revalidatePath, revalidateTag } from 'next/cache'
 
-/** Clears the site's page cache so a saved project, post, area or setting shows on the website right away. */
+/** Clears the site's page + data cache so a saved project, post, area or setting shows on the website right away. */
 const refresh = () => {
   try {
+    revalidateTag('site', { expire: 0 })
     revalidatePath('/', 'layout')
   } catch {
-    // not inside a Next.js request (e.g. a seed script): pages refresh on their own within a minute
+    // not inside a Next.js request (e.g. a seed script): pages refresh on their own within a few minutes
   }
 }
 

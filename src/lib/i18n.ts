@@ -39,7 +39,7 @@ const ar = {
     upTo: (n: number) => `حتى ${n} مليون`,
   },
   card: {
-    featured: 'مميز', photos: (n: number) => `${n} صور`, from: 'يبدأ من', price: 'السعر', onRequest: 'عند الطلب',
+    featured: 'مميز', photos: (n: number) => `${n} ${n >= 3 && n <= 10 ? 'صور' : 'صورة'}`, from: 'يبدأ من', price: 'السعر', onRequest: 'عند الطلب',
     priceOnRequest: 'السعر عند الطلب', handover: 'التسليم', whatsapp: 'واتساب', call: 'اتصال', read: 'اقرأ المقال',
     like: (t: string) => `أعجبني ${t}`, unlike: (t: string) => `إلغاء الإعجاب بـ ${t}`,
   },
@@ -59,7 +59,7 @@ const ar = {
     years: 'مدة التمويل', yearsN: (n: number) => `${n} سنة`, rate: 'نسبة الفائدة السنوية', monthly: 'القسط الشهري التقريبي',
     note: 'تقدير استرشادي فقط، والقيمة النهائية حسب البنك.',
   },
-  units: { aed: 'درهم', sqft: 'قدم²', studio: 'استوديو', bed1: 'غرفة نوم', bed2: 'غرفتين نوم', beds: (n: number) => `${n} غرف نوم`, range: (a: string, b: number) => `${a} - ${b} غرف`, minutes: 'دقيقة' },
+  units: { aed: 'درهم', sqft: 'قدم²', studio: 'استوديو', bed1: 'غرفة نوم', bed2: 'غرفتا نوم', beds: (n: number) => `${n} ${n >= 3 && n <= 10 ? 'غرف نوم' : 'غرفة نوم'}`, range: (a: string, b: number) => `${a} - ${b} غرف`, minutes: 'دقيقة' },
   home: {
     heroTitle: 'استثمارك في الإمارات', heroHi: 'يبدأ من هنا', heroAlt: 'أفق دبي وبرج خليفة وقت الغروب',
     featured: 'مشاريع مختارة', allProjects: 'جميع المشاريع ←', empty: 'لا توجد مشاريع منشورة بعد. أضف أول مشروع من لوحة التحكم.',
@@ -77,7 +77,7 @@ const ar = {
     leadNote: 'بياناتك تُستخدم فقط للتواصل معك بخصوص طلبك.',
   },
   list: {
-    title: 'المشاريع العقارية', count: (n: number) => `${n} مشروع مطابق لبحثك`, filter: 'تصفية النتائج', search: 'بحث',
+    title: 'المشاريع العقارية', count: (n: number) => `${n} ${n >= 3 && n <= 10 ? 'مشاريع مطابقة' : 'مشروع مطابق'} لبحثك`, filter: 'تصفية النتائج', search: 'بحث',
     searchPh: 'مشروع، منطقة، مطوّر', status: 'الحالة', type: 'نوع العقار', area: 'المنطقة', allAreas: 'جميع المناطق',
     developer: 'المطوّر', allDevs: 'جميع المطوّرين', beds: 'غرف النوم', anyBeds: 'أي عدد', min: 'من (درهم)', max: 'إلى (درهم)',
     show: 'عرض النتائج', clear: 'مسح الفلاتر', showing: (a: number, b: number) => `عرض ${a} من ${b}`,
@@ -95,7 +95,7 @@ const ar = {
     unitsTitle: 'الوحدات المتاحة', th: ['النوع', 'غرف النوم', 'المساحة', 'السعر يبدأ من'], askUnit: 'اطلب التفاصيل ←',
     unitMsg: (type: string, beds: string, t: string) => `مرحباً، أرغب في تفاصيل وحدة ${type} ${beds} غرف في مشروع ${t}`,
     plan: 'مسقط', amenTitle: 'المرافق والخدمات', mapOf: (t: string) => `موقع ${t}`,
-    calcTitle: 'احسب دفعاتك', calcPrice: 'سعر الوحدة (درهم)', calcPh: 'اكتب سعر الوحدة اللي عاجباك', calcTotal: 'الإجمالي',
+    calcTitle: 'احسب دفعاتك', calcPrice: 'سعر الوحدة (درهم)', calcPh: 'اكتب سعر الوحدة التي تهمك', calcTotal: 'الإجمالي',
     planShort: 'خطة سداد', bookTitle: 'احجز معاينة أو اطلب عرض سعر', waBtn: 'تواصل عبر واتساب',
     brochure: 'البروشور وخطة السداد (PDF)', brochureSub: 'اكتب رقمك ليصلك الملف فوراً، ونرسل لك نسخة على واتساب.',
     similar: 'مشاريع مشابهة',
@@ -109,7 +109,7 @@ const ar = {
   areas: {
     title: 'المناطق', sub: 'اختر المنطقة لتشاهد المشاريع المتاحة ودليلها الكامل.', empty: 'لم تتم إضافة مناطق بعد.',
     metaTitle: 'أفضل مناطق السكن والاستثمار في دبي والإمارات', metaDesc: 'دليل المناطق: تعرّف على أشهر المناطق في دبي والإمارات والمشاريع المتاحة في كل منطقة.',
-    in: (a: string) => `عقارات في ${a}`, count: (n: number) => `${n} مشروع متاح`, guide: (a: string) => `دليل ${a}`,
+    in: (a: string) => `عقارات في ${a}`, count: (n: number) => `${n} ${n >= 3 && n <= 10 ? 'مشاريع متاحة' : 'مشروع متاح'}`, guide: (a: string) => `دليل ${a}`,
     soon: 'مشاريع جديدة قريباً', soonSub: 'تواصل مع فريقنا لمعرفة الوحدات المتاحة حالياً، وسنرسل لك الخيارات المناسبة.',
     pageTitle: (a: string) => `عقارات للبيع في ${a}`, pageDesc: (a: string) => `اكتشف المشاريع والعقارات المتاحة في ${a}: شقق وفلل على الخارطة وجاهزة، مع الأسعار وخطط السداد.`,
   },
@@ -125,15 +125,15 @@ const ar = {
     map: 'موقع المكتب', send: 'أرسل لنا رسالة', sendSub: 'نرد عادةً خلال ساعات العمل في نفس اليوم.',
   },
   about: {
-    title: 'من نحن', metaDesc: 'تعرّف على يلوستون العقارية في دبي: فريقنا وطريقتنا في الشغل وترخيصنا العقاري.',
-    intro: 'شركة وساطة عقارية في دبي، نساعدك تشتري وتبيع وتأجّر وتستثمر بثقة ووضوح.',
-    story: 'قصتنا', values: 'إزاي بنشتغل', team: 'فريق العمل', licensed: 'شركة مرخّصة', rera: 'رقم التسجيل (RERA / ORN)',
-    reraSub: 'مسجّلين لدى مؤسسة التنظيم العقاري في دبي.', cta: 'عايز تتكلم مع حد من الفريق؟', ctaSub: 'كلمنا على واتساب ونرد عليك في أسرع وقت.', ctaBtn: 'كلمنا على واتساب',
+    title: 'من نحن', metaDesc: 'تعرّف على يلوستون العقارية في دبي: فريقنا وطريقة عملنا وترخيصنا العقاري.',
+    intro: 'شركة وساطة عقارية في دبي، نساعدك على الشراء والبيع والتأجير والاستثمار بثقة ووضوح.',
+    story: 'قصتنا', values: 'كيف نعمل', team: 'فريق العمل', licensed: 'شركة مرخّصة', rera: 'رقم التسجيل (RERA / ORN)',
+    reraSub: 'مسجّلون لدى مؤسسة التنظيم العقاري في دبي.', cta: 'تريد التحدث مع أحد أعضاء الفريق؟', ctaSub: 'راسلنا على واتساب وسنرد عليك في أسرع وقت.', ctaBtn: 'تواصل عبر واتساب',
   },
   prop: {
     nav: 'الوحدات', title: 'وحدات للبيع والإيجار', sub: 'شقق وفلل وتاون هاوس متاحة الآن، بأسعار واضحة.',
     metaTitle: 'وحدات عقارية للبيع والإيجار في دبي', metaDesc: 'تصفّح الوحدات المتاحة للبيع والإيجار في دبي والإمارات: شقق وفلل وتاون هاوس مع السعر والمساحة وعدد الغرف.',
-    count: (n: number) => `${n} وحدة متاحة`, all: 'الكل', sale: 'للبيع', rent: 'للإيجار', ready: 'جاهزة', offplan: 'على الخارطة',
+    count: (n: number) => `${n} ${n >= 3 && n <= 10 ? 'وحدات متاحة' : 'وحدة متاحة'}`, all: 'الكل', sale: 'للبيع', rent: 'للإيجار', ready: 'جاهزة', offplan: 'على الخارطة',
     none: 'لا توجد وحدات منشورة بعد', noneSub: 'تواصل معنا وسنرسل لك الوحدات المتاحة حالياً.',
     yearly: 'سنوياً', beds: 'غرف النوم', baths: 'الحمامات', size: 'المساحة', type: 'النوع', ref: 'رقم مرجعي',
     about: 'عن الوحدة', features: 'المميزات', location: 'الموقع', openMap: 'افتح على الخريطة', video: 'فيديو الوحدة',
@@ -175,7 +175,7 @@ const en: Dict = {
     upTo: (n: number) => `Up to ${n}M`,
   },
   card: {
-    featured: 'Featured', photos: (n: number) => `${n} photos`, from: 'From', price: 'Price', onRequest: 'On request',
+    featured: 'Featured', photos: (n: number) => `${n} ${n === 1 ? 'photo' : 'photos'}`, from: 'From', price: 'Price', onRequest: 'On request',
     priceOnRequest: 'Price on request', handover: 'Handover', whatsapp: 'WhatsApp', call: 'Call', read: 'Read more',
     like: (t: string) => `Like ${t}`, unlike: (t: string) => `Unlike ${t}`,
   },
@@ -269,7 +269,7 @@ const en: Dict = {
   prop: {
     nav: 'Units', title: 'Units for sale and rent', sub: 'Apartments, villas and townhouses you can get now, with clear prices.',
     metaTitle: 'Units for sale and rent in Dubai', metaDesc: 'See units for sale and rent in Dubai and the UAE: apartments, villas and townhouses with price, size and bedrooms.',
-    count: (n: number) => `${n} units available`, all: 'All', sale: 'For sale', rent: 'For rent', ready: 'Ready', offplan: 'Off-plan',
+    count: (n: number) => `${n} ${n === 1 ? 'unit' : 'units'} available`, all: 'All', sale: 'For sale', rent: 'For rent', ready: 'Ready', offplan: 'Off-plan',
     none: 'No units yet', noneSub: 'Talk to us and we will send you the units we have now.',
     yearly: 'per year', beds: 'Bedrooms', baths: 'Bathrooms', size: 'Size', type: 'Type', ref: 'Ref. no.',
     about: 'About this unit', features: 'Features', location: 'Location', openMap: 'Open in maps', video: 'Video',

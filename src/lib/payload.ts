@@ -1,10 +1,25 @@
-import { getPayload } from 'payload'
+import { getPayload, type CollectionSlug, type DataFromCollectionSlug, type PaginatedDocs } from 'payload'
 import config from '@payload-config'
+import { unstable_cache } from 'next/cache'
 import { cache } from 'react'
 
 export const getPayloadClient = cache(async () => getPayload({ config }))
 
-export const getSettings = cache(async (lang: 'ar' | 'en' = 'ar') => {
-  const payload = await getPayloadClient()
-  return payload.findGlobal({ slug: 'site-settings', locale: lang })
-})
+/** Everything the public site reads is cached under this tag; saving in the admin clears it (src/hooks/refreshSite.ts). */
+export const SITE_TAG = 'site'
+
+export const getSettings = cache((lang: 'ar' | 'en' = 'ar') =>
+  unstable_cache(async () => (await getPayloadClient()).findGlobal({ slug: 'site-settings', locale: lang }), ['settings', lang], { tags: [SITE_TAG], revalidate: 600 })(),
+)
+
+type FindArgs = Parameters<Awaited<ReturnType<typeof getPayloadClient>>['find']>[0]
+
+/** payload.find for public pages, cached (the database is far from the server, so each query costs ~0.5s). */
+export function cachedFind<S extends CollectionSlug>(args: Omit<FindArgs, 'collection'> & { collection: S }): Promise<PaginatedDocs<DataFromCollectionSlug<S>>> {
+  const run = async () => (await getPayloadClient()).find(args as FindArgs)
+  return unstable_cache(run, ['find', JSON.stringify(args)], { tags: [SITE_TAG], revalidate: 600 })() as never
+}
+
+/** On the English site, hide posts that were never translated (their title is still Arabic). */
+export const onlyTranslated = <T extends { title?: string | null }>(lang: string, docs: T[]) =>
+  lang === 'en' ? docs.filter((d) => !/[\u0600-\u06FF]/.test(d.title || '')) : docs

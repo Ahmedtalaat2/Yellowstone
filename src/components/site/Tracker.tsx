@@ -1,10 +1,10 @@
 'use client'
 import { useEffect } from 'react'
-import { usePathname } from 'next/navigation'
+import { usePublicPath } from './usePublicPath'
 
 /** Counts a page view in our own database (no cookies, no personal data). */
 export function Tracker({ lang }: { lang: string }) {
-  const path = usePathname()
+  const path = usePublicPath()
   useEffect(() => {
     if (!path) return
     let visitor = ''

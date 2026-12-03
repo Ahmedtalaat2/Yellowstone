@@ -1,11 +1,10 @@
 import Link from 'next/link'
-import { headers } from 'next/headers'
 import { Shell } from '@/components/site/Shell'
+import { LangSwitch } from '@/components/site/LangSwitch'
 import { lp, t, type Lang } from '@/lib/i18n'
 
-export default async function NotFound() {
-  const h = await headers()
-  const lang: Lang = (h.get('x-lang') === 'en' ? 'en' : 'ar')
+// No headers() here: reading the request would make every page of the site uncached (slow).
+function Page({ lang }: { lang: Lang }) {
   const n = t(lang).nf
   return (
     <Shell lang={lang}>
@@ -17,4 +16,8 @@ export default async function NotFound() {
       </div>
     </Shell>
   )
+}
+
+export default function NotFound() {
+  return <LangSwitch ar={<Page lang="ar" />} en={<Page lang="en" />} />
 }

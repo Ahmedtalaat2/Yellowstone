@@ -1,8 +1,10 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
+import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
+import { faSliders } from '@fortawesome/free-solid-svg-icons'
 import type { Where } from 'payload'
 import { FormSelect } from '@/components/site/FormSelect'
-import { getPayloadClient, getSettings } from '@/lib/payload'
+import { cachedFind, getSettings } from '@/lib/payload'
 import { Shell } from '@/components/site/Shell'
 import { ProjectCard } from '@/components/site/ProjectCard'
 import { featureOptions, propertyTypeOptions } from '@/collections/Projects'
@@ -23,7 +25,6 @@ export default async function ProjectsPage({ searchParams, params }: { searchPar
   const lang = asLang((await params).lang)
   const l = t(lang).list
   const sp = await searchParams
-  const payload = await getPayloadClient()
   const s = await getSettings(lang)
 
   const and: Where[] = []
@@ -46,9 +47,9 @@ export default async function ProjectsPage({ searchParams, params }: { searchPar
   const page = Math.max(1, Number(sp.page) || 1)
 
   const [res, areas, devs] = await Promise.all([
-    payload.find({ collection: 'projects', overrideAccess: false, where: and.length ? { and } : undefined, sort, limit: PER, page, depth: 1, locale: lang }),
-    payload.find({ collection: 'areas', limit: 100, sort: 'name', locale: lang, depth: 0 }),
-    payload.find({ collection: 'developers', limit: 100, sort: 'name', locale: lang, depth: 0 }),
+    cachedFind({ collection: 'projects', overrideAccess: false, where: and.length ? { and } : undefined, sort, limit: PER, page, depth: 1, locale: lang }),
+    cachedFind({ collection: 'areas', limit: 100, sort: 'name', locale: lang, depth: 0 }),
+    cachedFind({ collection: 'developers', limit: 100, sort: 'name', locale: lang, depth: 0 }),
   ])
 
   const qs = (extra: Record<string, string>) => {
@@ -58,10 +59,11 @@ export default async function ProjectsPage({ searchParams, params }: { searchPar
 
   return (
     <Shell lang={lang}>
+      <h1 className="sr-only">{l.metaTitle}</h1>
       <div className="container listing">
         <div className="filters-wrap">
         <input type="checkbox" id="ft" className="ft-toggle" hidden />
-        <label htmlFor="ft" className="ft-btn">⚲ {l.filter}</label>
+        <label htmlFor="ft" className="ft-btn"><FontAwesomeIcon icon={faSliders} /> {l.filter}</label>
         <form className="filters" action={lp(lang, '/projects')} method="get">
           <h3>{l.filter}</h3>
           <div className="field"><label htmlFor="fq">{l.search}</label><input id="fq" name="q" defaultValue={sp.q} placeholder={l.searchPh} /></div>

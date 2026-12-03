@@ -10,8 +10,9 @@ import { IcPin, IcWhatsApp } from '@/components/site/Icons'
 import { asLang, lp, t, type Lang } from '@/lib/i18n'
 import { formatNumber, formatPrice, mediaUrl, typeLabel, waLink } from '@/lib/format'
 
-// Rendered on request: units are added often, and an empty build list would make new ones 404.
-export const dynamic = 'force-dynamic'
+// Built on first visit, then cached (new units work too; saving in the admin clears the cache).
+export const revalidate = 60
+export function generateStaticParams() { return [] }
 type Params = Promise<{ slug: string; lang: string }>
 
 async function getProperty(slug: string, lang: Lang) {

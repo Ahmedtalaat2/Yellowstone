@@ -8,6 +8,8 @@ import { ProjectCard } from '@/components/site/ProjectCard'
 import { asLang, lp, t, type Lang } from '@/lib/i18n'
 
 export const revalidate = 60
+// pages are built on first visit, then cached (cleared when the admin saves)
+export function generateStaticParams() { return [] }
 type Params = Promise<{ slug: string; lang: string }>
 
 async function get(slug: string, lang: Lang) {

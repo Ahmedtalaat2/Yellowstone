@@ -18,7 +18,7 @@ export const Media: CollectionConfig = {
     mimeTypes: ['image/*', 'video/mp4', 'video/webm', 'application/pdf'],
     imageSizes: [
       { name: 'card', width: 800, height: 600, position: 'centre' },
-      { name: 'hero', width: 1920 },
+      { name: 'hero', width: 1920, withoutEnlargement: true }, // smaller photos still get a compressed copy
       { name: 'thumb', width: 300, height: 220, position: 'centre' },
     ],
     adminThumbnail: 'thumb',

@@ -1,6 +1,6 @@
 'use client'
 import Link from 'next/link'
-import { usePathname } from 'next/navigation'
+import { usePublicPath } from './usePublicPath'
 import { useEffect, useState } from 'react'
 import { Logo } from './Logo'
 import { IcMenu } from './Icons'
@@ -28,7 +28,7 @@ export function Header({ transparent = false, lang = 'ar' }: { whatsapp?: string
   const n = t(lang).nav
   const other: Lang = lang === 'en' ? 'ar' : 'en'
   const [open, setOpen] = useState(false)
-  const path = usePathname() || '/'
+  const path = usePublicPath()
   const [scrolled, setScrolled] = useState(false)
   useEffect(() => {
     const on = () => setScrolled(window.scrollY > 40)

@@ -1,3 +1,4 @@
+import { onlyTranslated } from '@/lib/payload'
 import type { Metadata } from 'next'
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
@@ -11,6 +12,8 @@ import { categoryLabel, dateAr, mediaUrl } from '@/lib/format'
 import { asLang, lp, t, type Lang } from '@/lib/i18n'
 
 export const revalidate = 60
+// pages are built on first visit, then cached (cleared when the admin saves)
+export function generateStaticParams() { return [] }
 type Params = Promise<{ slug: string; lang: string }>
 
 async function getPost(slug: string, lang: Lang) {
@@ -39,7 +42,7 @@ export default async function PostPage({ params }: { params: Params }) {
   if (!post) notFound()
   const s = await getSettings(lang)
   const payload = await getPayloadClient()
-  const more = await payload.find({ collection: 'posts', overrideAccess: false, where: { id: { not_equals: post.id } }, limit: 3, sort: '-publishedAt', depth: 1, locale: lang })
+  const more = await payload.find({ collection: 'posts', overrideAccess: false, where: { id: { not_equals: post.id } }, limit: 4, sort: '-publishedAt', depth: 1, locale: lang })
   const related = (post.relatedProjects ?? []).filter((x) => typeof x === 'object')
   const cover = mediaUrl(post.cover, 'hero')
   const author = typeof post.author === 'object' ? post.author : null
@@ -65,8 +68,8 @@ export default async function PostPage({ params }: { params: Params }) {
             <div className="l"><h2 className="h2" style={{ fontSize: 26, marginBottom: 8 }}>{b.need}</h2><p className="muted" style={{ marginBottom: 18 }}>{b.needSub}</p><LeadForm variant="recommendations" /></div>
           </div>
         </article>
-        {more.docs.length > 0 && (
-          <section style={{ paddingBottom: 80 }}><div className="section-head"><h2 className="h2">{b.more}</h2></div><div className="posts">{more.docs.map((p) => <PostCard key={p.id} post={p} lang={lang} />)}</div></section>
+        {onlyTranslated(lang, more.docs).length > 0 && (
+          <section style={{ paddingBottom: 80 }}><div className="section-head"><h2 className="h2">{b.more}</h2></div><div className="posts">{onlyTranslated(lang, more.docs).slice(0, 3).map((p) => <PostCard key={p.id} post={p} lang={lang} />)}</div></section>
         )}
       </div>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />

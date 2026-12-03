@@ -1,6 +1,7 @@
+import { onlyTranslated } from '@/lib/payload'
 import type { Metadata } from 'next'
 import Link from 'next/link'
-import { getPayloadClient } from '@/lib/payload'
+import { cachedFind } from '@/lib/payload'
 import { Shell } from '@/components/site/Shell'
 import { PostCard } from '@/components/site/PostCard'
 import { postCategories } from '@/collections/Posts'
@@ -20,17 +21,17 @@ export default async function Blog({ searchParams, params }: { searchParams: Pro
   const lang = asLang((await params).lang)
   const b = t(lang).blog
   const sp = await searchParams
-  const payload = await getPayloadClient()
   const page = Math.max(1, Number(sp.page) || 1)
-  const res = await payload.find({ collection: 'posts', overrideAccess: false, where: sp.cat ? { category: { equals: sp.cat } } : undefined, sort: '-publishedAt', limit: 12, page, depth: 1, locale: lang })
+  const res = await cachedFind({ collection: 'posts', overrideAccess: false, where: sp.cat ? { category: { equals: sp.cat } } : undefined, sort: '-publishedAt', limit: 12, page, depth: 1, locale: lang })
   return (
     <Shell lang={lang}>
+      <h1 className="sr-only">{b.metaTitle}</h1>
       <div className="container" style={{ padding: '40px 0 90px' }}>
         <div className="cats">
           <Link className={`chip${!sp.cat ? ' on' : ''}`} href={lp(lang, '/blog')}>{b.all}</Link>
           {postCategories.map((c) => <Link key={c.value} className={`chip${sp.cat === c.value ? ' on' : ''}`} href={lp(lang, `/blog?cat=${c.value}`)}>{c.label[lang]}</Link>)}
         </div>
-        {res.docs.length ? <div className="posts">{res.docs.map((p) => <PostCard key={p.id} post={p} lang={lang} />)}</div> : <div className="empty">{b.empty}</div>}
+        {onlyTranslated(lang, res.docs).length ? <div className="posts">{onlyTranslated(lang, res.docs).map((p) => <PostCard key={p.id} post={p} lang={lang} />)}</div> : <div className="empty">{b.empty}</div>}
         {res.totalPages > 1 && (
           <nav className="pager">{Array.from({ length: res.totalPages }, (_, i) => i + 1).map((n) => <Link key={n} className={n === page ? 'on' : ''} href={lp(lang, `/blog?`) + `${new URLSearchParams({ ...(sp.cat ? { cat: sp.cat } : {}), page: String(n) })}`}>{n}</Link>)}</nav>
         )}

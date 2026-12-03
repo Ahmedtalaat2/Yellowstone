@@ -1,3 +1,4 @@
+import { onlyTranslated } from '@/lib/payload'
 import Link from 'next/link'
 import { getPayloadClient, getSettings } from '@/lib/payload'
 import { Shell } from '@/components/site/Shell'
@@ -21,7 +22,7 @@ export default async function Home({ params }: { params: Promise<{ lang: string 
   const [featured, areas, posts, projCount, devCount, areaCount, units] = await Promise.all([
     payload.find({ collection: 'projects', overrideAccess: false, where: { featured: { equals: true } }, limit: 8, depth: 1, sort: ['sortOrder', '-createdAt'], locale: lang }),
     payload.find({ collection: 'areas', limit: 5, depth: 1, sort: '-featured', locale: lang }),
-    payload.find({ collection: 'posts', overrideAccess: false, limit: 3, depth: 1, sort: '-publishedAt', locale: lang }),
+    payload.find({ collection: 'posts', overrideAccess: false, limit: 4, depth: 1, sort: '-publishedAt', locale: lang }),
     payload.count({ collection: 'projects', overrideAccess: false, where: { _status: { equals: 'published' } } }),
     payload.count({ collection: 'developers' }),
     payload.count({ collection: 'areas' }),
@@ -133,14 +134,14 @@ export default async function Home({ params }: { params: Promise<{ lang: string 
         </div>
       </section>
 
-      {posts.docs.length > 0 && (
+      {onlyTranslated(lang, posts.docs).length > 0 && (
         <section className="section">
           <div className="container">
             <div className="section-head">
               <div><div className="kicker">Insights & News</div><h2 className="h2">{h.fromBlog}</h2></div>
               <Link href={L('/blog')} className="more">{h.allPosts}</Link>
             </div>
-            <div className="posts">{posts.docs.map((p) => <PostCard key={p.id} post={p} lang={lang} />)}</div>
+            <div className="posts">{onlyTranslated(lang, posts.docs).slice(0, 3).map((p) => <PostCard key={p.id} post={p} lang={lang} />)}</div>
           </div>
         </section>
       )}

@@ -21,6 +21,7 @@ export default async function Contact({ params }: { params: LP }) {
   const s = await getSettings(lang)
   return (
     <Shell lang={lang}>
+      <h1 className="sr-only">{c.title}</h1>
       <div className="container contact">
         <div className="contact-info">
           {s.whatsapp && <a className="ci" href={waLink(s.whatsapp)} target="_blank" rel="noopener"><span className="ic" style={{ color: '#25D366' }}><IcWhatsApp /></span><div><small>{c.wa}</small><b>{c.waNow}</b></div></a>}
