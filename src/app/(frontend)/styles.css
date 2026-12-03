@@ -966,3 +966,18 @@ html[dir="ltr"] .table td { white-space: nowrap; }
 .pc-rows li b { font-size: 16px; white-space: nowrap; }
 .pc-rows .pc-total b { color: #fff; font-size: 18px; }
 .pc-rows .pc-total { font-weight: 600; }
+
+/* "most searched": one line exactly as wide as the search card; chips that don't fit are dropped, not scrolled or cut */
+.hero-content.lux .s-popular { flex-wrap: wrap; overflow: hidden; row-gap: 40px; max-height: 32px; margin-inline: 0; padding-inline: 0; width: 100%; }
+.hero-content.lux .s-popular > * { flex: none; }
+/* very small phones (iPhone SE, 320px): section titles + "all" link must fit on one row without pushing the page sideways */
+@media (max-width: 380px) {
+  .section-head .h2 { font-size: 21px; white-space: normal; min-width: 0; }
+  .section-head .more { font-size: 12.5px; }
+  .hero-content.lux .s-chip { padding: 4px 8px; }
+}
+/* featured cards: the price never gets cut; the type text shortens with "…" instead */
+.ocard .ocard-meta > span:not(.ocard-price) { flex: none; }
+.ocard .ocard-meta > span:first-child:not(:nth-last-child(2)) { flex: 0 1 auto; min-width: 0; display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ocard .ocard-meta > span:first-child:not(:nth-last-child(2)) svg { vertical-align: -2px; margin-inline-end: 6px; }
+.ocard .ocard-meta .ocard-price { flex: none; }
