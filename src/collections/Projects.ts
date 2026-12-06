@@ -1,3 +1,4 @@
+import { allow, clientIp, tooMany } from '../lib/security'
 import { refreshSite } from '../hooks/refreshSite'
 import type { CollectionConfig } from 'payload'
 import { adminOnly, canSection, hiddenUnless } from '../access'
@@ -58,6 +59,7 @@ export const Projects: CollectionConfig = {
       path: '/:id/like',
       method: 'post',
       handler: async (req) => {
+        if (!allow('like', clientIp(req), 30, 60 * 1000)) return tooMany()
         const id = Number(req.routeParams?.id)
         if (!Number.isInteger(id) || id <= 0) return Response.json({ error: 'bad id' }, { status: 400 })
         let on = true

@@ -1,3 +1,4 @@
+import { allow, clientIp } from '../lib/security'
 import type { CollectionConfig } from 'payload'
 import { adminOnly, adminOnlyField, hiddenUnless, leadsScope } from '../access'
 
@@ -21,12 +22,26 @@ export const Leads: CollectionConfig = {
     hidden: hiddenUnless('leads_all', 'leads_own'),
   },
   access: {
-    create: () => true,
+    // the public forms can send a few leads per visitor; staff are not limited
+    create: ({ req }) => Boolean(req.user) || allow('lead', clientIp(req), 5, 10 * 60 * 1000),
     read: leadsScope,
     update: leadsScope,
     delete: adminOnly,
   },
   hooks: {
+    beforeChange: [
+      ({ data, operation, req }) => {
+        if (operation !== 'create' || req.user) return data
+        // a visitor can only fill the form fields, never the internal ones
+        const clean: Record<string, unknown> = {}
+        const text = (v: unknown, n: number) => (typeof v === 'string' ? v.slice(0, n) : undefined)
+        for (const k of ['name', 'phone', 'email', 'budget', 'preferredArea', 'preferredTime', 'pageUrl', 'utmSource', 'utmCampaign'] as const) clean[k] = text(data?.[k], 200)
+        clean.message = text(data?.message, 2000)
+        for (const k of ['service', 'source', 'project', 'property'] as const) if (data?.[k] != null) clean[k] = data[k]
+        clean.leadStatus = 'new'
+        return clean
+      },
+    ],
     afterChange: [
       async ({ doc, operation, req }) => {
         const url = process.env.N8N_LEAD_WEBHOOK_URL

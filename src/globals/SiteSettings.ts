@@ -1,3 +1,4 @@
+import { safeGaId, safePixelId, validUrl } from '../lib/security'
 import { refreshSiteGlobal } from '../hooks/refreshSite'
 import type { GlobalConfig } from 'payload'
 import { canSection, hiddenUnless } from '../access'
@@ -54,13 +55,13 @@ export const SiteSettings: GlobalConfig = {
         {
           label: { ar: 'السوشيال والتتبع', en: 'Social & tracking' },
           fields: [
-            { name: 'instagram', type: 'text', defaultValue: '' },
-            { name: 'facebook', type: 'text' },
-            { name: 'linkedin', type: 'text' },
-            { name: 'youtube', type: 'text' },
-            { name: 'tiktok', type: 'text' },
-            { name: 'gaId', type: 'text', label: 'Google Analytics 4 ID' },
-            { name: 'metaPixelId', type: 'text', label: 'Meta Pixel ID' },
+            { name: 'instagram', type: 'text', defaultValue: '', validate: validUrl },
+            { name: 'facebook', type: 'text', validate: validUrl },
+            { name: 'linkedin', type: 'text', validate: validUrl },
+            { name: 'youtube', type: 'text', validate: validUrl },
+            { name: 'tiktok', type: 'text', validate: validUrl },
+            { name: 'gaId', type: 'text', label: 'Google Analytics 4 ID', validate: (v: unknown) => !v || safeGaId(String(v)) ? true : 'G-XXXXXXX' },
+            { name: 'metaPixelId', type: 'text', label: 'Meta Pixel ID', validate: (v: unknown) => !v || safePixelId(String(v)) ? true : '123456789' },
           ],
         },
       ],

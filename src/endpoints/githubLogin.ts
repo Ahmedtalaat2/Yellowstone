@@ -1,5 +1,6 @@
 import crypto from 'node:crypto'
 import type { Endpoint } from 'payload'
+import { allow, clientIp } from '../lib/security'
 import { generatePayloadCookie } from 'payload/shared'
 
 /**
@@ -14,6 +15,7 @@ export const githubLogin: Endpoint = {
   method: 'post',
   handler: async (req) => {
     const fail = (message: string, status = 400) => Response.json({ message }, { status })
+    if (!allow('recover', clientIp(req), 5, 15 * 60 * 1000)) return fail('محاولات كتير. استنى ربع ساعة وجرّب تاني.', 429)
     let token = ''
     try {
       token = String(((await req.json?.()) as any)?.token || '').trim()

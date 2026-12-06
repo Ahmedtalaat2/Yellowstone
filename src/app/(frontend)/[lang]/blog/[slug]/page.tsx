@@ -1,3 +1,4 @@
+import { safeJson } from '@/lib/security'
 import { onlyTranslated } from '@/lib/payload'
 import type { Metadata } from 'next'
 import Link from 'next/link'
@@ -72,7 +73,7 @@ export default async function PostPage({ params }: { params: Params }) {
           <section style={{ paddingBottom: 80 }}><div className="section-head"><h2 className="h2">{b.more}</h2></div><div className="posts">{onlyTranslated(lang, more.docs).slice(0, 3).map((p) => <PostCard key={p.id} post={p} lang={lang} />)}</div></section>
         )}
       </div>
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: safeJson(jsonLd) }} />
     </Shell>
   )
 }

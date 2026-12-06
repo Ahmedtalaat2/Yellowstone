@@ -1,3 +1,4 @@
+import { safeJson } from '@/lib/security'
 import type { Metadata } from 'next'
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
@@ -216,7 +217,7 @@ export default async function ProjectPage({ params }: { params: Params }) {
           </section>
         )}
       </div>
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: safeJson(jsonLd) }} />
     </Shell>
   )
 }

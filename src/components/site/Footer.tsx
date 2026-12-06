@@ -4,6 +4,7 @@ import { Logo } from './Logo'
 import { mediaUrl } from '@/lib/format'
 import { lp, t, type Lang } from '@/lib/i18n'
 import { IcFacebook, IcInstagram, IcLinkedin, IcTiktok, IcYoutube } from './Icons'
+import { safeUrl } from '@/lib/security'
 
 export function Footer({ s, lang = 'ar' }: { s: SiteSetting; lang?: Lang }) {
   const f = t(lang).footer
@@ -22,14 +23,14 @@ export function Footer({ s, lang = 'ar' }: { s: SiteSetting; lang?: Lang }) {
             {s.reraNumber && <p style={{ marginTop: 10 }}>{f.rera} <span className="ltr">{s.reraNumber}</span></p>}
             <div className="socials">
               {([
-                ['Instagram', s.instagram, <IcInstagram key="i" />],
-                ['Facebook', s.facebook, <IcFacebook key="f" />],
-                ['LinkedIn', s.linkedin, <IcLinkedin key="l" />],
-                ['TikTok', s.tiktok, <IcTiktok key="t" />],
+                ['Instagram', safeUrl(s.instagram), <IcInstagram key="i" />],
+                ['Facebook', safeUrl(s.facebook), <IcFacebook key="f" />],
+                ['LinkedIn', safeUrl(s.linkedin), <IcLinkedin key="l" />],
+                ['TikTok', safeUrl(s.tiktok), <IcTiktok key="t" />],
               ] as const).map(([label, href, icon]) => href
                 ? <a key={label} href={href} target="_blank" rel="noopener" aria-label={label}>{icon}</a>
                 : <span key={label} className="soc-off" aria-label={label} title={label}>{icon}</span>)}
-              {s.youtube && <a href={s.youtube} target="_blank" rel="noopener" aria-label="YouTube"><IcYoutube /></a>}
+              {safeUrl(s.youtube) && <a href={safeUrl(s.youtube)!} target="_blank" rel="noopener" aria-label="YouTube"><IcYoutube /></a>}
             </div>
           </div>
           <div>

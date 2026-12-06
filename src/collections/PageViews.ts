@@ -1,3 +1,4 @@
+import { allow, clientIp, tooMany } from '../lib/security'
 import type { CollectionConfig } from 'payload'
 import { isAdmin } from '../access'
 
@@ -43,6 +44,7 @@ export const PageViews: CollectionConfig = {
       path: '/track',
       method: 'post',
       handler: async (req) => {
+        if (!allow('track', clientIp(req), 60, 60 * 1000)) return tooMany()
         let b: Record<string, unknown> = {}
         try { b = (await req.json?.()) || {} } catch {}
         const path = String(b.path || '').slice(0, 300)

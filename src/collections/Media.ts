@@ -15,7 +15,7 @@ export const Media: CollectionConfig = {
     { name: 'alt', type: 'text', label: { ar: 'وصف الصورة (مهم للـ SEO)', en: 'Alt text' } },
   ],
   upload: {
-    mimeTypes: ['image/*', 'video/mp4', 'video/webm', 'application/pdf'],
+    mimeTypes: ['image/jpeg', 'image/png', 'image/webp', 'image/avif', 'image/gif', 'video/mp4', 'video/webm', 'application/pdf'],
     imageSizes: [
       { name: 'card', width: 800, height: 600, position: 'centre' },
       { name: 'hero', width: 1920, withoutEnlargement: true }, // smaller photos still get a compressed copy

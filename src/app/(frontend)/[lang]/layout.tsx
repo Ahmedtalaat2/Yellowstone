@@ -1,3 +1,4 @@
+import { safeJson, safeGaId, safePixelId, safeUrl } from '@/lib/security'
 import type { Metadata } from 'next'
 import { Cormorant_Garamond, IBM_Plex_Sans_Arabic } from 'next/font/google'
 import Script from 'next/script'
@@ -34,6 +35,8 @@ export default async function RootLayout({ children, params }: { children: React
   const { lang } = await params
   if (!isLang(lang)) notFound()
   const s = await getSettings(lang)
+  const gaId = safeGaId(s.gaId)
+  const pixelId = safePixelId(s.metaPixelId)
   const org = {
     '@context': 'https://schema.org',
     '@type': 'RealEstateAgent',
@@ -43,21 +46,21 @@ export default async function RootLayout({ children, params }: { children: React
     telephone: s.phone,
     email: s.email,
     address: { '@type': 'PostalAddress', streetAddress: s.address, addressLocality: 'Dubai', addressCountry: 'AE' },
-    sameAs: [s.instagram, s.facebook, s.linkedin, s.youtube].filter(Boolean),
+    sameAs: [s.instagram, s.facebook, s.linkedin, s.youtube].map(safeUrl).filter(Boolean),
   }
   return (
     <html lang={lang} dir={lang === 'en' ? 'ltr' : 'rtl'} className={`${ar.variable} ${latin.variable}${lang === 'en' ? ' en' : ''}`}>
       <body>
         {children}
-        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(org) }} />
-        {s.gaId && (
+        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: safeJson(org) }} />
+        {gaId && (
           <>
-            <Script src={`https://www.googletagmanager.com/gtag/js?id=${s.gaId}`} strategy="afterInteractive" />
-            <Script id="ga" strategy="afterInteractive">{`window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag('js',new Date());gtag('config','${s.gaId}');`}</Script>
+            <Script src={`https://www.googletagmanager.com/gtag/js?id=${gaId}`} strategy="afterInteractive" />
+            <Script id="ga" strategy="afterInteractive">{`window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag('js',new Date());gtag('config','${gaId}');`}</Script>
           </>
         )}
-        {s.metaPixelId && (
-          <Script id="fb" strategy="afterInteractive">{`!function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,document,'script','https://connect.facebook.net/en_US/fbevents.js');fbq('init','${s.metaPixelId}');fbq('track','PageView');`}</Script>
+        {pixelId && (
+          <Script id="fb" strategy="afterInteractive">{`!function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,document,'script','https://connect.facebook.net/en_US/fbevents.js');fbq('init','${pixelId}');fbq('track','PageView');`}</Script>
         )}
       </body>
     </html>
