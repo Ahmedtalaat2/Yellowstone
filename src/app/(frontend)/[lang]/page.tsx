@@ -72,7 +72,7 @@ export default async function Home({ params }: { params: Promise<{ lang: string 
             <Link href={L('/projects')} className="more">{h.allProjects}</Link>
           </div>
           {projects.length ? (
-            <div className="grid">{projects.map((p) => <ProjectCard key={p.id} variant="overlay" p={p} whatsapp={s.whatsapp} phone={s.phone} lang={lang} />)}</div>
+            <div className="grid feat-grid">{projects.map((p) => <ProjectCard key={p.id} variant="overlay" p={p} whatsapp={s.whatsapp} phone={s.phone} lang={lang} />)}</div>
           ) : (
             <div className="empty">{h.empty}</div>
           )}
