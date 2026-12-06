@@ -156,6 +156,7 @@ export default async function Home({ params }: { params: Promise<{ lang: string 
               <LeadForm variant="recommendations" />
               <p className="form-note">{h.leadNote}</p>
             </div>
+            <div className="glass-map"><iframe title={t(lang).contact.map} loading="lazy" referrerPolicy="no-referrer-when-downgrade" src={`https://www.google.com/maps?q=Citybank+Tower+Dubai+Healthcare+City&hl=${lang}&output=embed`} /></div>
           </div>
         </div>
       </section>
