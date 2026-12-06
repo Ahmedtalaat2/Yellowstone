@@ -1,11 +1,11 @@
 {
-  "phone": "+971 56 120 9110",
-  "phone2": "+971 55 637 5710",
-  "whatsapp": "971561209110",
-  "email": "info@yellowstonedxb.ae",
+  "phone": "+971 4 000 0000",
+  "phone2": "+971 50 000 0000",
+  "whatsapp": "971500000000",
+  "email": "info@jisrix.com",
   "address": {
-    "ar": "Citybank Tower، الدور 12، مكتب 1201، مدينة دبي الطبية",
-    "en": "Citybank Tower, Floor 12, Office 1201, Dubai Healthcare City"
+    "ar": "برج تجريبي، الدور 10، مكتب 1001، الخليج التجاري، دبي",
+    "en": "Demo Tower, Floor 10, Office 1001, Business Bay, Dubai"
   },
   "hours": {
     "ar": "الإثنين - الجمعة 10 ص - 7 م · السبت والأحد 10 ص - 1 م",
@@ -23,6 +23,5 @@
     "ar": "أحدث المشاريع من كبار المطوّرين، بخطط سداد مرنة وبيانات رسمية موثّقة.",
     "en": "The latest projects from top developers, with easy payment plans and official details."
   },
-  "heroImage": "dubai-golden.jpg",
-  "instagram": "https://www.instagram.com/yellowstone_dubai/"
+  "heroImage": "dubai-golden.jpg"
 }

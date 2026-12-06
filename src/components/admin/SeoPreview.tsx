@@ -17,9 +17,9 @@ export function SeoPreview() {
     summary: (f.summary?.value as string) || (f.excerpt?.value as string) || '',
     slug: (f.slug?.value as string) || '',
   }))
-  const t = metaTitle || (title ? `${title} | Yellowstone Real Estate` : 'عنوان الصفحة')
+  const t = metaTitle || (title ? `${title} | Jisrix Real Estate` : 'عنوان الصفحة')
   const d = metaDesc || summary || 'الوصف اللي هيظهر تحت العنوان في نتائج جوجل.'
-  const base = (process.env.NEXT_PUBLIC_SITE_URL || 'https://yellowstone.ae').replace(/^https?:\/\//, '').replace(/\/$/, '')
+  const base = (process.env.NEXT_PUBLIC_SITE_URL || 'https://jisrix.com').replace(/^https?:\/\//, '').replace(/\/$/, '')
   return (
     <div className="ys-serp">
       <p className="ys-serp-kicker">معاينة جوجل</p>

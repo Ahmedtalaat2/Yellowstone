@@ -34,8 +34,8 @@ export function RecoverForm() {
   return (
     <main style={box}>
       <div style={{ textAlign: 'center', marginBottom: 28 }}>
-        <div style={{ fontFamily: 'Georgia, serif', fontSize: 40, lineHeight: 1 }}>Y</div>
-        <div style={{ letterSpacing: 4, fontSize: 13, marginTop: 6 }}>YELLOWSTONE</div>
+        <div style={{ fontFamily: 'Georgia, serif', fontSize: 40, lineHeight: 1 }}>J</div>
+        <div style={{ letterSpacing: 4, fontSize: 13, marginTop: 6 }}>JISRIX</div>
       </div>
       <h1 style={{ fontSize: 24, margin: '0 0 8px', textAlign: 'center' }}>نسيت كلمة السر؟</h1>
       <p style={{ color: '#5B6461', textAlign: 'center', margin: '0 0 28px', lineHeight: 1.7 }}>

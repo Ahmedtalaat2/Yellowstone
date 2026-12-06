@@ -4,7 +4,7 @@ import { getPayloadClient } from '@/lib/payload'
 export const revalidate = 3600
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const site = process.env.NEXT_PUBLIC_SITE_URL || 'https://yellowstonedxb.ae'
+  const site = process.env.NEXT_PUBLIC_SITE_URL || 'https://jisrix.com'
   const payload = await getPayloadClient()
   const [projects, posts, areas, devs, props] = await Promise.all(
     (['projects', 'posts', 'areas', 'developers', 'properties'] as const).map((c) => payload.find({ collection: c, overrideAccess: false, limit: 5000, depth: 0, select: { slug: true, updatedAt: true } })),

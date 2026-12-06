@@ -18,7 +18,7 @@ export function Footer({ s, lang = 'ar' }: { s: SiteSetting; lang?: Lang }) {
             <p style={{ marginTop: 16, lineHeight: 1.9 }}>
               {f.about}
             </p>
-            <p className="latin" style={{ marginTop: 10, letterSpacing: '.12em', color: 'var(--brand-gold)' }}>Building Empires, Connecting Worlds</p>
+            <p className="latin" style={{ marginTop: 10, letterSpacing: '.12em', color: 'var(--brand-gold)' }}>Your Bridge to Dubai Property</p>
             {s.reraNumber && <p style={{ marginTop: 10 }}>{f.rera} <span className="ltr">{s.reraNumber}</span></p>}
             <div className="socials">
               {([

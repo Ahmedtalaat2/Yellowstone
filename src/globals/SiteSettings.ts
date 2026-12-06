@@ -15,11 +15,11 @@ export const SiteSettings: GlobalConfig = {
         {
           label: { ar: 'التواصل', en: 'Contact' },
           fields: [
-            { name: 'phone', type: 'text', label: { ar: 'رقم التليفون', en: 'Phone' }, defaultValue: '+971 56 120 9110' },
-            { name: 'phone2', type: 'text', label: { ar: 'رقم تاني', en: 'Phone 2' }, defaultValue: '+971 55 637 5710' },
-            { name: 'whatsapp', type: 'text', label: { ar: 'رقم الواتساب (أرقام بس)', en: 'WhatsApp (digits only)' }, defaultValue: '971561209110' },
-            { name: 'email', type: 'email', label: { ar: 'الإيميل', en: 'Email' }, defaultValue: 'info@yellowstonedxb.ae' },
-            { name: 'address', type: 'text', localized: true, label: { ar: 'العنوان', en: 'Address' }, defaultValue: 'Citybank Tower، الدور 12، مكتب 1201، مدينة دبي الطبية' },
+            { name: 'phone', type: 'text', label: { ar: 'رقم التليفون', en: 'Phone' }, defaultValue: '+971 4 000 0000' },
+            { name: 'phone2', type: 'text', label: { ar: 'رقم تاني', en: 'Phone 2' }, defaultValue: '+971 50 000 0000' },
+            { name: 'whatsapp', type: 'text', label: { ar: 'رقم الواتساب (أرقام بس)', en: 'WhatsApp (digits only)' }, defaultValue: '971500000000' },
+            { name: 'email', type: 'email', label: { ar: 'الإيميل', en: 'Email' }, defaultValue: 'info@jisrix.com' },
+            { name: 'address', type: 'text', localized: true, label: { ar: 'العنوان', en: 'Address' }, defaultValue: 'برج تجريبي، الدور 10، مكتب 1001، الخليج التجاري، دبي' },
             { name: 'hours', type: 'text', localized: true, label: { ar: 'مواعيد العمل', en: 'Hours' }, defaultValue: 'الإثنين - الجمعة 10 ص - 7 م · السبت والأحد 10 ص - 1 م' },
             { name: 'reraNumber', type: 'text', label: { ar: 'رقم RERA / ORN', en: 'RERA / ORN number' } },
           ],
@@ -54,7 +54,7 @@ export const SiteSettings: GlobalConfig = {
         {
           label: { ar: 'السوشيال والتتبع', en: 'Social & tracking' },
           fields: [
-            { name: 'instagram', type: 'text', defaultValue: 'https://www.instagram.com/yellowstone_dubai/' },
+            { name: 'instagram', type: 'text', defaultValue: '' },
             { name: 'facebook', type: 'text' },
             { name: 'linkedin', type: 'text' },
             { name: 'youtube', type: 'text' },

@@ -48,7 +48,7 @@ export default async function PostPage({ params }: { params: Params }) {
   const author = typeof post.author === 'object' ? post.author : null
   const jsonLd = {
     '@context': 'https://schema.org', '@type': 'BlogPosting', headline: post.title, description: post.excerpt, image: cover ? [cover] : undefined,
-    datePublished: post.publishedAt, dateModified: post.updatedAt, author: { '@type': 'Organization', name: 'Yellowstone Real Estate' }, inLanguage: lang,
+    datePublished: post.publishedAt, dateModified: post.updatedAt, author: { '@type': 'Organization', name: 'Jisrix Real Estate' }, inLanguage: lang,
   }
   return (
     <Shell lang={lang}>

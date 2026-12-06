@@ -15,7 +15,7 @@ export async function NavBrand({ payload, user, i18n }: { payload: Payload; user
   return (
     <>
       <style dangerouslySetInnerHTML={{ __html: css }} />
-      <a href="/admin" className="ys-nav-brand" aria-label="Yellowstone Admin">
+      <a href="/admin" className="ys-nav-brand" aria-label="Jisrix Admin">
         <Lockup />
       </a>
     </>

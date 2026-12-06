@@ -134,7 +134,7 @@ A ready home gives you a place to live or rent now. Off-plan gives you a lower p
 - Pay the booking deposit
 - Register in the Oqood system for off-plan projects
 - Get the title deed once you finish paying
-The Yellowstone team is with you at every step, from choosing the project to getting your keys.`,
+The Jisrix team is with you at every step, from choosing the project to getting your keys.`,
   },
 }
 
@@ -144,7 +144,7 @@ const en = 'en' as const
 await payload.updateGlobal({ slug: 'site-settings', locale: en, data: {
   heroTitle: 'Your UAE investment', heroHighlight: 'starts here',
   heroSubtitle: 'The latest projects from top developers, with easy payment plans and official details.',
-  address: 'Citybank Tower, Floor 12, Office 1201, Dubai Healthcare City',
+  address: 'Demo Tower, Floor 10, Office 1001, Business Bay, Dubai',
   hours: 'Mon - Fri 10 AM - 7 PM · Sat and Sun 10 AM - 1 PM',
 } as never })
 

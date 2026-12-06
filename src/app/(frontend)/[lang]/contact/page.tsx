@@ -29,7 +29,7 @@ export default async function Contact({ params }: { params: LP }) {
           {s.email && <a className="ci" href={`mailto:${s.email}`}><span className="ic"><IcMail /></span><div><small>{c.email}</small><b>{s.email}</b></div></a>}
           {s.address && <div className="ci"><span className="ic"><IcPin /></span><div><small>{c.address}</small><b>{s.address}</b></div></div>}
           {s.hours && <div className="ci"><span className="ic"><IcClock /></span><div><small>{c.hours}</small><b>{s.hours}</b></div></div>}
-          <div className="map" style={{ height: 260 }}><iframe title={c.map} loading="lazy" src="https://www.google.com/maps?q=Citybank+Tower+Dubai+Healthcare+City&output=embed" /></div>
+          <div className="map" style={{ height: 260 }}><iframe title={c.map} loading="lazy" src="https://www.google.com/maps?q=Business+Bay+Dubai&output=embed" /></div>
         </div>
         <div className="box">
           <h2 className="h2" style={{ fontSize: 28, marginBottom: 6 }}>{c.send}</h2>

@@ -1,3 +1,4 @@
+import { rebrand } from './content-sync/rebrand'
 import { sqliteAdapter } from '@payloadcms/db-sqlite'
 import { postgresAdapter } from '@payloadcms/db-postgres'
 import { vercelBlobStorage } from '@payloadcms/storage-vercel-blob'
@@ -35,7 +36,7 @@ export default buildConfig({
   admin: {
     user: Users.slug,
     importMap: { baseDir: path.resolve(dirname) },
-    meta: { titleSuffix: '· Yellowstone Admin' },
+    meta: { titleSuffix: '· Jisrix Admin' },
     avatar: 'default',
     theme: 'light',
     components: {
@@ -82,7 +83,9 @@ export default buildConfig({
   sharp,
   // First start on a new server (Coolify + Supabase): copy everything from content/ into the empty database.
   onInit: async (payload) => {
-    if (!usePostgres || process.env.NEXT_PHASE === 'phase-production-build') return
+    if (!usePostgres) return
+    await rebrand(payload)
+    if (process.env.NEXT_PHASE === 'phase-production-build') return
     // Manager account from the server settings (Coolify): ADMIN_EMAIL + ADMIN_PASSWORD.
     // Creates it, or resets its password and makes it manager again, on every start.
     const adminEmail = (process.env.ADMIN_EMAIL || '').trim().toLowerCase()

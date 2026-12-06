@@ -18,7 +18,7 @@ export const switchPath = (path: string, to: Lang) => {
 
 const ar = {
   dir: 'rtl',
-  brand: 'يلوستون العقارية',
+  brand: 'جسركس العقارية',
   nav: {
     home: 'الرئيسية', projects: 'المشاريع', units: 'الوحدات', offplan: 'على الخارطة', ready: 'جاهز للسكن', areas: 'المناطق',
     developers: 'المطوّرون', blog: 'المدونة', about: 'من نحن', contact: 'تواصل معنا', book: 'احجز استشارة', menu: 'القائمة',
@@ -64,7 +64,7 @@ const ar = {
     heroTitle: 'استثمارك في الإمارات', heroHi: 'يبدأ من هنا', heroAlt: 'أفق دبي وبرج خليفة وقت الغروب',
     featured: 'مشاريع مختارة', allProjects: 'جميع المشاريع ←', empty: 'لا توجد مشاريع منشورة بعد. أضف أول مشروع من لوحة التحكم.',
     byArea: 'تصفّح حسب المنطقة', allAreas: 'جميع المناطق ←', discover: 'اكتشف المشاريع',
-    whyTitle: 'لماذا يلوستون العقارية؟', whyTag: 'عقارك يستحق قرارًا مدروسًا، وشريكًا يعرف سوق الإمارات',
+    whyTitle: 'لماذا جسركس العقارية؟', whyTag: 'عقارك يستحق قرارًا مدروسًا، وشريكًا يعرف سوق الإمارات',
     why: [
       ['فهم حقيقي للسوق', 'نساعدك على فهم المناطق والأسعار والفرص العقارية في الإمارات العربية المتحدة، ونقدّم لك معلومات واضحة تساعدك على المقارنة واتخاذ قرار مدروس.'],
       ['حلول عقارية متكاملة', 'من شراء العقارات وبيعها إلى التأجير وإدارة الأملاك، نوفّر لك خدمات عقارية تغطي احتياجاتك في مكان واحد.'],
@@ -102,8 +102,8 @@ const ar = {
   },
   blog: {
     title: 'المدونة', sub: 'أخبار السوق، أدلة المناطق، ونصائح الشراء والاستثمار.', all: 'الكل', empty: 'لا توجد مقالات في هذا القسم بعد.',
-    metaTitle: 'المدونة: أخبار وأدلة سوق العقارات في دبي', metaDesc: 'آخر أخبار سوق العقارات في الإمارات، أدلة المناطق، ونصائح الشراء والاستثمار من فريق يلوستون.',
-    team: 'فريق يلوستون', related: 'مشاريع مرتبطة بالمقال', need: 'تحتاج استشارة مجانية؟', needSub: 'اترك بياناتك وسيتواصل معك أحد مستشارينا.',
+    metaTitle: 'المدونة: أخبار وأدلة سوق العقارات في دبي', metaDesc: 'آخر أخبار سوق العقارات في الإمارات، أدلة المناطق، ونصائح الشراء والاستثمار من فريق جسركس.',
+    team: 'فريق جسركس', related: 'مشاريع مرتبطة بالمقال', need: 'تحتاج استشارة مجانية؟', needSub: 'اترك بياناتك وسيتواصل معك أحد مستشارينا.',
     more: 'اقرأ أيضاً',
   },
   areas: {
@@ -120,12 +120,12 @@ const ar = {
   },
   contact: {
     title: 'تواصل معنا', sub: 'فريقنا جاهز للرد على استفساراتك وترتيب معاينة في الوقت المناسب لك.',
-    metaDesc: 'تواصل مع فريق يلوستون العقارية في دبي لحجز معاينة أو استشارة مجانية.',
+    metaDesc: 'تواصل مع فريق جسركس العقارية في دبي لحجز معاينة أو استشارة مجانية.',
     wa: 'واتساب', waNow: 'راسلنا الآن', phone: 'الهاتف', email: 'البريد الإلكتروني', address: 'العنوان', hours: 'ساعات العمل',
     map: 'موقع المكتب', send: 'أرسل لنا رسالة', sendSub: 'نرد عادةً خلال ساعات العمل في نفس اليوم.',
   },
   about: {
-    title: 'من نحن', metaDesc: 'تعرّف على يلوستون العقارية في دبي: فريقنا وطريقة عملنا وترخيصنا العقاري.',
+    title: 'من نحن', metaDesc: 'تعرّف على جسركس العقارية في دبي: فريقنا وطريقة عملنا وترخيصنا العقاري.',
     intro: 'شركة وساطة عقارية في دبي، نساعدك على الشراء والبيع والتأجير والاستثمار بثقة ووضوح.',
     story: 'قصتنا', values: 'كيف نعمل', team: 'فريق العمل', licensed: 'شركة مرخّصة', rera: 'رقم التسجيل (RERA / ORN)',
     reraSub: 'مسجّلون لدى مؤسسة التنظيم العقاري في دبي.', cta: 'تريد التحدث مع أحد أعضاء الفريق؟', ctaSub: 'راسلنا على واتساب وسنرد عليك في أسرع وقت.', ctaBtn: 'تواصل عبر واتساب',
@@ -144,7 +144,7 @@ const ar = {
   },
   nf: { title: 'الصفحة غير موجودة', sub: 'ربما تم نقل الصفحة أو حذفها.', btn: 'تصفّح المشاريع' },
   meta: {
-    title: 'يلوستون العقارية | عقارات دبي والإمارات', template: '%s | يلوستون العقارية',
+    title: 'جسركس العقارية | عقارات دبي والإمارات', template: '%s | جسركس العقارية',
     desc: 'اكتشف أحدث المشاريع العقارية في دبي والإمارات من كبار المطوّرين: شقق وفلل على الخارطة وجاهزة للسكن، مع خطط سداد مرنة واستشارة مجانية.',
     og: 'ar_AE',
   },
@@ -154,7 +154,7 @@ export type Dict = typeof ar
 
 const en: Dict = {
   dir: 'ltr',
-  brand: 'Yellowstone Real Estate',
+  brand: 'Jisrix Real Estate',
   nav: {
     home: 'Home', projects: 'Projects', units: 'Units', offplan: 'Off-plan', ready: 'Ready to move', areas: 'Areas',
     developers: 'Developers', blog: 'Blog', about: 'About us', contact: 'Contact us', book: 'Book a call', menu: 'Menu',
@@ -200,7 +200,7 @@ const en: Dict = {
     heroTitle: 'Your UAE investment', heroHi: 'starts here', heroAlt: 'Dubai skyline and Burj Khalifa at sunset',
     featured: 'Featured projects', allProjects: 'All projects →', empty: 'No projects yet. Add the first one from the dashboard.',
     byArea: 'Browse by area', allAreas: 'All areas →', discover: 'See projects',
-    whyTitle: 'Why Yellowstone?', whyTag: 'Your property deserves a smart choice and a partner who knows the UAE market',
+    whyTitle: 'Why Jisrix?', whyTag: 'Your property deserves a smart choice and a partner who knows the UAE market',
     why: [
       ['We know the market', 'We help you understand areas, prices and good deals in the UAE, with clear facts so you can compare and choose with confidence.'],
       ['Everything in one place', 'Buying, selling, renting or managing a property. We cover all of it for you in one place.'],
@@ -238,8 +238,8 @@ const en: Dict = {
   },
   blog: {
     title: 'Blog', sub: 'Market news, area guides, and tips for buying and investing.', all: 'All', empty: 'No articles in this section yet.',
-    metaTitle: 'Blog: Dubai property news and guides', metaDesc: 'The latest UAE property news, area guides, and tips for buying and investing from the Yellowstone team.',
-    team: 'Yellowstone team', related: 'Related projects', need: 'Need free advice?', needSub: 'Leave your details and one of our advisors will contact you.',
+    metaTitle: 'Blog: Dubai property news and guides', metaDesc: 'The latest UAE property news, area guides, and tips for buying and investing from the Jisrix team.',
+    team: 'Jisrix team', related: 'Related projects', need: 'Need free advice?', needSub: 'Leave your details and one of our advisors will contact you.',
     more: 'Read next',
   },
   areas: {
@@ -256,12 +256,12 @@ const en: Dict = {
   },
   contact: {
     title: 'Contact us', sub: 'Our team is ready to answer your questions and book a viewing at a time that suits you.',
-    metaDesc: 'Contact the Yellowstone Real Estate team in Dubai to book a viewing or a free consultation.',
+    metaDesc: 'Contact the Jisrix Real Estate team in Dubai to book a viewing or a free consultation.',
     wa: 'WhatsApp', waNow: 'Message us now', phone: 'Phone', email: 'Email', address: 'Address', hours: 'Working hours',
     map: 'Office location', send: 'Send us a message', sendSub: 'We usually reply the same day during working hours.',
   },
   about: {
-    title: 'About us', metaDesc: 'Meet Yellowstone Real Estate in Dubai: our team, how we work and our license.',
+    title: 'About us', metaDesc: 'Meet Jisrix Real Estate in Dubai: our team, how we work and our license.',
     intro: 'A real estate agency in Dubai. We help you buy, sell, rent and invest with clarity and confidence.',
     story: 'Our story', values: 'How we work', team: 'Our team', licensed: 'Licensed agency', rera: 'Registration (RERA / ORN)',
     reraSub: 'Registered with the Dubai Real Estate Regulatory Agency.', cta: 'Want to talk to our team?', ctaSub: 'Message us on WhatsApp and we will reply soon.', ctaBtn: 'Chat on WhatsApp',
@@ -280,7 +280,7 @@ const en: Dict = {
   },
   nf: { title: 'Page not found', sub: 'This page may have moved or been deleted.', btn: 'Browse projects' },
   meta: {
-    title: 'Yellowstone Real Estate | Dubai and UAE property', template: '%s | Yellowstone Real Estate',
+    title: 'Jisrix Real Estate | Dubai and UAE property', template: '%s | Jisrix Real Estate',
     desc: 'Find the latest property projects in Dubai and the UAE from top developers: apartments and villas, off-plan and ready, with easy payment plans and free advice.',
     og: 'en_AE',
   },

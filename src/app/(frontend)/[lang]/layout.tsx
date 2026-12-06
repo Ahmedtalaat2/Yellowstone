@@ -11,7 +11,7 @@ import '../styles.css'
 const ar = IBM_Plex_Sans_Arabic({ subsets: ['arabic', 'latin'], weight: ['300', '400', '500', '600', '700'], variable: '--font-ar', display: 'swap' })
 const latin = Cormorant_Garamond({ subsets: ['latin'], weight: ['500', '600'], variable: '--font-latin', display: 'swap' })
 
-const site = process.env.NEXT_PUBLIC_SITE_URL || 'https://yellowstonedxb.ae'
+const site = process.env.NEXT_PUBLIC_SITE_URL || 'https://jisrix.com'
 
 export function generateStaticParams() {
   return langs.map((lang) => ({ lang }))
@@ -24,7 +24,7 @@ export async function generateMetadata({ params }: { params: Promise<{ lang: str
     metadataBase: new URL(site),
     title: { default: m.title, template: m.template },
     description: m.desc,
-    openGraph: { type: 'website', locale: m.og, siteName: 'Yellowstone Real Estate' },
+    openGraph: { type: 'website', locale: m.og, siteName: 'Jisrix Real Estate' },
     twitter: { card: 'summary_large_image' },
     alternates: { canonical: lang === 'en' ? '/en' : '/', languages: { ar: '/', en: '/en' } },
   }
@@ -37,8 +37,8 @@ export default async function RootLayout({ children, params }: { children: React
   const org = {
     '@context': 'https://schema.org',
     '@type': 'RealEstateAgent',
-    name: 'Yellowstone Real Estate',
-    alternateName: 'يلوستون العقارية',
+    name: 'Jisrix Real Estate',
+    alternateName: 'جسركس العقارية',
     url: site,
     telephone: s.phone,
     email: s.email,

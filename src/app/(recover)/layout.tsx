@@ -1,4 +1,4 @@
-export const metadata = { title: 'دخول المدير · Yellowstone', robots: { index: false, follow: false } }
+export const metadata = { title: 'دخول المدير · Jisrix', robots: { index: false, follow: false } }
 
 export default function RecoverLayout({ children }: { children: React.ReactNode }) {
   return (
