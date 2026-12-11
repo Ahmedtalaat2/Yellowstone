@@ -1002,3 +1002,88 @@ section.glass-lead .glass-in .l { flex: 0 1 560px; }
   section.glass-lead .glass-in .l { flex: none; }
   .glass-map, .glass-map iframe { min-height: 260px; height: 260px; border-radius: 18px; }
 }
+
+/* ===== Colours from yellowstonedxb.ae (Ahmed, 2026-12-11) =====
+   Orange #FF5E14 = buttons, links, icons, highlights · Navy #07234B = footer, header bar, dark panels, outline buttons
+   Headings #1A1A1A · Text #656565 · Light sections #F4F8FB / #F0F3F8 · White cards with a thin grey border */
+:root {
+  --ys-orange: #FF5E14; --ys-orange-2: #E84F0A; --ys-orange-soft: rgba(255,94,20,.14);
+  --ys-navy: #07234B; --ys-navy-2: #0B2F63;
+  --ink: #1A1A1A; --ink-2: #1A1A1A; --muted: #656565; --sage: #656565;
+  --gold: #FF5E14; --gold-deep: #FF5E14; --gold-soft: #FFD9C7;
+  --copper: #FF5E14; --copper-2: #E84F0A; --bronze: #FF5E14;
+  --deep: #07234B;
+  --sand: #F4F8FB; --beige: #F0F3F8; --blush: #F0F3F8; --line: #E3E8EF;
+  --gray-1: #DDDDDD; --gray-2: #8A8F98;
+  --shadow: 0 20px 50px rgba(7,35,75,.08);
+}
+.h2, h2, h3 { color: inherit; }
+.section .h2, .section-head .h2 { color: #1A1A1A; }
+
+/* buttons + accents */
+.btn-gold, .btn-primary, .btn-dark, .lux-cta, .s-go, .chip.on, .badge.gold, .tag.gold { background: var(--ys-orange); border-color: var(--ys-orange); color: #fff; }
+.btn-gold:hover, .btn-primary:hover, .btn-dark:hover, .lux-cta:hover, .s-go:hover { background: var(--ys-orange-2); color: #fff; box-shadow: 0 10px 26px rgba(255,94,20,.3); }
+.header-cta .btn-ghost { background: var(--ys-orange); border-color: var(--ys-orange); color: #fff; }
+.header-cta .btn-ghost:hover { background: var(--ys-orange-2); }
+.more, .nav a:hover, .nav a.active { color: var(--ys-orange); }
+.s-pop-label::before { background: var(--ys-orange); box-shadow: 0 0 0 4px rgba(255,94,20,.25); }
+.chip:not(.on):hover { border-color: var(--ys-navy); color: var(--ys-navy); }
+.sq.btn-dark { background: var(--ys-navy); border-color: var(--ys-navy); color: #fff; }
+.sq.btn-dark:hover { background: var(--ys-navy-2); }
+.check-list input:checked + span { background: var(--ys-orange); border-color: var(--ys-orange); color: #fff; }
+.calc input[type=range], input[type=checkbox], input[type=radio] { accent-color: var(--ys-orange); }
+
+/* header: clear over the hero photo, navy bar everywhere else */
+.header, .header.transparent.scrolled { background: rgba(7,35,75,.96); border-bottom-color: rgba(255,255,255,.08); color: #F4F8FD; }
+.header.transparent.scrolled { box-shadow: 0 10px 30px rgba(7,35,75,.25); }
+.header.transparent:not(.scrolled) { background: transparent; }
+.header .logo, .footer .logo { color: var(--brand-gold); }
+
+/* why section: light section, white cards, orange numbers */
+.glass-why { background: #F4F8FB; color: #656565; }
+.glass-why::before, .glass-why::after { display: none; }
+.glass-why .h2 { color: #1A1A1A; }
+.why-head .why-tag { color: var(--ys-navy); }
+.why-head .why-lead { color: #656565; }
+.why-head .why-lead b, .why-head .why-lead strong { color: #1A1A1A; }
+.glass-why .why-item { background: #fff; border: 1px solid rgba(0,0,0,.1); backdrop-filter: none; box-shadow: 0 10px 30px rgba(7,35,75,.05); color: #656565; }
+.glass-why .why-item:hover { background: #fff; border-color: var(--ys-orange); }
+.glass-why .why-item b { color: #1A1A1A; }
+.glass-why .why-item p { opacity: 1; color: #656565; }
+.why-4 .why-n { color: var(--ys-orange); }
+
+/* "can't find it?" form: light section, white card, navy title, orange button (like their contact block) */
+.glass-lead, section.glass-lead { background: #F0F3F8 !important; }
+.glass-lead::before { display: none; }
+.glass-lead .l { background: #fff !important; border: 1px solid rgba(0,0,0,.08) !important; box-shadow: 0 20px 50px rgba(7,35,75,.08) !important; backdrop-filter: none !important; color: #1A1A1A; }
+.glass-lead .h2 { color: var(--ys-navy); }
+.glass-lead .lead-sub, .glass-lead .form-note { color: #656565; }
+.glass-lead .input { background: #fff; border: 1px solid #DDDDDD; color: #1A1A1A; }
+.glass-lead .input::placeholder { color: #8A8F98; }
+.glass-lead .input:focus { background: #fff; border-color: var(--ys-navy); outline: none; }
+.glass-lead select.input { color: #1A1A1A; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' fill='none' stroke='%231A1A1A' stroke-width='2'%3E%3Cpath d='M1 1l5 5 5-5'/%3E%3C/svg%3E"); }
+.glass-lead button[type=submit], .glass-lead .btn { background: var(--ys-orange); color: #fff; }
+.glass-lead button[type=submit]:hover { background: var(--ys-orange-2); }
+.glass-lead .form-ok { color: var(--ys-navy); }
+.glass-map { border: 1px solid rgba(0,0,0,.08); background: #fff; box-shadow: 0 20px 50px rgba(7,35,75,.08); }
+
+/* footer: solid navy */
+.footer, .glass-foot { background: var(--ys-navy); color: #DCE4EF; }
+.glass-foot::before, .glass-foot::after { display: none; }
+.glass-foot, .glass-foot li a { color: #DCE4EF; }
+.footer h4 { color: #fff; }
+.footer a:hover, .glass-foot li a:hover { color: var(--ys-orange); }
+.footer-bottom { border-top-color: rgba(255,255,255,.12); }
+.socials a { border-color: rgba(255,255,255,.25); color: #fff; }
+.socials a:hover { background: var(--ys-orange); border-color: var(--ys-orange); color: #fff; }
+
+/* inner page titles + project payment plan/calculator: navy over the photo */
+.page-head { background-color: var(--ys-navy); }
+.page-head::after { background: linear-gradient(165deg, rgba(7,35,75,.55), rgba(7,35,75,.88)); }
+.plan, .calc { background-color: var(--ys-navy); }
+.plan::before, .calc::before { background: rgba(7,35,75,.72); }
+.glass-lead .fsel .dd-val { color: #1A1A1A; }
+.glass-lead .fsel .dd-val.ph { color: #8A8F98; }
+.glass-lead .fsel .dd-chev { color: #1A1A1A; }
+.glass-lead .fsel.open.input { background: #fff; border-color: var(--ys-navy); }
+.fsel .fsel-menu { background: rgba(7,35,75,.97); border-color: rgba(255,255,255,.12); }
