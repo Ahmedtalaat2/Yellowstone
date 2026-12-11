@@ -68,3 +68,38 @@ export function Delta({ v }: { v: number }) {
   if (!Number.isFinite(v) || v === 0) return <span className="ys-delta flat">{T('بدون تغيير')}</span>
   return <span className={`ys-delta ${v > 0 ? 'up' : 'down'}`}>{v > 0 ? '▲' : '▼'} {Math.abs(v)}%</span>
 }
+
+/** Smooth wave through the values (for the tinted trend card). Oldest on the right in RTL. */
+export function Wave({ values, rtl = true, label }: { values: number[]; rtl?: boolean; label?: string }) {
+  const W = 600, H = 170, P = 10
+  const vals = values.length > 1 ? values : [0, ...(values.length ? values : [0])]
+  const max = Math.max(1, ...vals)
+  const n = vals.length - 1
+  const x = (i: number) => (rtl ? W - P - (i / n) * (W - P * 2) : P + (i / n) * (W - P * 2))
+  const y = (v: number) => H - 18 - (v / max) * (H - 48)
+  const pts = vals.map((v, i) => [x(i), y(v)] as const)
+  let d = `M${pts[0][0].toFixed(1)},${pts[0][1].toFixed(1)}`
+  for (let i = 1; i < pts.length; i++) {
+    const [x0, y0] = pts[i - 1], [x1, y1] = pts[i], mx = (x0 + x1) / 2
+    d += ` C${mx.toFixed(1)},${y0.toFixed(1)} ${mx.toFixed(1)},${y1.toFixed(1)} ${x1.toFixed(1)},${y1.toFixed(1)}`
+  }
+  const peak = vals.indexOf(max)
+  return (
+    <svg className="nx-wave" viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="none" role="img" aria-label={label}>
+      <path d={`${d} L${pts[n][0]},${H} L${pts[0][0]},${H} Z`} className="nx-wave-fill" />
+      <path d={d} className="nx-wave-line" vectorEffect="non-scaling-stroke" />
+      <path d={d} className="nx-wave-dash" vectorEffect="non-scaling-stroke" transform="translate(0 16)" />
+      {max > 0 && <circle cx={pts[peak][0]} cy={pts[peak][1]} r="5" className="nx-wave-dot" />}
+    </svg>
+  )
+}
+
+/** Thin vertical bars (one per value) with a soft dashed trend line. */
+export function Bars({ values, label }: { values: number[]; label?: string }) {
+  const max = Math.max(1, ...values)
+  return (
+    <div className="nx-bars" role="img" aria-label={label}>
+      {values.map((v, i) => <i key={i} style={{ height: `${Math.max(6, (v / max) * 100)}%` }} />)}
+    </div>
+  )
+}
