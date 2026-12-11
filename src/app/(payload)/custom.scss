@@ -861,3 +861,27 @@ html[dir='ltr'] .nx-arrow svg { transform: rotate(45deg); }
 .nav .nav__link { align-self: stretch; box-sizing: border-box; }
 .nav-group__content, .nav__wrap { display: flex; flex-direction: column; align-items: stretch; }
 .doc-controls, .doc-controls__wrapper { background: var(--ys-page) !important; }
+
+/* 2026-12-11: no top bar row on computers. Only the account icon stays, floating in the top corner of the page. */
+@media (min-width: 769px) {
+  :root { --app-header-height: 0px; }
+  .template-default__wrap { position: relative; }
+  .app-header { position: absolute !important; top: 0; inset-inline: 0; height: 0 !important; z-index: 40; overflow: visible; pointer-events: none; }
+  .app-header__bg, .app-header__step-nav-wrapper, .app-header__actions-wrapper, .app-header__mobile-nav-toggler, .app-header__localizer-spacing { display: none !important; }
+  .app-header__controls-wrapper { height: 0 !important; overflow: visible !important; }
+  .template-default__wrap > :not(.app-header):first-of-type, .collection-list, .collection-edit, .ys-plist, .global-edit { padding-top: 14px; }
+  .app-header__content, .app-header__wrapper { height: 0 !important; padding: 0 !important; overflow: visible !important; }
+  .app-header__account { position: absolute !important; top: 18px; inset-inline-end: var(--gutter-h); pointer-events: auto; width: 42px; height: 42px; border-radius: 50%; background: #fff; display: grid; place-items: center; box-shadow: 0 1px 3px rgba(7, 35, 75, .08); }
+  .app-header__account svg, .app-header__account img { width: 26px; height: 26px; }
+  /* leave room for the icon on the first row of each page */
+  .doc-controls__wrapper, .list-header, .ys-plist-head, .collection-list__wrap > header { padding-inline-end: 58px !important; }
+  /* the dashboard has its own icons row */
+  body:has(.ys-dash) .app-header { display: none !important; }
+  .nav { padding-top: 0; }
+}
+/* logo: text only, bigger */
+.ys-lockup-y { display: none !important; }
+.ys-nav-brand .ys-lockup { font-size: 1.7em !important; }
+.ys-nav-brand .ys-lockup-w { font-size: 1.25em; }
+.ys-nav-brand { display: block !important; padding: 14px 6px 20px !important; }
+.ys-nav-brand .ys-lockup-t { display: inline-flex !important; }

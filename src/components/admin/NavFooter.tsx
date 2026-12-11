@@ -2,7 +2,7 @@
 import React from 'react'
 import { useAuth, useNav } from '@payloadcms/ui'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
-import { faAnglesLeft, faAnglesRight, faArrowRightFromBracket } from '@fortawesome/free-solid-svg-icons'
+import { faArrowRightFromBracket } from '@fortawesome/free-solid-svg-icons'
 import { useT } from './useT'
 
 /** Switch the whole admin (screens + content) between Arabic and English. */
@@ -23,16 +23,16 @@ export function NavFooter() {
   const name = user?.name || user?.username || user?.email?.split('@')[0] || ''
   const role = user?.role === 'admin' ? T('مدير') : T('موظف')
   const rtl = lang === 'ar'
+  // the menu can no longer be folded: open it again on computers if it was folded before
+  React.useEffect(() => {
+    if (!navOpen && window.innerWidth > 768) setNavOpen(true)
+  }, [navOpen, setNavOpen])
   return (
     <div className="ys-navfoot">
       <div className="ys-lang" role="group" aria-label={T('اللغة')}>
         <button type="button" className={lang === 'ar' ? 'on' : ''} aria-pressed={lang === 'ar'} onClick={() => lang !== 'ar' && switchLang('ar')}>ع<span className="ys-lang-l">ربي</span></button>
         <button type="button" className={lang === 'en' ? 'on' : ''} aria-pressed={lang === 'en'} onClick={() => lang !== 'en' && switchLang('en')}>EN<span className="ys-lang-l">GLISH</span></button>
       </div>
-      <button type="button" className="ys-fold" onClick={() => setNavOpen(!navOpen)} title={navOpen ? T('طي القائمة') : T('فتح القائمة')}>
-        <FontAwesomeIcon icon={navOpen === rtl ? faAnglesRight : faAnglesLeft} />
-        <span className="ys-navfoot-l">{T('طي القائمة')}</span>
-      </button>
       <div className="ys-me">
         <a href="/admin/account" className="ys-me-main" title={T('حسابي')}>
           <span className="ys-me-av" aria-hidden="true">{(name || '?').slice(0, 1).toUpperCase()}</span>

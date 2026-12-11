@@ -3,7 +3,6 @@ import { adminLatin } from './fonts'
 
 const Lockup = ({ size = 1, sub = 'REAL ESTATE' }: { size?: number; sub?: string }) => (
   <span className="ys-lockup" style={{ fontFamily: adminLatin.style.fontFamily, fontSize: `${size}em` }}>
-    <span className="ys-lockup-y">J</span>
     <span className="ys-lockup-t">
       <span className="ys-lockup-w">JISRIX</span>
       <span className="ys-lockup-r" aria-hidden="true">

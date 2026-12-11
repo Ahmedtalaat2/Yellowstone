@@ -83,13 +83,14 @@ export function Wave({ values, rtl = true, label }: { values: number[]; rtl?: bo
     const [x0, y0] = pts[i - 1], [x1, y1] = pts[i], mx = (x0 + x1) / 2
     d += ` C${mx.toFixed(1)},${y0.toFixed(1)} ${mx.toFixed(1)},${y1.toFixed(1)} ${x1.toFixed(1)},${y1.toFixed(1)}`
   }
-  const peak = vals.indexOf(max)
+  const top = Math.max(...vals)
+  const peak = vals.indexOf(top)
   return (
     <svg className="nx-wave" viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="none" role="img" aria-label={label}>
       <path d={`${d} L${pts[n][0]},${H} L${pts[0][0]},${H} Z`} className="nx-wave-fill" />
       <path d={d} className="nx-wave-line" vectorEffect="non-scaling-stroke" />
       <path d={d} className="nx-wave-dash" vectorEffect="non-scaling-stroke" transform="translate(0 16)" />
-      {max > 0 && <circle cx={pts[peak][0]} cy={pts[peak][1]} r="5" className="nx-wave-dot" />}
+      {top > 0 && peak >= 0 && <circle cx={pts[peak][0]} cy={pts[peak][1]} r="5" className="nx-wave-dot" />}
     </svg>
   )
 }
