@@ -2,7 +2,7 @@ import React from 'react'
 import type { Payload } from 'payload'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import {
-  faPen, faEye, faPlus, faMagnifyingGlass, faArrowLeft, faArrowUp, faBell, faUser, faPhone, faUsers, faUserClock, faBuilding, faHouseChimney, faNewspaper, faInbox, faCircleInfo,
+  faPen, faEye, faPlus, faMagnifyingGlass, faArrowLeft, faArrowUp, faBell, faPhone, faUsers, faUserClock, faBuilding, faHouseChimney, faNewspaper, faInbox, faCircleInfo,
 } from '@fortawesome/free-solid-svg-icons'
 import { faWhatsapp } from '@fortawesome/free-brands-svg-icons'
 import { has, isAdmin } from '../../access'
@@ -110,7 +110,6 @@ export async function Dashboard({ payload, user, searchParams, i18n }: { payload
           {canProjects && <a className="nx-pill-btn dark" href="/admin/collections/projects/create"><FontAwesomeIcon icon={faPlus} /> {T('مشروع جديد')}</a>}
           {canPosts && <a className="nx-pill-btn" href="/admin/collections/posts/create"><FontAwesomeIcon icon={faPlus} /> {T('مقال جديد')}</a>}
           {canLeads && <a className="nx-circle big" href="/admin/collections/leads?where[leadStatus][equals]=new" title={T('طلبات جديدة')} aria-label={T('طلبات جديدة')}><FontAwesomeIcon icon={faBell} />{newLeads.totalDocs > 0 && <b>{newLeads.totalDocs}</b>}</a>}
-          <a className="nx-circle big" href="/admin/account" title={T('حسابي')} aria-label={T('حسابي')}><FontAwesomeIcon icon={faUser} /></a>
         </div>
       </header>
 
