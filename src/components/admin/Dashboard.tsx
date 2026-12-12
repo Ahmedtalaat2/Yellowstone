@@ -7,6 +7,7 @@ import {
 import { faWhatsapp } from '@fortawesome/free-brands-svg-icons'
 import { has, isAdmin } from '../../access'
 import { BarList, Bars, Wave } from './Charts'
+import { BellCloser } from './BellCloser'
 import { dubaiDay, fmtNum, getRange, isDemo, loadViews, summarize } from './stats'
 import '@fortawesome/fontawesome-svg-core/styles.css'
 import { T, dateLoc, setLang } from './lang.server'
@@ -91,6 +92,12 @@ export async function Dashboard({ payload, user, searchParams, i18n }: { payload
     canProjects && !admin && `${fmtNum(published.totalDocs)} ${T('مشروع منشور على الموقع.')}`,
   ].filter(Boolean).join(' ')
 
+  // bell popup: new leads + latest added projects, newest first
+  const notes = [
+    ...(leads.docs as Any[]).map((l) => ({ key: `l${l.id}`, kind: 'lead', isNew: l.leadStatus === 'new', at: l.createdAt as string, href: `/admin/collections/leads/${l.id}`, title: `${l.leadStatus === 'new' ? T('عميل جديد') : T('طلب عميل')}: ${l.name || ''}`, sub: name(l.project) || name(l.property) || (sourceLabel[l.source] && T(sourceLabel[l.source])) || '' })),
+    ...(projects.docs as Any[]).map((p) => ({ key: `p${p.id}`, kind: 'project', isNew: false, at: p.createdAt as string, href: `/admin/collections/projects/${p.id}`, title: `${T('مشروع اتضاف')}: ${p.title || ''}`, sub: p._status === 'published' ? T('منشور') : T('مسودة') })),
+  ].sort((a, b) => (b.at || '').localeCompare(a.at || '')).slice(0, 8)
+
   const statsRow: { pill: string; value: string; unit?: string; label: string; href: string }[] = [
     ...(admin ? [{ pill: T('النهارده'), value: fmtNum(todayVisitors), unit: T('زائر'), label: T('زوار اليوم'), href: '/admin/analytics?range=today' }] : []),
     ...(admin && stats ? [{ pill: range.label, value: fmtNum(stats.views), unit: T('مشاهدة'), label: T('مشاهدات الصفحات'), href: '/admin/analytics' }] : []),
@@ -109,7 +116,28 @@ export async function Dashboard({ payload, user, searchParams, i18n }: { payload
         <div className="nx-top-btns">
           {canProjects && <a className="nx-pill-btn dark" href="/admin/collections/projects/create"><FontAwesomeIcon icon={faPlus} /> {T('مشروع جديد')}</a>}
           {canPosts && <a className="nx-pill-btn" href="/admin/collections/posts/create"><FontAwesomeIcon icon={faPlus} /> {T('مقال جديد')}</a>}
-          {canLeads && <a className="nx-circle big" href="/admin/collections/leads?where[leadStatus][equals]=new" title={T('طلبات جديدة')} aria-label={T('طلبات جديدة')}><FontAwesomeIcon icon={faBell} />{newLeads.totalDocs > 0 && <b>{newLeads.totalDocs}</b>}</a>}
+          {(canLeads || canProjects) && (
+            <details className="nx-bell">
+              <summary className="nx-circle big" title={T('الإشعارات')} aria-label={T('الإشعارات')}><FontAwesomeIcon icon={faBell} />{newLeads.totalDocs > 0 && <b>{newLeads.totalDocs}</b>}</summary>
+              <div className="nx-pop" role="dialog" aria-label={T('الإشعارات')}>
+                <div className="nx-pop-head"><b>{T('الإشعارات')}</b>{newLeads.totalDocs > 0 && <span className="nx-chip dark">{fmtNum(newLeads.totalDocs)} {T('جديد')}</span>}</div>
+                <ul className="nx-pop-list">
+                  {notes.map((n) => (
+                    <li key={n.key} className={n.isNew ? 'is-new' : ''}>
+                      <a href={n.href}>
+                        <span className={`nx-pop-ico ${n.kind}`}><FontAwesomeIcon icon={n.kind === 'lead' ? faInbox : faBuilding} /></span>
+                        <span className="nx-pop-txt"><b>{n.title}</b><small>{n.sub}</small></span>
+                        <time>{fmtDate(n.at)}</time>
+                      </a>
+                    </li>
+                  ))}
+                  {notes.length === 0 && <li className="nx-pop-empty">{T('مفيش إشعارات لسه.')}</li>}
+                </ul>
+                {canLeads && <a className="nx-pop-all" href="/admin/collections/leads">{T('كل الطلبات')}</a>}
+              </div>
+              <BellCloser />
+            </details>
+          )}
         </div>
       </header>
 
