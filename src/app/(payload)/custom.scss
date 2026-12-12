@@ -921,3 +921,6 @@ html[dir='ltr'] .nx-arrow svg { transform: rotate(45deg); }
 /* Sidebar items + "new" badge always on one line, on every screen */
 .nav .nav__link-label { white-space: nowrap; min-width: 0; overflow: hidden; }
 #nav-leads .nav__link-label::after { white-space: nowrap; flex: none; }
+.nav .nav__link { padding-inline: 14px !important; }
+.nav .nav__link-label { font-size: 14px; gap: 9px !important; }
+#nav-leads .nav__link-label::after { padding: 1px 6px !important; font-size: 10.5px; }
