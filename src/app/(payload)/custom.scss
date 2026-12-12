@@ -753,13 +753,13 @@ a.nx-circle:hover { background: #fff; }
 .nx-chip { display: inline-flex; align-items: center; height: 24px; padding: 0 11px; border-radius: 999px; background: #fff; color: #2A2F36; font-size: 11.5px; font-weight: 600; white-space: nowrap; flex: none; }
 .nx-chip.dark { background: var(--nx-navy); color: #fff; }
 .nx-stat .nx-chip { align-self: flex-end; }
-.nx-num { font-family: var(--font-dots), monospace; font-weight: 900; font-size: 48px; line-height: 1; color: var(--nx-text); direction: ltr; display: inline-flex; align-items: baseline; gap: 6px; letter-spacing: .02em; }
+.nx-num { font-family: var(--font-dots), system-ui, sans-serif; font-weight: 600; font-variant-numeric: tabular-nums; font-size: 48px; line-height: 1; color: var(--nx-text); direction: ltr; display: inline-flex; align-items: baseline; gap: 6px; letter-spacing: -.02em; }
 .nx-num small { font-family: var(--font-body); font-size: 14px; font-weight: 500; color: var(--nx-muted); letter-spacing: 0; }
 .nx-cap { font-size: 13px; color: var(--nx-muted); }
 .nx-days { display: flex; align-items: center; gap: 6px; margin-top: 18px; direction: ltr; }
 .nx-day { flex: 1; height: 22px; border-radius: 999px; background: #C6CED8; min-width: 10px; }
 .nx-day.on { flex: 0 0 auto; height: 54px; padding: 0 18px; display: flex; align-items: center; gap: 8px; position: relative; text-decoration: none; color: #fff; background: var(--nx-navy); }
-.nx-day.on b { font-family: var(--font-dots), monospace; font-size: 22px; font-weight: 900; }
+.nx-day.on b { font-family: var(--font-dots), system-ui, sans-serif; font-size: 22px; font-weight: 600; font-variant-numeric: tabular-nums; }
 .nx-day.on small { font-size: 11px; opacity: .8; white-space: nowrap; }
 .nx-day-trend { font-size: 11px; color: #FFB08A; white-space: nowrap; }
 .nx-day-date { position: absolute; top: -12px; inset-inline-start: 50%; transform: translateX(-50%); background: var(--nx-text); color: #fff; font-size: 11px; padding: 2px 9px; border-radius: 99px; white-space: nowrap; }
@@ -771,7 +771,7 @@ a.nx-circle:hover { background: #fff; }
 .nx-insight p { margin: 0; font-size: 14px; line-height: 1.8; color: #5A3B2C; text-align: start; }
 .nx-score { display: flex; flex-direction: column; align-items: center; justify-content: space-between; gap: 6px; text-align: center; }
 a.nx-score:hover { background: #fff; }
-.nx-big { font-family: var(--font-dots), monospace; font-weight: 900; font-size: 84px; line-height: 1; color: var(--nx-text); }
+.nx-big { font-family: var(--font-dots), system-ui, sans-serif; font-weight: 600; font-size: 84px; letter-spacing: -.03em; font-variant-numeric: tabular-nums; line-height: 1; color: var(--nx-text); }
 .nx-of { color: var(--nx-muted); font-size: 14px; padding-top: 8px; border-top: 1px solid #DCE1E7; width: 70%; }
 
 .nx-row { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
