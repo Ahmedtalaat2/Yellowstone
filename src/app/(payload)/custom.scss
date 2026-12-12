@@ -746,13 +746,13 @@ a.nx-circle:hover { background: #fff; }
 @keyframes nxPop { from { opacity: 0; transform: translateY(-6px) scale(.98); } to { opacity: 1; transform: none; } }
 .nx-pop-head { display: flex; align-items: center; justify-content: space-between; padding: 4px 6px 10px; }
 .nx-pop-head b { font-size: 16px; color: var(--nx-text); }
-.nx-pop-list { list-style: none; margin: 0; padding: 0; max-height: 360px; overflow-y: auto; }
-.nx-pop-list li a { display: flex; align-items: center; gap: 10px; padding: 10px 8px; border-radius: 14px; text-decoration: none; color: var(--nx-text); }
+.nx-pop-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; max-height: 360px; overflow-y: auto; }
+.nx-pop-list li a { display: flex; align-items: center; gap: 10px; padding: 12px 10px; border-radius: 14px; text-decoration: none; color: var(--nx-text); }
 .nx-pop-list li a:hover { background: var(--nx-card); }
 .nx-pop-list li.is-new a { background: #FFF4EE; }
 .nx-pop-ico { width: 36px; height: 36px; flex: none; border-radius: 50%; display: grid; place-items: center; background: var(--nx-card); color: var(--nx-navy); }
 .nx-pop-ico.lead { background: #FFE6DA; color: var(--nx-orange); }
-.nx-pop-txt { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; text-align: start; }
+.nx-pop-txt { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 5px; line-height: 1.45; text-align: start; }
 .nx-pop-txt b { font-size: 13.5px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .nx-pop-txt small { font-size: 12px; color: var(--nx-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .nx-pop-list time { font-size: 11px; color: var(--nx-muted); white-space: nowrap; }
