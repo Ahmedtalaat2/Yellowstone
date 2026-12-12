@@ -123,7 +123,7 @@ export async function Dashboard({ payload, user, searchParams, i18n }: { payload
             {statsRow.map((k) => (
               <a key={k.label} className="nx-stat" href={k.href}>
                 <span className="nx-chip">{k.pill}</span>
-                <span className="nx-num">{k.value}{k.unit && <small>{k.unit}</small>}</span>
+                <span className={`nx-num${k.value.length >= 5 ? ' nx-long' : k.value.length >= 4 ? ' nx-mid' : ''}`}>{k.value}{k.unit && <small>{k.unit}</small>}</span>
                 <span className="nx-cap">{k.label}</span>
               </a>
             ))}

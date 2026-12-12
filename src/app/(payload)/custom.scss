@@ -884,3 +884,10 @@ html[dir='ltr'] .nx-arrow svg { transform: rotate(45deg); }
 .ys-nav-brand .ys-lockup-w { font-size: 1.25em; }
 .ys-nav-brand { display: block !important; padding: 14px 6px 20px !important; }
 .ys-nav-brand .ys-lockup-t { display: inline-flex !important; }
+
+/* long numbers (1,234 and up) shrink so they never get cut off */
+.nx-num { max-width: 100%; flex-wrap: wrap; }
+.nx-num.nx-mid { font-size: clamp(28px, 2.5vw, 38px); }
+.nx-num.nx-long { font-size: clamp(22px, 2vw, 30px); }
+@media (max-width: 768px) { .nx-num.nx-mid { font-size: 32px; } .nx-num.nx-long { font-size: 26px; } }
+.nx-stat .nx-num small { display: none; } /* the label under the number already says it */
