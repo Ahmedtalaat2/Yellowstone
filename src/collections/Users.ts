@@ -5,7 +5,7 @@ import { adminOnly, adminOnlyField, isAdmin, sectionOptions, selfOrAdmin } from 
 
 export const Users: CollectionConfig = {
   slug: 'users',
-  labels: { singular: { ar: 'مستخدم', en: 'User' }, plural: { ar: 'المستخدمين والصلاحيات', en: 'Users' } },
+  labels: { singular: { ar: 'مستخدم', en: 'User' }, plural: { ar: 'المستخدمين', en: 'Users' } },
   admin: {
     useAsTitle: 'name',
     defaultColumns: ['name', 'email', 'role', 'permissions'],

@@ -23,7 +23,7 @@ export function NavHome() {
   return (
     <>
       <Item id="nav-home" href="/admin" label={T('الرئيسية')} active={path === '/admin' || path === '/admin/'} />
-      {isAdmin(user as any) && <Item id="nav-analytics" href="/admin/analytics" label={T('الإحصائيات والتقارير')} active={path.startsWith('/admin/analytics')} />}
+      {isAdmin(user as any) && <Item id="nav-analytics" href="/admin/analytics" label={T('الإحصائيات')} active={path.startsWith('/admin/analytics')} />}
     </>
   )
 }
