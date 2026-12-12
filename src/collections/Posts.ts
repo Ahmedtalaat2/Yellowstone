@@ -14,7 +14,7 @@ export const postCategories = [
 export const Posts: CollectionConfig = {
   slug: 'posts',
   hooks: refreshSite,
-  labels: { singular: { ar: 'مقال', en: 'Post' }, plural: { ar: 'المقالات والأخبار', en: 'Blog' } },
+  labels: { singular: { ar: 'مقال', en: 'Post' }, plural: { ar: 'المقالات', en: 'Blog' } },
   admin: {
     hidden: hiddenUnless('posts'),
     useAsTitle: 'title',

@@ -13,7 +13,7 @@ export const leadServiceOptions = [
 
 export const Leads: CollectionConfig = {
   slug: 'leads',
-  labels: { singular: { ar: 'عميل محتمل', en: 'Lead' }, plural: { ar: 'العملاء المحتملون', en: 'Leads' } },
+  labels: { singular: { ar: 'عميل محتمل', en: 'Lead' }, plural: { ar: 'العملاء', en: 'Leads' } },
   admin: {
     useAsTitle: 'name',
     defaultColumns: ['name', 'phone', 'service', 'project', 'source', 'leadStatus', 'createdAt'],
