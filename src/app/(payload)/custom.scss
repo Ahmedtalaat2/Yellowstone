@@ -924,3 +924,9 @@ html[dir='ltr'] .nx-arrow svg { transform: rotate(45deg); }
 .nav .nav__link { padding-inline: 14px !important; }
 .nav .nav__link-label { font-size: 14px; gap: 9px !important; }
 #nav-leads .nav__link-label::after { padding: 1px 6px !important; font-size: 10.5px; }
+
+/* sidebar logo: bolder and centered in the sidebar width */
+.ys-nav-brand { text-align: center !important; }
+.ys-nav-brand .ys-lockup { justify-content: center; }
+.ys-nav-brand .ys-lockup-w { font-weight: 700; }
+.ys-nav-brand .ys-lockup-r { font-weight: 600; }
