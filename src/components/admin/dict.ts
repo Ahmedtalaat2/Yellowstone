@@ -281,6 +281,22 @@ const EN: Record<string, string> = {
   'لسه مفيش اهتمامات. بتتحسب من زياراته و❤️.': 'No interests yet. They come from visits and hearts.',
   'اهتماماته': 'Interests',
   'بيدوّر على': 'Looking for',
+  'الحقول دي اتملت أوتوماتيك من البروشور': 'These fields were filled automatically from the brochure',
+  'راجعها، وبعدين علّم «راجعت البيانات» في الجنب. مش هينفع يتنشر قبلها.': 'Check them, then tick "reviewed" in the sidebar. It cannot be published before that.',
+  'بيقرا البروشور… (دقيقة تقريباً)': 'Reading the brochure… (about a minute)',
+  '✨ إضافة من بروشور PDF': '✨ Add from a PDF brochure',
+  'اسم المشروع': 'Project name',
+  'الوصف القصير': 'Short summary',
+  'السعر يبدأ من': 'Starting price',
+  'التسليم': 'Handover',
+  'نسبة الإنجاز': 'Completion',
+  'أنواع الوحدات': 'Unit types',
+  'غرف من': 'Beds from',
+  'غرف إلى': 'Beds to',
+  'مساحة من': 'Size from',
+  'مساحة إلى': 'Size to',
+  'خطة الدفع': 'Payment plan',
+  'رقم التصريح': 'Permit no.',
 }
 
 export const tr = (lang: string | undefined, ar: string) => (lang === 'en' ? EN[ar] ?? ar : ar)

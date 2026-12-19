@@ -65,6 +65,27 @@ export const Projects: CollectionConfig = {
   versions: { drafts: true },
   endpoints: [
     {
+      // POST /api/projects/from-brochure (multipart: file=PDF) → staff only; AI reads the brochure and makes a DRAFT project
+      path: '/from-brochure',
+      method: 'post',
+      handler: async (req) => {
+        if (!canSection('projects')({ req } as never)) return Response.json({ error: 'forbidden' }, { status: 403 })
+        if (!process.env.ANTHROPIC_API_KEY && !process.env.ANTHROPIC_AUTH_TOKEN) return Response.json({ error: 'الميزة دي محتاجة مفتاح Anthropic API في إعدادات السيرفر (ANTHROPIC_API_KEY).' }, { status: 503 })
+        const form = await req.formData?.().catch(() => null)
+        const file = form?.get('file')
+        if (!file || typeof file === 'string' || file.type !== 'application/pdf') return Response.json({ error: 'ارفع ملف PDF.' }, { status: 400 })
+        if (file.size > 25 * 1024 * 1024) return Response.json({ error: 'الملف أكبر من 25 ميجا.' }, { status: 400 })
+        try {
+          const { draftFromBrochure } = await import('../lib/brochure')
+          const out = await draftFromBrochure(req, Buffer.from(await file.arrayBuffer()))
+          return Response.json({ ok: true, ...out })
+        } catch (e) {
+          console.error('[brochure]', e)
+          return Response.json({ error: (e as Error).message || 'حصلت مشكلة في قراءة البروشور.' }, { status: 500 })
+        }
+      },
+    },
+    {
       // GET /api/projects/likes?ids=1,2,3 → { "1": 5, "2": 0 }
       path: '/likes',
       method: 'get',
@@ -107,6 +128,7 @@ export const Projects: CollectionConfig = {
         {
           label: { ar: 'الأساسيات', en: 'Basics' },
           fields: [
+            { name: 'aiNotice', type: 'ui', admin: { condition: (d) => Array.isArray(d?.aiFilled) && d.aiFilled.length > 0 && !d?.aiReviewed, components: { Field: '/components/admin/AiNotice#AiNotice' } } },
             { name: 'title', type: 'text', required: true, localized: true, label: { ar: 'اسم المشروع', en: 'Project name' } },
             {
               type: 'row',
@@ -254,6 +276,8 @@ export const Projects: CollectionConfig = {
     },
     slugField('title'),
     { name: 'featured', type: 'checkbox', label: { ar: 'مشروع مميز', en: 'Featured' }, admin: { position: 'sidebar', description: { ar: 'لو متعلّم يظهر في الرئيسية الأول، ولو لا يظهر حسب الأحدث', en: 'Ticked = shown first on the home page; otherwise by newest' } } },
+    { name: 'aiFilled', type: 'json', admin: { hidden: true } },
+    { name: 'aiReviewed', type: 'checkbox', defaultValue: false, label: { ar: 'راجعت البيانات اللي ملاها الذكاء الاصطناعي', en: 'I reviewed the AI-filled data' }, admin: { position: 'sidebar', condition: (d) => Array.isArray(d?.aiFilled) && d.aiFilled.length > 0 } },
     { name: 'likes', type: 'number', defaultValue: 0, min: 0, label: { ar: 'عدد الإعجابات ❤', en: 'Likes' }, access: { create: () => false, update: () => false }, admin: { position: 'sidebar', readOnly: true, description: { ar: 'بيزيد تلقائياً لما زائر يدوس القلب على كارت المشروع', en: 'Counted from visitors tapping the heart' } } },
     { name: 'rating', type: 'number', min: 1, max: 5, label: { ar: 'تقييم المشروع (من 5)', en: 'Rating (out of 5)' }, admin: { position: 'sidebar', step: 0.5, description: { ar: 'من 1 لـ 5، وينفع نص نجمة (مثلاً 4.5). سيبه فاضي لو مش عايز نجوم على الكارت', en: '1–5, halves allowed. Leave empty to hide stars.' } } },
     { name: 'sortOrder', type: 'number', defaultValue: 0, label: { ar: 'الترتيب', en: 'Sort order' }, admin: { position: 'sidebar' } },

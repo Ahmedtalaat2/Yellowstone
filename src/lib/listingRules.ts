@@ -59,6 +59,7 @@ export const listingBeforeChange =
       if (!String(merged.permitNumber || '').trim()) missing.push('رقم التصريح (تراخيصي)')
       if (!String(merged.mapsLink || '').trim()) missing.push('لينك الخريطة')
       if (!merged.heroImage) missing.push('الصورة الرئيسية')
+      if (Array.isArray(merged.aiFilled) && merged.aiFilled.length && !merged.aiReviewed) missing.push('مراجعة البيانات اللي ملاها الذكاء الاصطناعي (علّم «راجعت»)')
       if (missing.length) throw new APIError(`مش هينفع يتنشر قبل ما تكمّل: ${missing.join('، ')}. تقدر تحفظه مسودة لحد ما تكمّلهم.`, 400, null, true)
     }
     return data

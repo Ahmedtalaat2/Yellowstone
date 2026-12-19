@@ -335,6 +335,16 @@ export interface Project {
    * Ticked = shown first on the home page; otherwise by newest
    */
   featured?: boolean | null;
+  aiFilled?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  aiReviewed?: boolean | null;
   /**
    * Counted from visitors tapping the heart
    */
@@ -1161,6 +1171,8 @@ export interface ProjectsSelect<T extends boolean = true> {
       };
   slug?: T;
   featured?: T;
+  aiFilled?: T;
+  aiReviewed?: T;
   likes?: T;
   rating?: T;
   sortOrder?: T;
