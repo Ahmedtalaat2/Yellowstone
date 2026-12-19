@@ -28,7 +28,7 @@ type Staff = {
   active?: boolean | null
   developer?: number | string | { id: number | string } | null
 }
-type Draft = { id?: Staff['id']; name: string; username: string; password: string; role: string; permissions: string[]; active: boolean; developer: string }
+type Draft = { id?: Staff['id']; name: string; username: string; password: string; role: string; permissions: string[]; active: boolean; developer: string; email: string }
 const devId = (d: Staff['developer']) => (d && typeof d === 'object' ? String(d.id) : d != null ? String(d) : '')
 
 const INK = '#0D1411'
@@ -107,9 +107,9 @@ export function StaffManager() {
     return <Shell><p>{T('الصفحة دي للمدير بس.')}</p></Shell>
   }
 
-  const openNew = () => setDraft({ name: '', username: '', password: '', role: 'staff', permissions: [], active: true, developer: '' })
+  const openNew = () => setDraft({ name: '', username: '', password: '', role: 'staff', permissions: [], active: true, developer: '', email: '' })
   const openEdit = (s: Staff) =>
-    setDraft({ id: s.id, name: s.name || '', username: s.username || '', password: '', role: s.role || 'staff', permissions: s.permissions || [], active: s.active !== false, developer: devId(s.developer) })
+    setDraft({ id: s.id, name: s.name || '', username: s.username || '', password: '', role: s.role || 'staff', permissions: s.permissions || [], active: s.active !== false, developer: devId(s.developer), email: s.email || '' })
 
   async function save() {
     if (!draft) return
@@ -123,6 +123,7 @@ export function StaffManager() {
     const body: Record<string, unknown> = {
       name: draft.name.trim(),
       username: draft.username.trim(),
+      email: draft.email.trim() || null,
       role: draft.role,
       permissions: draft.role === 'staff' ? draft.permissions : [],
       developer: draft.role === 'developer' ? Number(draft.developer) : null,
@@ -268,6 +269,19 @@ export function StaffManager() {
               autoComplete="off"
               onChange={(e) => setDraft({ ...draft, username: e.target.value.replace(/\s+/g, '') })}
               placeholder="omar"
+            />
+            </div>
+
+            <div>
+            <label style={label} htmlFor="st-mail">{T('الإيميل (اختياري، للتنبيهات)')}</label>
+            <input
+              id="st-mail"
+              type="email"
+              style={{ ...input, direction: 'ltr' }}
+              value={draft.email}
+              autoComplete="off"
+              onChange={(e) => setDraft({ ...draft, email: e.target.value })}
+              placeholder="name@company.com"
             />
             </div>
 
