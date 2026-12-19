@@ -2,7 +2,7 @@ import type { Metadata } from 'next'
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import { RichText } from '@payloadcms/richtext-lexical/react'
-import { getPayloadClient, getSettings } from '@/lib/payload'
+import { cachedFind, getSettings } from '@/lib/payload'
 import { Shell } from '@/components/site/Shell'
 import { ProjectCard } from '@/components/site/ProjectCard'
 import { PropertyCard } from '@/components/site/PropertyCard'
@@ -21,9 +21,9 @@ export function generateStaticParams() { return [] }
 type Params = Promise<{ slug: string; lang: string }>
 type SP = Promise<Record<string, string | undefined>>
 
+// cached like the other public pages (the status tab in the link makes this page run on every visit)
 async function get(slug: string, lang: Lang) {
-  const payload = await getPayloadClient()
-  return (await payload.find({ collection: 'developers', where: { slug: { equals: decodeURIComponent(slug) } }, limit: 1, depth: 1, locale: lang })).docs[0]
+  return (await cachedFind({ collection: 'developers', where: { slug: { equals: decodeURIComponent(slug) } }, limit: 1, depth: 1, locale: lang })).docs[0]
 }
 
 export async function generateMetadata({ params }: { params: Params }): Promise<Metadata> {
@@ -43,15 +43,15 @@ export default async function DevPage({ params, searchParams }: { params: Params
   const d = await get(slug, lang)
   if (!d) notFound()
   const tab = (await searchParams).status || ''
-  const s = await getSettings(lang)
-  const pins = await projectPins(lang, { developer: { equals: d.id } })
-  const payload = await getPayloadClient()
-  const all = await payload.find({ collection: 'projects', overrideAccess: false, where: { developer: { equals: d.id } }, limit: 200, depth: 1, locale: lang, sort: '-createdAt' })
-  const ids = all.docs.map((p) => p.id)
-  const [units, history] = await Promise.all([
-    payload.find({ collection: 'properties', overrideAccess: false, where: { and: [{ developer: { equals: d.id } }, { availability: { equals: 'available' } }] }, limit: 6, depth: 1, locale: lang, sort: '-createdAt' }),
-    ids.length ? payload.find({ collection: 'price-history', where: { and: [{ kind: { equals: 'project' } }, { refId: { in: ids } }] }, sort: 'date', limit: 1000, depth: 0 }) : Promise.resolve({ docs: [] as { refId: number; date: string; price: number }[] }),
+  // independent reads run together, not one after another
+  const [s, pins, all, units] = await Promise.all([
+    getSettings(lang),
+    projectPins(lang, { developer: { equals: d.id } }),
+    cachedFind({ collection: 'projects', overrideAccess: false, where: { developer: { equals: d.id } }, limit: 200, depth: 1, locale: lang, sort: '-createdAt' }),
+    cachedFind({ collection: 'properties', overrideAccess: false, where: { and: [{ developer: { equals: d.id } }, { availability: { equals: 'available' } }] }, limit: 6, depth: 1, locale: lang, sort: '-createdAt' }),
   ])
+  const ids = all.docs.map((p) => p.id)
+  const history = ids.length ? await cachedFind({ collection: 'price-history', where: { and: [{ kind: { equals: 'project' } }, { refId: { in: ids } }] }, sort: 'date', limit: 1000, depth: 0 }) : { docs: [] as { refId: number; date: string; price: number }[] }
   const by = (st: string) => all.docs.filter((p) => p.status === st)
   const ready = by('ready')
   const ongoing = by('offplan')

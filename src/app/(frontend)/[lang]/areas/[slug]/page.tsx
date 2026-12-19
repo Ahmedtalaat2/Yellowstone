@@ -2,7 +2,7 @@ import type { Metadata } from 'next'
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import { RichText } from '@payloadcms/richtext-lexical/react'
-import { getPayloadClient, getSettings } from '@/lib/payload'
+import { cachedFind, getSettings } from '@/lib/payload'
 import { Shell } from '@/components/site/Shell'
 import { ProjectCard } from '@/components/site/ProjectCard'
 import { PropertyCard } from '@/components/site/PropertyCard'
@@ -23,9 +23,9 @@ export function generateStaticParams() { return [] }
 type Params = Promise<{ slug: string; lang: string }>
 type SP = Promise<Record<string, string | undefined>>
 
+// cached like the other public pages (the status tab in the link makes this page run on every visit)
 async function get(slug: string, lang: Lang) {
-  const payload = await getPayloadClient()
-  return (await payload.find({ collection: 'areas', where: { slug: { equals: decodeURIComponent(slug) } }, limit: 1, depth: 1, locale: lang })).docs[0]
+  return (await cachedFind({ collection: 'areas', where: { slug: { equals: decodeURIComponent(slug) } }, limit: 1, depth: 1, locale: lang })).docs[0]
 }
 
 export async function generateMetadata({ params }: { params: Params }): Promise<Metadata> {
@@ -48,11 +48,13 @@ export default async function AreaPage({ params, searchParams }: { params: Param
   const a = await get(slug, lang)
   if (!a) notFound()
   const tab = (await searchParams).status || ''
-  const s = await getSettings(lang)
-  const payload = await getPayloadClient()
-  const [projects, units] = await Promise.all([
-    payload.find({ collection: 'projects', overrideAccess: false, where: { area: { equals: a.id } }, limit: 200, depth: 1, locale: lang, sort: '-createdAt' }),
-    payload.find({ collection: 'properties', overrideAccess: false, where: { area: { equals: a.id } }, limit: 200, depth: 1, locale: lang, sort: '-createdAt' }),
+  // independent reads run together, not one after another
+  const [s, projects, units, stats, pins] = await Promise.all([
+    getSettings(lang),
+    cachedFind({ collection: 'projects', overrideAccess: false, where: { area: { equals: a.id } }, limit: 200, depth: 1, locale: lang, sort: '-createdAt' }),
+    cachedFind({ collection: 'properties', overrideAccess: false, where: { area: { equals: a.id } }, limit: 200, depth: 1, locale: lang, sort: '-createdAt' }),
+    loadStats({ area: { equals: a.id } }),
+    projectPins(lang, { area: { equals: a.id } }),
   ])
   const by = (st: string) => projects.docs.filter((p) => p.status === st).length
   const avail = units.docs.filter((u) => u.availability === 'available')
@@ -60,13 +62,12 @@ export default async function AreaPage({ params, searchParams }: { params: Param
   const rent = avail.filter((u) => u.purpose === 'rent' && u.price).map((u) => u.price as number)
   // price change in the area: first vs last recorded price of the projects here (only real recorded prices)
   const ids = projects.docs.map((p) => p.id)
-  const hist = ids.length ? await payload.find({ collection: 'price-history', where: { and: [{ kind: { equals: 'project' } }, { refId: { in: ids } }] }, sort: 'date', limit: 2000, depth: 0 }) : { docs: [] as { refId: number; price: number }[] }
+  const hist = ids.length ? await cachedFind({ collection: 'price-history', where: { and: [{ kind: { equals: 'project' } }, { refId: { in: ids } }] }, sort: 'date', limit: 2000, depth: 0 }) : { docs: [] as { refId: number; price: number }[] }
   const changes = ids
     .map((id) => hist.docs.filter((h) => h.refId === id))
     .filter((h) => h.length > 1)
     .map((h) => (h[h.length - 1].price - h[0].price) / h[0].price)
   const change = changes.length ? (changes.reduce((q, c) => q + c, 0) / changes.length) * 100 : null
-  const [stats, pins] = await Promise.all([loadStats({ area: { equals: a.id } }), projectPins(lang, { area: { equals: a.id } })])
   const mSale = boardRows(stats, 'sale')[0]
   const mRent = boardRows(stats, 'rent')[0]
   const m = tp2(lang).market
