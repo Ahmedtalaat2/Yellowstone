@@ -930,3 +930,18 @@ html[dir='ltr'] .nx-arrow svg { transform: rotate(45deg); }
 .ys-nav-brand .ys-lockup { justify-content: center; }
 .ys-nav-brand .ys-lockup-w { font-weight: 700; }
 .ys-nav-brand .ys-lockup-r { font-weight: 600; }
+/* ── Units table: edit price / status in place, bulk change, copy unit (2026-12-19) ── */
+.ys-ulist .ys-plist-row { grid-template-columns: 34px minmax(200px, 2fr) 1.2fr 140px 140px 90px 140px; }
+.ys-ulist-tools { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; margin-bottom: 14px; }
+.ys-ulist-tools .ys-plist-search { flex: 1 1 260px; margin: 0; }
+.ys-seg { display: inline-flex; background: #fff; border: 1px solid #E7E5E0; border-radius: 999px; padding: 4px; gap: 2px; }
+.ys-seg button { border: 0; background: transparent; padding: 8px 16px; border-radius: 999px; cursor: pointer; font: inherit; color: #4A4F4D; }
+.ys-seg button.on { background: #07234B; color: #fff; }
+.ys-inline { width: 100%; height: 38px; border: 1px solid #E2E0DA; border-radius: 10px; padding: 0 10px; font: inherit; background: #fff; }
+.ys-inline:focus { outline: 2px solid #FF5E14; outline-offset: 0; border-color: transparent; }
+.ys-bulk { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; background: #07234B; color: #fff; border-radius: 14px; padding: 10px 16px; margin-bottom: 12px; }
+.ys-bulk select { margin-inline-start: 8px; height: 34px; border-radius: 8px; border: 0; padding: 0 8px; font: inherit; }
+.ys-bulk button { background: transparent; color: #fff; border: 1px solid rgba(255,255,255,.4); border-radius: 999px; padding: 6px 14px; cursor: pointer; font: inherit; }
+.ys-plist-ok { color: #157F3B; font-weight: 600; margin: 0 0 10px; }
+@media (max-width: 1100px) { .ys-ulist .ys-plist-row { grid-template-columns: 34px minmax(180px, 2fr) 130px 130px 80px 130px; } .ys-ulist .ys-plist-row > :nth-child(3) { display: none; } }
+@media (max-width: 768px) { .ys-ulist .ys-plist-row > :nth-child(3) { display: block; } .ys-ulist .ys-inline { width: 150px; } }

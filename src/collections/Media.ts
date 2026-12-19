@@ -7,8 +7,8 @@ export const Media: CollectionConfig = {
   admin: { hidden: hiddenUnless('media'), group: { ar: 'المحتوى', en: 'Content' } },
   access: {
     read: () => true,
-    create: canSection('media', 'projects', 'posts', 'catalog'),
-    update: canSection('media', 'projects', 'posts', 'catalog'),
+    create: canSection('media', 'projects', 'properties', 'posts', 'catalog'),
+    update: canSection('media', 'projects', 'properties', 'posts', 'catalog'),
     delete: adminOnly,
   },
   fields: [
@@ -17,9 +17,9 @@ export const Media: CollectionConfig = {
   upload: {
     mimeTypes: ['image/jpeg', 'image/png', 'image/webp', 'image/avif', 'image/gif', 'video/mp4', 'video/webm', 'application/pdf'],
     imageSizes: [
-      { name: 'card', width: 800, height: 600, position: 'centre' },
-      { name: 'hero', width: 1920, withoutEnlargement: true }, // smaller photos still get a compressed copy
-      { name: 'thumb', width: 300, height: 220, position: 'centre' },
+      { name: 'card', width: 800, height: 600, position: 'centre', formatOptions: { format: 'webp', options: { quality: 80 } } },
+      { name: 'hero', width: 1920, withoutEnlargement: true, formatOptions: { format: 'webp', options: { quality: 82 } } }, // smaller photos still get a compressed copy
+      { name: 'thumb', width: 300, height: 220, position: 'centre', formatOptions: { format: 'webp', options: { quality: 75 } } },
     ],
     adminThumbnail: 'thumb',
     focalPoint: true,

@@ -76,6 +76,7 @@ export interface Config {
     media: Media;
     users: User;
     'page-views': PageView;
+    'price-history': PriceHistory;
     'payload-kv': PayloadKv;
     'payload-jobs': PayloadJob;
     'payload-locked-documents': PayloadLockedDocument;
@@ -93,6 +94,7 @@ export interface Config {
     media: MediaSelect<false> | MediaSelect<true>;
     users: UsersSelect<false> | UsersSelect<true>;
     'page-views': PageViewsSelect<false> | PageViewsSelect<true>;
+    'price-history': PriceHistorySelect<false> | PriceHistorySelect<true>;
     'payload-kv': PayloadKvSelect<false> | PayloadKvSelect<true>;
     'payload-jobs': PayloadJobsSelect<false> | PayloadJobsSelect<true>;
     'payload-locked-documents': PayloadLockedDocumentsSelect<false> | PayloadLockedDocumentsSelect<true>;
@@ -164,13 +166,42 @@ export interface Project {
   title: string;
   developer?: (number | null) | Developer;
   area?: (number | null) | Area;
-  status: 'offplan' | 'ready' | 'rent';
-  propertyTypes?: ('apartment' | 'villa' | 'townhouse' | 'penthouse' | 'studio' | 'commercial')[] | null;
+  status: 'offplan' | 'ready' | 'upcoming' | 'rent';
+  category?: ('residential' | 'commercial') | null;
+  propertyTypes?:
+    | (
+        | 'apartment'
+        | 'villa'
+        | 'townhouse'
+        | 'penthouse'
+        | 'studio'
+        | 'commercial'
+        | 'office'
+        | 'shop'
+        | 'warehouse'
+        | 'factory'
+        | 'land'
+      )[]
+    | null;
   /**
    * Leave empty for price on request
    */
   startingPrice?: number | null;
   handover?: string | null;
+  /**
+   * From DLD or the developer
+   */
+  completionPercent?: number | null;
+  /**
+   * Required to publish.
+   */
+  permitNumber?: string | null;
+  /**
+   * Paste the share link. The map shows inside our page.
+   */
+  mapsLink?: string | null;
+  lat?: number | null;
+  lng?: number | null;
   /**
    * 0 = studio
    */
@@ -236,7 +267,21 @@ export interface Project {
     | null;
   units?:
     | {
-        type?: ('apartment' | 'villa' | 'townhouse' | 'penthouse' | 'studio' | 'commercial') | null;
+        type?:
+          | (
+              | 'apartment'
+              | 'villa'
+              | 'townhouse'
+              | 'penthouse'
+              | 'studio'
+              | 'commercial'
+              | 'office'
+              | 'shop'
+              | 'warehouse'
+              | 'factory'
+              | 'land'
+            )
+          | null;
         bedrooms?: number | null;
         size?: number | null;
         price?: number | null;
@@ -244,10 +289,6 @@ export interface Project {
       }[]
     | null;
   address?: string | null;
-  /**
-   * The normal share link
-   */
-  mapsLink?: string | null;
   mapEmbedUrl?: string | null;
   nearby?:
     | {
@@ -265,6 +306,9 @@ export interface Project {
    * Auto-generated from the title
    */
   slug?: string | null;
+  /**
+   * Ticked = shown first on the home page; otherwise by newest
+   */
   featured?: boolean | null;
   /**
    * Counted from visitors tapping the heart
@@ -287,6 +331,13 @@ export interface Developer {
   id: number;
   name: string;
   logo?: (number | null) | Media;
+  /**
+   * Shown on the card and used by the chat
+   */
+  shortDescription?: string | null;
+  foundedYear?: number | null;
+  headquarters?: string | null;
+  dldNumber?: string | null;
   description?: {
     root: {
       type: string;
@@ -322,7 +373,6 @@ export interface Developer {
 export interface Media {
   id: number;
   alt?: string | null;
-  _objectKey?: string | null;
   updatedAt: string;
   createdAt: string;
   url?: string | null;
@@ -370,6 +420,13 @@ export interface Area {
   name: string;
   emirate?: ('dubai' | 'abu-dhabi' | 'sharjah' | 'rak' | 'ajman') | null;
   image?: (number | null) | Media;
+  shortDescription?: string | null;
+  /**
+   * Paste the share link. The map shows inside our page.
+   */
+  mapsLink?: string | null;
+  lat?: number | null;
+  lng?: number | null;
   description?: {
     root: {
       type: string;
@@ -388,6 +445,17 @@ export interface Area {
   features?:
     | {
         name: string;
+        id?: string | null;
+      }[]
+    | null;
+  /**
+   * Schools, mosques, hospitals, parks...
+   */
+  services?:
+    | {
+        kind: 'school' | 'university' | 'mosque' | 'hospital' | 'park' | 'mall' | 'metro' | 'beach';
+        name: string;
+        minutes?: number | null;
         id?: string | null;
       }[]
     | null;
@@ -415,7 +483,19 @@ export interface Property {
   title: string;
   purpose: 'sale' | 'rent';
   completion: 'ready' | 'offplan';
-  type: 'apartment' | 'villa' | 'townhouse' | 'penthouse' | 'studio' | 'commercial';
+  type:
+    | 'apartment'
+    | 'villa'
+    | 'townhouse'
+    | 'penthouse'
+    | 'studio'
+    | 'commercial'
+    | 'office'
+    | 'shop'
+    | 'warehouse'
+    | 'factory'
+    | 'land';
+  category?: ('residential' | 'commercial') | null;
   /**
    * For rent: yearly rent
    */
@@ -426,8 +506,30 @@ export interface Property {
    */
   bedrooms?: number | null;
   bathrooms?: number | null;
+  serviceCharge?: number | null;
   area?: (number | null) | Area;
   project?: (number | null) | Project;
+  /**
+   * Filled from the project when empty
+   */
+  developer?: (number | null) | Developer;
+  /**
+   * Required to publish.
+   */
+  permitNumber?: string | null;
+  /**
+   * Paste the share link. The map shows inside our page.
+   */
+  mapsLink?: string | null;
+  lat?: number | null;
+  lng?: number | null;
+  cheques?: number | null;
+  furnished?: boolean | null;
+  zone?: ('freezone' | 'mainland') | null;
+  allowedUse?: string | null;
+  powerKw?: number | null;
+  ceilingHeight?: number | null;
+  loadingBays?: number | null;
   summary?: string | null;
   heroImage: number | Media;
   /**
@@ -462,7 +564,6 @@ export interface Property {
       }[]
     | null;
   address?: string | null;
-  mapsLink?: string | null;
   seo?: {
     metaTitle?: string | null;
     metaDescription?: string | null;
@@ -599,6 +700,21 @@ export interface PageView {
   visitor?: string | null;
   day?: string | null;
   device?: string | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "price-history".
+ */
+export interface PriceHistory {
+  id: number;
+  kind: 'project' | 'property';
+  refId: number;
+  price: number;
+  previous?: number | null;
+  purpose?: ('sale' | 'rent') | null;
+  date: string;
   updatedAt: string;
   createdAt: string;
 }
@@ -753,6 +869,10 @@ export interface PayloadLockedDocument {
     | ({
         relationTo: 'page-views';
         value: number | PageView;
+      } | null)
+    | ({
+        relationTo: 'price-history';
+        value: number | PriceHistory;
       } | null);
   globalSlug?: string | null;
   user: {
@@ -805,9 +925,15 @@ export interface ProjectsSelect<T extends boolean = true> {
   developer?: T;
   area?: T;
   status?: T;
+  category?: T;
   propertyTypes?: T;
   startingPrice?: T;
   handover?: T;
+  completionPercent?: T;
+  permitNumber?: T;
+  mapsLink?: T;
+  lat?: T;
+  lng?: T;
   bedroomsMin?: T;
   bedroomsMax?: T;
   sizeFrom?: T;
@@ -861,7 +987,6 @@ export interface ProjectsSelect<T extends boolean = true> {
         id?: T;
       };
   address?: T;
-  mapsLink?: T;
   mapEmbedUrl?: T;
   nearby?:
     | T
@@ -895,12 +1020,26 @@ export interface PropertiesSelect<T extends boolean = true> {
   purpose?: T;
   completion?: T;
   type?: T;
+  category?: T;
   price?: T;
   size?: T;
   bedrooms?: T;
   bathrooms?: T;
+  serviceCharge?: T;
   area?: T;
   project?: T;
+  developer?: T;
+  permitNumber?: T;
+  mapsLink?: T;
+  lat?: T;
+  lng?: T;
+  cheques?: T;
+  furnished?: T;
+  zone?: T;
+  allowedUse?: T;
+  powerKw?: T;
+  ceilingHeight?: T;
+  loadingBays?: T;
   summary?: T;
   heroImage?: T;
   gallery?:
@@ -918,7 +1057,6 @@ export interface PropertiesSelect<T extends boolean = true> {
         id?: T;
       };
   address?: T;
-  mapsLink?: T;
   seo?:
     | T
     | {
@@ -967,11 +1105,23 @@ export interface AreasSelect<T extends boolean = true> {
   name?: T;
   emirate?: T;
   image?: T;
+  shortDescription?: T;
+  mapsLink?: T;
+  lat?: T;
+  lng?: T;
   description?: T;
   features?:
     | T
     | {
         name?: T;
+        id?: T;
+      };
+  services?:
+    | T
+    | {
+        kind?: T;
+        name?: T;
+        minutes?: T;
         id?: T;
       };
   seo?:
@@ -993,6 +1143,10 @@ export interface AreasSelect<T extends boolean = true> {
 export interface DevelopersSelect<T extends boolean = true> {
   name?: T;
   logo?: T;
+  shortDescription?: T;
+  foundedYear?: T;
+  headquarters?: T;
+  dldNumber?: T;
   description?: T;
   website?: T;
   seo?:
@@ -1037,7 +1191,6 @@ export interface LeadsSelect<T extends boolean = true> {
  */
 export interface MediaSelect<T extends boolean = true> {
   alt?: T;
-  _objectKey?: T;
   updatedAt?: T;
   createdAt?: T;
   url?: T;
@@ -1126,6 +1279,20 @@ export interface PageViewsSelect<T extends boolean = true> {
   visitor?: T;
   day?: T;
   device?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "price-history_select".
+ */
+export interface PriceHistorySelect<T extends boolean = true> {
+  kind?: T;
+  refId?: T;
+  price?: T;
+  previous?: T;
+  purpose?: T;
+  date?: T;
   updatedAt?: T;
   createdAt?: T;
 }

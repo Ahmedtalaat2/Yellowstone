@@ -53,6 +53,22 @@ export async function Dashboard({ payload, user, searchParams, i18n }: { payload
     canLeads ? payload.find({ collection: 'leads', depth: 1, limit: 6, sort: '-createdAt', ...opts }) : empty,
   ])
 
+  // «محتاج مراجعة»: published items nobody updated for 30 days (Ahmed: data must stay true)
+  const monthAgo = new Date(Date.now() - 30 * 864e5).toISOString()
+  const staleWhere = { and: [{ _status: { equals: 'published' } }, { updatedAt: { less_than: monthAgo } }] } as any
+  const [staleProjects, staleUnits] = canProjects
+    ? await Promise.all([
+        payload.find({ collection: 'projects', where: staleWhere, depth: 0, limit: 5, sort: 'updatedAt', select: { title: true, updatedAt: true }, ...opts }),
+        payload.find({ collection: 'properties', where: staleWhere, depth: 0, limit: 5, sort: 'updatedAt', select: { title: true, updatedAt: true }, ...opts }),
+      ])
+    : [empty, empty]
+  const stale: Any[] = [
+    ...(staleProjects.docs as Any[]).map((d) => ({ ...d, href: `/admin/collections/projects/${d.id}`, kind: T('مشروع') })),
+    ...(staleUnits.docs as Any[]).map((d) => ({ ...d, href: `/admin/collections/properties/${d.id}`, kind: T('وحدة') })),
+  ].sort((a: Any, b: Any) => String(a.updatedAt).localeCompare(String(b.updatedAt)))
+  const staleTotal = staleProjects.totalDocs + staleUnits.totalDocs
+  const daysSince = (d: string) => Math.floor((Date.now() - new Date(d).getTime()) / 864e5)
+
   // visits (manager only)
   let stats: ReturnType<typeof summarize> | null = null
   let todayVisitors = 0
@@ -257,6 +273,21 @@ export async function Dashboard({ payload, user, searchParams, i18n }: { payload
           </section>
         )}
       </div>
+
+      {canProjects && staleTotal > 0 && (
+        <section className="nx-card ys-stale">
+          <div className="nx-head"><div><h2>{T('محتاج مراجعة')} ({fmtNum(staleTotal)})</h2><p>{T('منشور ومحدش حدّثه من أكتر من 30 يوم. افتحه واتأكد إن السعر والحالة لسه صح.')}</p></div></div>
+          <ul className="ys-list">
+            {stale.slice(0, 6).map((d) => (
+              <li key={`${d.kind}-${d.id}`} className="ys-item">
+                <a className="ys-item-main" href={d.href}>
+                  <span className="ys-item-txt"><b>{d.title || T('بدون اسم')}</b><small>{d.kind} · {T('آخر تحديث من')} {fmtNum(daysSince(d.updatedAt))} {T('يوم')}</small></span>
+                </a>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
 
       {!canProjects && !canLeads && !canPosts && (
         <section className="nx-card"><p className="ys-empty">{T('اختر القسم الذي تحتاجه من القائمة.')}</p></section>

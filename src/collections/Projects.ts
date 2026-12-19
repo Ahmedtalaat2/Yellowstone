@@ -3,6 +3,7 @@ import { refreshSite } from '../hooks/refreshSite'
 import type { CollectionConfig } from 'payload'
 import { adminOnly, canSection, hiddenUnless } from '../access'
 import { seoFields, slugField } from '../lib/slug'
+import { listingAfterChange, listingBeforeChange } from '../lib/listingRules'
 
 export const propertyTypeOptions = [
   { label: { ar: 'شقة', en: 'Apartment' }, value: 'apartment' },
@@ -11,11 +12,42 @@ export const propertyTypeOptions = [
   { label: { ar: 'بنتهاوس', en: 'Penthouse' }, value: 'penthouse' },
   { label: { ar: 'استوديو', en: 'Studio' }, value: 'studio' },
   { label: { ar: 'تجاري / مكاتب', en: 'Commercial' }, value: 'commercial' },
+  { label: { ar: 'مكتب', en: 'Office' }, value: 'office' },
+  { label: { ar: 'محل', en: 'Shop' }, value: 'shop' },
+  { label: { ar: 'مخزن', en: 'Warehouse' }, value: 'warehouse' },
+  { label: { ar: 'مصنع', en: 'Factory' }, value: 'factory' },
+  { label: { ar: 'أرض', en: 'Land' }, value: 'land' },
 ]
+
+export const categoryOptions = [
+  { label: { ar: 'سكني', en: 'Residential' }, value: 'residential' },
+  { label: { ar: 'تجاري', en: 'Commercial' }, value: 'commercial' },
+]
+
+/** Hidden map pin, filled from the Google Maps link. */
+export const pinFields = [
+  { name: 'lat', type: 'number', admin: { hidden: true } },
+  { name: 'lng', type: 'number', admin: { hidden: true } },
+] as const
+
+export const permitField = {
+  name: 'permitNumber',
+  type: 'text',
+  label: { ar: 'رقم التصريح (تراخيصي)', en: 'Trakheesi permit no.' },
+  admin: { description: { ar: 'لازم قبل النشر. العميل يتأكد منه بخدمة مضمون.', en: 'Required to publish.' } },
+} as const
+
+export const mapsLinkField = {
+  name: 'mapsLink',
+  type: 'text',
+  label: { ar: 'لينك الخريطة (Google Maps)', en: 'Google Maps link' },
+  admin: { description: { ar: 'الصق اللينك من زرار «مشاركة» في خرائط جوجل. الخريطة بتظهر جوه صفحتنا.', en: 'Paste the share link. The map shows inside our page.' } },
+} as const
 
 export const statusOptions = [
   { label: { ar: 'على الخارطة', en: 'Off-plan' }, value: 'offplan' },
   { label: { ar: 'جاهز للسكن', en: 'Ready' }, value: 'ready' },
+  { label: { ar: 'لسه هيتطرح', en: 'Upcoming' }, value: 'upcoming' },
   { label: { ar: 'للإيجار', en: 'For rent' }, value: 'rent' },
 ]
 
@@ -30,7 +62,7 @@ export const featureOptions = [
 
 export const Projects: CollectionConfig = {
   slug: 'projects',
-  hooks: refreshSite,
+  hooks: { ...refreshSite, beforeChange: [listingBeforeChange('project')], afterChange: [...refreshSite.afterChange, listingAfterChange('project')] },
   labels: { singular: { ar: 'مشروع', en: 'Project' }, plural: { ar: 'المشاريع', en: 'Projects' } },
   admin: {
     hidden: hiddenUnless('projects'),
@@ -98,6 +130,7 @@ export const Projects: CollectionConfig = {
               type: 'row',
               fields: [
                 { name: 'status', type: 'select', enumName: 'enum_projects_build_status', required: true, defaultValue: 'offplan', options: statusOptions, label: { ar: 'الحالة', en: 'Status' } },
+                { name: 'category', type: 'select', defaultValue: 'residential', options: categoryOptions, label: { ar: 'سكني أو تجاري', en: 'Category' } },
                 { name: 'propertyTypes', type: 'select', hasMany: true, options: propertyTypeOptions, label: { ar: 'أنواع الوحدات', en: 'Property types' } },
               ],
             },
@@ -106,8 +139,11 @@ export const Projects: CollectionConfig = {
               fields: [
                 { name: 'startingPrice', type: 'number', min: 0, label: { ar: 'السعر يبدأ من (درهم)', en: 'Starting price (AED)' }, admin: { description: { ar: 'سيبه فاضي لو السعر عند الطلب', en: 'Leave empty for price on request' } } },
                 { name: 'handover', type: 'text', localized: true, label: { ar: 'التسليم', en: 'Handover' }, admin: { placeholder: 'Q4 2027' } },
+                { name: 'completionPercent', type: 'number', min: 0, max: 100, label: { ar: 'نسبة الإنجاز %', en: 'Completion %' }, admin: { condition: (d) => d?.status !== 'ready', description: { ar: 'من دائرة الأراضي أو المطور', en: 'From DLD or the developer' } } },
               ],
             },
+            { type: 'row', fields: [permitField as any, mapsLinkField as any] },
+            ...(pinFields as any),
             {
               type: 'row',
               fields: [
@@ -119,12 +155,12 @@ export const Projects: CollectionConfig = {
             },
             { name: 'features', type: 'select', hasMany: true, options: featureOptions, label: { ar: 'مميزات للفلترة', en: 'Filter features' } },
             { name: 'summary', type: 'textarea', localized: true, label: { ar: 'وصف قصير (بيظهر في الكارت)', en: 'Short summary' }, maxLength: 220 },
+            { name: 'heroImage', type: 'upload', relationTo: 'media', required: true, label: { ar: 'الصورة الرئيسية', en: 'Main image' } },
           ],
         },
         {
           label: { ar: 'الصور والملفات', en: 'Media' },
           fields: [
-            { name: 'heroImage', type: 'upload', relationTo: 'media', required: true, label: { ar: 'الصورة الرئيسية', en: 'Main image' } },
             {
               name: 'gallery',
               type: 'array',
@@ -207,7 +243,6 @@ export const Projects: CollectionConfig = {
           label: { ar: 'الموقع', en: 'Location' },
           fields: [
             { name: 'address', type: 'text', localized: true, label: { ar: 'العنوان', en: 'Address' } },
-            { name: 'mapsLink', type: 'text', label: { ar: 'لينك Google Maps', en: 'Google Maps link' }, admin: { description: { ar: 'اللينك العادي من زرار "مشاركة" في خرائط جوجل', en: 'The normal share link' } } },
             { name: 'mapEmbedUrl', type: 'text', label: { ar: 'لينك خريطة جوجل (Embed)', en: 'Google Maps embed URL' } },
             {
               name: 'nearby',
