@@ -1,5 +1,7 @@
 import { APIError, type CollectionBeforeChangeHook, type CollectionAfterChangeHook } from 'payload'
 import { coordsFromLink } from './geo'
+import { staffReq } from '../access'
+import { notifyN8n, siteUrl } from './notify'
 
 type Doc = Record<string, any>
 type Kind = 'project' | 'property'
@@ -20,7 +22,7 @@ export const listingBeforeChange =
   async ({ data, originalDoc, operation, req }) => {
     const merged: Doc = { ...(originalDoc || {}), ...(data || {}) }
     // the rules are for people in the dashboard; imports and seed scripts (no user) pass through
-    const human = Boolean(req.user)
+    const human = staffReq(req)
     const collection = kind === 'project' ? 'projects' : 'properties'
 
     // duplicate name
@@ -82,6 +84,22 @@ export const listingAfterChange =
       })
     } catch (err) {
       req.payload.logger.error({ err, msg: 'price history write failed' })
+    }
+    // price went down: members who ❤️ it and want e-mails «أول بأول» hear now (the rest get it in their digest)
+    if (before != null && price < before) {
+      try {
+        const field = kind === 'project' ? 'favProjects' : 'favProperties'
+        const fans = await req.payload.find({ collection: 'members', where: { and: [{ [field]: { contains: doc.id } }, { emailFrequency: { equals: 'instant' } }, { blocked: { not_equals: true } }] }, limit: 1000, depth: 0, pagination: false, overrideAccess: true, showHiddenFields: true, req })
+        if (fans.docs.length) {
+          const path = `/${kind === 'project' ? 'projects' : 'properties'}/${doc.slug}`
+          await notifyN8n(req.payload, 'price.drop', {
+            title: doc.title, before, now: price, url: siteUrl(path), urlEn: siteUrl(`/en${path}`),
+            to: fans.docs.map((m: any) => ({ email: m.email, name: m.name || '', lang: m.lang || 'ar', unsubscribe: siteUrl(`/api/members/unsubscribe?t=${m.unsubscribeToken || ''}`) })),
+          })
+        }
+      } catch (err) {
+        req.payload.logger.error({ err, msg: 'price drop notify failed' })
+      }
     }
     return doc
   }

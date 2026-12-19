@@ -11,7 +11,7 @@ export async function NavBrand({ payload, user, i18n }: { payload: Payload; user
     fresh = r.totalDocs
   } catch {}
   const css = `:root{--font-body:${adminAr.style.fontFamily};--font-dots:${adminDots.style.fontFamily};}` +
-    (fresh > 0 ? `#nav-leads .nav__link-label::after{content:"${fresh} ${i18n?.language === 'en' ? 'new' : 'جديد'}";}` : '')
+    (fresh > 0 ? `#nav-clients .nav__link-label::after{content:"${fresh} ${i18n?.language === 'en' ? 'new' : 'جديد'}";}` : '')
   return (
     <>
       <style dangerouslySetInnerHTML={{ __html: css }} />

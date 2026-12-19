@@ -1,6 +1,6 @@
 import { refreshSite } from '../hooks/refreshSite'
 import type { CollectionConfig } from 'payload'
-import { adminOnly, canSection, hiddenUnless } from '../access'
+import { adminOnly, canSection, hiddenUnless, staffReq } from '../access'
 import { seoFields, slugField } from '../lib/slug'
 
 export const postCategories = [
@@ -27,7 +27,7 @@ export const Posts: CollectionConfig = {
     create: canSection('posts'),
     update: canSection('posts'),
     delete: adminOnly,
-    read: ({ req }) => (req.user ? true : { _status: { equals: 'published' } }),
+    read: ({ req }) => (staffReq(req) ? true : { _status: { equals: 'published' } }),
   },
   defaultSort: '-publishedAt',
   fields: [

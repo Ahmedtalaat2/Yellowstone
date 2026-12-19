@@ -24,6 +24,8 @@ import { ItalicFeatureClient as ItalicFeatureClient_e70f5e05f09f93e00b997edb1ef0
 import { SeoPreview as SeoPreview_752ed51552c58b98feed87d2595b772d } from '../../../components/admin/SeoPreview'
 import { ProjectsList as ProjectsList_12815c95e990f8b7581474f368129137 } from '../../../components/admin/ProjectsList'
 import { UnitsList as UnitsList_4d76b2215b09fa5852dbdec1f1b21983 } from '../../../components/admin/UnitsList'
+import { ClientsTabs as ClientsTabs_6537ee87d08378247e41b6e5f2bfb847 } from '../../../components/admin/ClientsTabs'
+import { MemberInterests as MemberInterests_1cddc8bf8dadc527237621cec5d7e13c } from '../../../components/admin/MemberInterests'
 import { PasswordMaker as PasswordMaker_ff23ba5467a374b285cd50a408b82d7b } from '../../../components/admin/PasswordMaker'
 import { PermissionChips as PermissionChips_309b6adc8670ca7e7a658a2cf565d2a3 } from '../../../components/admin/PermissionChips'
 import { StaffManager as StaffManager_968586199fcdb3f1d9156ed9228ed289 } from '../../../components/admin/StaffManager'
@@ -69,6 +71,8 @@ export const importMap = {
   "/components/admin/SeoPreview#SeoPreview": SeoPreview_752ed51552c58b98feed87d2595b772d,
   "/components/admin/ProjectsList#ProjectsList": ProjectsList_12815c95e990f8b7581474f368129137,
   "/components/admin/UnitsList#UnitsList": UnitsList_4d76b2215b09fa5852dbdec1f1b21983,
+  "/components/admin/ClientsTabs#ClientsTabs": ClientsTabs_6537ee87d08378247e41b6e5f2bfb847,
+  "/components/admin/MemberInterests#MemberInterests": MemberInterests_1cddc8bf8dadc527237621cec5d7e13c,
   "/components/admin/PasswordMaker#PasswordMaker": PasswordMaker_ff23ba5467a374b285cd50a408b82d7b,
   "/components/admin/PermissionChips#PermissionChips": PermissionChips_309b6adc8670ca7e7a658a2cf565d2a3,
   "/components/admin/StaffManager#StaffManager": StaffManager_968586199fcdb3f1d9156ed9228ed289,

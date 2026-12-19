@@ -6,6 +6,7 @@ import { lp, t, type Lang } from '@/lib/i18n'
 import { tp2 } from '@/lib/i18n-platform'
 import { WaButton } from '../platform/WaButton'
 import { CompareButton } from '../platform/CompareButton'
+import { MemberHeart } from '../platform/MemberHeart'
 
 export function PropertyCard({ p, whatsapp, phone, lang = 'ar' }: { p: Property; whatsapp?: string | null; phone?: string | null; lang?: Lang }) {
   const tp = t(lang).prop
@@ -21,6 +22,7 @@ export function PropertyCard({ p, whatsapp, phone, lang = 'ar' }: { p: Property;
       <Link href={href} className="card-media">
         {img && <img src={img} alt={p.title} loading="lazy" />}
         <span className={`badge${p.purpose === 'sale' ? ' gold' : ''}`}>{p.purpose === 'rent' ? tp.rent : tp.sale}</span>
+        <MemberHeart id={p.id} title={p.title} className="on-card" />
         {taken && <span className="badge count">{tp.avail[p.availability as string]}</span>}
         {p.purpose === 'sale' && (p.price || 0) >= 2_000_000 && <span className="badge pf-gold-badge">★ {tp2(lang).unit.golden}</span>}
       </Link>

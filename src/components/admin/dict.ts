@@ -15,7 +15,7 @@ const EN: Record<string, string> = {
   'حسابي': 'My account',
   'اللغة': 'Language',
   // mobile bar
-  'العملاء': 'Leads',
+  'العملاء': 'Clients',
   'إضافة': 'Add',
   'المشاريع': 'Projects',
   'القائمة': 'Menu',
@@ -275,6 +275,12 @@ const EN: Record<string, string> = {
   'منشور ومحدش حدّثه من أكتر من 30 يوم. افتحه واتأكد إن السعر والحالة لسه صح.': 'Published and not updated for 30+ days. Open it and check the price and status.',
   'آخر تحديث من': 'Last update',
   'يوم': 'days ago',
+  'المسجلين': 'Members',
+  'الليدز': 'Leads',
+  'الاستشارات': 'Consultations',
+  'لسه مفيش اهتمامات. بتتحسب من زياراته و❤️.': 'No interests yet. They come from visits and hearts.',
+  'اهتماماته': 'Interests',
+  'بيدوّر على': 'Looking for',
 }
 
 export const tr = (lang: string | undefined, ar: string) => (lang === 'en' ? EN[ar] ?? ar : ar)

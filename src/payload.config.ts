@@ -21,6 +21,8 @@ import { Leads } from './collections/Leads'
 import { Properties } from './collections/Properties'
 import { PageViews } from './collections/PageViews'
 import { PriceHistory } from './collections/PriceHistory'
+import { Members } from './collections/Members'
+import { Consultations } from './collections/Consultations'
 import { SiteSettings } from './globals/SiteSettings'
 import { migrations } from './migrations'
 import { importContent } from './content-sync/load'
@@ -69,7 +71,7 @@ export default buildConfig({
     defaultLocale: 'ar',
     fallback: true,
   },
-  collections: [Projects, Properties, Posts, Areas, Developers, Leads, Media, Users, PageViews, PriceHistory],
+  collections: [Projects, Properties, Posts, Areas, Developers, Leads, Members, Consultations, Media, Users, PageViews, PriceHistory],
   globals: [SiteSettings],
   editor: lexicalEditor(),
   secret: process.env.PAYLOAD_SECRET || '',

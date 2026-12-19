@@ -3,7 +3,7 @@ import { useEffect, useState } from 'react'
 import { useLang } from '../site/LangProvider'
 import { lp, t } from '@/lib/i18n'
 import { tp2 } from '@/lib/i18n-platform'
-import { formatNumber, formatPrice, mediaUrl, typeLabel } from '@/lib/format'
+import { formatNumber, formatPrice, mediaUrl, typeLabel } from '@/lib/fmt'
 import { readCompare, writeCompare } from './compareStore'
 
 type Any = Record<string, any>

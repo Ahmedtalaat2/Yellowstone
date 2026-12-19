@@ -7,36 +7,12 @@ import { PropertyCard } from '@/components/site/PropertyCard'
 import { asLang, lp, t } from '@/lib/i18n'
 import { tp2 } from '@/lib/i18n-platform'
 import { propertyTypeOptions } from '@/collections/Projects'
+import { SaveSearch } from '@/components/platform/SaveSearch'
+import { KEYS, clean, whereOf, type Key, type F } from '@/lib/unitFilters'
 
 export const revalidate = 60
 type LP = Promise<{ lang: string }>
 type SP = Promise<Record<string, string | undefined>>
-
-const KEYS = ['purpose', 'category', 'type', 'area', 'developer', 'beds', 'min', 'max'] as const
-type Key = (typeof KEYS)[number]
-type F = Partial<Record<Key, string>>
-
-const clean = (sp: Record<string, string | undefined>): F => {
-  const f: F = {}
-  if (sp.purpose === 'sale' || sp.purpose === 'rent') f.purpose = sp.purpose
-  if (sp.category === 'residential' || sp.category === 'commercial') f.category = sp.category
-  if (sp.type && propertyTypeOptions.some((o) => o.value === sp.type)) f.type = sp.type
-  for (const k of ['area', 'developer', 'beds', 'min', 'max'] as const) if (sp[k] && /^\d+$/.test(sp[k]!)) f[k] = sp[k]
-  return f
-}
-
-const whereOf = (f: F): Where => {
-  const and: Where[] = [{ availability: { in: ['available', 'reserved'] } }]
-  if (f.purpose) and.push({ purpose: { equals: f.purpose } })
-  if (f.category) and.push(f.category === 'residential' ? { or: [{ category: { equals: 'residential' } }, { category: { exists: false } }] } : { category: { equals: f.category } })
-  if (f.type) and.push({ type: { equals: f.type } })
-  if (f.area) and.push({ area: { equals: Number(f.area) } })
-  if (f.developer) and.push({ developer: { equals: Number(f.developer) } })
-  if (f.beds) and.push(Number(f.beds) >= 4 ? { bedrooms: { greater_than_equal: 4 } } : { bedrooms: { equals: Number(f.beds) } })
-  if (f.min) and.push({ price: { greater_than_equal: Number(f.min) } })
-  if (f.max) and.push({ price: { less_than_equal: Number(f.max) } })
-  return { and }
-}
 
 const qs = (f: F, extra: Record<string, string> = {}) => {
   const p = new URLSearchParams()
@@ -122,6 +98,7 @@ export default async function PropertiesPage({ params, searchParams }: { params:
                 return <Link key={k} className="chip on" href={lp(lang, `/properties${qs(g, sp.sort ? { sort: sp.sort } : {})}`)} aria-label={`${label(k)} ×`}>{label(k)} <span aria-hidden="true">×</span></Link>
               })}
               <Link className="chip" href={lp(lang, '/properties')}>{x.clear}</Link>
+              <SaveSearch query={qs(f)} label={applied.map(label).join(' · ')} />
             </div>
           )}
         </div>

@@ -6,6 +6,8 @@ import { WhatsAppFloat } from './WhatsAppFloat'
 import { LangProvider } from './LangProvider'
 import { Tracker } from './Tracker'
 import { CompareBar } from '../platform/CompareBar'
+import { MemberProvider } from '../platform/MemberProvider'
+import { PrivacyBar } from '../platform/PrivacyBar'
 import type { Lang } from '@/lib/i18n'
 
 export async function Shell({ children, transparent = false, lang = 'ar' }: { children: React.ReactNode; transparent?: boolean; lang?: Lang }) {
@@ -13,12 +15,15 @@ export async function Shell({ children, transparent = false, lang = 'ar' }: { ch
   const ph = mediaUrl(s.heroImage, 'hero')
   return (
     <LangProvider lang={lang}>
+      <MemberProvider>
       <Header whatsapp={s.whatsapp} transparent={transparent} lang={lang} />
       <main style={ph ? ({ '--ph-img': `url(${ph})` } as React.CSSProperties) : undefined}>{children}</main>
       <Footer s={s} lang={lang} />
       <WhatsAppFloat number={s.whatsapp} lang={lang} />
       <CompareBar />
       <Tracker lang={lang} />
+      <PrivacyBar />
+      </MemberProvider>
     </LangProvider>
   )
 }

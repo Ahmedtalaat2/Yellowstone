@@ -63,6 +63,7 @@ export type SupportedTimezones =
 
 export interface Config {
   auth: {
+    members: MemberAuthOperations;
     users: UserAuthOperations;
   };
   blocks: {};
@@ -73,6 +74,8 @@ export interface Config {
     areas: Area;
     developers: Developer;
     leads: Lead;
+    members: Member;
+    consultations: Consultation;
     media: Media;
     users: User;
     'page-views': PageView;
@@ -91,6 +94,8 @@ export interface Config {
     areas: AreasSelect<false> | AreasSelect<true>;
     developers: DevelopersSelect<false> | DevelopersSelect<true>;
     leads: LeadsSelect<false> | LeadsSelect<true>;
+    members: MembersSelect<false> | MembersSelect<true>;
+    consultations: ConsultationsSelect<false> | ConsultationsSelect<true>;
     media: MediaSelect<false> | MediaSelect<true>;
     users: UsersSelect<false> | UsersSelect<true>;
     'page-views': PageViewsSelect<false> | PageViewsSelect<true>;
@@ -115,7 +120,7 @@ export interface Config {
   widgets: {
     collections: CollectionsWidget;
   };
-  user: User;
+  user: Member | User;
   jobs: {
     tasks: {
       schedulePublish: TaskSchedulePublish;
@@ -125,6 +130,24 @@ export interface Config {
       };
     };
     workflows: unknown;
+  };
+}
+export interface MemberAuthOperations {
+  forgotPassword: {
+    email: string;
+    password: string;
+  };
+  login: {
+    email: string;
+    password: string;
+  };
+  registerFirstUser: {
+    email: string;
+    password: string;
+  };
+  unlock: {
+    email: string;
+    password: string;
   };
 }
 export interface UserAuthOperations {
@@ -634,7 +657,8 @@ export interface User {
    * Pick what this employee can open. Deleting and users are manager-only.
    */
   permissions?:
-    ('projects' | 'properties' | 'posts' | 'catalog' | 'media' | 'leads_all' | 'leads_own' | 'settings')[] | null;
+    | ('projects' | 'properties' | 'posts' | 'catalog' | 'media' | 'leads_all' | 'leads_own' | 'clients' | 'settings')[]
+    | null;
   /**
    * Untick to block login
    */
@@ -688,6 +712,90 @@ export interface Lead {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "members".
+ */
+export interface Member {
+  id: number;
+  email: string;
+  name?: string | null;
+  phone?: string | null;
+  /**
+   * view 1, minute 1, return day 3, heart 10
+   */
+  score?: number | null;
+  lastSeen?: string | null;
+  favProperties?: (number | Property)[] | null;
+  favProjects?: (number | Project)[] | null;
+  savedSearches?:
+    | {
+        label?: string | null;
+        query?: string | null;
+        lastSentAt?: string | null;
+        id?: string | null;
+      }[]
+    | null;
+  emailFrequency?: ('instant' | 'weekly' | 'monthly' | 'off') | null;
+  lang?: ('ar' | 'en') | null;
+  lastDigestAt?: string | null;
+  lead?: (number | null) | Lead;
+  blocked?: boolean | null;
+  interests?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  visitorIds?:
+    | {
+        vid?: string | null;
+        id?: string | null;
+      }[]
+    | null;
+  otpHash?: string | null;
+  otpExpires?: string | null;
+  otpTries?: number | null;
+  unsubscribeToken?: string | null;
+  consentAt?: string | null;
+  updatedAt: string;
+  createdAt: string;
+  collection: 'members';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "consultations".
+ */
+export interface Consultation {
+  id: number;
+  name: string;
+  phone?: string | null;
+  email?: string | null;
+  startsAt: string;
+  minutes?: number | null;
+  mode?: ('call' | 'video' | 'office' | 'viewing') | null;
+  project?: (number | null) | Project;
+  property?: (number | null) | Property;
+  topic?: string | null;
+  chatSummary?: string | null;
+  status?: ('upcoming' | 'done' | 'cancelled' | 'noshow') | null;
+  /**
+   * Later: an agent assigns
+   */
+  advisor?: (number | null) | User;
+  source?: ('site' | 'chat' | 'staff') | null;
+  member?: (number | null) | Member;
+  lead?: (number | null) | Lead;
+  notes?: string | null;
+  calendarEventId?: string | null;
+  manageToken?: string | null;
+  reminderSentAt?: string | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "page-views".
  */
 export interface PageView {
@@ -700,6 +808,7 @@ export interface PageView {
   visitor?: string | null;
   day?: string | null;
   device?: string | null;
+  seconds?: number | null;
   updatedAt: string;
   createdAt: string;
 }
@@ -859,6 +968,14 @@ export interface PayloadLockedDocument {
         value: number | Lead;
       } | null)
     | ({
+        relationTo: 'members';
+        value: number | Member;
+      } | null)
+    | ({
+        relationTo: 'consultations';
+        value: number | Consultation;
+      } | null)
+    | ({
         relationTo: 'media';
         value: number | Media;
       } | null)
@@ -875,10 +992,15 @@ export interface PayloadLockedDocument {
         value: number | PriceHistory;
       } | null);
   globalSlug?: string | null;
-  user: {
-    relationTo: 'users';
-    value: number | User;
-  };
+  user:
+    | {
+        relationTo: 'members';
+        value: number | Member;
+      }
+    | {
+        relationTo: 'users';
+        value: number | User;
+      };
   updatedAt: string;
   createdAt: string;
 }
@@ -888,10 +1010,15 @@ export interface PayloadLockedDocument {
  */
 export interface PayloadPreference {
   id: number;
-  user: {
-    relationTo: 'users';
-    value: number | User;
-  };
+  user:
+    | {
+        relationTo: 'members';
+        value: number | Member;
+      }
+    | {
+        relationTo: 'users';
+        value: number | User;
+      };
   key?: string | null;
   value?:
     | {
@@ -1187,6 +1314,73 @@ export interface LeadsSelect<T extends boolean = true> {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "members_select".
+ */
+export interface MembersSelect<T extends boolean = true> {
+  email?: T;
+  name?: T;
+  phone?: T;
+  score?: T;
+  lastSeen?: T;
+  favProperties?: T;
+  favProjects?: T;
+  savedSearches?:
+    | T
+    | {
+        label?: T;
+        query?: T;
+        lastSentAt?: T;
+        id?: T;
+      };
+  emailFrequency?: T;
+  lang?: T;
+  lastDigestAt?: T;
+  lead?: T;
+  blocked?: T;
+  interests?: T;
+  visitorIds?:
+    | T
+    | {
+        vid?: T;
+        id?: T;
+      };
+  otpHash?: T;
+  otpExpires?: T;
+  otpTries?: T;
+  unsubscribeToken?: T;
+  consentAt?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "consultations_select".
+ */
+export interface ConsultationsSelect<T extends boolean = true> {
+  name?: T;
+  phone?: T;
+  email?: T;
+  startsAt?: T;
+  minutes?: T;
+  mode?: T;
+  project?: T;
+  property?: T;
+  topic?: T;
+  chatSummary?: T;
+  status?: T;
+  advisor?: T;
+  source?: T;
+  member?: T;
+  lead?: T;
+  notes?: T;
+  calendarEventId?: T;
+  manageToken?: T;
+  reminderSentAt?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "media_select".
  */
 export interface MediaSelect<T extends boolean = true> {
@@ -1279,6 +1473,7 @@ export interface PageViewsSelect<T extends boolean = true> {
   visitor?: T;
   day?: T;
   device?: T;
+  seconds?: T;
   updatedAt?: T;
   createdAt?: T;
 }
@@ -1475,10 +1670,15 @@ export interface TaskSchedulePublish {
       value: number | Post;
     } | null;
     global?: string | null;
-    user?: {
-      relationTo: 'users';
-      value: number | User;
-    } | null;
+    user?:
+      | ({
+          relationTo: 'members';
+          value: number | Member;
+        } | null)
+      | ({
+          relationTo: 'users';
+          value: number | User;
+        } | null);
   };
   output?: unknown;
 }

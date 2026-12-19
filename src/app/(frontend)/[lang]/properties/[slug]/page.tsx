@@ -13,6 +13,8 @@ import { tp2 } from '@/lib/i18n-platform'
 import { MapEmbed } from '@/components/platform/MapEmbed'
 import { WaButton } from '@/components/platform/WaButton'
 import { CompareButton } from '@/components/platform/CompareButton'
+import { MemberHeart } from '@/components/platform/MemberHeart'
+import { RecordRecent } from '@/components/platform/Recent'
 import type { Where } from 'payload'
 
 // Built on first visit, then cached (new units work too; saving in the admin clears the cache).
@@ -97,7 +99,9 @@ export default async function PropertyPage({ params }: { params: Params }) {
             </div>
           </div>
           <div className="pf-head-acts">
+            <MemberHeart id={p.id} title={p.title} />
             <CompareButton id={p.id} />
+            <RecordRecent item={{ kind: 'property', slug: p.slug || '', title: p.title, img: mediaUrl(p.heroImage, 'card'), price: p.price ?? null, purpose: p.purpose || 'sale' }} />
             <WaButton href={wa} kind="property" id={p.id} className="btn btn-wa"><IcWhatsApp /> {tp.ask}</WaButton>
           </div>
         </div>

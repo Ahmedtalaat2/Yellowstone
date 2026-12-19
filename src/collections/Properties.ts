@@ -1,6 +1,6 @@
 import { refreshSite } from '../hooks/refreshSite'
 import type { CollectionConfig } from 'payload'
-import { adminOnly, canSection, hiddenUnless } from '../access'
+import { adminOnly, canSection, hiddenUnless, staffReq } from '../access'
 import { seoFields, slugField } from '../lib/slug'
 import { categoryOptions, mapsLinkField, permitField, pinFields, propertyTypeOptions } from './Projects'
 import { listingAfterChange, listingBeforeChange } from '../lib/listingRules'
@@ -39,7 +39,7 @@ export const Properties: CollectionConfig = {
     create: canSection('projects', 'properties'),
     update: canSection('projects', 'properties'),
     delete: adminOnly,
-    read: ({ req }) => (req.user ? true : { _status: { equals: 'published' } }),
+    read: ({ req }) => (staffReq(req) ? true : { _status: { equals: 'published' } }),
   },
   fields: [
     {

@@ -3,7 +3,9 @@ import { useEffect, useState } from 'react'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import { faHeart as faHeartSolid } from '@fortawesome/free-solid-svg-icons'
 import { faHeart } from '@fortawesome/free-regular-svg-icons'
-import { useT } from './LangProvider'
+import { useLang, useT } from './LangProvider'
+import { useMember } from '../platform/MemberProvider'
+import { tp2 } from '@/lib/i18n-platform'
 
 const KEY = 'ys-favs'
 const read = (): string[] => { try { return JSON.parse(localStorage.getItem(KEY) || '[]') } catch { return [] } }
@@ -18,6 +20,8 @@ export function FavButton({ id, title, likes = 0 }: { id: string; title: string;
   const [count, setCount] = useState<number>(likes || 0)
   const [busy, setBusy] = useState(false)
   const c = useT().card
+  const acct = tp2(useLang()).acct
+  const { member, login, toggleFav } = useMember() || ({} as ReturnType<typeof useMember>)
 
   useEffect(() => {
     setOn(read().includes(id))
@@ -42,6 +46,10 @@ export function FavButton({ id, title, likes = 0 }: { id: string; title: string;
       if (r.ok) { const d = await r.json(); if (typeof d.likes === 'number') setCount(d.likes) }
     } catch {}
     setBusy(false)
+    // keep it in the member's account too (not signed in: offer the small sign-in window once)
+    const pid = Number(id)
+    if (member) toggleFav?.('project', pid, next).catch(() => {})
+    else if (next && member === null && login) login({ title: acct.saveTitle, sub: acct.saveSub, then: () => toggleFav('project', pid, true) })
   }
 
   return (

@@ -1,23 +1,12 @@
 import { allow, clientIp, tooMany } from '../lib/security'
 import { refreshSite } from '../hooks/refreshSite'
 import type { CollectionConfig } from 'payload'
-import { adminOnly, canSection, hiddenUnless } from '../access'
+import { propertyTypeOptions } from '../lib/options'
+import { adminOnly, canSection, hiddenUnless, staffReq } from '../access'
 import { seoFields, slugField } from '../lib/slug'
 import { listingAfterChange, listingBeforeChange } from '../lib/listingRules'
 
-export const propertyTypeOptions = [
-  { label: { ar: 'شقة', en: 'Apartment' }, value: 'apartment' },
-  { label: { ar: 'فيلا', en: 'Villa' }, value: 'villa' },
-  { label: { ar: 'تاون هاوس', en: 'Townhouse' }, value: 'townhouse' },
-  { label: { ar: 'بنتهاوس', en: 'Penthouse' }, value: 'penthouse' },
-  { label: { ar: 'استوديو', en: 'Studio' }, value: 'studio' },
-  { label: { ar: 'تجاري / مكاتب', en: 'Commercial' }, value: 'commercial' },
-  { label: { ar: 'مكتب', en: 'Office' }, value: 'office' },
-  { label: { ar: 'محل', en: 'Shop' }, value: 'shop' },
-  { label: { ar: 'مخزن', en: 'Warehouse' }, value: 'warehouse' },
-  { label: { ar: 'مصنع', en: 'Factory' }, value: 'factory' },
-  { label: { ar: 'أرض', en: 'Land' }, value: 'land' },
-]
+export { propertyTypeOptions }
 
 export const categoryOptions = [
   { label: { ar: 'سكني', en: 'Residential' }, value: 'residential' },
@@ -109,7 +98,7 @@ export const Projects: CollectionConfig = {
     create: canSection('projects'),
     update: canSection('projects'),
     delete: adminOnly,
-    read: ({ req }) => (req.user ? true : { _status: { equals: 'published' } }),
+    read: ({ req }) => (staffReq(req) ? true : { _status: { equals: 'published' } }),
   },
   fields: [
     {

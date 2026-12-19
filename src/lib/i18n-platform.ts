@@ -35,6 +35,19 @@ const ar = {
     title: 'مقارنة الوحدات', empty: 'لم تضف وحدات للمقارنة بعد. اضغط «قارن» على أي وحدة (حتى 3).', remove: 'إزالة', bar: (n: number) => `${n} في المقارنة`, go: 'قارن الآن',
     rows: { price: 'السعر', size: 'المساحة', ppsf: 'سعر القدم', beds: 'الغرف', area: 'المنطقة', developer: 'المطوّر', status: 'الحالة', handover: 'التسليم', service: 'رسوم الخدمة' } as Record<string, string>,
   },
+  acct: {
+    signIn: 'دخول', account: 'حسابي', title: 'سجّل دخولك بالبريد الإلكتروني', sub: 'سنرسل لك رمزاً من 6 أرقام، دون كلمة مرور.',
+    saveTitle: 'احفظها في حسابك', saveSub: 'سجّل بالبريد الإلكتروني وسنبلغك عند تغيّر السعر أو طرح وحدات مشابهة.',
+    email: 'البريد الإلكتروني', send: 'أرسل الرمز', code: 'الرمز', codeSent: (e: string) => `أرسلنا رمزاً من 6 أرقام إلى ${e}`, verify: 'دخول', resend: 'أرسل رمزاً جديداً', change: 'تغيير البريد', close: 'إغلاق',
+    consent: 'أوافق على سياسة الخصوصية وعلى استلام رسائل حسب اهتماماتي', privacy: 'سياسة الخصوصية',
+    errEmail: 'أدخل بريداً إلكترونياً صحيحاً.', errCode: 'الرمز غير صحيح، حاول مجدداً.', errExpired: 'انتهت صلاحية الرمز، اطلب رمزاً جديداً.', errMany: 'محاولات كثيرة، انتظر قليلاً.', errNet: 'حدثت مشكلة، حاول مجدداً.', errConsent: 'يلزم الموافقة على سياسة الخصوصية.',
+    hello: (n: string) => `أهلاً${n ? ` ${n}` : ''}`, favs: 'المفضلة', noFavs: 'لم تحفظ أي وحدة أو مشروع بعد.', searches: 'عمليات البحث المحفوظة', noSearches: 'لا توجد عمليات بحث محفوظة. احفظ أي بحث من صفحة الوحدات.',
+    emails: 'الرسائل', freq: { instant: 'فور حدوثها', weekly: 'مرة أسبوعياً', monthly: 'مرة شهرياً', off: 'إيقاف الرسائل' } as Record<string, string>,
+    name: 'الاسم', phone: 'الموبايل (اختياري)', save: 'حفظ', saved: 'تم الحفظ ✓', logout: 'خروج', del: 'حذف حسابي وبياناتي', delSure: 'هل أنت متأكد؟ سيُحذف حسابك وجميع بياناتك.', delYes: 'نعم، احذف', no: 'لا',
+    saveSearch: 'أبلغني عند طرح وحدات مشابهة', searchSaved: 'تم حفظ البحث ✓', unsubscribed: 'أوقفنا الرسائل. يمكنك تفعيلها من هنا في أي وقت.',
+    continue: 'أكمل من حيث توقفت', newForYou: 'جديد في المناطق التي تتابعها', drops: 'انخفض سعر عقار أعجبك',
+  },
+  privacyBar: { text: 'نستخدم إحصاءات بسيطة دون ملفات تعريف إعلانية لتحسين الموقع.', more: 'سياسة الخصوصية', ok: 'حسناً' },
   wa: { unit: (t: string, ref?: string | null) => `مرحباً، أنا مهتم بالوحدة «${t}»${ref ? ` (رقم ${ref})` : ''}. أرجو إرسال التفاصيل.`, project: (t: string) => `مرحباً، أنا مهتم بمشروع «${t}». أرجو إرسال التفاصيل.`, dev: (t: string) => `مرحباً، أرغب في معرفة مشاريع ${t} المتاحة.`, area: (t: string) => `مرحباً، أبحث عن وحدة في ${t}.` },
 }
 
@@ -72,6 +85,19 @@ const en: typeof ar = {
     title: 'Compare units', empty: 'No units to compare yet. Tap “Compare” on any unit (up to 3).', remove: 'Remove', bar: (n: number) => `${n} in compare`, go: 'Compare now',
     rows: { price: 'Price', size: 'Size', ppsf: 'Price per sqft', beds: 'Beds', area: 'Area', developer: 'Developer', status: 'Status', handover: 'Handover', service: 'Service charge' },
   },
+  acct: {
+    signIn: 'Sign in', account: 'My account', title: 'Sign in with your e-mail', sub: 'We send you a 6-digit code. No password.',
+    saveTitle: 'Save it to your account', saveSub: 'Sign in with your e-mail and we tell you when the price changes or similar units come out.',
+    email: 'E-mail', send: 'Send the code', code: 'Code', codeSent: (e: string) => `We sent a 6-digit code to ${e}`, verify: 'Sign in', resend: 'Send a new code', change: 'Change e-mail', close: 'Close',
+    consent: 'I agree to the privacy policy and to e-mails about my interests', privacy: 'Privacy policy',
+    errEmail: 'Enter a valid e-mail.', errCode: 'Wrong code, try again.', errExpired: 'The code expired, ask for a new one.', errMany: 'Too many tries, wait a little.', errNet: 'Something went wrong, try again.', errConsent: 'Please accept the privacy policy.',
+    hello: (n: string) => `Hello${n ? ` ${n}` : ''}`, favs: 'Your favourites', noFavs: 'You have not saved any unit or project yet.', searches: 'Saved searches', noSearches: 'No saved searches. Save one from the units page.',
+    emails: 'E-mails', freq: { instant: 'As it happens', weekly: 'Weekly', monthly: 'Monthly', off: 'Stop e-mails' },
+    name: 'Name', phone: 'Phone (optional)', save: 'Save', saved: 'Saved ✓', logout: 'Sign out', del: 'Delete my account and data', delSure: 'Sure? Your account and all your data will be deleted.', delYes: 'Yes, delete', no: 'No',
+    saveSearch: 'Tell me when similar units come out', searchSaved: 'Search saved ✓', unsubscribed: 'E-mails stopped. You can turn them back on here any time.',
+    continue: 'Continue where you left off', newForYou: 'New in the areas you follow', drops: 'Price dropped on something you liked',
+  },
+  privacyBar: { text: 'We use simple analytics, with no advertising cookies, to improve the site.', more: 'Privacy policy', ok: 'OK' },
   wa: { unit: (t: string, ref?: string | null) => `Hello, I'm interested in “${t}”${ref ? ` (ref ${ref})` : ''}. Can you share more details?`, project: (t: string) => `Hello, I'm interested in “${t}”. Can you share more details?`, dev: (t: string) => `Hello, I'd like to know ${t}'s available projects.`, area: (t: string) => `Hello, I'm looking for a unit in ${t}.` },
 }
 

@@ -1,6 +1,7 @@
 import * as migration_20261130_072529_initial from './20261130_072529_initial';
 import * as migration_20261130_133720_staff_usernames from './20261130_133720_staff_usernames';
 import * as migration_20261219_133215_platform_phase1 from './20261219_133215_platform_phase1';
+import * as migration_20261219_135100_platform_phase3 from './20261219_135100_platform_phase3';
 
 export const migrations = [
   {
@@ -16,6 +17,11 @@ export const migrations = [
   {
     up: migration_20261219_133215_platform_phase1.up,
     down: migration_20261219_133215_platform_phase1.down,
-    name: '20261219_133215_platform_phase1'
+    name: '20261219_133215_platform_phase1',
+  },
+  {
+    up: migration_20261219_135100_platform_phase3.up,
+    down: migration_20261219_135100_platform_phase3.down,
+    name: '20261219_135100_platform_phase3'
   },
 ];

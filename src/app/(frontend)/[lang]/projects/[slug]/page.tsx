@@ -15,6 +15,7 @@ import { tp2 } from '@/lib/i18n-platform'
 import { MapEmbed } from '@/components/platform/MapEmbed'
 import { WaButton } from '@/components/platform/WaButton'
 import { PriceSpark } from '@/components/platform/PriceSpark'
+import { RecordRecent } from '@/components/platform/Recent'
 import { PropertyCard } from '@/components/site/PropertyCard'
 import { bedsLabel, featureLabel, formatPrice, mediaUrl, sizeLabel, statusLabel, typeLabel, waLink, formatNumber } from '@/lib/format'
 
@@ -113,6 +114,7 @@ export default async function ProjectPage({ params }: { params: Params }) {
             </div>
           </div>
           <WaButton href={wa} kind="project" id={p.id} className="btn btn-wa"><IcWhatsApp /> {tp.askWa}</WaButton>
+          <RecordRecent item={{ kind: 'project', slug: p.slug || '', title: p.title, img: mediaUrl(p.heroImage, 'card'), price: p.startingPrice ?? null, purpose: 'sale' }} />
         </div>
         <div className="gallery">
           {imgs.slice(0, 5).map((src, i) => (
