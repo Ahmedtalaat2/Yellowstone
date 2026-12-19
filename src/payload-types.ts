@@ -706,7 +706,8 @@ export interface Lead {
   preferredArea?: string | null;
   preferredTime?: string | null;
   message?: string | null;
-  source?: ('website' | 'viewing' | 'brochure' | 'recommendations' | 'whatsapp' | 'instagram') | null;
+  source?:
+    ('website' | 'viewing' | 'brochure' | 'recommendations' | 'whatsapp' | 'chat' | 'booking' | 'instagram') | null;
   pageUrl?: string | null;
   utmSource?: string | null;
   utmCampaign?: string | null;

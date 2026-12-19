@@ -53,7 +53,7 @@ export function Header({ transparent = false, lang = 'ar' }: { whatsapp?: string
         <div className="header-cta">
           <a href={switchPath(path, other)} className="lang-btn" hrefLang={other} lang={other} aria-label={n.switchLabel}><span className="lb-long">{n.switchTo}</span><span className="lb-short">{lang === 'en' ? 'ع' : 'EN'}</span></a>
           <AccountLink />
-          <Link href={lp(lang, '/contact')} className="btn btn-ghost">{n.book}</Link>
+          <Link href={lp(lang, '/book')} className="btn btn-ghost">{n.book}</Link>
           <button className="menu-btn" aria-label={n.menu} aria-expanded={open} onClick={() => setOpen(!open)}>
             <IcMenu />
           </button>

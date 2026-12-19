@@ -8,6 +8,7 @@ import { Tracker } from './Tracker'
 import { CompareBar } from '../platform/CompareBar'
 import { MemberProvider } from '../platform/MemberProvider'
 import { PrivacyBar } from '../platform/PrivacyBar'
+import { ChatWidget } from '../platform/ChatWidget'
 import type { Lang } from '@/lib/i18n'
 
 export async function Shell({ children, transparent = false, lang = 'ar' }: { children: React.ReactNode; transparent?: boolean; lang?: Lang }) {
@@ -22,6 +23,7 @@ export async function Shell({ children, transparent = false, lang = 'ar' }: { ch
       <WhatsAppFloat number={s.whatsapp} lang={lang} />
       <CompareBar />
       <Tracker lang={lang} />
+      <ChatWidget />
       <PrivacyBar />
       </MemberProvider>
     </LangProvider>

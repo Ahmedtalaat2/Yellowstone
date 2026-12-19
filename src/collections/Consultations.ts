@@ -1,5 +1,36 @@
-import type { CollectionConfig } from 'payload'
-import { adminOnly, canSection, hiddenUnless } from '../access'
+import type { CollectionConfig, PayloadRequest } from 'payload'
+import { adminOnly, canSection, hiddenUnless, staffReq } from '../access'
+import { allow, clientIp, tooMany } from '../lib/security'
+import { fromN8n, notifyN8n, siteUrl } from '../lib/notify'
+import { newToken } from '../lib/memberAuth'
+import { askChat, type ChatTurn } from '../lib/chatAI'
+import { mediaUrl } from '../lib/fmt'
+
+type Any = Record<string, any>
+const noStore = { 'Cache-Control': 'no-store' }
+const body = async (req: PayloadRequest): Promise<Any> => { try { return ((await req.json?.()) || {}) as Any } catch { return {} } }
+const me = (req: PayloadRequest) => (req.user && (req.user as Any).collection === 'members' ? (req.user as Any) : null)
+const DUBAI = 4 * 3600e3 // UTC+4, no daylight saving
+const SLOT_MIN = 30
+
+/** Office hours in Dubai time (same as the footer): Mon-Fri 10:00-19:00, Sat-Sun 10:00-13:00. */
+function openSlots(days = 10) {
+  const out: string[] = []
+  const now = Date.now()
+  for (let d = 0; d <= days; d++) {
+    const local = new Date(now + DUBAI + d * 86400e3)
+    const y = local.getUTCFullYear(), m = local.getUTCMonth(), day = local.getUTCDate()
+    const wd = local.getUTCDay() // 0 Sun .. 6 Sat
+    const end = wd === 0 || wd === 6 ? 13 : 19
+    for (let h = 10; h < end; h++) for (const mi of [0, 30]) {
+      const t = Date.UTC(y, m, day, h, mi) - DUBAI
+      if (t > now + 2 * 3600e3) out.push(new Date(t).toISOString())
+    }
+  }
+  return out
+}
+const lite = (d: Any, kind: 'project' | 'property') => ({ id: d.id, kind, title: d.title, slug: d.slug, img: mediaUrl(d.heroImage, 'card') || '', price: kind === 'project' ? d.startingPrice ?? null : d.price ?? null, purpose: d.purpose })
+const publicBooking = (c: Any) => ({ id: c.id, name: c.name, startsAt: c.startsAt, minutes: c.minutes, mode: c.mode, status: c.status, project: c.project && typeof c.project === 'object' ? { title: c.project.title, slug: c.project.slug } : null, property: c.property && typeof c.property === 'object' ? { title: c.property.title, slug: c.property.slug } : null })
 
 export const bookingStatusOptions = [
   { label: { ar: 'جاي', en: 'Upcoming' }, value: 'upcoming' },
@@ -57,5 +88,134 @@ export const Consultations: CollectionConfig = {
     { name: 'calendarEventId', type: 'text', admin: { hidden: true } },
     { name: 'manageToken', type: 'text', index: true, admin: { hidden: true }, access: { read: () => false } },
     { name: 'reminderSentAt', type: 'date', admin: { hidden: true } },
+  ],
+  endpoints: [
+    {
+      // POST /api/consultations/chat { messages: [{role, content}], page, lang } → the smart assistant's answer + cards
+      path: '/chat',
+      method: 'post',
+      handler: async (req) => {
+        if (!allow('chat', clientIp(req), 30, 10 * 60e3)) return tooMany()
+        const b = await body(req)
+        const lang = b.lang === 'en' ? 'en' : 'ar'
+        const history: ChatTurn[] = (Array.isArray(b.messages) ? b.messages : [])
+          .filter((m: Any) => (m?.role === 'user' || m?.role === 'assistant') && typeof m.content === 'string' && m.content.trim())
+          .slice(-12)
+          .map((m: Any) => ({ role: m.role, content: String(m.content).slice(0, 1200) }))
+        if (!history.length || history[history.length - 1].role !== 'user') return Response.json({ error: 'bad request' }, { status: 400 })
+        while (history[0]?.role !== 'user') history.shift()
+        const page = typeof b.page === 'string' ? b.page.slice(0, 200) : undefined
+        const reply = await askChat(lang, history, page)
+        const find = async (col: 'projects' | 'properties', ids: number[]) => (ids.length ? (await req.payload.find({ collection: col, where: { id: { in: ids } }, depth: 1, locale: lang, overrideAccess: false, limit: 4 })).docs : [])
+        const [projects, units] = await Promise.all([find('projects', reply.projectIds), find('properties', reply.unitIds)])
+        return Response.json({ ...reply, cards: [...projects.map((p) => lite(p as Any, 'project')), ...units.map((u) => lite(u as Any, 'property'))] }, { headers: noStore })
+      },
+    },
+    {
+      // GET /api/consultations/slots → free 30-minute slots for the next 10 days (Dubai office hours)
+      path: '/slots',
+      method: 'get',
+      handler: async (req) => {
+        const all = openSlots()
+        const taken = await req.payload.find({ collection: 'consultations', where: { and: [{ status: { equals: 'upcoming' } }, { startsAt: { greater_than_equal: all[0] || new Date().toISOString() } }] }, limit: 1000, depth: 0, overrideAccess: true, select: { startsAt: true } as never })
+        const busy = new Set((taken.docs as Any[]).map((c) => new Date(c.startsAt).toISOString()))
+        return Response.json({ slots: all.filter((s) => !busy.has(s)) }, { headers: noStore })
+      },
+    },
+    {
+      // POST /api/consultations/book { name, phone, email, startsAt, mode, project, property, topic, chatSummary, lang }
+      path: '/book',
+      method: 'post',
+      handler: async (req) => {
+        if (!allow('book', clientIp(req), 5, 30 * 60e3)) return tooMany()
+        const b = await body(req)
+        const lang = b.lang === 'en' ? 'en' : 'ar'
+        const name = String(b.name || '').trim().slice(0, 80)
+        const phone = String(b.phone || '').replace(/[^\d+ ]/g, '').trim().slice(0, 20)
+        const email = String(b.email || '').trim().slice(0, 120)
+        const startsAt = new Date(String(b.startsAt || ''))
+        if (name.length < 2 || phone.replace(/\D/g, '').length < 7) return Response.json({ error: 'fields' }, { status: 400 })
+        const iso = isNaN(startsAt.getTime()) ? '' : startsAt.toISOString()
+        if (!iso || !openSlots().includes(iso)) return Response.json({ error: 'slot' }, { status: 409 })
+        const clash = await req.payload.find({ collection: 'consultations', where: { and: [{ startsAt: { equals: iso } }, { status: { equals: 'upcoming' } }] }, limit: 1, depth: 0, overrideAccess: true })
+        if (clash.docs.length) return Response.json({ error: 'slot' }, { status: 409 })
+        const id = (v: unknown) => (Number.isInteger(Number(v)) && Number(v) > 0 ? Number(v) : undefined)
+        const mode = ['call', 'video', 'office', 'viewing'].includes(b.mode) ? b.mode : 'call'
+        const topic = String(b.topic || '').slice(0, 1000)
+        const chatSummary = String(b.chatSummary || '').slice(0, 4000)
+        const member = me(req)
+        const lead = await req.payload.create({ collection: 'leads', overrideAccess: true, data: { name, phone, email: email || undefined, project: id(b.project), property: id(b.property), message: [topic, chatSummary && `— ${chatSummary}`].filter(Boolean).join('\n'), source: chatSummary ? 'chat' : 'booking', status: 'new' } as never })
+        const token = newToken()
+        const c = await req.payload.create({ collection: 'consultations', overrideAccess: true, depth: 1, data: { name, phone, email: email || undefined, startsAt: iso, minutes: SLOT_MIN, mode, project: id(b.project), property: id(b.property), topic, chatSummary, source: chatSummary ? 'chat' : 'site', member: member?.id, lead: lead.id, manageToken: token, status: 'upcoming' } as never })
+        if (member && !member.lead) await req.payload.update({ collection: 'members', id: member.id, data: { lead: lead.id, phone: member.phone || phone } as never, overrideAccess: true }).catch(() => {})
+        const manage = siteUrl(`${lang === 'en' ? '/en' : ''}/booking/${token}`)
+        await notifyN8n(req.payload, 'booking.created', { ...publicBooking(c as Any), phone, email, topic, chatSummary, lang, manage, admin: siteUrl(`/admin/collections/consultations/${c.id}`) })
+        return Response.json({ ok: true, booking: publicBooking(c as Any), manage }, { headers: noStore })
+      },
+    },
+    {
+      // GET /api/consultations/manage?t=TOKEN → the booking (client's own link from the e-mail)
+      // POST /api/consultations/manage { t, cancel: true } | { t, startsAt } → cancel or move it
+      path: '/manage',
+      method: 'get',
+      handler: async (req) => {
+        const t = String(req.searchParams?.get('t') || '')
+        const c = t.length > 20 ? (await req.payload.find({ collection: 'consultations', where: { manageToken: { equals: t } }, limit: 1, depth: 1, overrideAccess: true })).docs[0] : null
+        if (!c) return Response.json({ error: 'not found' }, { status: 404 })
+        return Response.json({ booking: publicBooking(c as Any) }, { headers: noStore })
+      },
+    },
+    {
+      path: '/manage',
+      method: 'post',
+      handler: async (req) => {
+        if (!allow('manage', clientIp(req), 10, 10 * 60e3)) return tooMany()
+        const b = await body(req)
+        const t = String(b.t || '')
+        const c = t.length > 20 ? ((await req.payload.find({ collection: 'consultations', where: { manageToken: { equals: t } }, limit: 1, depth: 0, overrideAccess: true })).docs[0] as Any) : null
+        if (!c) return Response.json({ error: 'not found' }, { status: 404 })
+        if (c.status !== 'upcoming') return Response.json({ error: 'closed' }, { status: 409 })
+        let data: Any
+        if (b.cancel) data = { status: 'cancelled' }
+        else {
+          const d = new Date(String(b.startsAt || ''))
+          const iso = isNaN(d.getTime()) ? '' : d.toISOString()
+          if (!iso || !openSlots().includes(iso)) return Response.json({ error: 'slot' }, { status: 409 })
+          const clash = await req.payload.find({ collection: 'consultations', where: { and: [{ startsAt: { equals: iso } }, { status: { equals: 'upcoming' } }, { id: { not_equals: c.id } }] }, limit: 1, depth: 0, overrideAccess: true })
+          if (clash.docs.length) return Response.json({ error: 'slot' }, { status: 409 })
+          data = { startsAt: iso, reminderSentAt: null }
+        }
+        const u = await req.payload.update({ collection: 'consultations', id: c.id, data: data as never, overrideAccess: true, depth: 1 })
+        await notifyN8n(req.payload, b.cancel ? 'booking.cancelled' : 'booking.moved', { ...publicBooking(u as Any), calendarEventId: c.calendarEventId || null, phone: c.phone, email: c.email })
+        return Response.json({ ok: true, booking: publicBooking(u as Any) }, { headers: noStore })
+      },
+    },
+    {
+      // GET /api/consultations/due-reminders (n8n, hourly) → bookings in the next 24h that got no reminder yet
+      path: '/due-reminders',
+      method: 'get',
+      handler: async (req) => {
+        if (!fromN8n(req.headers) && !staffReq(req)) return Response.json({ error: 'forbidden' }, { status: 403 })
+        const now = new Date(), soon = new Date(Date.now() + 24 * 3600e3)
+        const r = await req.payload.find({ collection: 'consultations', where: { and: [{ status: { equals: 'upcoming' } }, { startsAt: { greater_than: now.toISOString() } }, { startsAt: { less_than_equal: soon.toISOString() } }, { reminderSentAt: { exists: false } }] }, limit: 200, depth: 1, overrideAccess: true })
+        return Response.json({ bookings: (r.docs as Any[]).map((c) => ({ ...publicBooking(c), phone: c.phone, email: c.email, manage: siteUrl(`/booking/${c.manageToken}`) })) }, { headers: noStore })
+      },
+    },
+    {
+      // POST /api/consultations/reminder-sent { ids: [] } (n8n) | { id, calendarEventId } (n8n, after creating the calendar event)
+      path: '/reminder-sent',
+      method: 'post',
+      handler: async (req) => {
+        if (!fromN8n(req.headers)) return Response.json({ error: 'forbidden' }, { status: 403 })
+        const b = await body(req)
+        if (b.id && b.calendarEventId) {
+          await req.payload.update({ collection: 'consultations', id: Number(b.id), data: { calendarEventId: String(b.calendarEventId).slice(0, 200) } as never, overrideAccess: true })
+          return Response.json({ ok: true })
+        }
+        const ids = (Array.isArray(b.ids) ? b.ids : []).map(Number).filter((n: number) => Number.isInteger(n) && n > 0).slice(0, 500)
+        if (ids.length) await req.payload.update({ collection: 'consultations', where: { id: { in: ids } }, data: { reminderSentAt: new Date().toISOString() } as never, overrideAccess: true })
+        return Response.json({ ok: true, count: ids.length })
+      },
+    },
   ],
 }

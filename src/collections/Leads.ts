@@ -130,6 +130,8 @@ export const Leads: CollectionConfig = {
         { label: { ar: 'تحميل بروشور', en: 'Brochure' }, value: 'brochure' },
         { label: { ar: 'ترشيحات', en: 'Recommendations' }, value: 'recommendations' },
         { label: { ar: 'واتساب', en: 'WhatsApp' }, value: 'whatsapp' },
+        { label: { ar: 'المساعد الذكي', en: 'Smart chat' }, value: 'chat' },
+        { label: { ar: 'حجز استشارة', en: 'Booking' }, value: 'booking' },
         { label: { ar: 'إنستجرام', en: 'Instagram' }, value: 'instagram' },
       ],
     },
