@@ -2,7 +2,7 @@ import Link from 'next/link'
 import type { Project } from '@/payload-types'
 import { tp2 } from '@/lib/i18n-platform'
 import { WaButton } from '../platform/WaButton'
-import { bedsLabel, formatPrice, mediaUrl, statusLabel, typeLabel, waLink } from '@/lib/format'
+import { bedsLabel, formatPrice, mediaSrcSet, mediaUrl, statusLabel, typeLabel, waLink } from '@/lib/format'
 import { IcBed, IcImages, IcKey, IcHome, IcPhone, IcPin, IcWhatsApp } from './Icons'
 import { FavButton } from './FavButton'
 import { lp, t, type Lang } from '@/lib/i18n'
@@ -21,7 +21,7 @@ export function ProjectCard({ p, whatsapp, phone, variant, lang = 'ar' }: { p: P
     const bigImg = (typeof p.heroImage === 'object' && p.heroImage?.sizes?.hero?.url) || img
     return (
       <article className="ocard" data-status={p.status || ''} data-types={(p.propertyTypes ?? []).join(' ')} data-price={p.startingPrice ?? ''} data-bmin={p.bedroomsMin ?? ''} data-bmax={p.bedroomsMax ?? ''} data-q={[p.title, area?.name, dev?.name, area?.slug, dev?.slug].filter(Boolean).join(' ')}>
-        {bigImg && <img className="ocard-img" src={bigImg} alt={p.title} loading="lazy" />}
+        {bigImg && <img className="ocard-img" src={bigImg} srcSet={mediaSrcSet(p.heroImage)} sizes="(max-width: 760px) 100vw, (max-width: 960px) 50vw, (max-width: 1100px) 33vw, 25vw" alt={p.title} loading="lazy" decoding="async" />}
         <div className="ocard-shade" />
         <div className="ocard-top">
           <div className="ocard-pills">
@@ -45,7 +45,7 @@ export function ProjectCard({ p, whatsapp, phone, variant, lang = 'ar' }: { p: P
   return (
     <article className="card" data-status={p.status || ''} data-types={(p.propertyTypes ?? []).join(' ')} data-price={p.startingPrice ?? ''} data-bmin={p.bedroomsMin ?? ''} data-bmax={p.bedroomsMax ?? ''} data-q={[p.title, area?.name, dev?.name, area?.slug, dev?.slug].filter(Boolean).join(' ')}>
       <Link href={href} className="card-media">
-        {img && <img src={img} alt={p.title} loading="lazy" />}
+        {img && <img src={img} alt={p.title} loading="lazy" decoding="async" />}
         <span className={`badge${p.status === 'offplan' ? ' gold' : ''}`}>{statusLabel(p.status, lang)}</span>
         <span className="badge count"><IcImages style={{ width: 13, height: 13, verticalAlign: -2 }} /> {count}</span>
       </Link>

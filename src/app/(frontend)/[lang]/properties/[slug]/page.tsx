@@ -8,7 +8,7 @@ import { LeadForm } from '@/components/site/LeadForm'
 import { PropertyCard } from '@/components/site/PropertyCard'
 import { IcPin, IcWhatsApp } from '@/components/site/Icons'
 import { asLang, lp, t, type Lang } from '@/lib/i18n'
-import { dateAr, formatNumber, formatPrice, mediaUrl, typeLabel, waLink } from '@/lib/format'
+import { dateAr, formatNumber, formatPrice, mediaSrcSet, mediaUrl, typeLabel, waLink } from '@/lib/format'
 import { tp2 } from '@/lib/i18n-platform'
 import { MapEmbed } from '@/components/platform/MapEmbed'
 import { WaButton } from '@/components/platform/WaButton'
@@ -61,7 +61,8 @@ export default async function PropertyPage({ params }: { params: Params }) {
   const payload = await getPayloadClient()
   const area = typeof p.area === 'object' ? p.area : null
   const project = typeof p.project === 'object' ? p.project : null
-  const imgs = [p.heroImage, ...(p.gallery ?? []).map((g) => g.image)].map((m) => mediaUrl(m, 'hero')).filter(Boolean)
+  const gal = [p.heroImage, ...(p.gallery ?? []).map((g) => g.image)].filter((m) => mediaUrl(m, 'hero'))
+  const imgs = gal.map((m) => mediaUrl(m, 'hero'))
   const video = embed(p.videoUrl)
   const x = tp2(lang).unit
   const wa = waLink(s.whatsapp, tp2(lang).wa.unit(p.title, p.refNo))
@@ -111,7 +112,7 @@ export default async function PropertyPage({ params }: { params: Params }) {
         {imgs.length > 0 && (
           <div className="gallery">
             {imgs.slice(0, 5).map((src, i) => (
-              <a key={i} href={src} target="_blank" rel="noopener"><img src={src} alt={`${p.title} ${i + 1}`} loading={i ? 'lazy' : 'eager'} /></a>
+              <a key={i} href={src} target="_blank" rel="noopener"><img src={src} srcSet={mediaSrcSet(gal[i])} sizes={i ? '(max-width: 760px) 50vw, 25vw' : '(max-width: 760px) 100vw, 50vw'} alt={`${p.title} ${i + 1}`} loading={i ? 'lazy' : 'eager'} fetchPriority={i ? undefined : 'high'} decoding={i ? 'async' : undefined} /></a>
             ))}
           </div>
         )}

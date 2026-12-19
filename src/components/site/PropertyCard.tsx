@@ -20,7 +20,7 @@ export function PropertyCard({ p, whatsapp, phone, lang = 'ar' }: { p: Property;
   return (
     <article className={`card${taken ? ' is-taken' : ''}`} data-purpose={p.purpose || ''}>
       <Link href={href} className="card-media">
-        {img && <img src={img} alt={p.title} loading="lazy" />}
+        {img && <img src={img} alt={p.title} loading="lazy" decoding="async" />}
         <span className={`badge${p.purpose === 'sale' ? ' gold' : ''}`}>{p.purpose === 'rent' ? tp.rent : tp.sale}</span>
         <MemberHeart id={p.id} title={p.title} className="on-card" />
         {taken && <span className="badge count">{tp.avail[p.availability as string]}</span>}

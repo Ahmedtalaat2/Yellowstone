@@ -1,7 +1,7 @@
 import type { Media } from '@/payload-types'
 import { featureOptions, statusOptions } from '@/collections/Projects'
-import { formatNumber, formatPrice, mediaUrl, typeLabel, waLink } from './fmt'
-export { formatNumber, formatPrice, mediaUrl, typeLabel, waLink }
+import { formatNumber, formatPrice, mediaSrcSet, mediaUrl, typeLabel, waLink } from './fmt'
+export { formatNumber, formatPrice, mediaSrcSet, mediaUrl, typeLabel, waLink }
 import { postCategories } from '@/collections/Posts'
 import { t, type Lang } from './i18n'
 

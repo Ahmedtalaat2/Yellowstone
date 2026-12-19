@@ -23,6 +23,11 @@ export const Media: CollectionConfig = {
       { name: 'thumb', width: 300, height: 220, position: 'centre', formatOptions: { format: 'webp', options: { quality: 75 } } },
     ],
     adminThumbnail: 'thumb',
+    // the browser keeps photos for a week, so a second visit shows them at once (each one is fetched from storage far away)
+    modifyResponseHeaders: ({ headers }) => {
+      headers.set('Cache-Control', 'public, max-age=604800, stale-while-revalidate=86400')
+      return headers
+    },
     focalPoint: true,
   },
 }

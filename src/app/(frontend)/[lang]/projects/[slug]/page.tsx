@@ -17,7 +17,7 @@ import { WaButton } from '@/components/platform/WaButton'
 import { PriceSpark } from '@/components/platform/PriceSpark'
 import { RecordRecent } from '@/components/platform/Recent'
 import { PropertyCard } from '@/components/site/PropertyCard'
-import { bedsLabel, featureLabel, formatPrice, mediaUrl, sizeLabel, statusLabel, typeLabel, waLink, formatNumber } from '@/lib/format'
+import { bedsLabel, featureLabel, formatPrice, mediaSrcSet, mediaUrl, sizeLabel, statusLabel, typeLabel, waLink, formatNumber } from '@/lib/format'
 
 export const revalidate = 60
 type Params = Promise<{ slug: string; lang: string }>
@@ -68,7 +68,8 @@ export default async function ProjectPage({ params }: { params: Params }) {
   const payload = await getPayloadClient()
   const dev = typeof p.developer === 'object' ? p.developer : null
   const area = typeof p.area === 'object' ? p.area : null
-  const imgs = [p.heroImage, ...(p.gallery ?? []).map((g) => g.image)].map((m) => mediaUrl(m, 'hero')).filter(Boolean)
+  const gal = [p.heroImage, ...(p.gallery ?? []).map((g) => g.image)].filter((m) => mediaUrl(m, 'hero'))
+  const imgs = gal.map((m) => mediaUrl(m, 'hero'))
   const brochure = typeof p.brochure === 'object' && p.brochure?.url ? p.brochure.url : undefined
   const video = embed(p.videoUrl)
   const plan = p.paymentPlan ?? []
@@ -118,7 +119,7 @@ export default async function ProjectPage({ params }: { params: Params }) {
         </div>
         <div className="gallery">
           {imgs.slice(0, 5).map((src, i) => (
-            <a key={i} href={src} target="_blank" rel="noopener"><img src={src} alt={tp.photo(p.title, i + 1)} loading={i ? 'lazy' : 'eager'} /></a>
+            <a key={i} href={src} target="_blank" rel="noopener"><img src={src} srcSet={mediaSrcSet(gal[i])} sizes={i ? '(max-width: 760px) 50vw, 25vw' : '(max-width: 760px) 100vw, 50vw'} alt={tp.photo(p.title, i + 1)} loading={i ? 'lazy' : 'eager'} fetchPriority={i ? undefined : 'high'} decoding={i ? 'async' : undefined} /></a>
           ))}
         </div>
 
