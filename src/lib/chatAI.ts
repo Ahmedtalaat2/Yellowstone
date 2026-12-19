@@ -1,5 +1,5 @@
 import Anthropic from '@anthropic-ai/sdk'
-import { jsonSchemaOutputFormat } from '@anthropic-ai/sdk/helpers/json-schema'
+import { answerStreamer } from './answerStream'
 import { chatCatalog } from './chatData'
 import type { Lang } from './i18n'
 
@@ -45,8 +45,11 @@ How to help:
 - followups: 2-3 short next questions the client might tap, in the client's language.
 - summary: one line for the sales team describing what the client wants (budget, area, type, timing).`
 
-/** Calls Claude with the dashboard data as cached context. Falls back to n8n, then to a data-only reply. */
-export async function askChat(lang: Lang, history: ChatTurn[], page?: string): Promise<ChatReply> {
+/**
+ * Calls Claude with the dashboard data as cached context. Falls back to n8n, then to a data-only reply.
+ * onText gets the answer piece by piece while it is written (Claude only; n8n answers in one go).
+ */
+export async function askChat(lang: Lang, history: ChatTurn[], page?: string, onText?: (text: string) => void): Promise<ChatReply> {
   const catalog = await chatCatalog(lang)
   const pageNote = page ? `The client is now on this page of the site: ${page}.` : ''
 
@@ -54,10 +57,10 @@ export async function askChat(lang: Lang, history: ChatTurn[], page?: string): P
     const client = new Anthropic()
     const messages: Anthropic.MessageParam[] = history.map((m) => ({ role: m.role, content: m.content }))
     try {
-      const res = await client.messages.parse({
+      const stream = client.messages.stream({
         model: process.env.CHAT_MODEL || 'claude-opus-5-5',
         max_tokens: 4000,
-        output_config: { effort: 'low', format: jsonSchemaOutputFormat(schema) },
+        output_config: { effort: 'low', format: { type: 'json_schema', schema } },
         system: [
           { type: 'text', text: rules(lang) },
           // the catalog is the same for every visitor → cached, ~10x cheaper after the first message
@@ -66,8 +69,11 @@ export async function askChat(lang: Lang, history: ChatTurn[], page?: string): P
         ],
         messages,
       })
-      if (res.stop_reason === 'refusal' || !res.parsed_output) return handoff(lang)
-      const out = res.parsed_output as ChatReply
+      stream.on('text', answerStreamer(onText))
+      const res = await stream.finalMessage()
+      const text = res.content.find((b): b is Anthropic.TextBlock => b.type === 'text')?.text
+      if (res.stop_reason === 'refusal' || res.stop_reason === 'max_tokens' || !text) return handoff(lang)
+      const out = JSON.parse(text) as ChatReply
       return { ...out, followups: out.followups.slice(0, 3), projectIds: out.projectIds.slice(0, 4), unitIds: out.unitIds.slice(0, 4) }
     } catch (e) {
       if (e instanceof Anthropic.RateLimitError) console.error('[chat] rate limited')

@@ -10,6 +10,7 @@ import path from 'path'
 import { buildConfig } from 'payload'
 import { fileURLToPath } from 'url'
 import sharp from 'sharp'
+import { copyOldMedia } from './content-sync/copyMedia'
 
 import { Users } from './collections/Users'
 import { Media } from './collections/Media'
@@ -96,6 +97,8 @@ export default buildConfig({
     if (!usePostgres) return
     await rebrand(payload)
     if (process.env.NEXT_PHASE === 'phase-production-build') return
+    // moving photos to new storage: copy in the background, never blocks the start
+    void copyOldMedia(payload).catch((e) => payload.logger.error(`Media copy stopped: ${(e as Error).message}`))
     // Manager account from the server settings (Coolify): ADMIN_EMAIL + ADMIN_PASSWORD.
     // Creates it, or resets its password and makes it manager again, on every start.
     const adminEmail = (process.env.ADMIN_EMAIL || '').trim().toLowerCase()

@@ -1363,3 +1363,12 @@ html[dir="ltr"] .cw { right: auto; left: 22px; }
 .bk-sum dt { color: #656565; }
 .bk-sum dd { margin: 0; font-weight: 600; text-align: end; }
 .bk-actions { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
+
+/* ---------- skeleton while results load ---------- */
+.sk { display: block; background: linear-gradient(90deg, #EEF2F7 0%, #F7F9FC 50%, #EEF2F7 100%); background-size: 200% 100%; animation: sk-shine 1.3s ease-in-out infinite; border-radius: 8px; }
+.sk-line { height: 13px; }
+.sk-card { pointer-events: none; }
+.sk-card .card-media { border-radius: 0; }
+.sk-body { display: grid; gap: 12px; padding: 18px; }
+@keyframes sk-shine { from { background-position: 100% 0; } to { background-position: -100% 0; } }
+@media (prefers-reduced-motion: reduce) { .sk { animation: none; } }

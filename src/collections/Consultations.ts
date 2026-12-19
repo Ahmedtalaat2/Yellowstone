@@ -105,10 +105,24 @@ export const Consultations: CollectionConfig = {
         if (!history.length || history[history.length - 1].role !== 'user') return Response.json({ error: 'bad request' }, { status: 400 })
         while (history[0]?.role !== 'user') history.shift()
         const page = typeof b.page === 'string' ? b.page.slice(0, 200) : undefined
-        const reply = await askChat(lang, history, page)
         const find = async (col: 'projects' | 'properties', ids: number[]) => (ids.length ? (await req.payload.find({ collection: col, where: { id: { in: ids } }, depth: 1, locale: lang, overrideAccess: false, limit: 4 })).docs : [])
-        const [projects, units] = await Promise.all([find('projects', reply.projectIds), find('properties', reply.unitIds)])
-        return Response.json({ ...reply, cards: [...projects.map((p) => lite(p as Any, 'project')), ...units.map((u) => lite(u as Any, 'property'))] }, { headers: noStore })
+        // one JSON object per line: {"t": "..."} pieces of the answer while it is written, then {"done": {...reply, cards}}
+        const enc = new TextEncoder()
+        const stream = new ReadableStream({
+          async start(ctrl) {
+            const send = (o: unknown) => ctrl.enqueue(enc.encode(`${JSON.stringify(o)}\n`))
+            try {
+              const reply = await askChat(lang, history, page, (t) => send({ t }))
+              const [projects, units] = await Promise.all([find('projects', reply.projectIds), find('properties', reply.unitIds)])
+              send({ done: { ...reply, cards: [...projects.map((p) => lite(p as Any, 'project')), ...units.map((u) => lite(u as Any, 'property'))] } })
+            } catch (e) {
+              console.error('[chat]', e)
+              send({ error: true })
+            }
+            ctrl.close()
+          },
+        })
+        return new Response(stream, { headers: { ...noStore, 'Content-Type': 'application/x-ndjson; charset=utf-8', 'X-Accel-Buffering': 'no' } })
       },
     },
     {
