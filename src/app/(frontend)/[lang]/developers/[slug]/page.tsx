@@ -9,6 +9,8 @@ import { PropertyCard } from '@/components/site/PropertyCard'
 import { IcWhatsApp } from '@/components/site/Icons'
 import { WaButton } from '@/components/platform/WaButton'
 import { PriceSpark } from '@/components/platform/PriceSpark'
+import { MapView } from '@/components/platform/MapView'
+import { projectPins } from '@/lib/pins'
 import { asLang, lp, t, type Lang } from '@/lib/i18n'
 import { tp2 } from '@/lib/i18n-platform'
 import { mediaUrl, waLink } from '@/lib/format'
@@ -42,6 +44,7 @@ export default async function DevPage({ params, searchParams }: { params: Params
   if (!d) notFound()
   const tab = (await searchParams).status || ''
   const s = await getSettings(lang)
+  const pins = await projectPins(lang, { developer: { equals: d.id } })
   const payload = await getPayloadClient()
   const all = await payload.find({ collection: 'projects', overrideAccess: false, where: { developer: { equals: d.id } }, limit: 200, depth: 1, locale: lang, sort: '-createdAt' })
   const ids = all.docs.map((p) => p.id)
@@ -128,6 +131,13 @@ export default async function DevPage({ params, searchParams }: { params: Params
           <h2 className="h3">{x.units}</h2>
           {units.docs.length ? <div className="grid">{units.docs.map((u) => <PropertyCard key={u.id} p={u} whatsapp={s.whatsapp} phone={s.phone} lang={lang} />)}</div> : <p className="muted">{x.noUnits}</p>}
         </section>
+
+        {pins.length > 0 && (
+          <section className="pf-sec">
+            <h2 className="h3">{tp2(lang).map.devMap}</h2>
+            <MapView pins={pins} height={420} openLabel={tp2(lang).map.open} label={tp2(lang).map.devMap} />
+          </section>
+        )}
 
         {d.description && <div className="prose" style={{ maxWidth: 820, marginTop: 40 }}><RichText data={d.description} /></div>}
 

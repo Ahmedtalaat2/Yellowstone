@@ -8,6 +8,10 @@ import { ProjectCard } from '@/components/site/ProjectCard'
 import { PropertyCard } from '@/components/site/PropertyCard'
 import { IcWhatsApp } from '@/components/site/Icons'
 import { MapEmbed } from '@/components/platform/MapEmbed'
+import { MapView } from '@/components/platform/MapView'
+import { Change, Spark, fmtNum } from '@/components/platform/MarketBits'
+import { boardRows, loadStats } from '@/lib/market'
+import { projectPins } from '@/lib/pins'
 import { WaButton } from '@/components/platform/WaButton'
 import { asLang, lp, t, type Lang } from '@/lib/i18n'
 import { tp2 } from '@/lib/i18n-platform'
@@ -62,6 +66,10 @@ export default async function AreaPage({ params, searchParams }: { params: Param
     .filter((h) => h.length > 1)
     .map((h) => (h[h.length - 1].price - h[0].price) / h[0].price)
   const change = changes.length ? (changes.reduce((q, c) => q + c, 0) / changes.length) * 100 : null
+  const [stats, pins] = await Promise.all([loadStats({ area: { equals: a.id } }), projectPins(lang, { area: { equals: a.id } })])
+  const mSale = boardRows(stats, 'sale')[0]
+  const mRent = boardRows(stats, 'rent')[0]
+  const m = tp2(lang).market
   const services = a.services || []
   const kinds = [...new Set(services.map((sv) => sv.kind))]
   const shown = tab ? projects.docs.filter((p) => p.status === tab) : projects.docs
@@ -92,6 +100,19 @@ export default async function AreaPage({ params, searchParams }: { params: Param
         </div>
         {(avg(sale) != null || change != null) && <p className="pf-source">{y.sourceNote}</p>}
 
+
+        {(mSale || mRent) && (
+          <section className="pf-sec mk-area">
+            <div className="pf-sec-head"><h2 className="h3">{m.areaBlock}</h2><Link href={lp(lang, '/market')} className="chip">{m.nav}</Link></div>
+            <div className="mk-tiles">
+              {mSale && <div className="mk-tile"><span>{m.sale} · {m.perSqft}</span><b dir="ltr">{fmtNum(mSale.avgSqft || mSale.avgPrice)}</b><div className="mk-tile-row"><Change v={mSale.yoy} /> <small>{m.yoy}</small></div><Spark values={mSale.series} w={180} h={40} /></div>}
+              {mRent && <div className="mk-tile"><span>{m.avgRent}</span><b dir="ltr">{fmtNum(mRent.avgPrice)}</b><div className="mk-tile-row"><Change v={mRent.yoy} /> <small>{m.yoy}</small></div><Spark values={mRent.series} w={180} h={40} /></div>}
+              {mSale?.yieldPct != null && <div className="mk-tile"><span>{m.yield}</span><b dir="ltr">{mSale.yieldPct}%</b></div>}
+              {mSale && <div className="mk-tile"><span>{m.deals} · <span dir="ltr">{mSale.month}</span></span><b dir="ltr">{fmtNum(mSale.count)}</b><div className="mk-tile-row"><Change v={mSale.mom} /> <small>{m.mom}</small></div></div>}
+            </div>
+            <p className="pf-source">{m.source} · {m.disclaimer}</p>
+          </section>
+        )}
         <section className="pf-sec">
           <div className="pf-sec-head">
             <h2 className="h3">{tp2(lang).dev.projects.replace(lang === 'en' ? 'Projects' : 'مشاريع المطوّر', lang === 'en' ? 'Projects' : 'المشاريع')}</h2>
@@ -126,7 +147,12 @@ export default async function AreaPage({ params, searchParams }: { params: Param
           </section>
         )}
 
-        {a.lat != null && (
+        {pins.length > 0 ? (
+          <section className="pf-sec">
+            <h2 className="h3">{tp2(lang).map.areaMap}</h2>
+            <MapView pins={pins} height={420} openLabel={tp2(lang).map.open} label={tp2(lang).map.areaMap} />
+          </section>
+        ) : a.lat != null && (
           <section className="pf-sec">
             <h2 className="h3">{y.map}</h2>
             <MapEmbed lat={a.lat} lng={a.lng} title={a.name} zoom={0.035} height={380} />

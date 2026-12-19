@@ -1,0 +1,57 @@
+import type { Metadata } from 'next'
+import type { Where } from 'payload'
+import { Shell } from '@/components/site/Shell'
+import { MapView } from '@/components/platform/MapView'
+import { cachedFind } from '@/lib/payload'
+import { projectPins } from '@/lib/pins'
+import { asLang, lp } from '@/lib/i18n'
+import { tp2 } from '@/lib/i18n-platform'
+import { statusOptions } from '@/collections/Projects'
+
+export const revalidate = 300
+type LP = Promise<{ lang: string }>
+type SP = Promise<Record<string, string | undefined>>
+
+export async function generateMetadata({ params, searchParams }: { params: LP; searchParams: SP }): Promise<Metadata> {
+  const lang = asLang((await params).lang)
+  const x = tp2(lang).map
+  const sp = await searchParams
+  const filtered = Boolean(sp.developer || sp.area || sp.status)
+  return { title: x.title, description: x.sub, alternates: { canonical: lp(lang, '/map') }, robots: filtered ? { index: false, follow: true } : undefined }
+}
+
+const num = (v?: string) => (v && /^\d+$/.test(v) ? Number(v) : undefined)
+
+export default async function MapPage({ params, searchParams }: { params: LP; searchParams: SP }) {
+  const lang = asLang((await params).lang)
+  const x = tp2(lang).map
+  const sp = await searchParams
+  const dev = num(sp.developer)
+  const area = num(sp.area)
+  const status = statusOptions.some((o) => o.value === sp.status) ? sp.status : undefined
+  const and: Where[] = []
+  if (dev) and.push({ developer: { equals: dev } })
+  if (area) and.push({ area: { equals: area } })
+  if (status) and.push({ status: { equals: status } })
+  const [pins, devs, areas] = await Promise.all([
+    projectPins(lang, and.length ? { and } : undefined),
+    cachedFind({ collection: 'developers', limit: 300, depth: 0, sort: 'name', locale: lang, select: { name: true } as never }),
+    cachedFind({ collection: 'areas', limit: 300, depth: 0, sort: 'name', locale: lang, select: { name: true } as never }),
+  ])
+  const opts = (docs: unknown[]) => (docs as { id: number; name: string }[]).map((d) => <option key={d.id} value={d.id}>{d.name}</option>)
+  return (
+    <Shell lang={lang}>
+      <div className="page-title"><div className="container"><h1>{x.title}</h1><p>{x.sub}</p></div></div>
+      <div className="container" style={{ padding: '24px 0 80px' }}>
+        <form className="pf-filters" method="get">
+          <label className="pf-field"><span>{x.developer}</span><select name="developer" defaultValue={dev ?? ''}><option value="">{x.all}</option>{opts(devs.docs)}</select></label>
+          <label className="pf-field"><span>{x.area}</span><select name="area" defaultValue={area ?? ''}><option value="">{x.all}</option>{opts(areas.docs)}</select></label>
+          <label className="pf-field"><span>{x.status}</span><select name="status" defaultValue={status ?? ''}><option value="">{x.all}</option>{statusOptions.map((o) => <option key={o.value} value={o.value}>{o.label[lang]}</option>)}</select></label>
+          <button className="btn btn-dark" type="submit">{tp2(lang).filters.apply}</button>
+        </form>
+        <p className="muted" aria-live="polite" style={{ margin: '12px 0' }}>{pins.length ? x.count(pins.length) : x.none}</p>
+        <MapView pins={pins} height={560} openLabel={x.open} label={x.title} />
+      </div>
+    </Shell>
+  )
+}

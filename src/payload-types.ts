@@ -80,6 +80,7 @@ export interface Config {
     users: User;
     'page-views': PageView;
     'price-history': PriceHistory;
+    'market-stats': MarketStat;
     'payload-kv': PayloadKv;
     'payload-jobs': PayloadJob;
     'payload-locked-documents': PayloadLockedDocument;
@@ -100,6 +101,7 @@ export interface Config {
     users: UsersSelect<false> | UsersSelect<true>;
     'page-views': PageViewsSelect<false> | PageViewsSelect<true>;
     'price-history': PriceHistorySelect<false> | PriceHistorySelect<true>;
+    'market-stats': MarketStatsSelect<false> | MarketStatsSelect<true>;
     'payload-kv': PayloadKvSelect<false> | PayloadKvSelect<true>;
     'payload-jobs': PayloadJobsSelect<false> | PayloadJobsSelect<true>;
     'payload-locked-documents': PayloadLockedDocumentsSelect<false> | PayloadLockedDocumentsSelect<true>;
@@ -441,6 +443,10 @@ export interface Media {
 export interface Area {
   id: number;
   name: string;
+  /**
+   * As written in Dubai open data, so market figures link to this area.
+   */
+  dldName?: string | null;
   emirate?: ('dubai' | 'abu-dhabi' | 'sharjah' | 'rak' | 'ajman') | null;
   image?: (number | null) | Media;
   shortDescription?: string | null;
@@ -829,6 +835,25 @@ export interface PriceHistory {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "market-stats".
+ */
+export interface MarketStat {
+  id: number;
+  emirate?: string | null;
+  areaKey: string;
+  area?: (number | null) | Area;
+  month: string;
+  kind: 'sale' | 'rent';
+  count: number;
+  avgPrice?: number | null;
+  avgSqft?: number | null;
+  total?: number | null;
+  source?: string | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "payload-kv".
  */
 export interface PayloadKv {
@@ -990,6 +1015,10 @@ export interface PayloadLockedDocument {
     | ({
         relationTo: 'price-history';
         value: number | PriceHistory;
+      } | null)
+    | ({
+        relationTo: 'market-stats';
+        value: number | MarketStat;
       } | null);
   globalSlug?: string | null;
   user:
@@ -1230,6 +1259,7 @@ export interface PostsSelect<T extends boolean = true> {
  */
 export interface AreasSelect<T extends boolean = true> {
   name?: T;
+  dldName?: T;
   emirate?: T;
   image?: T;
   shortDescription?: T;
@@ -1488,6 +1518,24 @@ export interface PriceHistorySelect<T extends boolean = true> {
   previous?: T;
   purpose?: T;
   date?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "market-stats_select".
+ */
+export interface MarketStatsSelect<T extends boolean = true> {
+  emirate?: T;
+  areaKey?: T;
+  area?: T;
+  month?: T;
+  kind?: T;
+  count?: T;
+  avgPrice?: T;
+  avgSqft?: T;
+  total?: T;
+  source?: T;
   updatedAt?: T;
   createdAt?: T;
 }

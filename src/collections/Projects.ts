@@ -36,7 +36,7 @@ export const mapsLinkField = {
 export const statusOptions = [
   { label: { ar: 'على الخارطة', en: 'Off-plan' }, value: 'offplan' },
   { label: { ar: 'جاهز للسكن', en: 'Ready' }, value: 'ready' },
-  { label: { ar: 'لسه هيتطرح', en: 'Upcoming' }, value: 'upcoming' },
+  { label: { ar: 'قيد الإطلاق', en: 'Upcoming' }, value: 'upcoming' },
   { label: { ar: 'للإيجار', en: 'For rent' }, value: 'rent' },
 ]
 

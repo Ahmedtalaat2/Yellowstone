@@ -2,6 +2,7 @@
 import React, { useEffect, useState } from 'react'
 import { useDocumentInfo, useFormFields } from '@payloadcms/ui'
 import { useT } from './useT'
+import { typeLabel } from '@/lib/fmt'
 
 type Any = Record<string, any>
 
@@ -40,7 +41,7 @@ export function MemberInterests() {
       {row('developers', 'المطوّرين', interests.developers)}
       <div className="ys-int-row"><b>{T('بيدوّر على')}</b><div>
         {interests.purpose && <span className="ys-int-chip">{interests.purpose === 'rent' ? T('إيجار') : T('شراء')}</span>}
-        {(interests.types || []).map((t: Any) => <span key={t.type} className="ys-int-chip">{t.type}</span>)}
+        {(interests.types || []).map((t: Any) => <span key={t.type} className="ys-int-chip">{typeLabel(t.type, lang === 'en' ? 'en' : 'ar') || t.type}</span>)}
         {interests.bedrooms != null && <span className="ys-int-chip">{interests.bedrooms === 0 ? T('استوديو') : `${interests.bedrooms} ${T('غرف')}`}</span>}
         {interests.budget && <span className="ys-int-chip" dir="ltr">AED {fmt(interests.budget.min)} – {fmt(interests.budget.max)}</span>}
       </div></div>

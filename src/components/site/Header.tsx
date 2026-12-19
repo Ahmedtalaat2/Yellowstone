@@ -1,4 +1,5 @@
 'use client'
+import { tp2 } from '@/lib/i18n-platform'
 import Link from 'next/link'
 import { usePublicPath } from './usePublicPath'
 import { useEffect, useState } from 'react'
@@ -17,6 +18,8 @@ const navLinks = (lang: Lang) => {
     { href: '/projects?status=offplan', label: n.offplan },
     { href: '/projects?status=ready', label: n.ready },
     { href: '/areas', label: n.areas },
+    { href: '/market', label: tp2(lang).market.nav },
+    { href: '/map', label: tp2(lang).map.nav },
     { href: '/developers', label: n.developers },
     { href: '/blog', label: n.blog },
     { href: '/about', label: n.about },
