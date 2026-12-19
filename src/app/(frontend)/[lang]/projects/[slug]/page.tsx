@@ -11,6 +11,11 @@ import { PlanCalc } from '@/components/site/PlanCalc'
 import { ProjectCard } from '@/components/site/ProjectCard'
 import { IcDownload, IcPin, IcWhatsApp } from '@/components/site/Icons'
 import { asLang, lp, t, type Lang } from '@/lib/i18n'
+import { tp2 } from '@/lib/i18n-platform'
+import { MapEmbed } from '@/components/platform/MapEmbed'
+import { WaButton } from '@/components/platform/WaButton'
+import { PriceSpark } from '@/components/platform/PriceSpark'
+import { PropertyCard } from '@/components/site/PropertyCard'
 import { bedsLabel, featureLabel, formatPrice, mediaUrl, sizeLabel, statusLabel, typeLabel, waLink, formatNumber } from '@/lib/format'
 
 export const revalidate = 60
@@ -72,7 +77,12 @@ export default async function ProjectPage({ params }: { params: Params }) {
     collection: 'projects', overrideAccess: false, limit: 3, depth: 1, locale: lang,
     where: { and: [{ id: { not_equals: p.id } }, ...(area ? [{ area: { equals: area.id } }] : [{ status: { equals: p.status } }])] },
   })
-  const wa = waLink(s.whatsapp, t(lang).wa.project(p.title))
+  const wa = waLink(s.whatsapp, tp2(lang).wa.project(p.title))
+  const x2 = tp2(lang)
+  const [history, projectUnits] = await Promise.all([
+    payload.find({ collection: 'price-history', where: { and: [{ kind: { equals: 'project' } }, { refId: { equals: p.id } }] }, sort: 'date', limit: 100, depth: 0 }),
+    payload.find({ collection: 'properties', overrideAccess: false, where: { and: [{ project: { equals: p.id } }, { availability: { equals: 'available' } }] }, limit: 6, depth: 1, locale: lang, sort: 'price' }),
+  ])
   const jsonLd = {
     '@context': 'https://schema.org', '@type': 'Product', name: p.title, description: p.summary, image: imgs.slice(0, 5),
     brand: dev ? { '@type': 'Organization', name: dev.name } : undefined,
@@ -80,7 +90,7 @@ export default async function ProjectPage({ params }: { params: Params }) {
   }
   const tabs = [
     ['overview', tp.overview], plan.length && ['payment', tp.payment], p.units?.length && ['units', tp.units],
-    p.floorPlans?.length && ['plans', tp.plans], p.amenities?.length && ['amenities', tp.amenities], (p.mapEmbedUrl || p.nearby?.length) && ['location', tp.location],
+    p.floorPlans?.length && ['plans', tp.plans], p.amenities?.length && ['amenities', tp.amenities], (p.mapEmbedUrl || p.lat != null || p.nearby?.length) && ['location', tp.location],
   ].filter(Boolean) as [string, string][]
 
   return (
@@ -98,10 +108,11 @@ export default async function ProjectPage({ params }: { params: Params }) {
               <span className="tag gold">{statusLabel(p.status, lang)}</span>
               {(p.propertyTypes ?? []).map((t) => <span key={t} className="tag">{typeLabel(t, lang)}</span>)}
               {p.handover && <span className="tag">{tp.handover} {p.handover}</span>}
+              {p.permitNumber && <span className="tag" title={x2.unit.permitHelp}>{x2.unit.permit}: <span dir="ltr">{p.permitNumber}</span></span>}
               {(p.features ?? []).map((f) => <span key={f} className="tag">{featureLabel(f, lang)}</span>)}
             </div>
           </div>
-          <a href={wa} target="_blank" rel="noopener" className="btn btn-wa"><IcWhatsApp /> {tp.askWa}</a>
+          <WaButton href={wa} kind="project" id={p.id} className="btn btn-wa"><IcWhatsApp /> {tp.askWa}</WaButton>
         </div>
         <div className="gallery">
           {imgs.slice(0, 5).map((src, i) => (
@@ -111,6 +122,12 @@ export default async function ProjectPage({ params }: { params: Params }) {
 
         <div className="p-body" style={imgs[0] ? ({ '--p-img': `url(${imgs[0]})` } as React.CSSProperties) : undefined}>
           <div>
+            {p.status !== 'ready' && p.completionPercent != null && (
+              <div className="pf-progress" role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={p.completionPercent} aria-label={x2.dev.avgDone}>
+                <div><span>{lang === 'en' ? 'Construction progress' : 'نسبة الإنجاز'}</span><b dir="ltr">{p.completionPercent}%</b></div>
+                <i style={{ width: `${Math.min(100, p.completionPercent)}%` }} />
+              </div>
+            )}
             <div className="facts">
               <div><small>{p.startingPrice ? tp.priceFrom : c.price}</small><b>{p.startingPrice ? formatPrice(p.startingPrice, lang) : c.onRequest}</b></div>
               {bedsLabel(p.bedroomsMin, p.bedroomsMax, lang) && <div><small>{tp.beds}</small><b>{bedsLabel(p.bedroomsMin, p.bedroomsMax, lang)}</b></div>}
@@ -179,11 +196,11 @@ export default async function ProjectPage({ params }: { params: Params }) {
               </section>
             )}
 
-            {(p.mapEmbedUrl || !!p.nearby?.length) && (
+            {(p.mapEmbedUrl || p.lat != null || !!p.nearby?.length) && (
               <section id="location" className="p-sec">
                 <h2>{tp.location}</h2>
                 {p.address && <p className="muted" style={{ marginBottom: 12 }}>{p.address}</p>}
-                {p.mapEmbedUrl && <div className="map"><iframe src={p.mapEmbedUrl} title={tp.mapOf(p.title)} loading="lazy" /></div>}
+                {p.mapEmbedUrl ? <div className="map"><iframe src={p.mapEmbedUrl} title={tp.mapOf(p.title)} loading="lazy" /></div> : <MapEmbed lat={p.lat} lng={p.lng} title={tp.mapOf(p.title)} />}
                 {!!p.nearby?.length && <div className="amen" style={{ marginTop: 14 }}>{p.nearby.map((n) => <span key={n.id} className="tag">{n.place}{n.minutes ? ` · ${n.minutes} ${t(lang).units.minutes}` : ''}</span>)}</div>}
               </section>
             )}
@@ -197,7 +214,8 @@ export default async function ProjectPage({ params }: { params: Params }) {
               <hr />
               <b style={{ display: 'block', marginBottom: 12 }}>{tp.bookTitle}</b>
               <LeadForm variant="viewing" projectId={p.id} />
-              <a href={wa} target="_blank" rel="noopener" className="btn btn-wa btn-block" style={{ marginTop: 10 }}><IcWhatsApp /> {tp.waBtn}</a>
+              <WaButton href={wa} kind="project" id={p.id} className="btn btn-wa btn-block"><IcWhatsApp /> {tp.waBtn}</WaButton>
+              {history.docs.length > 1 && <div style={{ marginTop: 16 }}><PriceSpark points={history.docs.map((h) => ({ date: h.date, price: h.price }))} label={x2.dev.prices} /></div>}
             </div>
             {brochure && (
               <div className="dl">
@@ -210,6 +228,12 @@ export default async function ProjectPage({ params }: { params: Params }) {
           </aside>
         </div>
 
+        {projectUnits.docs.length > 0 && (
+          <section style={{ paddingBottom: 30 }}>
+            <div className="section-head"><h2 className="h2">{x2.dev.units.replace(lang === 'en' ? 'from this developer' : 'من المطوّر', lang === 'en' ? 'in this project' : 'في المشروع')}</h2></div>
+            <div className="grid">{projectUnits.docs.map((u) => <PropertyCard key={u.id} p={u} whatsapp={s.whatsapp} phone={s.phone} lang={lang} />)}</div>
+          </section>
+        )}
         {similar.docs.length > 0 && (
           <section style={{ paddingBottom: 80 }}>
             <div className="section-head"><h2 className="h2">{tp.similar}</h2></div>

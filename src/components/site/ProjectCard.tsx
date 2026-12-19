@@ -1,5 +1,7 @@
 import Link from 'next/link'
 import type { Project } from '@/payload-types'
+import { tp2 } from '@/lib/i18n-platform'
+import { WaButton } from '../platform/WaButton'
 import { bedsLabel, formatPrice, mediaUrl, statusLabel, typeLabel, waLink } from '@/lib/format'
 import { IcBed, IcImages, IcKey, IcHome, IcPhone, IcPin, IcWhatsApp } from './Icons'
 import { FavButton } from './FavButton'
@@ -62,7 +64,7 @@ export function ProjectCard({ p, whatsapp, phone, variant, lang = 'ar' }: { p: P
             <b>{p.startingPrice ? formatPrice(p.startingPrice, lang) : c.onRequest}</b>
           </div>
           <div className="card-acts">
-            <a className="sq btn-wa" href={waLink(whatsapp, t(lang).wa.project(p.title))} target="_blank" rel="noopener" aria-label={c.whatsapp}><IcWhatsApp /></a>
+            <WaButton className="sq btn-wa" href={waLink(whatsapp, tp2(lang).wa.project(p.title))} kind="project" id={p.id} label={c.whatsapp}><IcWhatsApp /></WaButton>
             {phone && <a className="sq btn-dark" href={`tel:${phone.replace(/\s/g, '')}`} aria-label={c.call}><IcPhone /></a>}
           </div>
         </div>

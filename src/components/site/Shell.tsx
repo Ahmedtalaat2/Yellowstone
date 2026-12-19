@@ -5,6 +5,7 @@ import { Header } from './Header'
 import { WhatsAppFloat } from './WhatsAppFloat'
 import { LangProvider } from './LangProvider'
 import { Tracker } from './Tracker'
+import { CompareBar } from '../platform/CompareBar'
 import type { Lang } from '@/lib/i18n'
 
 export async function Shell({ children, transparent = false, lang = 'ar' }: { children: React.ReactNode; transparent?: boolean; lang?: Lang }) {
@@ -16,6 +17,7 @@ export async function Shell({ children, transparent = false, lang = 'ar' }: { ch
       <main style={ph ? ({ '--ph-img': `url(${ph})` } as React.CSSProperties) : undefined}>{children}</main>
       <Footer s={s} lang={lang} />
       <WhatsAppFloat number={s.whatsapp} lang={lang} />
+      <CompareBar />
       <Tracker lang={lang} />
     </LangProvider>
   )
