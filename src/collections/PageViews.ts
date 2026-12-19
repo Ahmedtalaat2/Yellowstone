@@ -57,11 +57,12 @@ export const PageViews: CollectionConfig = {
         const kinds: Record<string, 'project' | 'property' | 'post' | 'area' | 'developer'> = { projects: 'project', properties: 'property', blog: 'post', areas: 'area', developers: 'developer' }
         const kind: 'home' | 'page' | 'project' | 'property' | 'post' | 'area' | 'developer' = m ? kinds[m[1]] : bare === '/' ? 'home' : 'page'
         let refId: number | undefined
-        if (m && (kind === 'project' || kind === 'property')) {
-          const r = await req.payload.find({ collection: kind === 'project' ? 'projects' : 'properties', where: { slug: { equals: decodeURIComponent(m[2]) } }, limit: 1, depth: 0, select: { slug: true }, overrideAccess: true })
+        if (m && kind !== 'post' && kind !== 'home' && kind !== 'page') {
+          const col = ({ project: 'projects', property: 'properties', area: 'areas', developer: 'developers' } as const)[kind]
+          const r = await req.payload.find({ collection: col, where: { slug: { equals: decodeURIComponent(m[2]) } }, limit: 1, depth: 0, select: { slug: true }, overrideAccess: true })
           refId = r.docs[0]?.id as number | undefined
         }
-        await req.payload.create({
+        const row = await req.payload.create({
           collection: 'page-views',
           overrideAccess: true,
           data: {
@@ -72,7 +73,25 @@ export const PageViews: CollectionConfig = {
             device: /mobi|android|iphone/i.test(ua) ? 'mobile' : 'desktop',
           },
         })
-        return Response.json({ ok: true }, { headers: { 'Cache-Control': 'no-store' } })
+        return Response.json({ ok: true, id: row.id }, { headers: { 'Cache-Control': 'no-store' } })
+      },
+    },
+    {
+      // POST /api/page-views/dwell { id, visitor, seconds } — how long the page stayed open and visible (interest score)
+      path: '/dwell',
+      method: 'post',
+      handler: async (req) => {
+        if (!allow('dwell', clientIp(req), 60, 60 * 1000)) return tooMany()
+        let b: Record<string, unknown> = {}
+        try { b = JSON.parse((await req.text?.()) || '{}') } catch {}
+        const id = Number(b.id)
+        const seconds = Math.min(1800, Math.max(0, Math.round(Number(b.seconds) || 0)))
+        const visitor = String(b.visitor || '').replace(/[^a-z0-9]/gi, '').slice(0, 32)
+        if (!Number.isInteger(id) || id <= 0 || !visitor || !seconds) return Response.json({ ok: false })
+        // only the same browser can add time to its own view
+        const r = await req.payload.find({ collection: 'page-views', where: { and: [{ id: { equals: id } }, { visitor: { equals: visitor } }] }, limit: 1, depth: 0, overrideAccess: true })
+        if (r.docs[0]) await req.payload.db.updateOne({ collection: 'page-views', id, data: { seconds: Math.max(seconds, (r.docs[0] as { seconds?: number }).seconds || 0) }, req })
+        return Response.json({ ok: true })
       },
     },
   ],
@@ -85,5 +104,6 @@ export const PageViews: CollectionConfig = {
     { name: 'visitor', type: 'text', index: true },
     { name: 'day', type: 'text', index: true },
     { name: 'device', type: 'text' },
+    { name: 'seconds', type: 'number' },
   ],
 }

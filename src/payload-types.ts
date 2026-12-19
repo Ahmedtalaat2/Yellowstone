@@ -63,6 +63,7 @@ export type SupportedTimezones =
 
 export interface Config {
   auth: {
+    members: MemberAuthOperations;
     users: UserAuthOperations;
   };
   blocks: {};
@@ -73,9 +74,15 @@ export interface Config {
     areas: Area;
     developers: Developer;
     leads: Lead;
+    members: Member;
+    consultations: Consultation;
     media: Media;
     users: User;
     'page-views': PageView;
+    'price-history': PriceHistory;
+    'market-stats': MarketStat;
+    'dev-requests': DevRequest;
+    messages: Message;
     'payload-kv': PayloadKv;
     'payload-jobs': PayloadJob;
     'payload-locked-documents': PayloadLockedDocument;
@@ -90,9 +97,15 @@ export interface Config {
     areas: AreasSelect<false> | AreasSelect<true>;
     developers: DevelopersSelect<false> | DevelopersSelect<true>;
     leads: LeadsSelect<false> | LeadsSelect<true>;
+    members: MembersSelect<false> | MembersSelect<true>;
+    consultations: ConsultationsSelect<false> | ConsultationsSelect<true>;
     media: MediaSelect<false> | MediaSelect<true>;
     users: UsersSelect<false> | UsersSelect<true>;
     'page-views': PageViewsSelect<false> | PageViewsSelect<true>;
+    'price-history': PriceHistorySelect<false> | PriceHistorySelect<true>;
+    'market-stats': MarketStatsSelect<false> | MarketStatsSelect<true>;
+    'dev-requests': DevRequestsSelect<false> | DevRequestsSelect<true>;
+    messages: MessagesSelect<false> | MessagesSelect<true>;
     'payload-kv': PayloadKvSelect<false> | PayloadKvSelect<true>;
     'payload-jobs': PayloadJobsSelect<false> | PayloadJobsSelect<true>;
     'payload-locked-documents': PayloadLockedDocumentsSelect<false> | PayloadLockedDocumentsSelect<true>;
@@ -113,7 +126,7 @@ export interface Config {
   widgets: {
     collections: CollectionsWidget;
   };
-  user: User;
+  user: Member | User;
   jobs: {
     tasks: {
       schedulePublish: TaskSchedulePublish;
@@ -123,6 +136,24 @@ export interface Config {
       };
     };
     workflows: unknown;
+  };
+}
+export interface MemberAuthOperations {
+  forgotPassword: {
+    email: string;
+    password: string;
+  };
+  login: {
+    email: string;
+    password: string;
+  };
+  registerFirstUser: {
+    email: string;
+    password: string;
+  };
+  unlock: {
+    email: string;
+    password: string;
   };
 }
 export interface UserAuthOperations {
@@ -164,13 +195,42 @@ export interface Project {
   title: string;
   developer?: (number | null) | Developer;
   area?: (number | null) | Area;
-  status: 'offplan' | 'ready' | 'rent';
-  propertyTypes?: ('apartment' | 'villa' | 'townhouse' | 'penthouse' | 'studio' | 'commercial')[] | null;
+  status: 'offplan' | 'ready' | 'upcoming' | 'rent';
+  category?: ('residential' | 'commercial') | null;
+  propertyTypes?:
+    | (
+        | 'apartment'
+        | 'villa'
+        | 'townhouse'
+        | 'penthouse'
+        | 'studio'
+        | 'commercial'
+        | 'office'
+        | 'shop'
+        | 'warehouse'
+        | 'factory'
+        | 'land'
+      )[]
+    | null;
   /**
    * Leave empty for price on request
    */
   startingPrice?: number | null;
   handover?: string | null;
+  /**
+   * From DLD or the developer
+   */
+  completionPercent?: number | null;
+  /**
+   * Required to publish.
+   */
+  permitNumber?: string | null;
+  /**
+   * Paste the share link. The map shows inside our page.
+   */
+  mapsLink?: string | null;
+  lat?: number | null;
+  lng?: number | null;
   /**
    * 0 = studio
    */
@@ -236,7 +296,21 @@ export interface Project {
     | null;
   units?:
     | {
-        type?: ('apartment' | 'villa' | 'townhouse' | 'penthouse' | 'studio' | 'commercial') | null;
+        type?:
+          | (
+              | 'apartment'
+              | 'villa'
+              | 'townhouse'
+              | 'penthouse'
+              | 'studio'
+              | 'commercial'
+              | 'office'
+              | 'shop'
+              | 'warehouse'
+              | 'factory'
+              | 'land'
+            )
+          | null;
         bedrooms?: number | null;
         size?: number | null;
         price?: number | null;
@@ -244,10 +318,6 @@ export interface Project {
       }[]
     | null;
   address?: string | null;
-  /**
-   * The normal share link
-   */
-  mapsLink?: string | null;
   mapEmbedUrl?: string | null;
   nearby?:
     | {
@@ -265,7 +335,20 @@ export interface Project {
    * Auto-generated from the title
    */
   slug?: string | null;
+  /**
+   * Ticked = shown first on the home page; otherwise by newest
+   */
   featured?: boolean | null;
+  aiFilled?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  aiReviewed?: boolean | null;
   /**
    * Counted from visitors tapping the heart
    */
@@ -280,6 +363,8 @@ export interface Project {
   _status?: ('draft' | 'published') | null;
 }
 /**
+ * Developer accounts: edits are sent as a request and go live only after approval.
+ *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "developers".
  */
@@ -287,6 +372,13 @@ export interface Developer {
   id: number;
   name: string;
   logo?: (number | null) | Media;
+  /**
+   * Shown on the card and used by the chat
+   */
+  shortDescription?: string | null;
+  foundedYear?: number | null;
+  headquarters?: string | null;
+  dldNumber?: string | null;
   description?: {
     root: {
       type: string;
@@ -322,7 +414,6 @@ export interface Developer {
 export interface Media {
   id: number;
   alt?: string | null;
-  _objectKey?: string | null;
   updatedAt: string;
   createdAt: string;
   url?: string | null;
@@ -368,8 +459,19 @@ export interface Media {
 export interface Area {
   id: number;
   name: string;
+  /**
+   * As written in Dubai open data, so market figures link to this area.
+   */
+  dldName?: string | null;
   emirate?: ('dubai' | 'abu-dhabi' | 'sharjah' | 'rak' | 'ajman') | null;
   image?: (number | null) | Media;
+  shortDescription?: string | null;
+  /**
+   * Paste the share link. The map shows inside our page.
+   */
+  mapsLink?: string | null;
+  lat?: number | null;
+  lng?: number | null;
   description?: {
     root: {
       type: string;
@@ -388,6 +490,17 @@ export interface Area {
   features?:
     | {
         name: string;
+        id?: string | null;
+      }[]
+    | null;
+  /**
+   * Schools, mosques, hospitals, parks...
+   */
+  services?:
+    | {
+        kind: 'school' | 'university' | 'mosque' | 'hospital' | 'park' | 'mall' | 'metro' | 'beach';
+        name: string;
+        minutes?: number | null;
         id?: string | null;
       }[]
     | null;
@@ -415,7 +528,19 @@ export interface Property {
   title: string;
   purpose: 'sale' | 'rent';
   completion: 'ready' | 'offplan';
-  type: 'apartment' | 'villa' | 'townhouse' | 'penthouse' | 'studio' | 'commercial';
+  type:
+    | 'apartment'
+    | 'villa'
+    | 'townhouse'
+    | 'penthouse'
+    | 'studio'
+    | 'commercial'
+    | 'office'
+    | 'shop'
+    | 'warehouse'
+    | 'factory'
+    | 'land';
+  category?: ('residential' | 'commercial') | null;
   /**
    * For rent: yearly rent
    */
@@ -426,8 +551,30 @@ export interface Property {
    */
   bedrooms?: number | null;
   bathrooms?: number | null;
+  serviceCharge?: number | null;
   area?: (number | null) | Area;
   project?: (number | null) | Project;
+  /**
+   * Filled from the project when empty
+   */
+  developer?: (number | null) | Developer;
+  /**
+   * Required to publish.
+   */
+  permitNumber?: string | null;
+  /**
+   * Paste the share link. The map shows inside our page.
+   */
+  mapsLink?: string | null;
+  lat?: number | null;
+  lng?: number | null;
+  cheques?: number | null;
+  furnished?: boolean | null;
+  zone?: ('freezone' | 'mainland') | null;
+  allowedUse?: string | null;
+  powerKw?: number | null;
+  ceilingHeight?: number | null;
+  loadingBays?: number | null;
   summary?: string | null;
   heroImage: number | Media;
   /**
@@ -462,7 +609,6 @@ export interface Property {
       }[]
     | null;
   address?: string | null;
-  mapsLink?: string | null;
   seo?: {
     metaTitle?: string | null;
     metaDescription?: string | null;
@@ -528,12 +674,17 @@ export interface User {
   id: number;
   name: string;
   phone?: string | null;
-  role: 'admin' | 'staff';
+  role: 'admin' | 'staff' | 'developer';
+  /**
+   * This account sees only this developer. Every change waits for your approval.
+   */
+  developer?: (number | null) | Developer;
   /**
    * Pick what this employee can open. Deleting and users are manager-only.
    */
   permissions?:
-    ('projects' | 'properties' | 'posts' | 'catalog' | 'media' | 'leads_all' | 'leads_own' | 'settings')[] | null;
+    | ('projects' | 'properties' | 'posts' | 'catalog' | 'media' | 'leads_all' | 'leads_own' | 'clients' | 'settings')[]
+    | null;
   /**
    * Untick to block login
    */
@@ -575,13 +726,98 @@ export interface Lead {
   preferredArea?: string | null;
   preferredTime?: string | null;
   message?: string | null;
-  source?: ('website' | 'viewing' | 'brochure' | 'recommendations' | 'whatsapp' | 'instagram') | null;
+  source?:
+    ('website' | 'viewing' | 'brochure' | 'recommendations' | 'whatsapp' | 'chat' | 'booking' | 'instagram') | null;
   pageUrl?: string | null;
   utmSource?: string | null;
   utmCampaign?: string | null;
   leadStatus?: ('new' | 'contacted' | 'interested' | 'viewing' | 'won' | 'lost') | null;
   assignedTo?: (number | null) | User;
   notes?: string | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "members".
+ */
+export interface Member {
+  id: number;
+  email: string;
+  name?: string | null;
+  phone?: string | null;
+  /**
+   * view 1, minute 1, return day 3, heart 10
+   */
+  score?: number | null;
+  lastSeen?: string | null;
+  favProperties?: (number | Property)[] | null;
+  favProjects?: (number | Project)[] | null;
+  savedSearches?:
+    | {
+        label?: string | null;
+        query?: string | null;
+        lastSentAt?: string | null;
+        id?: string | null;
+      }[]
+    | null;
+  emailFrequency?: ('instant' | 'weekly' | 'monthly' | 'off') | null;
+  lang?: ('ar' | 'en') | null;
+  lastDigestAt?: string | null;
+  lead?: (number | null) | Lead;
+  blocked?: boolean | null;
+  interests?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  visitorIds?:
+    | {
+        vid?: string | null;
+        id?: string | null;
+      }[]
+    | null;
+  otpHash?: string | null;
+  otpExpires?: string | null;
+  otpTries?: number | null;
+  unsubscribeToken?: string | null;
+  consentAt?: string | null;
+  updatedAt: string;
+  createdAt: string;
+  collection: 'members';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "consultations".
+ */
+export interface Consultation {
+  id: number;
+  name: string;
+  phone?: string | null;
+  email?: string | null;
+  startsAt: string;
+  minutes?: number | null;
+  mode?: ('call' | 'video' | 'office' | 'viewing') | null;
+  project?: (number | null) | Project;
+  property?: (number | null) | Property;
+  topic?: string | null;
+  chatSummary?: string | null;
+  status?: ('upcoming' | 'done' | 'cancelled' | 'noshow') | null;
+  /**
+   * Later: an agent assigns
+   */
+  advisor?: (number | null) | User;
+  source?: ('site' | 'chat' | 'staff') | null;
+  member?: (number | null) | Member;
+  lead?: (number | null) | Lead;
+  notes?: string | null;
+  calendarEventId?: string | null;
+  manageToken?: string | null;
+  reminderSentAt?: string | null;
   updatedAt: string;
   createdAt: string;
 }
@@ -599,6 +835,87 @@ export interface PageView {
   visitor?: string | null;
   day?: string | null;
   device?: string | null;
+  seconds?: number | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "price-history".
+ */
+export interface PriceHistory {
+  id: number;
+  kind: 'project' | 'property';
+  refId: number;
+  price: number;
+  previous?: number | null;
+  purpose?: ('sale' | 'rent') | null;
+  date: string;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "market-stats".
+ */
+export interface MarketStat {
+  id: number;
+  emirate?: string | null;
+  areaKey: string;
+  area?: (number | null) | Area;
+  month: string;
+  kind: 'sale' | 'rent';
+  count: number;
+  avgPrice?: number | null;
+  avgSqft?: number | null;
+  total?: number | null;
+  source?: string | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "dev-requests".
+ */
+export interface DevRequest {
+  id: number;
+  kind: 'project' | 'property' | 'developer';
+  action: 'create' | 'update' | 'delete';
+  targetId: number;
+  title?: string | null;
+  developer?: (number | null) | Developer;
+  requestedBy?: (number | null) | User;
+  changes?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  locale?: string | null;
+  status?: ('pending' | 'approved' | 'rejected') | null;
+  reason?: string | null;
+  decidedBy?: (number | null) | User;
+  decidedAt?: string | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "messages".
+ */
+export interface Message {
+  id: number;
+  thread: number | User;
+  from?: (number | null) | User;
+  body?: string | null;
+  files?: (number | Media)[] | null;
+  request?: (number | null) | DevRequest;
+  seenByTeam?: boolean | null;
+  seenByOwner?: boolean | null;
+  alerted?: boolean | null;
   updatedAt: string;
   createdAt: string;
 }
@@ -743,6 +1060,14 @@ export interface PayloadLockedDocument {
         value: number | Lead;
       } | null)
     | ({
+        relationTo: 'members';
+        value: number | Member;
+      } | null)
+    | ({
+        relationTo: 'consultations';
+        value: number | Consultation;
+      } | null)
+    | ({
         relationTo: 'media';
         value: number | Media;
       } | null)
@@ -753,12 +1078,33 @@ export interface PayloadLockedDocument {
     | ({
         relationTo: 'page-views';
         value: number | PageView;
+      } | null)
+    | ({
+        relationTo: 'price-history';
+        value: number | PriceHistory;
+      } | null)
+    | ({
+        relationTo: 'market-stats';
+        value: number | MarketStat;
+      } | null)
+    | ({
+        relationTo: 'dev-requests';
+        value: number | DevRequest;
+      } | null)
+    | ({
+        relationTo: 'messages';
+        value: number | Message;
       } | null);
   globalSlug?: string | null;
-  user: {
-    relationTo: 'users';
-    value: number | User;
-  };
+  user:
+    | {
+        relationTo: 'members';
+        value: number | Member;
+      }
+    | {
+        relationTo: 'users';
+        value: number | User;
+      };
   updatedAt: string;
   createdAt: string;
 }
@@ -768,10 +1114,15 @@ export interface PayloadLockedDocument {
  */
 export interface PayloadPreference {
   id: number;
-  user: {
-    relationTo: 'users';
-    value: number | User;
-  };
+  user:
+    | {
+        relationTo: 'members';
+        value: number | Member;
+      }
+    | {
+        relationTo: 'users';
+        value: number | User;
+      };
   key?: string | null;
   value?:
     | {
@@ -805,9 +1156,15 @@ export interface ProjectsSelect<T extends boolean = true> {
   developer?: T;
   area?: T;
   status?: T;
+  category?: T;
   propertyTypes?: T;
   startingPrice?: T;
   handover?: T;
+  completionPercent?: T;
+  permitNumber?: T;
+  mapsLink?: T;
+  lat?: T;
+  lng?: T;
   bedroomsMin?: T;
   bedroomsMax?: T;
   sizeFrom?: T;
@@ -861,7 +1218,6 @@ export interface ProjectsSelect<T extends boolean = true> {
         id?: T;
       };
   address?: T;
-  mapsLink?: T;
   mapEmbedUrl?: T;
   nearby?:
     | T
@@ -879,6 +1235,8 @@ export interface ProjectsSelect<T extends boolean = true> {
       };
   slug?: T;
   featured?: T;
+  aiFilled?: T;
+  aiReviewed?: T;
   likes?: T;
   rating?: T;
   sortOrder?: T;
@@ -895,12 +1253,26 @@ export interface PropertiesSelect<T extends boolean = true> {
   purpose?: T;
   completion?: T;
   type?: T;
+  category?: T;
   price?: T;
   size?: T;
   bedrooms?: T;
   bathrooms?: T;
+  serviceCharge?: T;
   area?: T;
   project?: T;
+  developer?: T;
+  permitNumber?: T;
+  mapsLink?: T;
+  lat?: T;
+  lng?: T;
+  cheques?: T;
+  furnished?: T;
+  zone?: T;
+  allowedUse?: T;
+  powerKw?: T;
+  ceilingHeight?: T;
+  loadingBays?: T;
   summary?: T;
   heroImage?: T;
   gallery?:
@@ -918,7 +1290,6 @@ export interface PropertiesSelect<T extends boolean = true> {
         id?: T;
       };
   address?: T;
-  mapsLink?: T;
   seo?:
     | T
     | {
@@ -965,13 +1336,26 @@ export interface PostsSelect<T extends boolean = true> {
  */
 export interface AreasSelect<T extends boolean = true> {
   name?: T;
+  dldName?: T;
   emirate?: T;
   image?: T;
+  shortDescription?: T;
+  mapsLink?: T;
+  lat?: T;
+  lng?: T;
   description?: T;
   features?:
     | T
     | {
         name?: T;
+        id?: T;
+      };
+  services?:
+    | T
+    | {
+        kind?: T;
+        name?: T;
+        minutes?: T;
         id?: T;
       };
   seo?:
@@ -993,6 +1377,10 @@ export interface AreasSelect<T extends boolean = true> {
 export interface DevelopersSelect<T extends boolean = true> {
   name?: T;
   logo?: T;
+  shortDescription?: T;
+  foundedYear?: T;
+  headquarters?: T;
+  dldNumber?: T;
   description?: T;
   website?: T;
   seo?:
@@ -1033,11 +1421,77 @@ export interface LeadsSelect<T extends boolean = true> {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "members_select".
+ */
+export interface MembersSelect<T extends boolean = true> {
+  email?: T;
+  name?: T;
+  phone?: T;
+  score?: T;
+  lastSeen?: T;
+  favProperties?: T;
+  favProjects?: T;
+  savedSearches?:
+    | T
+    | {
+        label?: T;
+        query?: T;
+        lastSentAt?: T;
+        id?: T;
+      };
+  emailFrequency?: T;
+  lang?: T;
+  lastDigestAt?: T;
+  lead?: T;
+  blocked?: T;
+  interests?: T;
+  visitorIds?:
+    | T
+    | {
+        vid?: T;
+        id?: T;
+      };
+  otpHash?: T;
+  otpExpires?: T;
+  otpTries?: T;
+  unsubscribeToken?: T;
+  consentAt?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "consultations_select".
+ */
+export interface ConsultationsSelect<T extends boolean = true> {
+  name?: T;
+  phone?: T;
+  email?: T;
+  startsAt?: T;
+  minutes?: T;
+  mode?: T;
+  project?: T;
+  property?: T;
+  topic?: T;
+  chatSummary?: T;
+  status?: T;
+  advisor?: T;
+  source?: T;
+  member?: T;
+  lead?: T;
+  notes?: T;
+  calendarEventId?: T;
+  manageToken?: T;
+  reminderSentAt?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "media_select".
  */
 export interface MediaSelect<T extends boolean = true> {
   alt?: T;
-  _objectKey?: T;
   updatedAt?: T;
   createdAt?: T;
   url?: T;
@@ -1092,6 +1546,7 @@ export interface UsersSelect<T extends boolean = true> {
   name?: T;
   phone?: T;
   role?: T;
+  developer?: T;
   permissions?: T;
   active?: T;
   updatedAt?: T;
@@ -1126,6 +1581,75 @@ export interface PageViewsSelect<T extends boolean = true> {
   visitor?: T;
   day?: T;
   device?: T;
+  seconds?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "price-history_select".
+ */
+export interface PriceHistorySelect<T extends boolean = true> {
+  kind?: T;
+  refId?: T;
+  price?: T;
+  previous?: T;
+  purpose?: T;
+  date?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "market-stats_select".
+ */
+export interface MarketStatsSelect<T extends boolean = true> {
+  emirate?: T;
+  areaKey?: T;
+  area?: T;
+  month?: T;
+  kind?: T;
+  count?: T;
+  avgPrice?: T;
+  avgSqft?: T;
+  total?: T;
+  source?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "dev-requests_select".
+ */
+export interface DevRequestsSelect<T extends boolean = true> {
+  kind?: T;
+  action?: T;
+  targetId?: T;
+  title?: T;
+  developer?: T;
+  requestedBy?: T;
+  changes?: T;
+  locale?: T;
+  status?: T;
+  reason?: T;
+  decidedBy?: T;
+  decidedAt?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "messages_select".
+ */
+export interface MessagesSelect<T extends boolean = true> {
+  thread?: T;
+  from?: T;
+  body?: T;
+  files?: T;
+  request?: T;
+  seenByTeam?: T;
+  seenByOwner?: T;
+  alerted?: T;
   updatedAt?: T;
   createdAt?: T;
 }
@@ -1308,10 +1832,15 @@ export interface TaskSchedulePublish {
       value: number | Post;
     } | null;
     global?: string | null;
-    user?: {
-      relationTo: 'users';
-      value: number | User;
-    } | null;
+    user?:
+      | ({
+          relationTo: 'members';
+          value: number | Member;
+        } | null)
+      | ({
+          relationTo: 'users';
+          value: number | User;
+        } | null);
   };
   output?: unknown;
 }

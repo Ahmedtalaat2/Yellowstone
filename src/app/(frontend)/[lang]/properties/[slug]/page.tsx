@@ -8,7 +8,14 @@ import { LeadForm } from '@/components/site/LeadForm'
 import { PropertyCard } from '@/components/site/PropertyCard'
 import { IcPin, IcWhatsApp } from '@/components/site/Icons'
 import { asLang, lp, t, type Lang } from '@/lib/i18n'
-import { formatNumber, formatPrice, mediaUrl, typeLabel, waLink } from '@/lib/format'
+import { dateAr, formatNumber, formatPrice, mediaUrl, typeLabel, waLink } from '@/lib/format'
+import { tp2 } from '@/lib/i18n-platform'
+import { MapEmbed } from '@/components/platform/MapEmbed'
+import { WaButton } from '@/components/platform/WaButton'
+import { CompareButton } from '@/components/platform/CompareButton'
+import { MemberHeart } from '@/components/platform/MemberHeart'
+import { RecordRecent } from '@/components/platform/Recent'
+import type { Where } from 'payload'
 
 // Built on first visit, then cached (new units work too; saving in the admin clears the cache).
 export const revalidate = 60
@@ -56,11 +63,20 @@ export default async function PropertyPage({ params }: { params: Params }) {
   const project = typeof p.project === 'object' ? p.project : null
   const imgs = [p.heroImage, ...(p.gallery ?? []).map((g) => g.image)].map((m) => mediaUrl(m, 'hero')).filter(Boolean)
   const video = embed(p.videoUrl)
-  const wa = waLink(s.whatsapp, tp.wa(p.title))
+  const x = tp2(lang).unit
+  const wa = waLink(s.whatsapp, tp2(lang).wa.unit(p.title, p.refNo))
   const beds = p.bedrooms === 0 ? u.studio : p.bedrooms ? String(p.bedrooms) : ''
   const price = p.price ? formatPrice(p.price, lang) : c.onRequest
   const taken = p.availability && p.availability !== 'available'
-  const others = await payload.find({ collection: 'properties', overrideAccess: false, limit: 3, depth: 1, locale: lang, where: { id: { not_equals: p.id } }, sort: '-createdAt' })
+  const golden = p.purpose === 'sale' && (p.price || 0) >= 2_000_000
+  const dld = p.purpose === 'sale' && p.price ? Math.round(p.price * 0.04) : 0
+  const areaId = area?.id
+  const base: Where[] = [{ id: { not_equals: p.id } }, { availability: { equals: 'available' } }, { purpose: { equals: p.purpose } }]
+  // similar = same area + same type; then fill from the same area; then anything like it
+  const similar = await payload.find({ collection: 'properties', overrideAccess: false, limit: 3, depth: 1, locale: lang, sort: '-createdAt', where: { and: [...base, { type: { equals: p.type } }, ...(areaId ? [{ area: { equals: areaId } }] : [])] } })
+  const sameArea = areaId ? await payload.find({ collection: 'properties', overrideAccess: false, limit: 3, depth: 1, locale: lang, sort: '-createdAt', where: { and: [...base, { area: { equals: areaId } }, { id: { not_in: similar.docs.map((d) => d.id) } }] } }) : { docs: [] }
+  const others = similar.docs.length ? similar : await payload.find({ collection: 'properties', overrideAccess: false, limit: 3, depth: 1, locale: lang, where: { and: base }, sort: '-createdAt' })
+  const isRent = p.purpose === 'rent'
 
   return (
     <Shell lang={lang}>
@@ -79,10 +95,19 @@ export default async function PropertyPage({ params }: { params: Params }) {
               <span className="tag">{p.completion === 'offplan' ? tp.offplan : tp.ready}</span>
               {taken && <span className="tag">{tp.avail[p.availability as string]}</span>}
               {p.refNo && <span className="tag">{tp.ref} {p.refNo}</span>}
+              {golden && <span className="tag pf-gold" title={x.goldenHelp}>★ {x.golden}</span>}
             </div>
           </div>
-          <a href={wa} target="_blank" rel="noopener" className="btn btn-wa"><IcWhatsApp /> {tp.ask}</a>
+          <div className="pf-head-acts">
+            <MemberHeart id={p.id} title={p.title} />
+            <CompareButton id={p.id} />
+            <RecordRecent item={{ kind: 'property', slug: p.slug || '', title: p.title, img: mediaUrl(p.heroImage, 'card'), price: p.price ?? null, purpose: p.purpose || 'sale' }} />
+            <WaButton href={wa} kind="property" id={p.id} className="btn btn-wa"><IcWhatsApp /> {tp.ask}</WaButton>
+          </div>
         </div>
+        {taken && (
+          <div className="pf-sold" role="status"><b>{p.availability === 'rented' ? x.rented : x.sold}</b> {x.soldSub}</div>
+        )}
         {imgs.length > 0 && (
           <div className="gallery">
             {imgs.slice(0, 5).map((src, i) => (
@@ -98,7 +123,28 @@ export default async function PropertyPage({ params }: { params: Params }) {
               {beds && <div><small>{tp.beds}</small><b>{beds}</b></div>}
               {p.bathrooms ? <div><small>{tp.baths}</small><b>{p.bathrooms}</b></div> : null}
               {p.size ? <div><small>{tp.size}</small><b>{formatNumber(p.size)} {u.sqft}</b></div> : null}
+              {p.serviceCharge ? <div><small>{x.service}</small><b>{p.serviceCharge} {x.perSqft}</b></div> : null}
+              {isRent && p.cheques ? <div><small>{x.cheques}</small><b>{p.cheques}</b></div> : null}
+              {isRent && p.furnished ? <div><small>{x.furnished}</small><b>✓</b></div> : null}
             </div>
+
+            <div className="pf-trust">
+              {p.permitNumber && <span><small>{x.permit}</small><b dir="ltr">{p.permitNumber}</b><em>{x.permitHelp}</em></span>}
+              <span><small>{x.updated}</small><b>{dateAr(p.updatedAt, lang)}</b></span>
+            </div>
+
+            {p.category === 'commercial' && (p.zone || p.allowedUse || p.powerKw || p.ceilingHeight || p.loadingBays) ? (
+              <section className="p-sec">
+                <h2>{x.commercial}</h2>
+                <div className="facts">
+                  {p.zone && <div><small>{tp2(lang).filters.category}</small><b>{x.zone[p.zone]}</b></div>}
+                  {p.allowedUse && <div><small>{x.use}</small><b>{p.allowedUse}</b></div>}
+                  {p.powerKw ? <div><small>{x.power}</small><b>{p.powerKw} {x.kw}</b></div> : null}
+                  {p.ceilingHeight ? <div><small>{x.ceiling}</small><b>{p.ceilingHeight} {x.m}</b></div> : null}
+                  {p.loadingBays ? <div><small>{x.loading}</small><b>{p.loadingBays}</b></div> : null}
+                </div>
+              </section>
+            ) : null}
 
             <section className="p-sec">
               <h2>{tp.about}</h2>
@@ -114,11 +160,11 @@ export default async function PropertyPage({ params }: { params: Params }) {
 
             {video && <section className="p-sec"><h2>{tp.video}</h2><div className="video"><iframe src={video} title={p.title} allowFullScreen loading="lazy" /></div></section>}
 
-            {(p.address || p.mapsLink) && (
+            {(p.address || p.lat != null) && (
               <section className="p-sec">
-                <h2>{tp.location}</h2>
-                {p.address && <p className="muted" style={{ marginBottom: 12 }}>{p.address}</p>}
-                {p.mapsLink && <a className="btn btn-dark" href={p.mapsLink} target="_blank" rel="noopener"><IcPin /> {tp.openMap}</a>}
+                <h2>{x.map}</h2>
+                {p.address && <p className="muted" style={{ marginBottom: 12 }}><IcPin style={{ width: 15, height: 15, verticalAlign: -2 }} /> {p.address}</p>}
+                <MapEmbed lat={p.lat} lng={p.lng} title={p.title} />
               </section>
             )}
           </div>
@@ -127,20 +173,40 @@ export default async function PropertyPage({ params }: { params: Params }) {
             <div className="box">
               <small className="muted">{p.purpose === 'rent' ? `${c.price} (${tp.yearly})` : c.price}</small>
               <div className="price">{price}</div>
+              {dld > 0 && (
+                <dl className="pf-cost">
+                  <dt>{x.total}</dt>
+                  <dd><span>{x.price}</span><b>{formatPrice(p.price, lang)}</b></dd>
+                  <dd><span>{x.dld}</span><b>{formatPrice(dld, lang)}</b></dd>
+                  <dd className="sum"><span>{x.totalSum}</span><b>{formatPrice((p.price || 0) + dld, lang)}</b></dd>
+                  <dd className="note">{x.totalNote}</dd>
+                </dl>
+              )}
               <hr />
-              <b style={{ display: 'block', marginBottom: 12 }}>{tp.book}</b>
+              <b id="book" style={{ display: 'block', marginBottom: 12 }}>{tp.book}</b>
               <LeadForm variant="viewing" propertyId={p.id} projectId={project?.id} />
-              <a href={wa} target="_blank" rel="noopener" className="btn btn-wa btn-block" style={{ marginTop: 10 }}><IcWhatsApp /> {t(lang).project.waBtn}</a>
+              <WaButton href={wa} kind="property" id={p.id} className="btn btn-wa btn-block"><IcWhatsApp /> {t(lang).project.waBtn}</WaButton>
             </div>
           </aside>
         </div>
 
         {others.docs.length > 0 && (
-          <section style={{ paddingBottom: 80 }}>
-            <div className="section-head"><h2 className="h2">{tp.similar}</h2></div>
-            <div className="grid">{others.docs.map((x) => <PropertyCard key={x.id} p={x} whatsapp={s.whatsapp} phone={s.phone} lang={lang} />)}</div>
+          <section style={{ paddingBottom: 40 }}>
+            <div className="section-head"><h2 className="h2">{x.similar}</h2></div>
+            <div className="grid">{others.docs.map((o) => <PropertyCard key={o.id} p={o} whatsapp={s.whatsapp} phone={s.phone} lang={lang} />)}</div>
           </section>
         )}
+        {sameArea.docs.length > 0 && (
+          <section style={{ paddingBottom: 80 }}>
+            <div className="section-head"><h2 className="h2">{x.sameArea}{area ? ` · ${area.name}` : ''}</h2></div>
+            <div className="grid">{sameArea.docs.map((o) => <PropertyCard key={o.id} p={o as never} whatsapp={s.whatsapp} phone={s.phone} lang={lang} />)}</div>
+          </section>
+        )}
+      </div>
+      <div className="pf-sticky" role="region" aria-label={x.book}>
+        <WaButton href={wa} kind="property" id={p.id} className="btn btn-wa"><IcWhatsApp /> {x.wa}</WaButton>
+        {s.phone && <a className="btn btn-dark" href={`tel:${s.phone.replace(/\s/g, '')}`}>{x.call}</a>}
+        <a className="btn btn-outline" href="#book">{x.book}</a>
       </div>
     </Shell>
   )

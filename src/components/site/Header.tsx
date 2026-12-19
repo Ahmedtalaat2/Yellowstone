@@ -1,9 +1,11 @@
 'use client'
+import { tp2 } from '@/lib/i18n-platform'
 import Link from 'next/link'
 import { usePublicPath } from './usePublicPath'
 import { useEffect, useState } from 'react'
 import { Logo } from './Logo'
 import { IcMenu } from './Icons'
+import { AccountLink } from '../platform/AccountLink'
 
 import { lp, switchPath, t, type Lang } from '@/lib/i18n'
 
@@ -16,6 +18,8 @@ const navLinks = (lang: Lang) => {
     { href: '/projects?status=offplan', label: n.offplan },
     { href: '/projects?status=ready', label: n.ready },
     { href: '/areas', label: n.areas },
+    { href: '/market', label: tp2(lang).market.nav },
+    { href: '/map', label: tp2(lang).map.nav },
     { href: '/developers', label: n.developers },
     { href: '/blog', label: n.blog },
     { href: '/about', label: n.about },
@@ -48,7 +52,8 @@ export function Header({ transparent = false, lang = 'ar' }: { whatsapp?: string
         </nav>
         <div className="header-cta">
           <a href={switchPath(path, other)} className="lang-btn" hrefLang={other} lang={other} aria-label={n.switchLabel}><span className="lb-long">{n.switchTo}</span><span className="lb-short">{lang === 'en' ? 'ع' : 'EN'}</span></a>
-          <Link href={lp(lang, '/contact')} className="btn btn-ghost">{n.book}</Link>
+          <AccountLink />
+          <Link href={lp(lang, '/book')} className="btn btn-ghost">{n.book}</Link>
           <button className="menu-btn" aria-label={n.menu} aria-expanded={open} onClick={() => setOpen(!open)}>
             <IcMenu />
           </button>

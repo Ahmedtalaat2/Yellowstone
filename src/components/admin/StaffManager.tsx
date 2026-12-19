@@ -26,8 +26,10 @@ type Staff = {
   role?: string
   permissions?: string[] | null
   active?: boolean | null
+  developer?: number | string | { id: number | string } | null
 }
-type Draft = { id?: Staff['id']; name: string; username: string; password: string; role: string; permissions: string[]; active: boolean }
+type Draft = { id?: Staff['id']; name: string; username: string; password: string; role: string; permissions: string[]; active: boolean; developer: string; email: string }
+const devId = (d: Staff['developer']) => (d && typeof d === 'object' ? String(d.id) : d != null ? String(d) : '')
 
 const INK = '#0D1411'
 const LINE = '#D9DCDB'
@@ -84,6 +86,10 @@ export function StaffManager() {
   const [confirmDel, setConfirmDel] = useState<Staff['id'] | null>(null)
   const [busy, setBusy] = useState(false)
   const [note, setNote] = useState('')
+  const [devs, setDevs] = useState<{ id: number; name: string }[]>([])
+  useEffect(() => {
+    api('/api/developers?limit=500&depth=0&sort=name&select[name]=true').then((d) => setDevs(d.docs || [])).catch(() => {})
+  }, [])
 
   const load = useCallback(async () => {
     try {
@@ -101,9 +107,9 @@ export function StaffManager() {
     return <Shell><p>{T('الصفحة دي للمدير بس.')}</p></Shell>
   }
 
-  const openNew = () => setDraft({ name: '', username: '', password: '', role: 'staff', permissions: [], active: true })
+  const openNew = () => setDraft({ name: '', username: '', password: '', role: 'staff', permissions: [], active: true, developer: '', email: '' })
   const openEdit = (s: Staff) =>
-    setDraft({ id: s.id, name: s.name || '', username: s.username || '', password: '', role: s.role || 'staff', permissions: s.permissions || [], active: s.active !== false })
+    setDraft({ id: s.id, name: s.name || '', username: s.username || '', password: '', role: s.role || 'staff', permissions: s.permissions || [], active: s.active !== false, developer: devId(s.developer), email: s.email || '' })
 
   async function save() {
     if (!draft) return
@@ -111,13 +117,16 @@ export function StaffManager() {
     if (!draft.name.trim()) return setErr(T('اكتب اسم الموظف.'))
     if (!draft.username.trim()) return setErr(T('اكتب اسم المستخدم.'))
     if (isNew && draft.password.length < 6) return setErr(T('كلمة السر لازم تبقى 6 حروف على الأقل.'))
+    if (draft.role === 'developer' && !draft.developer) return setErr(T('اختار شركة التطوير.'))
     setBusy(true)
     setErr('')
     const body: Record<string, unknown> = {
       name: draft.name.trim(),
       username: draft.username.trim(),
+      email: draft.email.trim() || null,
       role: draft.role,
-      permissions: draft.role === 'admin' ? [] : draft.permissions,
+      permissions: draft.role === 'staff' ? draft.permissions : [],
+      developer: draft.role === 'developer' ? Number(draft.developer) : null,
       active: draft.active,
     }
     if (draft.password) body.password = draft.password
@@ -183,6 +192,7 @@ export function StaffManager() {
           {list.map((s) => {
             const me = user && String(user.id) === String(s.id)
             const admin = s.role === 'admin'
+            const dev = s.role === 'developer'
             const off = s.active === false
             return (
               <div key={s.id} style={{ border: `1px solid ${LINE}`, borderRadius: 14, padding: 16, background: '#fff', opacity: off ? 0.6 : 1 }}>
@@ -191,7 +201,7 @@ export function StaffManager() {
                     <div style={{ fontWeight: 700, fontSize: 17 }}>
                       {s.name || '—'}{' '}
                       <span style={{ fontSize: 12, fontWeight: 600, padding: '3px 10px', borderRadius: 999, background: admin ? INK : '#F2F4F3', color: admin ? '#fff' : INK, marginInlineStart: 6 }}>
-                        {admin ? T('مدير') : T('موظف')}
+                        {admin ? T('مدير') : dev ? T('مطوّر') : T('موظف')}
                       </span>
                       {off && <span style={{ fontSize: 12, color: '#B42318', marginInlineStart: 8 }}>{T('متوقف')}</span>}
                       {me && <span style={{ fontSize: 12, color: MUTED, marginInlineStart: 8 }}>{T('(انت)')}</span>}
@@ -219,6 +229,8 @@ export function StaffManager() {
                 <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6, marginTop: 12 }}>
                   {admin ? (
                     <span style={{ color: MUTED, fontSize: 13 }}>{T('كل الصلاحيات')}</span>
+                  ) : dev ? (
+                    <span style={{ color: MUTED, fontSize: 13 }}>{T('شركة التطوير:')} {devs.find((d) => String(d.id) === devId(s.developer))?.name || '—'} · {T('كل تعديل بيستنى موافقتكم')}</span>
                   ) : (s.permissions || []).length ? (
                     (s.permissions || []).map((p) => (
                       <span key={p} style={{ fontSize: 13, padding: '4px 12px', borderRadius: 999, border: `1px solid ${LINE}` }}>{permLabel(p, T)}</span>
@@ -261,6 +273,19 @@ export function StaffManager() {
             </div>
 
             <div>
+            <label style={label} htmlFor="st-mail">{T('الإيميل (اختياري، للتنبيهات)')}</label>
+            <input
+              id="st-mail"
+              type="email"
+              style={{ ...input, direction: 'ltr' }}
+              value={draft.email}
+              autoComplete="off"
+              onChange={(e) => setDraft({ ...draft, email: e.target.value })}
+              placeholder="name@company.com"
+            />
+            </div>
+
+            <div>
             <label style={label} htmlFor="st-pass">{draft.id == null ? T('كلمة السر') : T('كلمة سر جديدة (سيبها فاضية لو مش هتغيرها)')}</label>
             <div style={{ position: 'relative' }}>
             <input
@@ -277,7 +302,7 @@ export function StaffManager() {
             <div>
             <label style={label}>{T('الدور')}</label>
             <div style={{ display: 'flex', gap: 8 }}>
-              {[['staff', T('موظف')], ['admin', T('مدير (كل حاجة)')]].map(([v, l]) => (
+              {[['staff', T('موظف')], ['admin', T('مدير (كل حاجة)')], ['developer', T('مطوّر')]].map(([v, l]) => (
                 <button key={v} type="button" aria-pressed={draft.role === v} style={{ ...btn(draft.role === v), flex: 1 }} onClick={() => setDraft({ ...draft, role: v })}>
                   {l}
                 </button>
@@ -285,7 +310,18 @@ export function StaffManager() {
             </div>
             </div>
 
-            {draft.role !== 'admin' && (
+            {draft.role === 'developer' && (
+              <div>
+                <label style={label}>{T('شركة التطوير')}</label>
+                <select style={input} value={draft.developer} onChange={(e) => setDraft({ ...draft, developer: e.target.value })}>
+                  <option value="">{T('اختار…')}</option>
+                  {devs.map((d) => <option key={d.id} value={d.id}>{d.name}</option>)}
+                </select>
+                <p style={{ color: MUTED, fontSize: 13, margin: '6px 0 0' }}>{T('يشوف ويعدّل بيانات الشركة دي ومشاريعها ووحداتها بس. مش بيشوف العملاء، وأي إضافة أو تعديل أو حذف بيستنى موافقتكم.')}</p>
+              </div>
+            )}
+
+            {draft.role === 'staff' && (
               <div>
                 <label style={label}>{T('يقدر يضيف ويعدّل في')}</label>
                 <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>

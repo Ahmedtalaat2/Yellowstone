@@ -1,0 +1,80 @@
+# Fast deploys: the app is built here on GitHub (fast machines + cache), not on the server.
+# The server (Coolify) then only downloads the ready image, using Dockerfile.fast.
+#
+# One-time setup (repository Settings > Secrets and variables > Actions > New repository secret),
+# same values as in Coolify:
+#   DATABASE_URL, PAYLOAD_SECRET, NEXT_PUBLIC_SITE_URL,
+#   S3_BUCKET, S3_ENDPOINT, S3_REGION, S3_ACCESS_KEY_ID, S3_SECRET_ACCESS_KEY
+# Until they are added this workflow only prints a note, and the server keeps building the slow way.
+name: Build app image
+
+on:
+  push:
+    branches: [main]
+    paths-ignore: ['content/**', 'admin-static/**', 'dashboard-users.json', 'Dockerfile.fast', '**.md']
+  workflow_dispatch:
+
+concurrency:
+  group: build-image
+  cancel-in-progress: true
+
+permissions:
+  contents: write
+  packages: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    env:
+      HAS_SECRETS: ${{ secrets.DATABASE_URL != '' && secrets.PAYLOAD_SECRET != '' }}
+    steps:
+      - name: Secrets missing
+        if: env.HAS_SECRETS != 'true'
+        run: echo "::notice::Add the repository secrets listed at the top of this file to turn on fast deploys."
+
+      - uses: actions/checkout@v4
+        if: env.HAS_SECRETS == 'true'
+
+      - uses: docker/setup-buildx-action@v3
+        if: env.HAS_SECRETS == 'true'
+
+      - uses: docker/login-action@v3
+        if: env.HAS_SECRETS == 'true'
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Build and push
+        id: push
+        if: env.HAS_SECRETS == 'true'
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: Dockerfile
+          push: true
+          tags: |
+            ghcr.io/ahmedtalaat2/yellowstone:latest
+            ghcr.io/ahmedtalaat2/yellowstone:${{ github.sha }}
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+          build-args: |
+            DATABASE_URL=${{ secrets.DATABASE_URL }}
+            PAYLOAD_SECRET=${{ secrets.PAYLOAD_SECRET }}
+            NEXT_PUBLIC_SITE_URL=${{ secrets.NEXT_PUBLIC_SITE_URL }}
+            S3_BUCKET=${{ secrets.S3_BUCKET }}
+            S3_ENDPOINT=${{ secrets.S3_ENDPOINT }}
+            S3_REGION=${{ secrets.S3_REGION }}
+            S3_ACCESS_KEY_ID=${{ secrets.S3_ACCESS_KEY_ID }}
+            S3_SECRET_ACCESS_KEY=${{ secrets.S3_SECRET_ACCESS_KEY }}
+
+      # Point Dockerfile.fast at the exact new image; this commit is what makes Coolify redeploy.
+      - name: Point the server at the new image
+        if: env.HAS_SECRETS == 'true'
+        run: |
+          sed -i "s|^FROM ghcr.io/ahmedtalaat2/yellowstone.*|FROM ghcr.io/ahmedtalaat2/yellowstone@${{ steps.push.outputs.digest }}|" Dockerfile.fast
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add Dockerfile.fast
+          git commit -m "Deploy image ${{ github.sha }}" || exit 0
+          for i in 1 2 3; do git pull --rebase -q origin main && git push -q origin HEAD:main && break; sleep 5; done

@@ -1,6 +1,6 @@
 import { allow, clientIp } from '../lib/security'
 import type { CollectionConfig } from 'payload'
-import { adminOnly, adminOnlyField, hiddenUnless, leadsScope } from '../access'
+import { adminOnly, adminOnlyField, hiddenUnless, leadsScope, staffReq } from '../access'
 
 export const leadServiceOptions = [
   { label: { ar: 'شراء', en: 'Buy' }, value: 'buy' },
@@ -13,17 +13,51 @@ export const leadServiceOptions = [
 
 export const Leads: CollectionConfig = {
   slug: 'leads',
-  labels: { singular: { ar: 'عميل محتمل', en: 'Lead' }, plural: { ar: 'العملاء', en: 'Leads' } },
+  labels: { singular: { ar: 'ليد', en: 'Lead' }, plural: { ar: 'الليدز', en: 'Leads' } },
   admin: {
     useAsTitle: 'name',
     defaultColumns: ['name', 'phone', 'service', 'project', 'source', 'leadStatus', 'createdAt'],
     listSearchableFields: ['name', 'phone', 'email'],
-    group: { ar: 'العملاء', en: 'CRM' },
+    group: { ar: 'العملاء', en: 'Clients' },
+    components: { beforeList: ['/components/admin/ClientsTabs#ClientsTabs'] },
     hidden: hiddenUnless('leads_all', 'leads_own'),
   },
+  endpoints: [
+    {
+      // POST /api/leads/wa { kind, id, page } — a visitor tapped a WhatsApp button: keep it as a lead
+      path: '/wa',
+      method: 'post',
+      handler: async (req) => {
+        if (!allow('wa', clientIp(req), 6, 10 * 60 * 1000)) return Response.json({ ok: true })
+        let b: Record<string, unknown> = {}
+        try { b = (await req.json?.()) || {} } catch {}
+        const id = Number(b.id)
+        const kind = String(b.kind || '')
+        const page = String(b.page || '').slice(0, 300)
+        const data: Record<string, unknown> = { name: 'زائر ضغط واتساب', phone: '—', source: 'whatsapp', service: 'buy', pageUrl: page, leadStatus: 'new' }
+        let what = page
+        if (Number.isInteger(id) && id > 0 && (kind === 'property' || kind === 'project')) {
+          const doc = await req.payload.findByID({ collection: kind === 'property' ? 'properties' : 'projects', id, depth: 0, overrideAccess: true, disableErrors: true, select: { title: true, purpose: true } as never })
+          if (doc) {
+            data[kind] = id
+            what = String((doc as { title?: string }).title || page)
+            if ((doc as { purpose?: string }).purpose === 'rent') data.service = 'rent'
+          }
+        }
+        const member = (req.user as { collection?: string; email?: string; name?: string } | null)
+        if (member?.collection === 'members') {
+          data.email = member.email
+          if (member.name) data.name = member.name
+        }
+        data.message = `ضغط زرار واتساب على: ${what}. الرقم هيوصل في رسالة الواتساب نفسها.`
+        await req.payload.create({ collection: 'leads', data: data as never, overrideAccess: true })
+        return Response.json({ ok: true }, { headers: { 'Cache-Control': 'no-store' } })
+      },
+    },
+  ],
   access: {
     // the public forms can send a few leads per visitor; staff are not limited
-    create: ({ req }) => Boolean(req.user) || allow('lead', clientIp(req), 5, 10 * 60 * 1000),
+    create: ({ req }) => staffReq(req) || allow('lead', clientIp(req), 5, 10 * 60 * 1000),
     read: leadsScope,
     update: leadsScope,
     delete: adminOnly,
@@ -31,7 +65,7 @@ export const Leads: CollectionConfig = {
   hooks: {
     beforeChange: [
       ({ data, operation, req }) => {
-        if (operation !== 'create' || req.user) return data
+        if (operation !== 'create' || staffReq(req)) return data
         // a visitor can only fill the form fields, never the internal ones
         const clean: Record<string, unknown> = {}
         const text = (v: unknown, n: number) => (typeof v === 'string' ? v.slice(0, n) : undefined)
@@ -96,6 +130,8 @@ export const Leads: CollectionConfig = {
         { label: { ar: 'تحميل بروشور', en: 'Brochure' }, value: 'brochure' },
         { label: { ar: 'ترشيحات', en: 'Recommendations' }, value: 'recommendations' },
         { label: { ar: 'واتساب', en: 'WhatsApp' }, value: 'whatsapp' },
+        { label: { ar: 'المساعد الذكي', en: 'Smart chat' }, value: 'chat' },
+        { label: { ar: 'حجز استشارة', en: 'Booking' }, value: 'booking' },
         { label: { ar: 'إنستجرام', en: 'Instagram' }, value: 'instagram' },
       ],
     },

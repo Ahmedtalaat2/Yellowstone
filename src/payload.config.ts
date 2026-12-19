@@ -20,6 +20,12 @@ import { Posts } from './collections/Posts'
 import { Leads } from './collections/Leads'
 import { Properties } from './collections/Properties'
 import { PageViews } from './collections/PageViews'
+import { MarketStats } from './collections/MarketStats'
+import { DevRequests } from './collections/DevRequests'
+import { Messages } from './collections/Messages'
+import { PriceHistory } from './collections/PriceHistory'
+import { Members } from './collections/Members'
+import { Consultations } from './collections/Consultations'
 import { SiteSettings } from './globals/SiteSettings'
 import { migrations } from './migrations'
 import { importContent } from './content-sync/load'
@@ -44,13 +50,15 @@ export default buildConfig({
     components: {
       graphics: { Logo: '/components/admin/Logo#Logo', Icon: '/components/admin/Logo#Icon' },
       beforeNav: ['/components/admin/NavBrand#NavBrand'],
-      providers: ['/components/admin/PasswordEye#PasswordEye', '/components/admin/MobileBar#MobileBar'],
+      providers: ['/components/admin/PasswordEye#PasswordEye', '/components/admin/MobileBar#MobileBar', '/components/admin/DevMode#DevMode'],
       beforeNavLinks: ['/components/admin/NavHome#NavHome'],
       afterNavLinks: ['/components/admin/NavFooter#NavFooter'],
       afterLogin: ['/components/admin/RecoverLink#RecoverLink'],
       views: {
         dashboard: { Component: '/components/admin/Dashboard#Dashboard' },
         analytics: { Component: '/components/admin/Analytics#Analytics', path: '/analytics' },
+        requests: { Component: '/components/admin/Requests#Requests', path: '/requests' },
+        chats: { Component: '/components/admin/Chats#Chats', path: '/chats' },
       },
     },
   },
@@ -68,7 +76,7 @@ export default buildConfig({
     defaultLocale: 'ar',
     fallback: true,
   },
-  collections: [Projects, Properties, Posts, Areas, Developers, Leads, Media, Users, PageViews],
+  collections: [Projects, Properties, Posts, Areas, Developers, Leads, Members, Consultations, Media, Users, PageViews, PriceHistory, MarketStats, DevRequests, Messages],
   globals: [SiteSettings],
   editor: lexicalEditor(),
   secret: process.env.PAYLOAD_SECRET || '',

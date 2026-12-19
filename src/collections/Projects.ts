@@ -1,21 +1,43 @@
 import { allow, clientIp, tooMany } from '../lib/security'
 import { refreshSite } from '../hooks/refreshSite'
 import type { CollectionConfig } from 'payload'
-import { adminOnly, canSection, hiddenUnless } from '../access'
+import { propertyTypeOptions } from '../lib/options'
+import { adminOnly, canSection, devOf, hiddenUnlessDev, listingRead, listingWrite } from '../access'
 import { seoFields, slugField } from '../lib/slug'
+import { listingAfterChange, listingBeforeChange } from '../lib/listingRules'
+import { devListingAfterChange } from '../lib/devRequests'
 
-export const propertyTypeOptions = [
-  { label: { ar: 'شقة', en: 'Apartment' }, value: 'apartment' },
-  { label: { ar: 'فيلا', en: 'Villa' }, value: 'villa' },
-  { label: { ar: 'تاون هاوس', en: 'Townhouse' }, value: 'townhouse' },
-  { label: { ar: 'بنتهاوس', en: 'Penthouse' }, value: 'penthouse' },
-  { label: { ar: 'استوديو', en: 'Studio' }, value: 'studio' },
-  { label: { ar: 'تجاري / مكاتب', en: 'Commercial' }, value: 'commercial' },
+export { propertyTypeOptions }
+
+export const categoryOptions = [
+  { label: { ar: 'سكني', en: 'Residential' }, value: 'residential' },
+  { label: { ar: 'تجاري', en: 'Commercial' }, value: 'commercial' },
 ]
+
+/** Hidden map pin, filled from the Google Maps link. */
+export const pinFields = [
+  { name: 'lat', type: 'number', admin: { hidden: true } },
+  { name: 'lng', type: 'number', admin: { hidden: true } },
+] as const
+
+export const permitField = {
+  name: 'permitNumber',
+  type: 'text',
+  label: { ar: 'رقم التصريح (تراخيصي)', en: 'Trakheesi permit no.' },
+  admin: { description: { ar: 'لازم قبل النشر. العميل يتأكد منه بخدمة مضمون.', en: 'Required to publish.' } },
+} as const
+
+export const mapsLinkField = {
+  name: 'mapsLink',
+  type: 'text',
+  label: { ar: 'لينك الخريطة (Google Maps)', en: 'Google Maps link' },
+  admin: { description: { ar: 'الصق اللينك من زرار «مشاركة» في خرائط جوجل. الخريطة بتظهر جوه صفحتنا.', en: 'Paste the share link. The map shows inside our page.' } },
+} as const
 
 export const statusOptions = [
   { label: { ar: 'على الخارطة', en: 'Off-plan' }, value: 'offplan' },
   { label: { ar: 'جاهز للسكن', en: 'Ready' }, value: 'ready' },
+  { label: { ar: 'قيد الإطلاق', en: 'Upcoming' }, value: 'upcoming' },
   { label: { ar: 'للإيجار', en: 'For rent' }, value: 'rent' },
 ]
 
@@ -30,10 +52,10 @@ export const featureOptions = [
 
 export const Projects: CollectionConfig = {
   slug: 'projects',
-  hooks: refreshSite,
+  hooks: { ...refreshSite, beforeChange: [listingBeforeChange('project')], afterChange: [...refreshSite.afterChange, listingAfterChange('project'), devListingAfterChange('project')] },
   labels: { singular: { ar: 'مشروع', en: 'Project' }, plural: { ar: 'المشاريع', en: 'Projects' } },
   admin: {
-    hidden: hiddenUnless('projects'),
+    hidden: hiddenUnlessDev('projects'),
     useAsTitle: 'title',
     defaultColumns: ['title', 'status', 'area', 'developer', 'featured', '_status', 'updatedAt'],
     components: { views: { list: { Component: '/components/admin/ProjectsList#ProjectsList' } } },
@@ -43,6 +65,27 @@ export const Projects: CollectionConfig = {
   },
   versions: { drafts: true },
   endpoints: [
+    {
+      // POST /api/projects/from-brochure (multipart: file=PDF) → staff only; AI reads the brochure and makes a DRAFT project
+      path: '/from-brochure',
+      method: 'post',
+      handler: async (req) => {
+        if (!canSection('projects')({ req } as never)) return Response.json({ error: 'forbidden' }, { status: 403 })
+        if (!process.env.ANTHROPIC_API_KEY && !process.env.ANTHROPIC_AUTH_TOKEN) return Response.json({ error: 'الميزة دي محتاجة مفتاح Anthropic API في إعدادات السيرفر (ANTHROPIC_API_KEY).' }, { status: 503 })
+        const form = await req.formData?.().catch(() => null)
+        const file = form?.get('file')
+        if (!file || typeof file === 'string' || file.type !== 'application/pdf') return Response.json({ error: 'ارفع ملف PDF.' }, { status: 400 })
+        if (file.size > 25 * 1024 * 1024) return Response.json({ error: 'الملف أكبر من 25 ميجا.' }, { status: 400 })
+        try {
+          const { draftFromBrochure } = await import('../lib/brochure')
+          const out = await draftFromBrochure(req, Buffer.from(await file.arrayBuffer()))
+          return Response.json({ ok: true, ...out })
+        } catch (e) {
+          console.error('[brochure]', e)
+          return Response.json({ error: (e as Error).message || 'حصلت مشكلة في قراءة البروشور.' }, { status: 500 })
+        }
+      },
+    },
     {
       // GET /api/projects/likes?ids=1,2,3 → { "1": 5, "2": 0 }
       path: '/likes',
@@ -74,10 +117,10 @@ export const Projects: CollectionConfig = {
     },
   ],
   access: {
-    create: canSection('projects'),
-    update: canSection('projects'),
+    create: listingWrite('projects'),
+    update: listingWrite('projects'),
     delete: adminOnly,
-    read: ({ req }) => (req.user ? true : { _status: { equals: 'published' } }),
+    read: listingRead,
   },
   fields: [
     {
@@ -86,11 +129,12 @@ export const Projects: CollectionConfig = {
         {
           label: { ar: 'الأساسيات', en: 'Basics' },
           fields: [
+            { name: 'aiNotice', type: 'ui', admin: { condition: (d) => Array.isArray(d?.aiFilled) && d.aiFilled.length > 0 && !d?.aiReviewed, components: { Field: '/components/admin/AiNotice#AiNotice' } } },
             { name: 'title', type: 'text', required: true, localized: true, label: { ar: 'اسم المشروع', en: 'Project name' } },
             {
               type: 'row',
               fields: [
-                { name: 'developer', type: 'relationship', relationTo: 'developers', label: { ar: 'المطوّر', en: 'Developer' } },
+                { name: 'developer', type: 'relationship', relationTo: 'developers', filterOptions: ({ req }) => (devOf(req.user) ? { id: { equals: devOf(req.user) } } : true), label: { ar: 'المطوّر', en: 'Developer' } },
                 { name: 'area', type: 'relationship', relationTo: 'areas', label: { ar: 'المنطقة', en: 'Area' } },
               ],
             },
@@ -98,6 +142,7 @@ export const Projects: CollectionConfig = {
               type: 'row',
               fields: [
                 { name: 'status', type: 'select', enumName: 'enum_projects_build_status', required: true, defaultValue: 'offplan', options: statusOptions, label: { ar: 'الحالة', en: 'Status' } },
+                { name: 'category', type: 'select', defaultValue: 'residential', options: categoryOptions, label: { ar: 'سكني أو تجاري', en: 'Category' } },
                 { name: 'propertyTypes', type: 'select', hasMany: true, options: propertyTypeOptions, label: { ar: 'أنواع الوحدات', en: 'Property types' } },
               ],
             },
@@ -106,8 +151,11 @@ export const Projects: CollectionConfig = {
               fields: [
                 { name: 'startingPrice', type: 'number', min: 0, label: { ar: 'السعر يبدأ من (درهم)', en: 'Starting price (AED)' }, admin: { description: { ar: 'سيبه فاضي لو السعر عند الطلب', en: 'Leave empty for price on request' } } },
                 { name: 'handover', type: 'text', localized: true, label: { ar: 'التسليم', en: 'Handover' }, admin: { placeholder: 'Q4 2027' } },
+                { name: 'completionPercent', type: 'number', min: 0, max: 100, label: { ar: 'نسبة الإنجاز %', en: 'Completion %' }, admin: { condition: (d) => d?.status !== 'ready', description: { ar: 'من دائرة الأراضي أو المطور', en: 'From DLD or the developer' } } },
               ],
             },
+            { type: 'row', fields: [permitField as any, mapsLinkField as any] },
+            ...(pinFields as any),
             {
               type: 'row',
               fields: [
@@ -119,12 +167,12 @@ export const Projects: CollectionConfig = {
             },
             { name: 'features', type: 'select', hasMany: true, options: featureOptions, label: { ar: 'مميزات للفلترة', en: 'Filter features' } },
             { name: 'summary', type: 'textarea', localized: true, label: { ar: 'وصف قصير (بيظهر في الكارت)', en: 'Short summary' }, maxLength: 220 },
+            { name: 'heroImage', type: 'upload', relationTo: 'media', required: true, label: { ar: 'الصورة الرئيسية', en: 'Main image' } },
           ],
         },
         {
           label: { ar: 'الصور والملفات', en: 'Media' },
           fields: [
-            { name: 'heroImage', type: 'upload', relationTo: 'media', required: true, label: { ar: 'الصورة الرئيسية', en: 'Main image' } },
             {
               name: 'gallery',
               type: 'array',
@@ -207,7 +255,6 @@ export const Projects: CollectionConfig = {
           label: { ar: 'الموقع', en: 'Location' },
           fields: [
             { name: 'address', type: 'text', localized: true, label: { ar: 'العنوان', en: 'Address' } },
-            { name: 'mapsLink', type: 'text', label: { ar: 'لينك Google Maps', en: 'Google Maps link' }, admin: { description: { ar: 'اللينك العادي من زرار "مشاركة" في خرائط جوجل', en: 'The normal share link' } } },
             { name: 'mapEmbedUrl', type: 'text', label: { ar: 'لينك خريطة جوجل (Embed)', en: 'Google Maps embed URL' } },
             {
               name: 'nearby',
@@ -229,7 +276,10 @@ export const Projects: CollectionConfig = {
       ],
     },
     slugField('title'),
+    { name: 'devDelete', type: 'ui', admin: { position: 'sidebar', components: { Field: '/components/admin/DevDeleteRequest#DevDeleteRequest' } } },
     { name: 'featured', type: 'checkbox', label: { ar: 'مشروع مميز', en: 'Featured' }, admin: { position: 'sidebar', description: { ar: 'لو متعلّم يظهر في الرئيسية الأول، ولو لا يظهر حسب الأحدث', en: 'Ticked = shown first on the home page; otherwise by newest' } } },
+    { name: 'aiFilled', type: 'json', admin: { hidden: true } },
+    { name: 'aiReviewed', type: 'checkbox', defaultValue: false, label: { ar: 'راجعت البيانات اللي ملاها الذكاء الاصطناعي', en: 'I reviewed the AI-filled data' }, admin: { position: 'sidebar', condition: (d) => Array.isArray(d?.aiFilled) && d.aiFilled.length > 0 } },
     { name: 'likes', type: 'number', defaultValue: 0, min: 0, label: { ar: 'عدد الإعجابات ❤', en: 'Likes' }, access: { create: () => false, update: () => false }, admin: { position: 'sidebar', readOnly: true, description: { ar: 'بيزيد تلقائياً لما زائر يدوس القلب على كارت المشروع', en: 'Counted from visitors tapping the heart' } } },
     { name: 'rating', type: 'number', min: 1, max: 5, label: { ar: 'تقييم المشروع (من 5)', en: 'Rating (out of 5)' }, admin: { position: 'sidebar', step: 0.5, description: { ar: 'من 1 لـ 5، وينفع نص نجمة (مثلاً 4.5). سيبه فاضي لو مش عايز نجوم على الكارت', en: '1–5, halves allowed. Leave empty to hide stars.' } } },
     { name: 'sortOrder', type: 'number', defaultValue: 0, label: { ar: 'الترتيب', en: 'Sort order' }, admin: { position: 'sidebar' } },
