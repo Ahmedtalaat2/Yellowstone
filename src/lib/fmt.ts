@@ -14,10 +14,10 @@ export const mediaUrl = (m?: number | Media | null, size?: 'card' | 'hero' | 'th
   const s = size && m.sizes?.[size]?.url
   return (s || m.url || '') as string
 }
-/** "card 800w, hero 1920w" so phones download the small copy and big screens the large one. */
+/** "card 800w, hero 1920w" so phones download the 800px copy and big screens the large one. */
 export const mediaSrcSet = (m?: number | Media | null) => {
   if (!m || typeof m === 'number' || !m.sizes) return undefined
-  const parts = (['thumb', 'card', 'hero'] as const)
+  const parts = (['card', 'hero'] as const)
     .map((k) => m.sizes?.[k])
     .filter((x): x is { url: string; width: number } => Boolean(x?.url && x?.width))
     .map((x) => `${x.url} ${x.width}w`)
