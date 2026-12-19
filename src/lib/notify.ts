@@ -3,7 +3,8 @@ import type { Payload } from 'payload'
 /**
  * Everything that goes out by e-mail is sent by Ahmed's n8n (SMTP), not by this server:
  * we POST an event to N8N_EMAIL_WEBHOOK_URL and n8n picks the template and sends it.
- * Events: member.otp, member.welcome, price.drop, booking.created, booking.reminder, chat.unread.
+ * Events: member.otp, member.welcome, price.drop, booking.created, booking.moved, booking.cancelled, booking.reminder,
+ * dev.request, dev.request.decided, team.chat.unread.
  */
 export async function notifyN8n(payload: Payload, event: string, data: Record<string, unknown>) {
   const url = process.env.N8N_EMAIL_WEBHOOK_URL

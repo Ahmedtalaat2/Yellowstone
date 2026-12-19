@@ -1,5 +1,5 @@
 import type { CollectionConfig } from 'payload'
-import { adminOnly, canSection, hiddenUnless } from '../access'
+import { adminOnly, canSection, hiddenUnless, isDashUser } from '../access'
 
 export const Media: CollectionConfig = {
   slug: 'media',
@@ -7,7 +7,8 @@ export const Media: CollectionConfig = {
   admin: { hidden: hiddenUnless('media'), group: { ar: 'المحتوى', en: 'Content' } },
   access: {
     read: () => true,
-    create: canSection('media', 'projects', 'properties', 'posts', 'catalog'),
+    // anyone in the dashboard can upload: photos for drafts, files in the chat
+    create: ({ req }) => isDashUser(req.user),
     update: canSection('media', 'projects', 'properties', 'posts', 'catalog'),
     delete: adminOnly,
   },

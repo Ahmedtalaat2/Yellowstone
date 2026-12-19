@@ -1,6 +1,7 @@
 import { APIError, type CollectionBeforeChangeHook, type CollectionAfterChangeHook } from 'payload'
 import { coordsFromLink } from './geo'
-import { staffReq } from '../access'
+import { isDashUser } from '../access'
+import { devListingGuard } from './devRequests'
 import { notifyN8n, siteUrl } from './notify'
 
 type Doc = Record<string, any>
@@ -20,9 +21,10 @@ const idOf = (v: unknown) => (v && typeof v === 'object' ? (v as Doc).id : v)
 export const listingBeforeChange =
   (kind: Kind): CollectionBeforeChangeHook =>
   async ({ data, originalDoc, operation, req }) => {
+    if (data) await devListingGuard(kind, data, originalDoc, operation, req)
     const merged: Doc = { ...(originalDoc || {}), ...(data || {}) }
     // the rules are for people in the dashboard; imports and seed scripts (no user) pass through
-    const human = staffReq(req)
+    const human = isDashUser(req.user)
     const collection = kind === 'project' ? 'projects' : 'properties'
 
     // duplicate name

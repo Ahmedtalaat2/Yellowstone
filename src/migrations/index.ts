@@ -5,6 +5,7 @@ import * as migration_20261219_135100_platform_phase3 from './20261219_135100_pl
 import * as migration_20261219_135827_platform_phase4 from './20261219_135827_platform_phase4';
 import * as migration_20261219_140446_platform_phase5 from './20261219_140446_platform_phase5';
 import * as migration_20261219_140824_platform_ai_brochure from './20261219_140824_platform_ai_brochure';
+import * as migration_20261219_142029_platform_phase6 from './20261219_142029_platform_phase6';
 
 export const migrations = [
   {
@@ -40,6 +41,11 @@ export const migrations = [
   {
     up: migration_20261219_140824_platform_ai_brochure.up,
     down: migration_20261219_140824_platform_ai_brochure.down,
-    name: '20261219_140824_platform_ai_brochure'
+    name: '20261219_140824_platform_ai_brochure',
+  },
+  {
+    up: migration_20261219_142029_platform_phase6.up,
+    down: migration_20261219_142029_platform_phase6.down,
+    name: '20261219_142029_platform_phase6'
   },
 ];

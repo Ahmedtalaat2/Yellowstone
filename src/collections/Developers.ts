@@ -1,14 +1,22 @@
 import { refreshSite } from '../hooks/refreshSite'
 import type { CollectionConfig } from 'payload'
-import { adminOnly, canSection, hiddenUnless } from '../access'
+import { adminOnly, canSection, devOf, hiddenUnlessDev, isDev } from '../access'
+import { developerBeforeChange } from '../lib/devRequests'
+import type { Where } from 'payload'
 import { seoFields, slugField } from '../lib/slug'
 
 export const Developers: CollectionConfig = {
   slug: 'developers',
-  hooks: refreshSite,
+  hooks: { ...refreshSite, beforeChange: [developerBeforeChange] },
   labels: { singular: { ar: 'مطوّر', en: 'Developer' }, plural: { ar: 'المطوّرين', en: 'Developers' } },
-  admin: { hidden: hiddenUnless('catalog'), useAsTitle: 'name', group: { ar: 'المحتوى', en: 'Content' } },
-  access: { create: canSection('catalog'), update: canSection('catalog'), delete: adminOnly, read: () => true },
+  admin: { hidden: hiddenUnlessDev('catalog'), description: { ar: 'لو انت حساب مطوّر: أي تعديل هنا بيتبعت طلب للإدارة، ومش هيظهر في الموقع غير بعد الموافقة. تابع طلباتك من «طلباتي».', en: 'Developer accounts: edits are sent as a request and go live only after approval.' }, useAsTitle: 'name', group: { ar: 'المحتوى', en: 'Content' } },
+  access: {
+    create: canSection('catalog'),
+    // a developer account edits only its own profile (as a request, see developerBeforeChange)
+    update: ({ req }) => (isDev(req.user) ? (devOf(req.user) ? ({ id: { equals: devOf(req.user) } } as Where) : false) : canSection('catalog')({ req } as never)),
+    delete: adminOnly,
+    read: () => true,
+  },
   fields: [
     { name: 'name', type: 'text', required: true, localized: true, label: { ar: 'اسم المطوّر', en: 'Name' } },
     { name: 'logo', type: 'upload', relationTo: 'media', label: { ar: 'اللوجو', en: 'Logo' } },

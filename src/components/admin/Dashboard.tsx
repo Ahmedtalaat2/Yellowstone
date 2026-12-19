@@ -5,7 +5,7 @@ import {
   faPen, faEye, faPlus, faMagnifyingGlass, faArrowLeft, faArrowUp, faBell, faPhone, faUsers, faUserClock, faBuilding, faHouseChimney, faNewspaper, faInbox, faCircleInfo,
 } from '@fortawesome/free-solid-svg-icons'
 import { faWhatsapp } from '@fortawesome/free-brands-svg-icons'
-import { has, isAdmin } from '../../access'
+import { devOf, has, isAdmin, isDev } from '../../access'
 import { BarList, Bars, Wave } from './Charts'
 import { BellCloser } from './BellCloser'
 import { dubaiDay, fmtNum, getRange, isDemo, loadViews, summarize } from './stats'
@@ -34,6 +34,7 @@ export async function Dashboard({ payload, user, searchParams, i18n }: { payload
   setLang(i18n?.language)
   const u = user as any
   const opts = { overrideAccess: false, user, locale: (i18n?.language === 'en' ? 'en' : 'ar') as 'ar' | 'en' }
+  if (isDev(u)) return <DevHome payload={payload} user={u} locale={opts.locale} />
   const canProjects = has(u, 'projects')
   const canPosts = has(u, 'posts')
   const canLeads = has(u, 'leads_all', 'leads_own')
@@ -338,5 +339,40 @@ export function Contact({ phone }: { phone?: string }) {
       <a href={`tel:${digits}`} title={T('اتصال')} aria-label={T('اتصال')}><FontAwesomeIcon icon={faPhone} /></a>
       <a href={`https://wa.me/${wa}`} target="_blank" rel="noreferrer" title={T('واتساب')} aria-label={T('واتساب')} className="wa"><FontAwesomeIcon icon={faWhatsapp} /></a>
     </>
+  )
+}
+
+/** Home for a developer company account: its own numbers, what's waiting for approval, and shortcuts. */
+async function DevHome({ payload, user, locale }: { payload: Payload; user: Any; locale: 'ar' | 'en' }) {
+  const d = devOf(user)
+  if (!d) return <div className="ys-devhome"><h1>{T('أهلاً')}</h1><p>{T('الحساب ده لسه مش مربوط بشركة تطوير. كلّم الإدارة من «المحادثات».')}</p></div>
+  const mine = { developer: { equals: d } }
+  const base = { overrideAccess: true, depth: 0 } as const
+  const [dev, projects, live, units, unitsLive, pending, rejected] = await Promise.all([
+    payload.findByID({ collection: 'developers', id: d, locale, ...base, disableErrors: true }),
+    payload.count({ collection: 'projects', where: mine, ...base }),
+    payload.count({ collection: 'projects', where: { and: [mine, { _status: { equals: 'published' } }] }, ...base }),
+    payload.count({ collection: 'properties', where: mine, ...base }),
+    payload.count({ collection: 'properties', where: { and: [mine, { _status: { equals: 'published' } }] }, ...base }),
+    payload.count({ collection: 'dev-requests', where: { and: [mine, { status: { equals: 'pending' } }] }, ...base }),
+    payload.count({ collection: 'dev-requests', where: { and: [mine, { status: { equals: 'rejected' } }] }, ...base }),
+  ])
+  return (
+    <div className="ys-devhome">
+      <h1>{T('أهلاً')} {user.name || ''} 👋</h1>
+      <p>{(dev as Any)?.name || ''} · {T('من هنا تضيف مشاريعك ووحداتك وتعدّل بيانات شركتك. أي تغيير بيوصل للإدارة، وبيظهر في الموقع بعد موافقتهم.')}</p>
+      <div className="ys-devhome-grid">
+        <a className="ys-devhome-card" href="/admin/collections/projects"><span>{T('مشاريعك')}</span><b>{fmtNum(projects.totalDocs)}</b><small>{fmtNum(live.totalDocs)} {T('منشور في الموقع')}</small></a>
+        <a className="ys-devhome-card" href="/admin/collections/properties"><span>{T('وحداتك')}</span><b>{fmtNum(units.totalDocs)}</b><small>{fmtNum(unitsLive.totalDocs)} {T('منشور في الموقع')}</small></a>
+        <a className="ys-devhome-card hot" href="/admin/requests"><span>{T('طلبات مستنية موافقة')}</span><b>{fmtNum(pending.totalDocs)}</b><small>{rejected.totalDocs ? `${fmtNum(rejected.totalDocs)} ${T('اترفض، شوف السبب')}` : T('هنبلغك أول ما يتقرر')}</small></a>
+      </div>
+      <div className="ys-devhome-actions">
+        <a href="/admin/collections/projects/create">{T('+ مشروع جديد')}</a>
+        <a href="/admin/collections/properties/create">{T('+ وحدة جديدة')}</a>
+        <a className="alt" href={`/admin/collections/developers/${d}`}>{T('بيانات شركتي')}</a>
+        <a className="alt" href="/admin/chats">{T('كلّم الإدارة')}</a>
+      </div>
+      <p className="ys-devhome-note">{T('بعد ما تخلّص اضغط «حفظ مسودة». الإدارة بتراجع وتنشر. لو محتاجين نعدّل حاجة هنبعتلك السبب هنا وفي «المحادثات».')}</p>
+    </div>
   )
 }

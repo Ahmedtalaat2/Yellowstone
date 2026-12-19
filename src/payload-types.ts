@@ -81,6 +81,8 @@ export interface Config {
     'page-views': PageView;
     'price-history': PriceHistory;
     'market-stats': MarketStat;
+    'dev-requests': DevRequest;
+    messages: Message;
     'payload-kv': PayloadKv;
     'payload-jobs': PayloadJob;
     'payload-locked-documents': PayloadLockedDocument;
@@ -102,6 +104,8 @@ export interface Config {
     'page-views': PageViewsSelect<false> | PageViewsSelect<true>;
     'price-history': PriceHistorySelect<false> | PriceHistorySelect<true>;
     'market-stats': MarketStatsSelect<false> | MarketStatsSelect<true>;
+    'dev-requests': DevRequestsSelect<false> | DevRequestsSelect<true>;
+    messages: MessagesSelect<false> | MessagesSelect<true>;
     'payload-kv': PayloadKvSelect<false> | PayloadKvSelect<true>;
     'payload-jobs': PayloadJobsSelect<false> | PayloadJobsSelect<true>;
     'payload-locked-documents': PayloadLockedDocumentsSelect<false> | PayloadLockedDocumentsSelect<true>;
@@ -359,6 +363,8 @@ export interface Project {
   _status?: ('draft' | 'published') | null;
 }
 /**
+ * Developer accounts: edits are sent as a request and go live only after approval.
+ *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "developers".
  */
@@ -668,7 +674,11 @@ export interface User {
   id: number;
   name: string;
   phone?: string | null;
-  role: 'admin' | 'staff';
+  role: 'admin' | 'staff' | 'developer';
+  /**
+   * This account sees only this developer. Every change waits for your approval.
+   */
+  developer?: (number | null) | Developer;
   /**
    * Pick what this employee can open. Deleting and users are manager-only.
    */
@@ -865,6 +875,52 @@ export interface MarketStat {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "dev-requests".
+ */
+export interface DevRequest {
+  id: number;
+  kind: 'project' | 'property' | 'developer';
+  action: 'create' | 'update' | 'delete';
+  targetId: number;
+  title?: string | null;
+  developer?: (number | null) | Developer;
+  requestedBy?: (number | null) | User;
+  changes?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  locale?: string | null;
+  status?: ('pending' | 'approved' | 'rejected') | null;
+  reason?: string | null;
+  decidedBy?: (number | null) | User;
+  decidedAt?: string | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "messages".
+ */
+export interface Message {
+  id: number;
+  thread: number | User;
+  from?: (number | null) | User;
+  body?: string | null;
+  files?: (number | Media)[] | null;
+  request?: (number | null) | DevRequest;
+  seenByTeam?: boolean | null;
+  seenByOwner?: boolean | null;
+  alerted?: boolean | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "payload-kv".
  */
 export interface PayloadKv {
@@ -1030,6 +1086,14 @@ export interface PayloadLockedDocument {
     | ({
         relationTo: 'market-stats';
         value: number | MarketStat;
+      } | null)
+    | ({
+        relationTo: 'dev-requests';
+        value: number | DevRequest;
+      } | null)
+    | ({
+        relationTo: 'messages';
+        value: number | Message;
       } | null);
   globalSlug?: string | null;
   user:
@@ -1482,6 +1546,7 @@ export interface UsersSelect<T extends boolean = true> {
   name?: T;
   phone?: T;
   role?: T;
+  developer?: T;
   permissions?: T;
   active?: T;
   updatedAt?: T;
@@ -1549,6 +1614,42 @@ export interface MarketStatsSelect<T extends boolean = true> {
   avgSqft?: T;
   total?: T;
   source?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "dev-requests_select".
+ */
+export interface DevRequestsSelect<T extends boolean = true> {
+  kind?: T;
+  action?: T;
+  targetId?: T;
+  title?: T;
+  developer?: T;
+  requestedBy?: T;
+  changes?: T;
+  locale?: T;
+  status?: T;
+  reason?: T;
+  decidedBy?: T;
+  decidedAt?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "messages_select".
+ */
+export interface MessagesSelect<T extends boolean = true> {
+  thread?: T;
+  from?: T;
+  body?: T;
+  files?: T;
+  request?: T;
+  seenByTeam?: T;
+  seenByOwner?: T;
+  alerted?: T;
   updatedAt?: T;
   createdAt?: T;
 }

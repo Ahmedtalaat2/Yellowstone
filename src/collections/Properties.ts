@@ -1,9 +1,10 @@
 import { refreshSite } from '../hooks/refreshSite'
 import type { CollectionConfig } from 'payload'
-import { adminOnly, canSection, hiddenUnless, staffReq } from '../access'
+import { adminOnly, devOf, hiddenUnlessDev, listingRead, listingWrite } from '../access'
 import { seoFields, slugField } from '../lib/slug'
 import { categoryOptions, mapsLinkField, permitField, pinFields, propertyTypeOptions } from './Projects'
 import { listingAfterChange, listingBeforeChange } from '../lib/listingRules'
+import { devListingAfterChange } from '../lib/devRequests'
 
 export const purposeOptions = [
   { label: { ar: 'للبيع', en: 'For sale' }, value: 'sale' },
@@ -23,10 +24,10 @@ export const availabilityOptions = [
 /** Single units (an apartment, a villa...) — separate from whole projects, optionally linked to one. */
 export const Properties: CollectionConfig = {
   slug: 'properties',
-  hooks: { ...refreshSite, beforeChange: [listingBeforeChange('property')], afterChange: [...refreshSite.afterChange, listingAfterChange('property')] },
+  hooks: { ...refreshSite, beforeChange: [listingBeforeChange('property')], afterChange: [...refreshSite.afterChange, listingAfterChange('property'), devListingAfterChange('property')] },
   labels: { singular: { ar: 'وحدة', en: 'Unit' }, plural: { ar: 'الوحدات', en: 'Units' } },
   admin: {
-    hidden: hiddenUnless('projects'),
+    hidden: hiddenUnlessDev('projects'),
     useAsTitle: 'title',
     defaultColumns: ['title', 'purpose', 'type', 'area', 'price', 'availability', '_status'],
     group: { ar: 'المحتوى', en: 'Content' },
@@ -36,10 +37,10 @@ export const Properties: CollectionConfig = {
   },
   versions: { drafts: true },
   access: {
-    create: canSection('projects', 'properties'),
-    update: canSection('projects', 'properties'),
+    create: listingWrite('projects', 'properties'),
+    update: listingWrite('projects', 'properties'),
     delete: adminOnly,
-    read: ({ req }) => (staffReq(req) ? true : { _status: { equals: 'published' } }),
+    read: listingRead,
   },
   fields: [
     {
@@ -72,8 +73,8 @@ export const Properties: CollectionConfig = {
               type: 'row',
               fields: [
                 { name: 'area', type: 'relationship', relationTo: 'areas', label: { ar: 'المنطقة', en: 'Area' } },
-                { name: 'project', type: 'relationship', relationTo: 'projects', label: { ar: 'تابع لمشروع (اختياري)', en: 'Project (optional)' } },
-                { name: 'developer', type: 'relationship', relationTo: 'developers', label: { ar: 'المطوّر', en: 'Developer' }, admin: { description: { ar: 'لو الوحدة تابعة لمشروع بيتملى لوحده', en: 'Filled from the project when empty' } } },
+                { name: 'project', type: 'relationship', relationTo: 'projects', filterOptions: ({ req }) => (devOf(req.user) ? { developer: { equals: devOf(req.user) } } : true), label: { ar: 'تابع لمشروع (اختياري)', en: 'Project (optional)' } },
+                { name: 'developer', type: 'relationship', relationTo: 'developers', filterOptions: ({ req }) => (devOf(req.user) ? { id: { equals: devOf(req.user) } } : true), label: { ar: 'المطوّر', en: 'Developer' }, admin: { description: { ar: 'لو الوحدة تابعة لمشروع بيتملى لوحده', en: 'Filled from the project when empty' } } },
               ],
             },
             { type: 'row', fields: [permitField as any, mapsLinkField as any] },
@@ -147,6 +148,7 @@ export const Properties: CollectionConfig = {
     slugField('title'),
     { name: 'availability', type: 'select', defaultValue: 'available', options: availabilityOptions, label: { ar: 'حالة التوفر', en: 'Availability' }, admin: { position: 'sidebar' } },
     { name: 'refNo', type: 'text', label: { ar: 'رقم مرجعي (اختياري)', en: 'Reference no.' }, admin: { position: 'sidebar' } },
+    { name: 'devDelete', type: 'ui', admin: { position: 'sidebar', components: { Field: '/components/admin/DevDeleteRequest#DevDeleteRequest' } } },
     { name: 'featured', type: 'checkbox', label: { ar: 'وحدة مميزة', en: 'Featured' }, admin: { position: 'sidebar' } },
   ],
 }

@@ -21,7 +21,7 @@ export function NavFooter() {
   const { navOpen, setNavOpen } = useNav()
   const { lang, T } = useT()
   const name = user?.name || user?.username || user?.email?.split('@')[0] || ''
-  const role = user?.role === 'admin' ? T('مدير') : T('موظف')
+  const role = user?.role === 'admin' ? T('مدير') : user?.role === 'developer' ? T('مطوّر') : T('موظف')
   const rtl = lang === 'ar'
   // the menu can no longer be folded: open it again on computers if it was folded before
   React.useEffect(() => {

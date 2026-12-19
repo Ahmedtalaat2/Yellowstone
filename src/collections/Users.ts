@@ -44,7 +44,20 @@ export const Users: CollectionConfig = {
       options: [
         { label: { ar: 'مدير (كل الصلاحيات)', en: 'Manager (full access)' }, value: 'admin' },
         { label: { ar: 'موظف', en: 'Staff' }, value: 'staff' },
+        { label: { ar: 'مطوّر (حساب شركة تطوير)', en: 'Developer account' }, value: 'developer' },
       ],
+    },
+    {
+      name: 'developer',
+      type: 'relationship',
+      relationTo: 'developers',
+      label: { ar: 'شركة التطوير', en: 'Developer company' },
+      access: { create: adminOnlyField, update: adminOnlyField },
+      admin: {
+        condition: (data) => data?.role === 'developer',
+        description: { ar: 'الحساب ده يشوف ويعدّل بيانات المطوّر ده ومشاريعه ووحداته بس، وكل تعديل بيستنى موافقتكم.', en: 'This account sees only this developer. Every change waits for your approval.' },
+      },
+      validate: (v: unknown, { siblingData }: { siblingData: { role?: string } }) => (siblingData?.role === 'developer' && !v ? 'اختار شركة التطوير' : true),
     },
     {
       name: 'permissions',
@@ -56,7 +69,7 @@ export const Users: CollectionConfig = {
       options: [...sectionOptions],
       admin: {
         components: { Field: '/components/admin/PermissionChips#PermissionChips' },
-        condition: (data) => data?.role !== 'admin',
+        condition: (data) => data?.role === 'staff',
         description: {
           ar: 'اختار الموظف يقدر يدخل على إيه. الحذف والمستخدمين للمدير بس.',
           en: 'Pick what this employee can open. Deleting and users are manager-only.',

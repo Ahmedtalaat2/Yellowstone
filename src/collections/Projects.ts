@@ -2,9 +2,10 @@ import { allow, clientIp, tooMany } from '../lib/security'
 import { refreshSite } from '../hooks/refreshSite'
 import type { CollectionConfig } from 'payload'
 import { propertyTypeOptions } from '../lib/options'
-import { adminOnly, canSection, hiddenUnless, staffReq } from '../access'
+import { adminOnly, canSection, devOf, hiddenUnlessDev, listingRead, listingWrite } from '../access'
 import { seoFields, slugField } from '../lib/slug'
 import { listingAfterChange, listingBeforeChange } from '../lib/listingRules'
+import { devListingAfterChange } from '../lib/devRequests'
 
 export { propertyTypeOptions }
 
@@ -51,10 +52,10 @@ export const featureOptions = [
 
 export const Projects: CollectionConfig = {
   slug: 'projects',
-  hooks: { ...refreshSite, beforeChange: [listingBeforeChange('project')], afterChange: [...refreshSite.afterChange, listingAfterChange('project')] },
+  hooks: { ...refreshSite, beforeChange: [listingBeforeChange('project')], afterChange: [...refreshSite.afterChange, listingAfterChange('project'), devListingAfterChange('project')] },
   labels: { singular: { ar: 'مشروع', en: 'Project' }, plural: { ar: 'المشاريع', en: 'Projects' } },
   admin: {
-    hidden: hiddenUnless('projects'),
+    hidden: hiddenUnlessDev('projects'),
     useAsTitle: 'title',
     defaultColumns: ['title', 'status', 'area', 'developer', 'featured', '_status', 'updatedAt'],
     components: { views: { list: { Component: '/components/admin/ProjectsList#ProjectsList' } } },
@@ -116,10 +117,10 @@ export const Projects: CollectionConfig = {
     },
   ],
   access: {
-    create: canSection('projects'),
-    update: canSection('projects'),
+    create: listingWrite('projects'),
+    update: listingWrite('projects'),
     delete: adminOnly,
-    read: ({ req }) => (staffReq(req) ? true : { _status: { equals: 'published' } }),
+    read: listingRead,
   },
   fields: [
     {
@@ -133,7 +134,7 @@ export const Projects: CollectionConfig = {
             {
               type: 'row',
               fields: [
-                { name: 'developer', type: 'relationship', relationTo: 'developers', label: { ar: 'المطوّر', en: 'Developer' } },
+                { name: 'developer', type: 'relationship', relationTo: 'developers', filterOptions: ({ req }) => (devOf(req.user) ? { id: { equals: devOf(req.user) } } : true), label: { ar: 'المطوّر', en: 'Developer' } },
                 { name: 'area', type: 'relationship', relationTo: 'areas', label: { ar: 'المنطقة', en: 'Area' } },
               ],
             },
@@ -275,6 +276,7 @@ export const Projects: CollectionConfig = {
       ],
     },
     slugField('title'),
+    { name: 'devDelete', type: 'ui', admin: { position: 'sidebar', components: { Field: '/components/admin/DevDeleteRequest#DevDeleteRequest' } } },
     { name: 'featured', type: 'checkbox', label: { ar: 'مشروع مميز', en: 'Featured' }, admin: { position: 'sidebar', description: { ar: 'لو متعلّم يظهر في الرئيسية الأول، ولو لا يظهر حسب الأحدث', en: 'Ticked = shown first on the home page; otherwise by newest' } } },
     { name: 'aiFilled', type: 'json', admin: { hidden: true } },
     { name: 'aiReviewed', type: 'checkbox', defaultValue: false, label: { ar: 'راجعت البيانات اللي ملاها الذكاء الاصطناعي', en: 'I reviewed the AI-filled data' }, admin: { position: 'sidebar', condition: (d) => Array.isArray(d?.aiFilled) && d.aiFilled.length > 0 } },

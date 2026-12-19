@@ -50,7 +50,8 @@ export function UnitsList() {
   }, [load, q])
 
   async function patch(p: Any, body: Any) {
-    const draft = p._status !== 'published'
+    // developer accounts only ever save drafts (the change waits for approval)
+    const draft = p._status !== 'published' || user?.role === 'developer'
     const r = await fetch(`/api/properties/${p.id}${draft ? '?draft=true' : ''}`, {
       method: 'PATCH',
       credentials: 'include',
