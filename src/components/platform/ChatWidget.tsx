@@ -63,8 +63,31 @@ export function ChatWidget() {
         method: 'POST', headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ lang, page: `${kind}: ${document.title}`, messages: next.map(({ role, content }) => ({ role, content })) }),
       })
-      const j = await r.json()
-      if (!r.ok) throw new Error()
+      if (!r.ok || !r.body) throw new Error()
+      // the answer arrives piece by piece (one JSON per line), so the client reads it while it is written
+      const reader = r.body.getReader()
+      const dec = new TextDecoder()
+      let buf = ''
+      let shown = ''
+      let j: { answer: string; cards?: Card[]; followups?: string[]; action?: string; summary?: string } | null = null
+      for (;;) {
+        const { value, done } = await reader.read()
+        if (done) break
+        buf += dec.decode(value, { stream: true })
+        let nl: number
+        while ((nl = buf.indexOf('\n')) >= 0) {
+          const line = buf.slice(0, nl).trim()
+          buf = buf.slice(nl + 1)
+          if (!line) continue
+          const ev = JSON.parse(line)
+          if (ev.error) throw new Error()
+          if (typeof ev.t === 'string') {
+            shown += ev.t
+            setMsgs([...next, { role: 'assistant', content: shown }])
+          } else if (ev.done) j = ev.done
+        }
+      }
+      if (!j) throw new Error()
       setMsgs([...next, { role: 'assistant', content: j.answer, cards: j.cards, followups: j.followups, action: j.action }])
       if (j.summary) setSummary(j.summary)
       if (j.action === 'book') setBooking(true)
@@ -106,7 +129,7 @@ export function ChatWidget() {
                 )}
               </div>
             ))}
-            {busy && <div className="cw-msg bot cw-typing" aria-label={x.thinking}><span /><span /><span /></div>}
+            {busy && msgs[msgs.length - 1]?.role !== 'assistant' && <div className="cw-msg bot cw-typing" aria-label={x.thinking}><span /><span /><span /></div>}
             {booking && <div className="cw-book"><BookingForm compact chatSummary={transcript()} /></div>}
           </div>
           <div className="cw-suggest">
