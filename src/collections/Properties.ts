@@ -33,7 +33,6 @@ export const Properties: CollectionConfig = {
     group: { ar: 'المحتوى', en: 'Content' },
     components: { views: { list: { Component: '/components/admin/UnitsList#UnitsList' } } },
     listSearchableFields: ['title', 'refNo'],
-    description: { ar: 'الوحدات الفردية (شقة، فيلا...) للبيع أو الإيجار. ممكن تربط الوحدة بمشروع لو تبعه.', en: 'Single units for sale or rent.' },
   },
   versions: { drafts: true },
   access: {
@@ -62,9 +61,9 @@ export const Properties: CollectionConfig = {
             {
               type: 'row',
               fields: [
-                { name: 'price', type: 'number', min: 0, label: { ar: 'السعر (درهم)', en: 'Price (AED)' }, admin: { description: { ar: 'للإيجار: الإيجار السنوي', en: 'For rent: yearly rent' } } },
+                { name: 'price', type: 'number', min: 0, label: { ar: 'السعر (درهم)', en: 'Price (AED)' } },
                 { name: 'size', type: 'number', min: 0, label: { ar: 'المساحة (قدم²)', en: 'Size (sqft)' } },
-                { name: 'bedrooms', type: 'number', min: 0, label: { ar: 'غرف النوم', en: 'Bedrooms' }, admin: { description: { ar: '0 = استوديو', en: '0 = studio' } } },
+                { name: 'bedrooms', type: 'number', min: 0, label: { ar: 'غرف النوم', en: 'Bedrooms' } },
                 { name: 'bathrooms', type: 'number', min: 0, label: { ar: 'الحمامات', en: 'Bathrooms' } },
                 { name: 'serviceCharge', type: 'number', min: 0, label: { ar: 'رسوم الخدمة (درهم/قدم² سنوياً)', en: 'Service charge (AED/sqft/yr)' } },
               ],
@@ -74,7 +73,7 @@ export const Properties: CollectionConfig = {
               fields: [
                 { name: 'area', type: 'relationship', relationTo: 'areas', label: { ar: 'المنطقة', en: 'Area' } },
                 { name: 'project', type: 'relationship', relationTo: 'projects', filterOptions: ({ req }) => (devOf(req.user) ? { developer: { equals: devOf(req.user) } } : true), label: { ar: 'تابع لمشروع (اختياري)', en: 'Project (optional)' } },
-                { name: 'developer', type: 'relationship', relationTo: 'developers', filterOptions: ({ req }) => (devOf(req.user) ? { id: { equals: devOf(req.user) } } : true), label: { ar: 'المطوّر', en: 'Developer' }, admin: { description: { ar: 'لو الوحدة تابعة لمشروع بيتملى لوحده', en: 'Filled from the project when empty' } } },
+                { name: 'developer', type: 'relationship', relationTo: 'developers', filterOptions: ({ req }) => (devOf(req.user) ? { id: { equals: devOf(req.user) } } : true), label: { ar: 'المطوّر', en: 'Developer' } },
               ],
             },
             { type: 'row', fields: [permitField as any, mapsLinkField as any] },
@@ -119,7 +118,6 @@ export const Properties: CollectionConfig = {
             {
               name: 'gallery', type: 'array', label: { ar: 'معرض الصور', en: 'Gallery' },
               labels: { singular: { ar: 'صورة', en: 'Image' }, plural: { ar: 'صور', en: 'Images' } },
-              admin: { description: { ar: 'اسحب الصور لتغيير ترتيبها', en: 'Drag to reorder' } },
               fields: [{ name: 'image', type: 'upload', relationTo: 'media', required: true }],
             },
             { name: 'videoUrl', type: 'text', label: { ar: 'لينك فيديو (يوتيوب / فيميو)', en: 'Video URL' } },

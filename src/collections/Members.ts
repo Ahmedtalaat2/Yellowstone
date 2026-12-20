@@ -48,7 +48,7 @@ export const Members: CollectionConfig = {
     {
       type: 'row',
       fields: [
-        { name: 'score', type: 'number', defaultValue: 0, index: true, label: { ar: 'نقط الاهتمام', en: 'Interest score' }, admin: { readOnly: true, description: { ar: 'زيارة = نقطة، كل دقيقة = نقطة، رجوع يوم تاني = 3، ❤️ = 10', en: 'view 1, minute 1, return day 3, heart 10' } } },
+        { name: 'score', type: 'number', defaultValue: 0, index: true, label: { ar: 'نقط الاهتمام', en: 'Interest score' }, admin: { readOnly: true } },
         { name: 'lastSeen', type: 'date', index: true, label: { ar: 'آخر دخول', en: 'Last seen' }, admin: { readOnly: true, date: { displayFormat: 'd MMM yyyy, HH:mm' } } },
       ],
     },

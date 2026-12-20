@@ -1119,7 +1119,7 @@ body.ys-dev .ys-plist-actions .ys-broch { display: none !important; }
 body.ys-dev .ys-feat, body.ys-dev .ys-plist .danger, body.ys-dev .ys-units .danger { display: none !important; }
 
 /* «أرقام السوق» upload page */
-.mk-up { max-width: 860px; padding: 28px 0 60px; }
+.mk-up { max-width: none; width: 100%; padding: 28px 0 60px; padding-inline-end: 32px; box-sizing: border-box; }
 .mk-up h1 { margin: 0 0 8px; }
 .mk-up h2 { margin: 34px 0 12px; font-size: 20px; }
 .mk-sub { color: #5b6470; margin: 0 0 14px; }

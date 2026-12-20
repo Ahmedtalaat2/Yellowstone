@@ -74,18 +74,6 @@ export function MarketUploadClient() {
   const [busy, setBusy] = useState(false)
   const [log, setLog] = useState<Status[]>([])
   const [have, setHave] = useState<{ month: string; kind: string; n: number }[]>([])
-  const [pulse, setPulse] = useState<{ linked: boolean; status?: string | null }>({ linked: false })
-  const [syncing, setSyncing] = useState(false)
-  const loadPulse = () =>
-    fetch('/api/globals/site-settings?depth=0', { credentials: 'include' }).then((r) => r.json())
-      .then((d) => setPulse({ linked: Boolean(d.dldApiKey && d.dldApiSecret), status: d.dldSyncStatus })).catch(() => {})
-  useEffect(() => { loadPulse() }, [])
-  const syncNow = async () => {
-    setSyncing(true)
-    await fetch('/api/market-stats/sync', { method: 'POST', credentials: 'include' }).catch(() => {})
-    setSyncing(false)
-    loadPulse(); loadHave()
-  }
 
   const loadHave = () =>
     fetch('/api/market-stats?limit=0&depth=0&pagination=false&select[month]=true&select[kind]=true&select[count]=true', { credentials: 'include' })
@@ -127,32 +115,14 @@ export function MarketUploadClient() {
   return (
     <div className="mk-up">
       <h1>{T('أرقام السوق')}</h1>
-      <p className="mk-sub">{T('ارفع ملف الصفقات أو عقود الإيجار من موقع دائرة الأراضي والأملاك. الموقع بيحسب المتوسطات لكل منطقة وكل شهر، وصفحة تحليل السوق بتتحدّث على طول.')}</p>
-      <div className={`mk-pulse${pulse.linked ? ' on' : ''}`}>
-        <div>
-          <b>{T('التحديث الأوتوماتيك (Dubai Pulse)')}</b>
-          <span>{pulse.linked ? (pulse.status || T('مربوط، أول تحديث خلال دقايق.')) : T('مش مربوط لسه. لما يوصلك المفتاح من Dubai Pulse الصقه في إعدادات الموقع ← السوشيال والتتبع.')}</span>
-        </div>
-        {pulse.linked
-          ? <button type="button" className="btn btn--style-secondary" disabled={syncing} onClick={syncNow}>{syncing ? T('جاري التحديث…') : T('تحديث الآن')}</button>
-          : <a className="btn btn--style-secondary" href="/admin/globals/site-settings">{T('إعدادات الموقع')}</a>}
-      </div>
-      <h2>{T('أو ارفع ملف بنفسك')}</h2>
-      <ol className="mk-steps">
-        <li>{T('افتح')} <a href="https://dubailand.gov.ae/en/open-data/real-estate-data/" target="_blank" rel="noreferrer">dubailand.gov.ae → Open Data</a></li>
-        <li>{T('اختار Transactions (للبيع) أو Rents (للإيجار)، وحدد الفترة، ودوس Download CSV.')}</li>
-        <li>{T('نزّل نفس الملف مرتين، مرة من الموقع بالعربي ومرة بالإنجليزي (نفس التواريخ)، وارفع كل واحد في خانته. أسماء المناطق بتظهر على الموقع بلغة الصفحة، والأرقام مش بتتكرر.')}</li>
-      </ol>
       <div className="mk-drops">
         {(['ar', 'en'] as const).map((lg) => (
           <label key={lg} className={`mk-drop${busy ? ' busy' : ''}`}>
             <input type="file" accept=".csv,text/csv" multiple disabled={busy} onChange={(e) => { onFiles(e.target.files, lg); e.target.value = '' }} />
             <b>{busy ? T('جاري القراءة والحفظ…') : lg === 'ar' ? T('الملف العربي') : T('الملف الإنجليزي')}</b>
-            <span>{lg === 'ar' ? T('أسماء المناطق بالعربي، للموقع العربي.') : T('أسماء المناطق بالإنجليزي، للموقع الإنجليزي.')}</span>
-          </label>
+                      </label>
         ))}
       </div>
-      <p className="mk-sub">{T('الملف بيتقرا على جهازك، والأرقام المجمّعة بس هي اللي بتتحفظ.')}</p>
       {log.map((s) => (
         <div key={s.file} className={`mk-res${s.error ? ' err' : ''}`}>
           <b>{s.file}</b>

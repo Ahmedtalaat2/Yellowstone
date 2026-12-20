@@ -163,7 +163,6 @@ export async function Dashboard({ payload, user, searchParams, i18n }: { payload
       <div className={`nx-hero${canLeads ? '' : ' no-score'}`}>
         <section className="nx-sum">
           <h1>{greet}{hi ? `، ${hi}` : ''}</h1>
-          <p className="nx-sub">{T('ده ملخص الموقع النهارده.')}</p>
           <div className="nx-stats">
             {statsRow.map((k) => (
               <a key={k.label} className="nx-stat" href={k.href}>
@@ -372,7 +371,6 @@ async function DevHome({ payload, user, locale }: { payload: Payload; user: Any;
         <a className="alt" href={`/admin/collections/developers/${d}`}>{T('بيانات شركتي')}</a>
         <a className="alt" href="/admin/chats">{T('كلّم الإدارة')}</a>
       </div>
-      <p className="ys-devhome-note">{T('بعد ما تخلّص اضغط «حفظ مسودة». الإدارة بتراجع وتنشر. لو محتاجين نعدّل حاجة هنبعتلك السبب هنا وفي «المحادثات».')}</p>
     </div>
   )
 }

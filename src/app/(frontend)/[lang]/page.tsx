@@ -20,7 +20,7 @@ export default async function Home({ params }: { params: Promise<{ lang: string 
   const L = (x: string) => lp(lang, x)
   const payload = await getPayloadClient()
   const s = await getSettings(lang)
-  const [featured, areas, posts, projCount, devCount, areaCount, units] = await Promise.all([
+  const [featured, areas, posts, projCount, devCount, areaCount, units, devs] = await Promise.all([
     payload.find({ collection: 'projects', overrideAccess: false, where: { featured: { equals: true } }, limit: 8, depth: 1, sort: ['sortOrder', '-createdAt'], locale: lang }),
     payload.find({ collection: 'areas', limit: 5, depth: 1, sort: '-featured', locale: lang }),
     payload.find({ collection: 'posts', overrideAccess: false, limit: 6, depth: 1, sort: '-publishedAt', locale: lang }),
@@ -28,6 +28,7 @@ export default async function Home({ params }: { params: Promise<{ lang: string 
     payload.count({ collection: 'developers' }),
     payload.count({ collection: 'areas' }),
     payload.find({ collection: 'properties', overrideAccess: false, limit: 4, depth: 1, sort: ['-featured', '-createdAt'], locale: lang }),
+    payload.find({ collection: 'developers', limit: 40, depth: 1, sort: 'name', locale: lang }),
   ])
   // featured projects first, then the newest ones fill the rest of the row
   let projects = featured.docs
@@ -65,6 +66,26 @@ export default async function Home({ params }: { params: Promise<{ lang: string 
           </div>
         </div>
       </section>
+      {devs.docs.length > 0 && (() => {
+        // developer logos on a slow endless strip (the list twice, so the loop has no seam)
+        const list = devs.docs.map((d) => ({ id: d.id, name: String(d.name || ''), slug: d.slug as string | undefined, logo: mediaUrl(d.logo as never, 'thumb') || (typeof d.logo === 'object' && d.logo ? (d.logo as { url?: string }).url : '') || '' }))
+        const loop = list.length < 8 ? [...list, ...list, ...list] : list
+        return (
+          <section className="dev-strip" aria-label={lang === 'en' ? 'Developers' : 'المطوّرون'}>
+            <div className="dev-strip-track" style={{ '--dev-dur': `${Math.max(30, loop.length * 4)}s` } as React.CSSProperties}>
+              {[0, 1].map((k) => (
+                <div className="dev-strip-set" key={k} aria-hidden={k === 1 ? true : undefined}>
+                  {loop.map((d, i) => (
+                    <Link key={`${k}-${i}-${d.id}`} href={L(d.slug ? `/developers/${d.slug}` : '/developers')} className="dev-strip-item" tabIndex={k === 1 ? -1 : undefined} title={d.name}>
+                      {d.logo ? <img src={d.logo} alt={d.name} loading="lazy" /> : <span>{d.name}</span>}
+                    </Link>
+                  ))}
+                </div>
+              ))}
+            </div>
+          </section>
+        )
+      })()}
       <ForYou />
 
       <section className="section">

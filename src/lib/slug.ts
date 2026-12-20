@@ -28,7 +28,6 @@ export const slugField = (fallback = 'title'): Field => ({
   label: { ar: 'رابط الصفحة (slug)', en: 'Slug' },
   admin: {
     position: 'sidebar',
-    description: { ar: 'بيتعمل أوتوماتيك من الاسم. يفضل إنجليزي قصير، مثلاً: dubai-hills-villas', en: 'Auto-generated from the title' },
   },
   hooks: { beforeValidate: [formatSlug(fallback)] },
 })
