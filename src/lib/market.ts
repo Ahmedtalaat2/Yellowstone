@@ -3,6 +3,8 @@ import { cachedFind } from './payload'
 /** One area on the market board: latest month vs. last month and vs. a year ago. */
 export type MarketRow = {
   areaKey: string
+  nameAr: string | null
+  nameEn: string | null
   areaId: number | null
   month: string
   count: number
@@ -15,7 +17,7 @@ export type MarketRow = {
   yieldPct: number | null // gross rental yield: avg annual rent / avg sale price
 }
 
-type Stat = { areaKey: string; area?: number | { id: number } | null; month: string; kind: 'sale' | 'rent'; count: number; avgPrice?: number | null; avgSqft?: number | null; total?: number | null }
+type Stat = { areaKey: string; nameAr?: string | null; nameEn?: string | null; area?: number | { id: number } | null; month: string; kind: 'sale' | 'rent'; count: number; avgPrice?: number | null; avgSqft?: number | null; total?: number | null }
 
 const prevMonth = (m: string, back: number) => {
   const [y, mo] = m.split('-').map(Number)
@@ -51,6 +53,8 @@ export function boardRows(stats: Stat[], kind: 'sale' | 'rent'): MarketRow[] {
     const rent = kind === 'rent' ? cur : oLast
     rows.push({
       areaKey,
+      nameAr: [...months.values()].reverse().find((s) => s.nameAr)?.nameAr ?? null,
+      nameEn: [...months.values()].reverse().find((s) => s.nameEn)?.nameEn ?? null,
       areaId: typeof cur.area === 'object' && cur.area ? cur.area.id : (cur.area as number | null) ?? null,
       month: last,
       count: cur.count,

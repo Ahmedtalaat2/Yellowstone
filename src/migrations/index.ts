@@ -7,6 +7,7 @@ import * as migration_20261219_140446_platform_phase5 from './20261219_140446_pl
 import * as migration_20261219_140824_platform_ai_brochure from './20261219_140824_platform_ai_brochure';
 import * as migration_20261219_142029_platform_phase6 from './20261219_142029_platform_phase6';
 import * as migration_20261220_143027_market_dubai_pulse from './20261220_143027_market_dubai_pulse';
+import * as migration_20261220_163449_market_names from './20261220_163449_market_names';
 
 export const migrations = [
   {
@@ -52,6 +53,11 @@ export const migrations = [
   {
     up: migration_20261220_143027_market_dubai_pulse.up,
     down: migration_20261220_143027_market_dubai_pulse.down,
-    name: '20261220_143027_market_dubai_pulse'
+    name: '20261220_143027_market_dubai_pulse',
+  },
+  {
+    up: migration_20261220_163449_market_names.up,
+    down: migration_20261220_163449_market_names.down,
+    name: '20261220_163449_market_names'
   },
 ];

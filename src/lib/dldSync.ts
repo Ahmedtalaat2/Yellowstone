@@ -3,7 +3,14 @@ import { DldAggregator, type MarketRowIn } from './dldAggregate'
 
 const norm = (s: unknown) => String(s || '').toLowerCase().replace(/[^a-z0-9\u0600-\u06ff]+/g, ' ').trim()
 
-/** Saves summed-up market rows (one per area × month × sale/rent); the same month again replaces it. */
+const isArabic = (s: string) => /[\u0600-\u06ff]/.test(s)
+
+/**
+ * Saves summed-up market rows (one per area × month × sale/rent); the same month again replaces it.
+ * The DLD file comes in Arabic or English. Both hold the same deals, so an area's month has the same
+ * count and total in both: that pairs «الخليج التجاري» with «Business Bay» and keeps ONE row with both
+ * names (nameAr / nameEn), never two.
+ */
 export async function saveMarketRows(payload: Payload, rows: Record<string, unknown>[] | MarketRowIn[]) {
   const areas = await payload.find({ collection: 'areas', limit: 500, depth: 0, overrideAccess: true, locale: 'all' as never })
   const byKey = new Map<string, number>()
@@ -11,22 +18,55 @@ export async function saveMarketRows(payload: Payload, rows: Record<string, unkn
     const names = [a.dldName, ...(typeof a.name === 'object' && a.name ? Object.values(a.name as object) : [a.name])]
     for (const n of names) if (n) byKey.set(norm(n), a.id as number)
   }
+  type Old = { id: number; areaKey: string; nameAr?: string | null; nameEn?: string | null; month: string; kind: string; count: number; total?: number | null }
+  const old = (await payload.find({ collection: 'market-stats', limit: 0, pagination: false, depth: 0, overrideAccess: true })).docs as unknown as Old[]
+  const byRow = new Map(old.map((o) => [`${o.areaKey}|${o.month}|${o.kind}`, o]))
+  const bySig = new Map<string, Old[]>()
+  const alias = new Map<string, string>() // any known name → the row key it is saved under
+  for (const o of old) {
+    alias.set(o.areaKey, o.areaKey)
+    if (o.nameAr) alias.set(norm(o.nameAr), o.areaKey)
+    if (o.nameEn) alias.set(norm(o.nameEn), o.areaKey)
+    const sig = `${o.month}|${o.kind}|${o.count}|${Math.round(Number(o.total || 0))}`
+    bySig.set(sig, [...(bySig.get(sig) || []), o])
+  }
+  const list = (rows as Record<string, unknown>[]).map((r) => {
+    const name = String(r.areaName || r.areaKey || '').trim()
+    const lang: 'ar' | 'en' = r.nameLang === 'en' || r.nameLang === 'ar' ? (r.nameLang as 'ar' | 'en') : isArabic(name) ? 'ar' : 'en'
+    return { r, name, lang, key: norm(name) }
+  })
+  // pass 1: learn which name in the other language each area has, from months whose figures match exactly
+  for (const x of list) {
+    if (alias.has(x.key)) continue
+    const sig = `${x.r.month}|${x.r.kind}|${Number(x.r.count)}|${Math.round(Number(x.r.total || 0))}`
+    const free = (o: Old) => (x.lang === 'ar' ? !o.nameAr && !isArabic(o.areaKey) : !o.nameEn && isArabic(o.areaKey))
+    const cands = (bySig.get(sig) || []).filter(free)
+    if (cands.length === 1) alias.set(x.key, cands[0].areaKey)
+  }
   let saved = 0, skipped = 0
-  for (const r of rows as Record<string, unknown>[]) {
-    const areaKey = norm(r.areaKey || r.areaName)
+  const unmatched = new Set<string>()
+  for (const { r, name, lang, key } of list) {
     const month = String(r.month || '')
     const kind = r.kind === 'rent' ? 'rent' : r.kind === 'sale' ? 'sale' : null
     const count = Number(r.count)
-    if (!areaKey || !/^\d{4}-\d{2}$/.test(month) || !kind || !(count >= 0)) { skipped++; continue }
+    if (!key || !/^\d{4}-\d{2}$/.test(month) || !kind || !(count >= 0)) { skipped++; continue }
+    const areaKey = alias.get(key) || key
+    alias.set(key, areaKey)
+    const prev = byRow.get(`${areaKey}|${month}|${kind}`)
+    const nameAr = lang === 'ar' ? name : prev?.nameAr || old.find((o) => o.areaKey === areaKey && o.nameAr)?.nameAr || (isArabic(areaKey) ? areaKey : null)
+    const nameEn = lang === 'en' ? name : prev?.nameEn || old.find((o) => o.areaKey === areaKey && o.nameEn)?.nameEn || null
+    const area = byKey.get(key) ?? byKey.get(areaKey) ?? (nameAr ? byKey.get(norm(nameAr)) : undefined) ?? (nameEn ? byKey.get(norm(nameEn)) : undefined) ?? null
+    if (!area) unmatched.add(name)
     const num = (v: unknown) => (v == null || v === '' || !isFinite(Number(v)) ? null : Math.round(Number(v)))
-    const data = { emirate: String(r.emirate || 'dubai'), areaKey, area: byKey.get(areaKey) ?? null, month, kind, count, avgPrice: num(r.avgPrice), avgSqft: num(r.avgSqft), total: num(r.total), source: String(r.source || 'DLD').slice(0, 40) }
-    const old = await payload.find({ collection: 'market-stats', where: { and: [{ areaKey: { equals: areaKey } }, { month: { equals: month } }, { kind: { equals: kind } }] }, limit: 1, depth: 0, overrideAccess: true })
-    if (old.docs[0]) await payload.update({ collection: 'market-stats', id: old.docs[0].id, data: data as never, overrideAccess: true })
-    else await payload.create({ collection: 'market-stats', data: data as never, overrideAccess: true })
+    const data = { emirate: String(r.emirate || 'dubai'), areaKey, nameAr, nameEn, area, month, kind, count, avgPrice: num(r.avgPrice), avgSqft: num(r.avgSqft), total: num(r.total), source: String(r.source || 'DLD').slice(0, 40) }
+    if (prev) await payload.update({ collection: 'market-stats', id: prev.id, data: data as never, overrideAccess: true })
+    else {
+      const doc = await payload.create({ collection: 'market-stats', data: data as never, overrideAccess: true })
+      byRow.set(`${areaKey}|${month}|${kind}`, { ...(data as unknown as Old), id: (doc as { id: number }).id })
+    }
     saved++
   }
-  const unmatchedAreas = [...new Set((rows as Record<string, unknown>[]).map((r) => norm(r.areaKey || r.areaName)).filter((k) => k && !byKey.has(k)))].slice(0, 50)
-  return { saved, skipped, unmatchedAreas }
+  return { saved, skipped, unmatchedAreas: [...unmatched].slice(0, 50) }
 }
 
 /* ------------------------------------------------------------------ */
