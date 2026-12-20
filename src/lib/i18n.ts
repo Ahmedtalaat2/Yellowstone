@@ -21,7 +21,7 @@ const ar = {
   brand: 'جسركس العقارية',
   nav: {
     home: 'الرئيسية', projects: 'المشاريع', units: 'الوحدات', offplan: 'على الخارطة', ready: 'جاهز للسكن', areas: 'المناطق',
-    developers: 'المطوّرون', blog: 'المدونة', about: 'من نحن', contact: 'تواصل معنا', book: 'احجز استشارة', menu: 'القائمة',
+    developers: 'المطوّرون', blog: 'المدونة', about: 'من نحن', contact: 'تواصل معنا', properties: 'العقارات', explore: 'السوق والمناطق', company: 'عن جسركس', book: 'احجز استشارة', menu: 'القائمة',
     main: 'القائمة الرئيسية', mobile: 'قائمة الموبايل', switchTo: 'English', switchLabel: 'View the site in English',
   },
   footer: {
@@ -157,7 +157,7 @@ const en: Dict = {
   brand: 'Jisrix Real Estate',
   nav: {
     home: 'Home', projects: 'Projects', units: 'Units', offplan: 'Off-plan', ready: 'Ready to move', areas: 'Areas',
-    developers: 'Developers', blog: 'Blog', about: 'About us', contact: 'Contact us', book: 'Book a call', menu: 'Menu',
+    developers: 'Developers', blog: 'Blog', about: 'About us', contact: 'Contact us', properties: 'Properties', explore: 'Market & areas', company: 'About Jisrix', book: 'Book a call', menu: 'Menu',
     main: 'Main menu', mobile: 'Mobile menu', switchTo: 'العربية', switchLabel: 'تصفّح الموقع بالعربي',
   },
   footer: {
