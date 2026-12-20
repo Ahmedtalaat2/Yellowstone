@@ -45,6 +45,7 @@ export function NavHome() {
     <>
       <Item id="nav-home" href="/admin" label={T('الرئيسية')} active={path === '/admin' || path === '/admin/'} />
       {isAdmin(user as any) && <Item id="nav-analytics" href="/admin/analytics" label={T('الإحصائيات')} active={path.startsWith('/admin/analytics')} />}
+      {isAdmin(user as any) && <Item id="nav-market" href="/admin/market" label={T('أرقام السوق')} active={path.startsWith('/admin/market')} />}
       {has(user as any, 'leads_all', 'leads_own', 'clients') && (
         <Item id="nav-clients" href={has(user as any, 'leads_all', 'leads_own') ? '/admin/collections/leads' : '/admin/collections/members'} label={T('العملاء')} active={/^\/admin\/collections\/(leads|members|consultations)/.test(path)} />
       )}

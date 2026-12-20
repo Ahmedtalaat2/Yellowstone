@@ -1,7 +1,7 @@
 import { safeGaId, safePixelId, validUrl } from '../lib/security'
 import { refreshSiteGlobal } from '../hooks/refreshSite'
 import type { GlobalConfig } from 'payload'
-import { canSection, hiddenUnless } from '../access'
+import { canSection, hiddenUnless, isAdmin } from '../access'
 
 export const SiteSettings: GlobalConfig = {
   slug: 'site-settings',
@@ -62,6 +62,19 @@ export const SiteSettings: GlobalConfig = {
             { name: 'tiktok', type: 'text', validate: validUrl },
             { name: 'gaId', type: 'text', label: 'Google Analytics 4 ID', validate: (v: unknown) => !v || safeGaId(String(v)) ? true : 'G-XXXXXXX' },
             { name: 'metaPixelId', type: 'text', label: 'Meta Pixel ID', validate: (v: unknown) => !v || safePixelId(String(v)) ? true : '123456789' },
+            // Dubai Pulse (official Dubai Government open data): market figures update on their own once a week.
+            // Only the manager can see or change these two; they are never sent to the public site.
+            {
+              type: 'collapsible',
+              label: { ar: 'ربط أرقام السوق (Dubai Pulse)', en: 'Market data link (Dubai Pulse)' },
+              admin: { initCollapsed: false, description: { ar: 'الصق المفتاح والسر اللي وصلوك على الإيميل من Dubai Pulse. بعدها أرقام السوق بتتحدّث لوحدها كل أسبوع.', en: 'Paste the API key and secret Dubai Pulse e-mailed you. Market figures then update every week.' } },
+              fields: [
+                { name: 'dldApiKey', type: 'text', label: 'Dubai Pulse API Key', access: { read: ({ req }) => isAdmin(req.user as never), update: ({ req }) => isAdmin(req.user as never), create: ({ req }) => isAdmin(req.user as never) } },
+                { name: 'dldApiSecret', type: 'text', label: 'Dubai Pulse API Secret', access: { read: ({ req }) => isAdmin(req.user as never), update: ({ req }) => isAdmin(req.user as never), create: ({ req }) => isAdmin(req.user as never) }, admin: { components: { Field: '/components/admin/SecretField#SecretField' } } },
+                { name: 'dldSyncStatus', type: 'text', label: { ar: 'آخر تحديث', en: 'Last update' }, admin: { readOnly: true }, access: { read: ({ req }) => isAdmin(req.user as never), update: () => false, create: () => false } },
+                { name: 'dldLastSync', type: 'date', admin: { hidden: true }, access: { read: ({ req }) => isAdmin(req.user as never), update: () => false, create: () => false } },
+              ],
+            },
           ],
         },
       ],
