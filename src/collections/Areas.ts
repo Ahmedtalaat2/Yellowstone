@@ -36,7 +36,7 @@ export const Areas: CollectionConfig = {
   access: { create: canSection('catalog'), update: canSection('catalog'), delete: adminOnly, read: () => true },
   fields: [
     { name: 'name', type: 'text', required: true, localized: true, label: { ar: 'اسم المنطقة', en: 'Name' } },
-    { name: 'dldName', type: 'text', label: { ar: 'الاسم الرسمي في دائرة الأراضي', en: 'Official DLD area name' }, admin: { description: { ar: 'بالإنجليزي زي ما مكتوب في بيانات دبي المفتوحة (مثلاً: Al Barsha South Fourth)، علشان أرقام السوق تتربط بالمنطقة.', en: 'As written in Dubai open data, so market figures link to this area.' } } },
+    { name: 'dldName', type: 'text', label: { ar: 'الاسم الرسمي في دائرة الأراضي', en: 'Official DLD area name' } },
     {
       name: 'emirate',
       type: 'select',
@@ -63,7 +63,6 @@ export const Areas: CollectionConfig = {
     {
       name: 'services', type: 'array', label: { ar: 'الخدمات القريبة', en: 'Nearby services' },
       labels: { singular: { ar: 'خدمة', en: 'Service' }, plural: { ar: 'خدمات', en: 'Services' } },
-      admin: { description: { ar: 'مدارس ومساجد ومستشفيات ومناطق خضراء... بتظهر في صفحة المنطقة والشات بيجاوب منها', en: 'Schools, mosques, hospitals, parks...' } },
       fields: [
         {
           type: 'row',

@@ -55,7 +55,6 @@ export const Users: CollectionConfig = {
       access: { create: adminOnlyField, update: adminOnlyField },
       admin: {
         condition: (data) => data?.role === 'developer',
-        description: { ar: 'الحساب ده يشوف ويعدّل بيانات المطوّر ده ومشاريعه ووحداته بس، وكل تعديل بيستنى موافقتكم.', en: 'This account sees only this developer. Every change waits for your approval.' },
       },
       validate: (v: unknown, { siblingData }: { siblingData: { role?: string } }) => (siblingData?.role === 'developer' && !v ? 'اختار شركة التطوير' : true),
     },
@@ -70,10 +69,6 @@ export const Users: CollectionConfig = {
       admin: {
         components: { Field: '/components/admin/PermissionChips#PermissionChips' },
         condition: (data) => data?.role === 'staff',
-        description: {
-          ar: 'اختار الموظف يقدر يدخل على إيه. الحذف والمستخدمين للمدير بس.',
-          en: 'Pick what this employee can open. Deleting and users are manager-only.',
-        },
       },
     },
     {
@@ -82,7 +77,7 @@ export const Users: CollectionConfig = {
       defaultValue: true,
       label: { ar: 'الحساب شغال', en: 'Active' },
       access: { create: adminOnlyField, update: adminOnlyField },
-      admin: { position: 'sidebar', description: { ar: 'شيل العلامة عشان توقف دخول الموظف من غير ما تمسحه', en: 'Untick to block login' } },
+      admin: { position: 'sidebar' },
     },
   ],
   hooks: {

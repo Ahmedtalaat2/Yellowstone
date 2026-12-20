@@ -22,6 +22,8 @@ import { Leads } from './collections/Leads'
 import { Properties } from './collections/Properties'
 import { PageViews } from './collections/PageViews'
 import { MarketStats } from './collections/MarketStats'
+import { DldRecords } from './collections/DldRecords'
+import { MarketStock } from './collections/MarketStock'
 import { DevRequests } from './collections/DevRequests'
 import { Messages } from './collections/Messages'
 import { PriceHistory } from './collections/PriceHistory'
@@ -80,7 +82,7 @@ export default buildConfig({
     defaultLocale: 'ar',
     fallback: true,
   },
-  collections: [Projects, Properties, Posts, Areas, Developers, Leads, Members, Consultations, Media, Users, PageViews, PriceHistory, MarketStats, DevRequests, Messages],
+  collections: [Projects, Properties, Posts, Areas, Developers, Leads, Members, Consultations, Media, Users, PageViews, PriceHistory, MarketStats, DldRecords, MarketStock, DevRequests, Messages],
   globals: [SiteSettings],
   editor: lexicalEditor(),
   secret: process.env.PAYLOAD_SECRET || '',

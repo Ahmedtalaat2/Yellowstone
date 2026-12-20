@@ -23,7 +23,7 @@ export const MarketStats: CollectionConfig = {
     { name: 'nameEn', type: 'text' }, // area name from the English DLD file
     { name: 'area', type: 'relationship', relationTo: 'areas', index: true },
     { name: 'month', type: 'text', required: true, index: true }, // YYYY-MM
-    { name: 'kind', type: 'select', required: true, options: [{ label: 'sale', value: 'sale' }, { label: 'rent', value: 'rent' }] },
+    { name: 'kind', type: 'select', required: true, options: [{ label: 'sale', value: 'sale' }, { label: 'rent', value: 'rent' }, { label: 'valuation', value: 'valuation' }] },
     { name: 'count', type: 'number', required: true },
     { name: 'avgPrice', type: 'number' }, // sale: average price, rent: average annual rent
     { name: 'avgSqft', type: 'number' }, // average AED per sq ft

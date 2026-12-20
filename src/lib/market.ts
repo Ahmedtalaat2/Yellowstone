@@ -17,7 +17,7 @@ export type MarketRow = {
   yieldPct: number | null // gross rental yield: avg annual rent / avg sale price
 }
 
-type Stat = { areaKey: string; nameAr?: string | null; nameEn?: string | null; area?: number | { id: number } | null; month: string; kind: 'sale' | 'rent'; count: number; avgPrice?: number | null; avgSqft?: number | null; total?: number | null }
+type Stat = { areaKey: string; nameAr?: string | null; nameEn?: string | null; area?: number | { id: number } | null; month: string; kind: 'sale' | 'rent' | 'valuation'; count: number; avgPrice?: number | null; avgSqft?: number | null; total?: number | null }
 
 const prevMonth = (m: string, back: number) => {
   const [y, mo] = m.split('-').map(Number)
@@ -33,11 +33,12 @@ export async function loadStats(where?: Record<string, unknown>) {
   return res.docs as unknown as Stat[]
 }
 
-export function boardRows(stats: Stat[], kind: 'sale' | 'rent'): MarketRow[] {
+export function boardRows(stats: Stat[], kind: 'sale' | 'rent' | 'valuation'): MarketRow[] {
   const byArea = new Map<string, Map<string, Stat>>()
   const other = new Map<string, Map<string, Stat>>()
   for (const s of stats) {
-    const target = s.kind === kind ? byArea : other
+    const target = s.kind === kind ? byArea : kind !== 'valuation' && s.kind !== 'valuation' ? other : null
+    if (!target) continue
     if (!target.has(s.areaKey)) target.set(s.areaKey, new Map())
     target.get(s.areaKey)!.set(s.month, s)
   }
@@ -71,7 +72,7 @@ export function boardRows(stats: Stat[], kind: 'sale' | 'rent'): MarketRow[] {
 }
 
 /** Whole-market line per month (sum of counts, average of AED/sqft weighted by count). */
-export function marketIndex(stats: Stat[], kind: 'sale' | 'rent') {
+export function marketIndex(stats: Stat[], kind: 'sale' | 'rent' | 'valuation') {
   const m = new Map<string, { n: number; w: number; v: number; total: number }>()
   for (const s of stats) {
     if (s.kind !== kind) continue

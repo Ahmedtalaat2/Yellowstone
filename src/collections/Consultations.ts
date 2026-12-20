@@ -80,7 +80,7 @@ export const Consultations: CollectionConfig = {
     { name: 'topic', type: 'textarea', label: { ar: 'عايز يتكلم في إيه', en: 'Topic' } },
     { name: 'chatSummary', type: 'textarea', label: { ar: 'ملخص كلامه مع المساعد الذكي', en: 'Chat summary' }, admin: { readOnly: true, condition: (d) => Boolean(d?.chatSummary) } },
     { name: 'status', type: 'select', defaultValue: 'upcoming', index: true, options: bookingStatusOptions, label: { ar: 'الحالة', en: 'Status' }, admin: { position: 'sidebar' } },
-    { name: 'advisor', type: 'relationship', relationTo: 'users', label: { ar: 'المستشار', en: 'Advisor' }, admin: { position: 'sidebar', description: { ar: 'بعدين: الإيجنت هيوزّع المواعيد', en: 'Later: an agent assigns' } } },
+    { name: 'advisor', type: 'relationship', relationTo: 'users', label: { ar: 'المستشار', en: 'Advisor' }, admin: { position: 'sidebar' } },
     { name: 'source', type: 'select', defaultValue: 'site', options: [{ label: { ar: 'فورم الموقع', en: 'Site form' }, value: 'site' }, { label: { ar: 'المساعد الذكي', en: 'Chat' }, value: 'chat' }, { label: { ar: 'الفريق', en: 'Staff' }, value: 'staff' }], label: { ar: 'المصدر', en: 'Source' }, admin: { position: 'sidebar' } },
     { name: 'member', type: 'relationship', relationTo: 'members', label: { ar: 'العميل المسجّل', en: 'Member' }, admin: { position: 'sidebar' } },
     { name: 'lead', type: 'relationship', relationTo: 'leads', label: { ar: 'الليد', en: 'Lead' }, admin: { position: 'sidebar' } },

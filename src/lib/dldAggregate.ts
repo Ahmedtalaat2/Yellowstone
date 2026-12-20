@@ -4,7 +4,7 @@
  * and on the server (monthly Dubai Pulse API sync). Column names are matched loosely, so the
  * DLD website CSV, the Dubai Pulse files and the API all work.
  */
-export type MarketRowIn = { areaName: string; month: string; kind: 'sale' | 'rent'; count: number; avgPrice: number | null; avgSqft: number | null; total: number; source: string }
+export type MarketRowIn = { areaName: string; month: string; kind: 'sale' | 'rent' | 'valuation'; count: number; avgPrice: number | null; avgSqft: number | null; total: number; source: string }
 
 export const normHead = (h: string) => h.toLowerCase().replace(/[^a-z0-9]/g, '')
 const pick = (heads: string[], names: string[]) => { for (const n of names) { const i = heads.indexOf(n); if (i >= 0) return i } return -1 }
@@ -22,7 +22,7 @@ export function monthOf(v: unknown, dayFirst = true): string | null {
 }
 
 export class DldAggregator {
-  kind: 'sale' | 'rent' = 'sale'
+  kind: 'sale' | 'rent' | 'valuation' = 'sale'
   read = 0
   used = 0
   dayFirst = true
@@ -34,12 +34,14 @@ export class DldAggregator {
   setHeads(raw: string[]): boolean {
     const heads = raw.map(normHead)
     const rentAmount = pick(heads, ['annualamount', 'annualrent', 'annualamountaed'])
-    this.kind = rentAmount >= 0 ? 'rent' : 'sale'
+    const valAmount = pick(heads, ['propertytotalvalue'])
+    this.kind = rentAmount >= 0 ? 'rent' : valAmount >= 0 ? 'valuation' : 'sale'
     this.col = {
       date: pick(heads, ['instancedate', 'transactiondate', 'registrationdate', 'contractstartdate', 'startdate', 'date']),
-      amount: rentAmount >= 0 ? rentAmount : pick(heads, ['transvalue', 'actualworth', 'transactionvalue', 'amount', 'amountaed', 'price', 'value']),
+      amount: rentAmount >= 0 ? rentAmount : valAmount >= 0 ? valAmount : pick(heads, ['transvalue', 'actualworth', 'transactionvalue', 'amount', 'amountaed', 'price', 'value']),
       size: pick(heads, ['actualarea', 'procedurearea', 'propertysizesqm', 'transactionsizesqm', 'sizesqm', 'propertysize', 'size']),
       area: pick(heads, ['areaen', 'areanameen', 'area', 'areaname', 'community', 'areaar', 'areanamear']),
+      // valuations: the size of the valued property (the CSV also has a procedure size)
       group: pick(heads, ['groupen', 'transgroupen', 'transactiongroup', 'transactiontype', 'group', 'groupar', 'transgroupar']),
       type: pick(heads, ['proptypeen', 'propertytypeen', 'propertytype', 'ejaripropertytypeen', 'proptypear', 'propertytypear']),
       sub: pick(heads, ['propsbtypeen', 'propertysubtypeen', 'propertysubtype', 'ejaripropertysubtypeen', 'propsbtypear', 'propertysubtypear']),

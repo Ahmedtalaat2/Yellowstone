@@ -9,7 +9,7 @@ export const Developers: CollectionConfig = {
   slug: 'developers',
   hooks: { ...refreshSite, beforeChange: [developerBeforeChange] },
   labels: { singular: { ar: 'مطوّر', en: 'Developer' }, plural: { ar: 'المطوّرين', en: 'Developers' } },
-  admin: { hidden: hiddenUnlessDev('catalog'), description: { ar: 'لو انت حساب مطوّر: أي تعديل هنا بيتبعت طلب للإدارة، ومش هيظهر في الموقع غير بعد الموافقة. تابع طلباتك من «طلباتي».', en: 'Developer accounts: edits are sent as a request and go live only after approval.' }, useAsTitle: 'name', group: { ar: 'المحتوى', en: 'Content' } },
+  admin: { hidden: hiddenUnlessDev('catalog'), useAsTitle: 'name', group: { ar: 'المحتوى', en: 'Content' } },
   access: {
     create: canSection('catalog'),
     // a developer account edits only its own profile (as a request, see developerBeforeChange)
@@ -20,7 +20,7 @@ export const Developers: CollectionConfig = {
   fields: [
     { name: 'name', type: 'text', required: true, localized: true, label: { ar: 'اسم المطوّر', en: 'Name' } },
     { name: 'logo', type: 'upload', relationTo: 'media', label: { ar: 'اللوجو', en: 'Logo' } },
-    { name: 'shortDescription', type: 'textarea', localized: true, maxLength: 300, label: { ar: 'وصف مختصر', en: 'Short description' }, admin: { description: { ar: 'سطرين بيظهروا في كارت المطور وفي الشات', en: 'Shown on the card and used by the chat' } } },
+    { name: 'shortDescription', type: 'textarea', localized: true, maxLength: 300, label: { ar: 'وصف مختصر', en: 'Short description' } },
     {
       type: 'row',
       fields: [

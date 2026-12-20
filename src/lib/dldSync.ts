@@ -47,7 +47,7 @@ export async function saveMarketRows(payload: Payload, rows: Record<string, unkn
   const unmatched = new Set<string>()
   for (const { r, name, lang, key } of list) {
     const month = String(r.month || '')
-    const kind = r.kind === 'rent' ? 'rent' : r.kind === 'sale' ? 'sale' : null
+    const kind = r.kind === 'rent' || r.kind === 'sale' || r.kind === 'valuation' ? (r.kind as 'sale' | 'rent' | 'valuation') : null
     const count = Number(r.count)
     if (!key || !/^\d{4}-\d{2}$/.test(month) || !kind || !(count >= 0)) { skipped++; continue }
     const areaKey = alias.get(key) || key

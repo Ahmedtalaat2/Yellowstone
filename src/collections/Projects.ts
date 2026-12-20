@@ -24,14 +24,12 @@ export const permitField = {
   name: 'permitNumber',
   type: 'text',
   label: { ar: 'رقم التصريح (تراخيصي)', en: 'Trakheesi permit no.' },
-  admin: { description: { ar: 'لازم قبل النشر. العميل يتأكد منه بخدمة مضمون.', en: 'Required to publish.' } },
 } as const
 
 export const mapsLinkField = {
   name: 'mapsLink',
   type: 'text',
   label: { ar: 'لينك الخريطة (Google Maps)', en: 'Google Maps link' },
-  admin: { description: { ar: 'الصق اللينك من زرار «مشاركة» في خرائط جوجل. الخريطة بتظهر جوه صفحتنا.', en: 'Paste the share link. The map shows inside our page.' } },
 } as const
 
 export const statusOptions = [
@@ -149,9 +147,9 @@ export const Projects: CollectionConfig = {
             {
               type: 'row',
               fields: [
-                { name: 'startingPrice', type: 'number', min: 0, label: { ar: 'السعر يبدأ من (درهم)', en: 'Starting price (AED)' }, admin: { description: { ar: 'سيبه فاضي لو السعر عند الطلب', en: 'Leave empty for price on request' } } },
+                { name: 'startingPrice', type: 'number', min: 0, label: { ar: 'السعر يبدأ من (درهم)', en: 'Starting price (AED)' } },
                 { name: 'handover', type: 'text', localized: true, label: { ar: 'التسليم', en: 'Handover' }, admin: { placeholder: 'Q4 2027' } },
-                { name: 'completionPercent', type: 'number', min: 0, max: 100, label: { ar: 'نسبة الإنجاز %', en: 'Completion %' }, admin: { condition: (d) => d?.status !== 'ready', description: { ar: 'من دائرة الأراضي أو المطور', en: 'From DLD or the developer' } } },
+                { name: 'completionPercent', type: 'number', min: 0, max: 100, label: { ar: 'نسبة الإنجاز %', en: 'Completion %' }, admin: { condition: (d) => d?.status !== 'ready' } },
               ],
             },
             { type: 'row', fields: [permitField as any, mapsLinkField as any] },
@@ -159,7 +157,7 @@ export const Projects: CollectionConfig = {
             {
               type: 'row',
               fields: [
-                { name: 'bedroomsMin', type: 'number', min: 0, label: { ar: 'غرف من', en: 'Beds from' }, admin: { description: { ar: '0 = استوديو', en: '0 = studio' } } },
+                { name: 'bedroomsMin', type: 'number', min: 0, label: { ar: 'غرف من', en: 'Beds from' } },
                 { name: 'bedroomsMax', type: 'number', min: 0, label: { ar: 'غرف إلى', en: 'Beds to' } },
                 { name: 'sizeFrom', type: 'number', min: 0, label: { ar: 'مساحة من (قدم²)', en: 'Size from (sqft)' } },
                 { name: 'sizeTo', type: 'number', min: 0, label: { ar: 'مساحة إلى (قدم²)', en: 'Size to (sqft)' } },
@@ -222,7 +220,6 @@ export const Projects: CollectionConfig = {
               name: 'paymentPlan',
               type: 'array',
               label: { ar: 'خطة الدفع', en: 'Payment plan' },
-              admin: { description: { ar: 'من المطوّر الرسمي بس. مثال: 20% عند الحجز', en: 'Official developer plan only' } },
               fields: [
                 {
                   type: 'row',
@@ -277,11 +274,11 @@ export const Projects: CollectionConfig = {
     },
     slugField('title'),
     { name: 'devDelete', type: 'ui', admin: { position: 'sidebar', components: { Field: '/components/admin/DevDeleteRequest#DevDeleteRequest' } } },
-    { name: 'featured', type: 'checkbox', label: { ar: 'مشروع مميز', en: 'Featured' }, admin: { position: 'sidebar', description: { ar: 'لو متعلّم يظهر في الرئيسية الأول، ولو لا يظهر حسب الأحدث', en: 'Ticked = shown first on the home page; otherwise by newest' } } },
+    { name: 'featured', type: 'checkbox', label: { ar: 'مشروع مميز', en: 'Featured' }, admin: { position: 'sidebar' } },
     { name: 'aiFilled', type: 'json', admin: { hidden: true } },
     { name: 'aiReviewed', type: 'checkbox', defaultValue: false, label: { ar: 'راجعت البيانات اللي ملاها الذكاء الاصطناعي', en: 'I reviewed the AI-filled data' }, admin: { position: 'sidebar', condition: (d) => Array.isArray(d?.aiFilled) && d.aiFilled.length > 0 } },
-    { name: 'likes', type: 'number', defaultValue: 0, min: 0, label: { ar: 'عدد الإعجابات ❤', en: 'Likes' }, access: { create: () => false, update: () => false }, admin: { position: 'sidebar', readOnly: true, description: { ar: 'بيزيد تلقائياً لما زائر يدوس القلب على كارت المشروع', en: 'Counted from visitors tapping the heart' } } },
-    { name: 'rating', type: 'number', min: 1, max: 5, label: { ar: 'تقييم المشروع (من 5)', en: 'Rating (out of 5)' }, admin: { position: 'sidebar', step: 0.5, description: { ar: 'من 1 لـ 5، وينفع نص نجمة (مثلاً 4.5). سيبه فاضي لو مش عايز نجوم على الكارت', en: '1–5, halves allowed. Leave empty to hide stars.' } } },
+    { name: 'likes', type: 'number', defaultValue: 0, min: 0, label: { ar: 'عدد الإعجابات ❤', en: 'Likes' }, access: { create: () => false, update: () => false }, admin: { position: 'sidebar', readOnly: true } },
+    { name: 'rating', type: 'number', min: 1, max: 5, label: { ar: 'تقييم المشروع (من 5)', en: 'Rating (out of 5)' }, admin: { position: 'sidebar', step: 0.5 } },
     { name: 'sortOrder', type: 'number', defaultValue: 0, label: { ar: 'الترتيب', en: 'Sort order' }, admin: { position: 'sidebar' } },
   ],
 }
