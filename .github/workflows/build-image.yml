@@ -32,7 +32,7 @@ jobs:
         if: env.HAS_SECRETS != 'true'
         run: echo "::notice::Add the repository secrets listed at the top of this file to turn on fast deploys."
 
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         if: env.HAS_SECRETS == 'true'
 
       - uses: docker/setup-buildx-action@v3
