@@ -85,7 +85,8 @@ export default buildConfig({
   // Local dev: SQLite file. Production (Vercel): Postgres via DATABASE_URL / POSTGRES_URL.
   db: usePostgres
     ? postgresAdapter({
-        pool: { connectionString: dbUrl },
+        // DATABASE_SSL=1: encrypt the link to the database (Coolify's Postgres uses its own self-signed certificate).
+        pool: { connectionString: dbUrl, ...(process.env.DATABASE_SSL === '1' ? { ssl: { rejectUnauthorized: false } } : {}) },
         migrationDir: path.resolve(dirname, 'migrations'),
         // Coolify / any server: bring the database up to date when the app starts.
         prodMigrations: migrations,
