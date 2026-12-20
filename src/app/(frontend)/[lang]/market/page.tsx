@@ -6,6 +6,7 @@ import { cachedFind } from '@/lib/payload'
 import { boardRows, loadStats, marketIndex } from '@/lib/market'
 import { asLang, lp } from '@/lib/i18n'
 import { tp2 } from '@/lib/i18n-platform'
+import { MarketCompare } from '@/components/platform/MarketCompare'
 
 // reads the visitor's filters/login on each visit (kept explicit so the GitHub build without a database marks it the same)
 export const dynamic = 'force-dynamic'
@@ -18,7 +19,7 @@ export async function generateMetadata({ params, searchParams }: { params: LP; s
   const lang = asLang((await params).lang)
   const x = tp2(lang).market
   const sp = await searchParams
-  return { title: x.title, description: x.sub, alternates: { canonical: lp(lang, '/market') }, robots: sp.sort || sp.kind || sp.q ? { index: false, follow: true } : undefined }
+  return { title: x.title, description: x.sub, alternates: { canonical: lp(lang, '/market') }, robots: sp.sort || sp.kind || sp.q || sp.page || sp.cmp ? { index: false, follow: true } : undefined }
 }
 
 const SORTS = ['volume', 'up', 'down', 'yield'] as const
@@ -58,8 +59,16 @@ export default async function MarketPage({ params, searchParams }: { params: LP;
   const name = (r: typeof rows[0]) => (r.areaId && areaById.get(r.areaId)?.name) || (lang === 'en' ? r.nameEn || r.nameAr : r.nameAr || r.nameEn) || r.areaKey.replace(/\b\w/g, (c) => c.toUpperCase())
   const fold = (t: string) => t.toLowerCase().replace(/[أإآ]/g, 'ا').replace(/ة/g, 'ه').replace(/ى/g, 'ي').replace(/[^a-z0-9\u0600-\u06ff]+/g, ' ').trim()
   const movers0 = rows
+  const allRows = rows
   if (q) { const f = fold(q); rows = rows.filter((r) => { const a = r.areaId ? areaById.get(r.areaId) : undefined; return fold(`${a?.name || ''} ${r.areaKey} ${r.nameAr || ''} ${r.nameEn || ''}`).includes(f) }) }
-  const href = (o: Record<string, string>) => lp(lang, `/market?${new URLSearchParams({ kind, sort, ...(q ? { q } : {}), ...o })}`)
+  // the board shows 6 areas a page; numbered pages for the whole market
+  const PER = 6
+  const pages = Math.max(1, Math.ceil(rows.length / PER))
+  const page = Math.min(pages, Math.max(1, Number(sp.page) || 1))
+  const pageRows = rows.slice((page - 1) * PER, page * PER)
+  const cmpKeep: Record<string, string> = Object.fromEntries(Object.entries({ cmp: sp.cmp || '', a: sp.a || '', b: sp.b || '' }).filter(([, v]) => v))
+  const href = (o: Record<string, string>, hash = '') => lp(lang, `/market?${new URLSearchParams({ kind, sort, ...(q ? { q } : {}), ...cmpKeep, ...o })}${hash}`)
+  const pageList = Array.from({ length: pages }, (_, i) => i + 1).filter((n) => n === 1 || n === pages || Math.abs(n - page) <= 1)
   const movers = [...movers0].filter((r) => r.mom != null).sort((a, b) => Math.abs(b.mom!) - Math.abs(a.mom!)).slice(0, 14)
 
   return (
@@ -101,6 +110,7 @@ export default async function MarketPage({ params, searchParams }: { params: LP;
               <form className="mk-search" role="search" action={lp(lang, '/market')}>
                 <input type="hidden" name="kind" value={kind} />
                 <input type="hidden" name="sort" value={sort} />
+                {Object.entries(cmpKeep).map(([k, v]) => <input key={k} type="hidden" name={k} value={v} />)}
                 <input type="search" name="q" defaultValue={q} placeholder={lang === 'en' ? 'Search an area, project or unit…' : 'ابحث عن منطقة أو مشروع أو وحدة…'} aria-label={lang === 'en' ? 'Search' : 'بحث'} />
                 <button type="submit" className="btn">{lang === 'en' ? 'Search' : 'بحث'}</button>
                 {q && <Link className="mk-search-clear" href={lp(lang, `/market?${new URLSearchParams({ kind, sort })}`)}>{lang === 'en' ? 'Clear' : 'مسح'}</Link>}
@@ -113,10 +123,10 @@ export default async function MarketPage({ params, searchParams }: { params: LP;
               )}
 
               <nav className="mk-sorts" aria-label={x.title}>
-                {SORTS.map((s) => <Link key={s} className={`chip${s === sort ? ' on' : ''}`} aria-current={s === sort ? 'true' : undefined} href={href({ sort: s })}>{x.sorts[s]}</Link>)}
+                {SORTS.map((s) => <Link key={s} className={`chip${s === sort ? ' on' : ''}`} aria-current={s === sort ? 'true' : undefined} href={href({ sort: s }, '#mk-board')}>{x.sorts[s]}</Link>)}
               </nav>
 
-              <div className="mk-table" role="table" aria-label={x.title}>
+              <div className="mk-table" id="mk-board" role="table" aria-label={x.title}>
                 <div className="mk-tr mk-th" role="row">
                   <span role="columnheader">{x.area}</span>
                   <span role="columnheader">{kind === 'sale' ? x.perSqft : x.avgRent}</span>
@@ -127,7 +137,7 @@ export default async function MarketPage({ params, searchParams }: { params: LP;
                   <span role="columnheader" className="hide-s">{x.trend}</span>
                 </div>
                 {!rows.length && <div className="mk-tr"><span role="cell">{lang === 'en' ? `No area matches “${q}”.` : `مفيش منطقة باسم «${q}».`}</span></div>}
-                {rows.map((r) => {
+                {pageRows.map((r) => {
                   const a = r.areaId ? areaById.get(r.areaId) : undefined
                   return (
                     <div className="mk-tr" role="row" key={r.areaKey}>
@@ -142,6 +152,20 @@ export default async function MarketPage({ params, searchParams }: { params: LP;
                   )
                 })}
               </div>
+              {pages > 1 && (
+                <nav className="mk-pager" aria-label={lang === 'en' ? 'Pages' : 'الصفحات'}>
+                  {page > 1 && <Link href={href({ page: String(page - 1) }, '#mk-board')} aria-label={lang === 'en' ? 'Previous' : 'السابق'}>‹</Link>}
+                  {pageList.map((n, k) => (
+                    <span key={n} className="mk-pager-n">
+                      {k > 0 && n - pageList[k - 1] > 1 && <i>…</i>}
+                      <Link href={href({ page: String(n) }, '#mk-board')} className={n === page ? 'on' : ''} aria-current={n === page ? 'page' : undefined}>{n}</Link>
+                    </span>
+                  ))}
+                  {page < pages && <Link href={href({ page: String(page + 1) }, '#mk-board')} aria-label={lang === 'en' ? 'Next' : 'التالي'}>›</Link>}
+                </nav>
+              )}
+
+              <MarketCompare lang={lang} kind={kind} rows={allRows} rowName={name} keep={Object.fromEntries(Object.entries({ kind, sort, q }).filter(([, v]) => v)) as Record<string, string>} sp={sp} />
             </>
           )}
           <p className="mk-src">{x.source} · {x.disclaimer}</p>

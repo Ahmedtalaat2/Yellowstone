@@ -1436,3 +1436,27 @@ html[dir="ltr"] .cw { right: auto; left: 22px; }
 @keyframes devStrip { from { transform: translateX(0); } to { transform: translateX(-50%); } }
 @media (max-width: 640px) { .dev-strip { padding: 18px 0; } .dev-strip-set { gap: 40px; padding-right: 40px; } .dev-strip-item { height: 42px; min-width: 90px; } .dev-strip-item img { max-height: 42px; max-width: 110px; } }
 @media (prefers-reduced-motion: reduce) { .dev-strip-track { animation: none; } }
+
+.mk-search .btn { background: #FF5E14; color: #fff; border: 0; padding: 0 22px; border-radius: 12px; font-weight: 700; }
+.mk-pager { display: flex; justify-content: center; align-items: center; gap: 6px; margin: 16px 0 8px; flex-wrap: wrap; }
+.mk-pager a { display: inline-grid; place-items: center; min-width: 40px; height: 40px; padding: 0 10px; border-radius: 10px; border: 1px solid rgba(255,255,255,.16); color: inherit; font-weight: 600; }
+.mk-pager a.on { background: #FF5E14; border-color: #FF5E14; color: #fff; }
+.mk-pager-n { display: inline-flex; align-items: center; gap: 6px; }
+.mk-pager i { opacity: .6; font-style: normal; }
+/* compare */
+.mk-cmp { margin: 36px 0 12px; padding: 24px; border-radius: 22px; background: rgba(255,255,255,.04); border: 1px solid rgba(255,255,255,.1); }
+.mk-cmp-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-bottom: 14px; }
+.mk-cmp-head h2 { margin: 0; font-size: 24px; }
+.mk-seg.small a { padding: 8px 16px; font-size: 14px; }
+.mk-cmp-form { display: grid; grid-template-columns: 1fr 1fr auto; gap: 10px; }
+.mk-cmp-form select { height: 46px; padding: 0 14px; border-radius: 12px; border: 1px solid rgba(255,255,255,.18); background: #0d2a55; color: #fff; font: inherit; min-width: 0; }
+.mk-cmp-form .btn { height: 46px; background: #FF5E14; color: #fff; border: 0; padding: 0 26px; border-radius: 12px; font-weight: 700; }
+.mk-cmp-none { opacity: .7; margin: 14px 0 0; }
+.mk-cmp-table { margin-top: 16px; border-radius: 16px; overflow: hidden; border: 1px solid rgba(255,255,255,.1); }
+.mk-cmp-row { display: grid; grid-template-columns: 1.1fr 1fr 1fr; align-items: center; }
+.mk-cmp-row > span { padding: 13px 16px; border-bottom: 1px solid rgba(255,255,255,.07); }
+.mk-cmp-row > span[role=rowheader] { opacity: .75; font-size: 14px; }
+.mk-cmp-th { background: rgba(255,255,255,.07); font-weight: 700; }
+.mk-cmp-th a { color: #FF8A4C; }
+.mk-cmp-clear { display: block; padding: 12px 16px; font-size: 14px; opacity: .75; color: inherit; }
+@media (max-width: 640px) { .mk-cmp { padding: 16px; } .mk-cmp-form { grid-template-columns: 1fr; } .mk-cmp-row > span { padding: 11px 10px; font-size: 14px; } }
