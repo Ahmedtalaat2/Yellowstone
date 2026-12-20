@@ -26,7 +26,7 @@ export class DldAggregator {
   read = 0
   used = 0
   dayFirst = true
-  private col = { date: -1, amount: -1, size: -1, area: -1, group: -1, type: -1, multi: -1 }
+  private col = { date: -1, amount: -1, size: -1, area: -1, group: -1, type: -1, sub: -1, multi: -1 }
   private aggs = new Map<string, { area: string; month: string; n: number; total: number; prices: number[]; sqft: number[] }>()
   constructor(private source = 'DLD') {}
 
@@ -39,9 +39,10 @@ export class DldAggregator {
       date: pick(heads, ['instancedate', 'transactiondate', 'registrationdate', 'contractstartdate', 'startdate', 'date']),
       amount: rentAmount >= 0 ? rentAmount : pick(heads, ['transvalue', 'actualworth', 'transactionvalue', 'amount', 'amountaed', 'price', 'value']),
       size: pick(heads, ['actualarea', 'procedurearea', 'propertysizesqm', 'transactionsizesqm', 'sizesqm', 'propertysize', 'size']),
-      area: pick(heads, ['areaen', 'areanameen', 'area', 'areaname', 'community']),
-      group: pick(heads, ['groupen', 'transgroupen', 'transactiongroup', 'transactiontype', 'group']),
-      type: pick(heads, ['proptypeen', 'propertytypeen', 'propertytype', 'ejaripropertytypeen']),
+      area: pick(heads, ['areaen', 'areanameen', 'area', 'areaname', 'community', 'areaar', 'areanamear']),
+      group: pick(heads, ['groupen', 'transgroupen', 'transactiongroup', 'transactiontype', 'group', 'groupar', 'transgroupar']),
+      type: pick(heads, ['proptypeen', 'propertytypeen', 'propertytype', 'ejaripropertytypeen', 'proptypear', 'propertytypear']),
+      sub: pick(heads, ['propsbtypeen', 'propertysubtypeen', 'propertysubtype', 'ejaripropertysubtypeen', 'propsbtypear', 'propertysubtypear']),
       multi: pick(heads, ['totalproperties', 'noofprop', 'numberofproperties']),
     }
     return this.col.date >= 0 && this.col.amount >= 0 && this.col.area >= 0
@@ -59,7 +60,12 @@ export class DldAggregator {
     const col = this.col
     // sales only (not mortgages or gifts); homes only (units and villas, not land or buildings); one property per rent contract
     if (col.group >= 0 && this.kind === 'sale' && !/sale|بيع/i.test(String(c[col.group] || ''))) return
-    if (col.type >= 0) { const t = String(c[col.type] || ''); if (t && !/unit|villa|apartment|flat|وحدة|فيلا|شقة/i.test(t)) return }
+    // the sub-type says best what it is (a villa is type "Building", sub-type "Villa"); land never counts
+    const type = col.type >= 0 ? String(c[col.type] || '') : ''
+    const subType = col.sub >= 0 ? String(c[col.sub] || '') : ''
+    if (/land|ارض|أرض/i.test(type)) return
+    if (subType) { if (!/villa|flat|apartment|residential|فيلا|فيلل|فلل|شق[هة]|سكني/i.test(subType) || /hotel|فندق/i.test(subType)) return }
+    else if (type && !/unit|villa|apartment|flat|وحدة|فيلا|شقة/i.test(type)) return
     if (col.multi >= 0 && num(c[col.multi]) > 1) return
     const month = monthOf(c[col.date], this.dayFirst)
     const amount = num(c[col.amount])
