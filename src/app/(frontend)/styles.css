@@ -1198,7 +1198,7 @@ section.glass-lead .glass-in .l { flex: 0 1 560px; }
 .pf-heart { display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px; border-radius: 50%; border: 1px solid var(--line); background: #fff; color: #1A1A1A; cursor: pointer; font-size: 18px; transition: transform .15s; }
 .pf-heart.on { color: #E0245E; border-color: #F5C2D2; }
 .pf-heart:active { transform: scale(.9); }
-.pf-heart.on-card { position: absolute; top: 10px; inset-inline-start: 10px; z-index: 2; box-shadow: 0 2px 8px rgba(0,0,0,.12); border: 0; }
+.pf-heart.on-card { position: absolute; top: 10px; inset-inline-end: 10px; z-index: 2; box-shadow: 0 2px 8px rgba(0,0,0,.12); border: 0; }
 
 .pf-acct { display: inline-flex; align-items: center; gap: 6px; }
 .pf-acct-ph { display: inline-block; width: 64px; height: 36px; }
