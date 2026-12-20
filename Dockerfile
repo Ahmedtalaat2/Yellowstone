@@ -1,3 +1,4 @@
+# syntax=docker/dockerfile:1
 # Yellowstone website + Payload admin, for Coolify (or any Docker host).
 # Needs these variables (set them in Coolify, keep "available at build time" on):
 #   DATABASE_URL          Supabase Postgres connection string
@@ -28,7 +29,18 @@ ARG S3_SECRET_ACCESS_KEY
 ENV NEXT_TELEMETRY_DISABLED=1 NODE_ENV=production NEXT_STANDALONE=1
 COPY --from=deps /app/node_modules ./node_modules
 COPY . .
-RUN npm run build
+# On GitHub the secret values come in as build secrets (files under /run/secrets), which are
+# never saved in the image or its history. Coolify's own build still uses the ARGs above.
+RUN \
+    --mount=type=secret,id=DATABASE_URL,required=false \
+    --mount=type=secret,id=PAYLOAD_SECRET,required=false \
+    --mount=type=secret,id=S3_BUCKET,required=false \
+    --mount=type=secret,id=S3_ENDPOINT,required=false \
+    --mount=type=secret,id=S3_REGION,required=false \
+    --mount=type=secret,id=S3_ACCESS_KEY_ID,required=false \
+    --mount=type=secret,id=S3_SECRET_ACCESS_KEY,required=false \
+    for f in /run/secrets/*; do [ -f "$f" ] && export "$(basename "$f")=$(cat "$f")"; done; \
+    npm run build
 
 FROM base AS runner
 WORKDIR /app
