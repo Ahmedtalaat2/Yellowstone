@@ -1140,3 +1140,6 @@ body.ys-dev .ys-feat, body.ys-dev .ys-plist .danger, body.ys-dev .ys-units .dang
 .mk-pulse > div { display: grid; gap: 4px; }
 .mk-pulse span { font-size: 13.5px; color: #5b6470; }
 .mk-pulse .btn { margin: 0; flex: none; }
+
+.mk-drops { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+@media (max-width: 700px) { .mk-drops { grid-template-columns: 1fr; } }

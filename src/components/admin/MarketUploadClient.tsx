@@ -10,7 +10,7 @@ import { DldAggregator, type MarketRowIn } from '../../lib/dldAggregate'
  * those small rows are sent to /api/market-stats/import. The raw file never leaves the computer.
  */
 
-type Status = { file: string; read: number; used: number; kind?: string; months: string[]; areas: number; saved?: number; skipped?: number; error?: string }
+type Status = { lang?: 'ar' | 'en'; file: string; read: number; used: number; kind?: string; months: string[]; areas: number; saved?: number; skipped?: number; error?: string }
 
 /** Splits one CSV line (quotes and "" escapes handled). */
 function splitCsv(line: string, sep: string): string[] {
@@ -98,15 +98,18 @@ export function MarketUploadClient() {
       .catch(() => {})
   useEffect(() => { loadHave() }, [])
 
-  const onFiles = async (files: FileList | null) => {
+  const onFiles = async (files: FileList | null, lang: 'ar' | 'en') => {
     if (!files?.length) return
     setBusy(true)
     for (const f of Array.from(files)) {
       try {
         const { rows, st } = await readFile(f, (s) => setLog((l) => [...l.filter((x) => x.file !== f.name), s]))
+        // the area names tell the file's language: stop if it went in the wrong box
+        const ar = rows.filter((r) => /[\u0600-\u06ff]/.test(r.areaName)).length
+        if (rows.length && (lang === 'ar' ? ar < rows.length / 2 : ar > rows.length / 2)) throw new Error(lang === 'ar' ? 'wrong-en' : 'wrong-ar')
         let saved = 0, skipped = 0
-        for (let i = 0; i < rows.length; i += 1000) {
-          const r = await fetch('/api/market-stats/import', { method: 'POST', credentials: 'include', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ rows: rows.slice(i, i + 1000) }) })
+        for (let i = 0; i < rows.length; i += 4000) {
+          const r = await fetch('/api/market-stats/import', { method: 'POST', credentials: 'include', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ rows: rows.slice(i, i + 4000).map((x) => ({ ...x, nameLang: lang })) }) })
           const d = await r.json().catch(() => ({}))
           if (!r.ok) throw new Error(d.error || `HTTP ${r.status}`)
           saved += d.saved || 0; skipped += d.skipped || 0
@@ -114,7 +117,7 @@ export function MarketUploadClient() {
         setLog((l) => [...l.filter((x) => x.file !== f.name), { ...st, saved, skipped }])
       } catch (e) {
         const msg = String((e as Error).message || e)
-        setLog((l) => [...l.filter((x) => x.file !== f.name), { file: f.name, read: 0, used: 0, months: [], areas: 0, error: msg === 'missing-columns' ? T('الملف ده مش ملف صفقات أو إيجارات من دائرة الأراضي (مش لاقي أعمدة التاريخ والمبلغ والمنطقة).') : msg }])
+        setLog((l) => [...l.filter((x) => x.file !== f.name), { file: f.name, read: 0, used: 0, months: [], areas: 0, error: msg === 'wrong-en' ? T('ده ملف إنجليزي، ارفعه في خانة الملف الإنجليزي.') : msg === 'wrong-ar' ? T('ده ملف عربي، ارفعه في خانة الملف العربي.') : msg === 'missing-columns' ? T('الملف ده مش ملف صفقات أو إيجارات من دائرة الأراضي (مش لاقي أعمدة التاريخ والمبلغ والمنطقة).') : msg }])
       }
     }
     setBusy(false)
@@ -138,13 +141,18 @@ export function MarketUploadClient() {
       <ol className="mk-steps">
         <li>{T('افتح')} <a href="https://dubailand.gov.ae/en/open-data/real-estate-data/" target="_blank" rel="noreferrer">dubailand.gov.ae → Open Data</a></li>
         <li>{T('اختار Transactions (للبيع) أو Rents (للإيجار)، وحدد الفترة، ودوس Download CSV.')}</li>
-        <li>{T('ارفع الملف هنا. ممكن ترفع الاتنين مع بعض، وتكرار نفس الشهر بيحدّثه مش بيكرره.')}</li>
+        <li>{T('نزّل نفس الملف مرتين، مرة من الموقع بالعربي ومرة بالإنجليزي (نفس التواريخ)، وارفع كل واحد في خانته. أسماء المناطق بتظهر على الموقع بلغة الصفحة، والأرقام مش بتتكرر.')}</li>
       </ol>
-      <label className={`mk-drop${busy ? ' busy' : ''}`}>
-        <input type="file" accept=".csv,text/csv" multiple disabled={busy} onChange={(e) => { onFiles(e.target.files); e.target.value = '' }} />
-        <b>{busy ? T('جاري القراءة والحفظ…') : T('اختار ملف CSV')}</b>
-        <span>{T('الملف بيتقرا على جهازك، والأرقام المجمّعة بس هي اللي بتتحفظ.')}</span>
-      </label>
+      <div className="mk-drops">
+        {(['ar', 'en'] as const).map((lg) => (
+          <label key={lg} className={`mk-drop${busy ? ' busy' : ''}`}>
+            <input type="file" accept=".csv,text/csv" multiple disabled={busy} onChange={(e) => { onFiles(e.target.files, lg); e.target.value = '' }} />
+            <b>{busy ? T('جاري القراءة والحفظ…') : lg === 'ar' ? T('الملف العربي') : T('الملف الإنجليزي')}</b>
+            <span>{lg === 'ar' ? T('أسماء المناطق بالعربي، للموقع العربي.') : T('أسماء المناطق بالإنجليزي، للموقع الإنجليزي.')}</span>
+          </label>
+        ))}
+      </div>
+      <p className="mk-sub">{T('الملف بيتقرا على جهازك، والأرقام المجمّعة بس هي اللي بتتحفظ.')}</p>
       {log.map((s) => (
         <div key={s.file} className={`mk-res${s.error ? ' err' : ''}`}>
           <b>{s.file}</b>

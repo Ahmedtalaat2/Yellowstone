@@ -54,10 +54,11 @@ export default async function MarketPage({ params, searchParams }: { params: LP;
   const prev = idx[idx.length - 2]
   const yearAgo = idx.find((p) => cur && p.month === `${Number(cur.month.slice(0, 4)) - 1}${cur.month.slice(4)}`)
   const pc = (a?: number | null, b?: number | null) => (a && b ? Math.round(((a - b) / b) * 1000) / 10 : null)
-  const name = (r: typeof rows[0]) => (r.areaId && areaById.get(r.areaId)?.name) || r.areaKey.replace(/\b\w/g, (c) => c.toUpperCase())
+  // the site's own area name first, then the DLD name in the page language, then the other one
+  const name = (r: typeof rows[0]) => (r.areaId && areaById.get(r.areaId)?.name) || (lang === 'en' ? r.nameEn || r.nameAr : r.nameAr || r.nameEn) || r.areaKey.replace(/\b\w/g, (c) => c.toUpperCase())
   const fold = (t: string) => t.toLowerCase().replace(/[أإآ]/g, 'ا').replace(/ة/g, 'ه').replace(/ى/g, 'ي').replace(/[^a-z0-9\u0600-\u06ff]+/g, ' ').trim()
   const movers0 = rows
-  if (q) { const f = fold(q); rows = rows.filter((r) => { const a = r.areaId ? areaById.get(r.areaId) : undefined; return fold(`${a?.name || ''} ${r.areaKey}`).includes(f) }) }
+  if (q) { const f = fold(q); rows = rows.filter((r) => { const a = r.areaId ? areaById.get(r.areaId) : undefined; return fold(`${a?.name || ''} ${r.areaKey} ${r.nameAr || ''} ${r.nameEn || ''}`).includes(f) }) }
   const href = (o: Record<string, string>) => lp(lang, `/market?${new URLSearchParams({ kind, sort, ...(q ? { q } : {}), ...o })}`)
   const movers = [...movers0].filter((r) => r.mom != null).sort((a, b) => Math.abs(b.mom!) - Math.abs(a.mom!)).slice(0, 14)
 

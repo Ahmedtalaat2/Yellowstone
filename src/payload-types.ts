@@ -863,6 +863,8 @@ export interface MarketStat {
   id: number;
   emirate?: string | null;
   areaKey: string;
+  nameAr?: string | null;
+  nameEn?: string | null;
   area?: (number | null) | Area;
   month: string;
   kind: 'sale' | 'rent';
@@ -1608,6 +1610,8 @@ export interface PriceHistorySelect<T extends boolean = true> {
 export interface MarketStatsSelect<T extends boolean = true> {
   emirate?: T;
   areaKey?: T;
+  nameAr?: T;
+  nameEn?: T;
   area?: T;
   month?: T;
   kind?: T;

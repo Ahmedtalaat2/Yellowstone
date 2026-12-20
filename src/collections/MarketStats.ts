@@ -19,6 +19,8 @@ export const MarketStats: CollectionConfig = {
   fields: [
     { name: 'emirate', type: 'text', defaultValue: 'dubai', index: true },
     { name: 'areaKey', type: 'text', required: true, index: true }, // official area name, lower-case
+    { name: 'nameAr', type: 'text' }, // area name from the Arabic DLD file
+    { name: 'nameEn', type: 'text' }, // area name from the English DLD file
     { name: 'area', type: 'relationship', relationTo: 'areas', index: true },
     { name: 'month', type: 'text', required: true, index: true }, // YYYY-MM
     { name: 'kind', type: 'select', required: true, options: [{ label: 'sale', value: 'sale' }, { label: 'rent', value: 'rent' }] },
