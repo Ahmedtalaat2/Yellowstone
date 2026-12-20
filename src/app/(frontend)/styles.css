@@ -1460,3 +1460,21 @@ html[dir="ltr"] .cw { right: auto; left: 22px; }
 .mk-cmp-th a { color: #FF8A4C; }
 .mk-cmp-clear { display: block; padding: 12px 16px; font-size: 14px; opacity: .75; color: inherit; }
 @media (max-width: 640px) { .mk-cmp { padding: 16px; } .mk-cmp-form { grid-template-columns: 1fr; } .mk-cmp-row > span { padding: 11px 10px; font-size: 14px; } }
+
+/* market header: calmer, more editorial */
+.mk-hero { position: relative; overflow: hidden; border-bottom: 1px solid rgba(255,255,255,.06);
+  background: radial-gradient(900px 320px at 85% -40%, rgba(255,94,20,.18), transparent 60%), radial-gradient(700px 300px at 0% 120%, rgba(70,130,255,.14), transparent 60%), #061A38; }
+.mk-hero::before { content: ''; position: absolute; inset: 0; pointer-events: none; opacity: .5;
+  background-image: linear-gradient(rgba(255,255,255,.035) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.035) 1px, transparent 1px); background-size: 48px 48px;
+  -webkit-mask-image: linear-gradient(180deg, #000, transparent 90%); mask-image: linear-gradient(180deg, #000, transparent 90%); }
+.mk-hero .mk-head { position: relative; display: flex; align-items: flex-end; justify-content: space-between; gap: 24px; padding: 56px 0 40px; flex-wrap: wrap; }
+.mk-head-text { max-width: 680px; }
+.mk-eyebrow { display: inline-flex; align-items: center; gap: 8px; padding: 6px 14px; border-radius: 999px; background: rgba(255,255,255,.06); border: 1px solid rgba(255,255,255,.1); color: #C9D5E6; font-size: 13px; font-weight: 600; margin-bottom: 16px; }
+.mk-eyebrow b { color: #fff; font-weight: 700; }
+.mk-eyebrow i { width: 8px; height: 8px; border-radius: 50%; background: #22c55e; box-shadow: 0 0 0 0 rgba(34,197,94,.6); animation: mkPulse 2.4s ease-out infinite; }
+@keyframes mkPulse { 0% { box-shadow: 0 0 0 0 rgba(34,197,94,.55); } 70% { box-shadow: 0 0 0 10px rgba(34,197,94,0); } 100% { box-shadow: 0 0 0 0 rgba(34,197,94,0); } }
+.mk-hero .mk-head h1 { font-size: clamp(32px, 5vw, 54px); line-height: 1.1; letter-spacing: -.01em; margin: 0 0 12px; }
+.mk-hero .mk-head p { font-size: clamp(15px, 1.6vw, 18px); color: #A9B8CE; margin: 0; line-height: 1.7; }
+.mk-hero .mk-seg { margin-bottom: 4px; }
+@media (max-width: 640px) { .mk-hero .mk-head { padding: 36px 0 26px; align-items: flex-start; } }
+@media (prefers-reduced-motion: reduce) { .mk-eyebrow i { animation: none; } }

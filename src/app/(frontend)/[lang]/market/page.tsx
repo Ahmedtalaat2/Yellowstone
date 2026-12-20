@@ -74,12 +74,17 @@ export default async function MarketPage({ params, searchParams }: { params: LP;
   return (
     <Shell lang={lang}>
       <div className="mk">
+        <div className="mk-hero">
         <div className="container mk-head">
-          <h1>{x.title}</h1>
-          <p>{x.sub}</p>
+          <div className="mk-head-text">
+            <span className="mk-eyebrow"><i aria-hidden="true" />{lang === 'en' ? 'Official data' : 'بيانات رسمية'}{latest ? <> · {lang === 'en' ? 'updated' : 'آخر تحديث'} <b dir="ltr">{latest}</b></> : null}</span>
+            <h1>{x.title}</h1>
+            <p>{x.sub}</p>
+          </div>
           <div className="mk-seg" role="tablist" aria-label={x.title}>
             {(['sale', 'rent'] as const).map((k) => <Link key={k} role="tab" aria-selected={k === kind} className={k === kind ? 'on' : ''} href={lp(lang, `/market?${new URLSearchParams({ kind: k, sort })}`)}>{x[k]}</Link>)}
           </div>
+        </div>
         </div>
 
         {movers.length > 0 && (
