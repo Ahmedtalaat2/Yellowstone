@@ -19,14 +19,12 @@ export function RecordRecent({ item }: { item: Item }) {
   return null
 }
 
-/** Home page for a returning visitor: "أكمل من حيث توقفت" + (signed in) new units in their areas and price drops. */
+/** Home page for a signed-in visitor: new units in their areas and price drops. ("أكمل من حيث توقفت" removed by Ahmed 2026-12-20.) */
 export function ForYou() {
   const lang = useLang()
   const x = tp2(lang).acct
   const { member } = useMember()
-  const [recent, setRecent] = useState<Item[]>([])
   const [mine, setMine] = useState<{ newUnits: Item[]; drops: (Item & { before: number })[] } | null>(null)
-  useEffect(() => { setRecent(read().slice(0, 6)) }, [])
   useEffect(() => {
     if (!member) return
     fetch(`/api/members/for-you?lang=${lang}`, { credentials: 'include', cache: 'no-store' }).then((r) => (r.ok ? r.json() : null)).then(setMine).catch(() => {})
@@ -46,11 +44,10 @@ export function ForYou() {
         </div>
       </section>
     ) : null
-  if (!recent.length && !mine) return null
+  if (!mine) return null
   return (
     <div className="container pf-foryou-wrap">
       {row(x.drops, mine?.drops || [])}
-      {row(x.continue, recent)}
       {row(x.newForYou, mine?.newUnits || [])}
     </div>
   )
