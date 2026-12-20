@@ -3,7 +3,7 @@ import type { Metadata } from 'next'
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import { RichText } from '@payloadcms/richtext-lexical/react'
-import { getPayloadClient, getSettings } from '@/lib/payload'
+import { getPayloadClient, getSettings, noDbAtBuild } from '@/lib/payload'
 import { Shell } from '@/components/site/Shell'
 import { LeadForm } from '@/components/site/LeadForm'
 import { Calculator } from '@/components/site/Calculator'
@@ -29,6 +29,7 @@ async function getProject(slug: string, lang: Lang) {
 }
 
 export async function generateStaticParams() {
+  if (noDbAtBuild) return []
   const payload = await getPayloadClient()
   const r = await payload.find({ collection: 'projects', overrideAccess: false, limit: 1000, depth: 0, select: { slug: true } })
   return r.docs.flatMap((d) => [{ lang: 'ar', slug: d.slug || '' }, { lang: 'en', slug: d.slug || '' }])

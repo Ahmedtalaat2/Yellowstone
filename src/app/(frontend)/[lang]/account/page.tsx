@@ -4,6 +4,9 @@ import { AccountView } from '@/components/platform/AccountView'
 import { asLang } from '@/lib/i18n'
 import { tp2 } from '@/lib/i18n-platform'
 
+// reads the visitor's filters/login on each visit (kept explicit so the GitHub build without a database marks it the same)
+export const dynamic = 'force-dynamic'
+
 type LP = Promise<{ lang: string }>
 type SP = Promise<Record<string, string | undefined>>
 

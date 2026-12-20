@@ -4,7 +4,7 @@ import { Cormorant_Garamond, IBM_Plex_Sans_Arabic } from 'next/font/google'
 import Script from 'next/script'
 import React from 'react'
 import { notFound } from 'next/navigation'
-import { getSettings } from '@/lib/payload'
+import { getSettings, noDbAtBuild } from '@/lib/payload'
 import { isLang, langs, t } from '@/lib/i18n'
 import '@fortawesome/fontawesome-svg-core/styles.css'
 import '../styles.css'
@@ -15,7 +15,7 @@ const latin = Cormorant_Garamond({ subsets: ['latin'], weight: ['500', '600'], v
 const site = process.env.NEXT_PUBLIC_SITE_URL || 'https://jisrix.com'
 
 export function generateStaticParams() {
-  return langs.map((lang) => ({ lang }))
+  return noDbAtBuild ? [] : langs.map((lang) => ({ lang }))
 }
 
 export async function generateMetadata({ params }: { params: Promise<{ lang: string }> }): Promise<Metadata> {

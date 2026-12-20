@@ -1,10 +1,12 @@
 import type { MetadataRoute } from 'next'
-import { getPayloadClient } from '@/lib/payload'
+import { getPayloadClient, noDbAtBuild } from '@/lib/payload'
 
 export const revalidate = 3600
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const site = process.env.NEXT_PUBLIC_SITE_URL || 'https://jisrix.com'
+  // GitHub build has no database: start with the fixed pages; the full list replaces it within the hour.
+  if (noDbAtBuild) return [site, `${site}/en`].map((url) => ({ url }))
   const payload = await getPayloadClient()
   const [projects, posts, areas, devs, props] = await Promise.all(
     (['projects', 'posts', 'areas', 'developers', 'properties'] as const).map((c) => payload.find({ collection: c, overrideAccess: false, limit: 5000, depth: 0, select: { slug: true, updatedAt: true } })),

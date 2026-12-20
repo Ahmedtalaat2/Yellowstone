@@ -7,6 +7,9 @@ import { PostCard } from '@/components/site/PostCard'
 import { postCategories } from '@/collections/Posts'
 import { asLang, lp, t } from '@/lib/i18n'
 
+// reads the visitor's filters/login on each visit (kept explicit so the GitHub build without a database marks it the same)
+export const dynamic = 'force-dynamic'
+
 type LP = Promise<{ lang: string }>
 
 
