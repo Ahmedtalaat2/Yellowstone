@@ -81,6 +81,8 @@ export interface Config {
     'page-views': PageView;
     'price-history': PriceHistory;
     'market-stats': MarketStat;
+    'dld-records': DldRecord;
+    'market-stock': MarketStock;
     'dev-requests': DevRequest;
     messages: Message;
     'payload-kv': PayloadKv;
@@ -104,6 +106,8 @@ export interface Config {
     'page-views': PageViewsSelect<false> | PageViewsSelect<true>;
     'price-history': PriceHistorySelect<false> | PriceHistorySelect<true>;
     'market-stats': MarketStatsSelect<false> | MarketStatsSelect<true>;
+    'dld-records': DldRecordsSelect<false> | DldRecordsSelect<true>;
+    'market-stock': MarketStockSelect<false> | MarketStockSelect<true>;
     'dev-requests': DevRequestsSelect<false> | DevRequestsSelect<true>;
     messages: MessagesSelect<false> | MessagesSelect<true>;
     'payload-kv': PayloadKvSelect<false> | PayloadKvSelect<true>;
@@ -212,28 +216,13 @@ export interface Project {
         | 'land'
       )[]
     | null;
-  /**
-   * Leave empty for price on request
-   */
   startingPrice?: number | null;
   handover?: string | null;
-  /**
-   * From DLD or the developer
-   */
   completionPercent?: number | null;
-  /**
-   * Required to publish.
-   */
   permitNumber?: string | null;
-  /**
-   * Paste the share link. The map shows inside our page.
-   */
   mapsLink?: string | null;
   lat?: number | null;
   lng?: number | null;
-  /**
-   * 0 = studio
-   */
   bedroomsMin?: number | null;
   bedroomsMax?: number | null;
   sizeFrom?: number | null;
@@ -284,9 +273,6 @@ export interface Project {
         id?: string | null;
       }[]
     | null;
-  /**
-   * Official developer plan only
-   */
   paymentPlan?:
     | {
         label: string;
@@ -331,13 +317,7 @@ export interface Project {
     metaDescription?: string | null;
     ogImage?: (number | null) | Media;
   };
-  /**
-   * Auto-generated from the title
-   */
   slug?: string | null;
-  /**
-   * Ticked = shown first on the home page; otherwise by newest
-   */
   featured?: boolean | null;
   aiFilled?:
     | {
@@ -349,13 +329,7 @@ export interface Project {
     | boolean
     | null;
   aiReviewed?: boolean | null;
-  /**
-   * Counted from visitors tapping the heart
-   */
   likes?: number | null;
-  /**
-   * 1–5, halves allowed. Leave empty to hide stars.
-   */
   rating?: number | null;
   sortOrder?: number | null;
   updatedAt: string;
@@ -363,8 +337,6 @@ export interface Project {
   _status?: ('draft' | 'published') | null;
 }
 /**
- * Developer accounts: edits are sent as a request and go live only after approval.
- *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "developers".
  */
@@ -372,9 +344,6 @@ export interface Developer {
   id: number;
   name: string;
   logo?: (number | null) | Media;
-  /**
-   * Shown on the card and used by the chat
-   */
   shortDescription?: string | null;
   foundedYear?: number | null;
   headquarters?: string | null;
@@ -400,9 +369,6 @@ export interface Developer {
     metaDescription?: string | null;
     ogImage?: (number | null) | Media;
   };
-  /**
-   * Auto-generated from the title
-   */
   slug?: string | null;
   updatedAt: string;
   createdAt: string;
@@ -460,16 +426,10 @@ export interface Media {
 export interface Area {
   id: number;
   name: string;
-  /**
-   * As written in Dubai open data, so market figures link to this area.
-   */
   dldName?: string | null;
   emirate?: ('dubai' | 'abu-dhabi' | 'sharjah' | 'rak' | 'ajman') | null;
   image?: (number | null) | Media;
   shortDescription?: string | null;
-  /**
-   * Paste the share link. The map shows inside our page.
-   */
   mapsLink?: string | null;
   lat?: number | null;
   lng?: number | null;
@@ -494,9 +454,6 @@ export interface Area {
         id?: string | null;
       }[]
     | null;
-  /**
-   * Schools, mosques, hospitals, parks...
-   */
   services?:
     | {
         kind: 'school' | 'university' | 'mosque' | 'hospital' | 'park' | 'mall' | 'metro' | 'beach';
@@ -510,17 +467,12 @@ export interface Area {
     metaDescription?: string | null;
     ogImage?: (number | null) | Media;
   };
-  /**
-   * Auto-generated from the title
-   */
   slug?: string | null;
   featured?: boolean | null;
   updatedAt: string;
   createdAt: string;
 }
 /**
- * Single units for sale or rent.
- *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "properties".
  */
@@ -542,30 +494,15 @@ export interface Property {
     | 'factory'
     | 'land';
   category?: ('residential' | 'commercial') | null;
-  /**
-   * For rent: yearly rent
-   */
   price?: number | null;
   size?: number | null;
-  /**
-   * 0 = studio
-   */
   bedrooms?: number | null;
   bathrooms?: number | null;
   serviceCharge?: number | null;
   area?: (number | null) | Area;
   project?: (number | null) | Project;
-  /**
-   * Filled from the project when empty
-   */
   developer?: (number | null) | Developer;
-  /**
-   * Required to publish.
-   */
   permitNumber?: string | null;
-  /**
-   * Paste the share link. The map shows inside our page.
-   */
   mapsLink?: string | null;
   lat?: number | null;
   lng?: number | null;
@@ -578,9 +515,6 @@ export interface Property {
   loadingBays?: number | null;
   summary?: string | null;
   heroImage: number | Media;
-  /**
-   * Drag to reorder
-   */
   gallery?:
     | {
         image: number | Media;
@@ -615,9 +549,6 @@ export interface Property {
     metaDescription?: string | null;
     ogImage?: (number | null) | Media;
   };
-  /**
-   * Auto-generated from the title
-   */
   slug?: string | null;
   availability?: ('available' | 'reserved' | 'sold' | 'rented') | null;
   refNo?: string | null;
@@ -656,9 +587,6 @@ export interface Post {
     metaDescription?: string | null;
     ogImage?: (number | null) | Media;
   };
-  /**
-   * Auto-generated from the title
-   */
   slug?: string | null;
   category?: ('news' | 'guides' | 'tips' | 'investment' | 'launches') | null;
   publishedAt?: string | null;
@@ -676,19 +604,10 @@ export interface User {
   name: string;
   phone?: string | null;
   role: 'admin' | 'staff' | 'developer';
-  /**
-   * This account sees only this developer. Every change waits for your approval.
-   */
   developer?: (number | null) | Developer;
-  /**
-   * Pick what this employee can open. Deleting and users are manager-only.
-   */
   permissions?:
     | ('projects' | 'properties' | 'posts' | 'catalog' | 'media' | 'leads_all' | 'leads_own' | 'clients' | 'settings')[]
     | null;
-  /**
-   * Untick to block login
-   */
   active?: boolean | null;
   updatedAt: string;
   createdAt: string;
@@ -747,9 +666,6 @@ export interface Member {
   email: string;
   name?: string | null;
   phone?: string | null;
-  /**
-   * view 1, minute 1, return day 3, heart 10
-   */
   score?: number | null;
   lastSeen?: string | null;
   favProperties?: (number | Property)[] | null;
@@ -808,9 +724,6 @@ export interface Consultation {
   topic?: string | null;
   chatSummary?: string | null;
   status?: ('upcoming' | 'done' | 'cancelled' | 'noshow') | null;
-  /**
-   * Later: an agent assigns
-   */
   advisor?: (number | null) | User;
   source?: ('site' | 'chat' | 'staff') | null;
   member?: (number | null) | Member;
@@ -867,12 +780,68 @@ export interface MarketStat {
   nameEn?: string | null;
   area?: (number | null) | Area;
   month: string;
-  kind: 'sale' | 'rent';
+  kind: 'sale' | 'rent' | 'valuation';
   count: number;
   avgPrice?: number | null;
   avgSqft?: number | null;
   total?: number | null;
   source?: string | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "dld-records".
+ */
+export interface DldRecord {
+  id: number;
+  dataset: 'project' | 'broker' | 'developer';
+  number: string;
+  nameAr?: string | null;
+  nameEn?: string | null;
+  text?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  plain?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "market-stock".
+ */
+export interface MarketStock {
+  id: number;
+  areaKey: string;
+  nameAr?: string | null;
+  nameEn?: string | null;
+  area?: (number | null) | Area;
+  kind: 'land' | 'building' | 'unit';
+  count: number;
+  freehold?: number | null;
+  subs?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
   updatedAt: string;
   createdAt: string;
 }
@@ -1089,6 +1058,14 @@ export interface PayloadLockedDocument {
     | ({
         relationTo: 'market-stats';
         value: number | MarketStat;
+      } | null)
+    | ({
+        relationTo: 'dld-records';
+        value: number | DldRecord;
+      } | null)
+    | ({
+        relationTo: 'market-stock';
+        value: number | MarketStock;
       } | null)
     | ({
         relationTo: 'dev-requests';
@@ -1625,6 +1602,36 @@ export interface MarketStatsSelect<T extends boolean = true> {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "dld-records_select".
+ */
+export interface DldRecordsSelect<T extends boolean = true> {
+  dataset?: T;
+  number?: T;
+  nameAr?: T;
+  nameEn?: T;
+  text?: T;
+  plain?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "market-stock_select".
+ */
+export interface MarketStockSelect<T extends boolean = true> {
+  areaKey?: T;
+  nameAr?: T;
+  nameEn?: T;
+  area?: T;
+  kind?: T;
+  count?: T;
+  freehold?: T;
+  subs?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "dev-requests_select".
  */
 export interface DevRequestsSelect<T extends boolean = true> {
@@ -1746,18 +1753,9 @@ export interface SiteSetting {
   heroTitle?: string | null;
   heroHighlight?: string | null;
   heroSubtitle?: string | null;
-  /**
-   * High-res aerial photo
-   */
   heroImage?: (number | null) | Media;
-  /**
-   * Replaces the animated skyline
-   */
   heroVideo?: (number | null) | Media;
   aboutIntro?: string | null;
-  /**
-   * Leave an empty line between paragraphs
-   */
   aboutStory?: string | null;
   team?:
     | {

@@ -27,7 +27,7 @@ const TX = {
 const nm = (v: unknown) => (v && typeof v === 'object' ? String((v as { name?: string }).name || '') : '')
 
 export async function MarketCompare({ lang, kind, rows, rowName, keep, sp }: {
-  lang: Lang; kind: 'sale' | 'rent'; rows: MarketRow[]; rowName: (r: MarketRow) => string
+  lang: Lang; kind: 'sale' | 'rent' | 'valuation'; rows: MarketRow[]; rowName: (r: MarketRow) => string
   keep: Record<string, string>; sp: Record<string, string | undefined>
 }) {
   const x = TX[lang === 'en' ? 'en' : 'ar']
@@ -43,10 +43,10 @@ export async function MarketCompare({ lang, kind, rows, rowName, keep, sp }: {
 
   if (cmp === 'area') {
     opts = rows.map((r) => ({ value: r.areaKey, label: rowName(r) })).sort((p, q) => p.label.localeCompare(q.label, lang))
-    labels = [kind === 'sale' ? x.perSqft : x.avgRent, x.mom, x.yoy, x.deals, x.yield, x.trend]
+    labels = [kind !== 'rent' ? x.perSqft : x.avgRent, x.mom, x.yoy, x.deals, x.yield, x.trend]
     cols = [a, b].map((k) => rows.find((r) => r.areaKey === k)).filter((r): r is MarketRow => Boolean(r)).map((r) => ({
       label: rowName(r),
-      cells: [<b key="v" dir="ltr">{fmtNum(kind === 'sale' ? r.avgSqft || r.avgPrice : r.avgPrice)}</b>, <Change key="m" v={r.mom} />, <Change key="y" v={r.yoy} />, <span key="d" dir="ltr">{fmtNum(r.count)}</span>, <span key="yl" dir="ltr">{r.yieldPct != null ? `${r.yieldPct}%` : '—'}</span>, <Spark key="s" values={r.series} />],
+      cells: [<b key="v" dir="ltr">{fmtNum(kind !== 'rent' ? r.avgSqft || r.avgPrice : r.avgPrice)}</b>, <Change key="m" v={r.mom} />, <Change key="y" v={r.yoy} />, <span key="d" dir="ltr">{fmtNum(r.count)}</span>, <span key="yl" dir="ltr">{r.yieldPct != null ? `${r.yieldPct}%` : '—'}</span>, <Spark key="s" values={r.series} />],
     }))
   } else if (cmp === 'project') {
     const res = await cachedFind({ collection: 'projects', limit: 300, depth: 1, locale: lang, sort: 'title', where: live as never })

@@ -7,6 +7,7 @@ import { boardRows, loadStats, marketIndex } from '@/lib/market'
 import { asLang, lp } from '@/lib/i18n'
 import { tp2 } from '@/lib/i18n-platform'
 import { MarketCompare } from '@/components/platform/MarketCompare'
+import { DldList, DldStock } from '@/components/platform/MarketLists'
 
 // reads the visitor's filters/login on each visit (kept explicit so the GitHub build without a database marks it the same)
 export const dynamic = 'force-dynamic'
@@ -23,12 +24,19 @@ export async function generateMetadata({ params, searchParams }: { params: LP; s
 }
 
 const SORTS = ['volume', 'up', 'down', 'yield'] as const
+// every Dubai Land Department open-data section, in the order of their website
+const TABS = ['sale', 'rent', 'valuation', 'project', 'land', 'building', 'unit', 'broker', 'developer'] as const
+const TAB_NAMES: Record<string, { ar: string; en: string }> = {
+  sale: { ar: 'بيع', en: 'Sales' }, rent: { ar: 'إيجار', en: 'Rents' }, valuation: { ar: 'تقييمات', en: 'Valuations' }, project: { ar: 'مشاريع', en: 'Projects' },
+  land: { ar: 'أراضي', en: 'Lands' }, building: { ar: 'مباني', en: 'Buildings' }, unit: { ar: 'وحدات', en: 'Units' }, broker: { ar: 'وسطاء', en: 'Brokers' }, developer: { ar: 'مطوّرون', en: 'Developers' },
+}
 
 export default async function MarketPage({ params, searchParams }: { params: LP; searchParams: SP }) {
   const lang = asLang((await params).lang)
   const x = tp2(lang).market
   const sp = await searchParams
-  const kind = sp.kind === 'rent' ? 'rent' : 'sale'
+  const view = ((TABS as readonly string[]).includes(sp.kind || '') ? sp.kind : 'sale') as (typeof TABS)[number]
+  const kind = view === 'rent' || view === 'valuation' ? view : 'sale'
   const sort = (SORTS as readonly string[]).includes(sp.sort || '') ? (sp.sort as (typeof SORTS)[number]) : 'volume'
   const q = String(sp.q || '').trim().slice(0, 60)
   // a search also looks for a project or unit on the site with that name, so the visitor can jump straight to it
@@ -81,13 +89,15 @@ export default async function MarketPage({ params, searchParams }: { params: LP;
             <h1>{x.title}</h1>
             <p>{x.sub}</p>
           </div>
-          <div className="mk-seg" role="tablist" aria-label={x.title}>
-            {(['sale', 'rent'] as const).map((k) => <Link key={k} role="tab" aria-selected={k === kind} className={k === kind ? 'on' : ''} href={lp(lang, `/market?${new URLSearchParams({ kind: k, sort })}`)}>{x[k]}</Link>)}
-          </div>
+        </div>
+        <div className="container">
+          <nav className="mk-tabs" role="tablist" aria-label={x.title}>
+            {TABS.map((k) => <Link key={k} role="tab" aria-selected={k === view} className={k === view ? 'on' : ''} href={lp(lang, `/market?kind=${k}`)}>{TAB_NAMES[k][lang === 'en' ? 'en' : 'ar']}</Link>)}
+          </nav>
         </div>
         </div>
 
-        {movers.length > 0 && (
+        {movers.length > 0 && (view === 'sale' || view === 'rent' || view === 'valuation') && (
           <div className="mk-ticker" aria-hidden="true">
             <div className="mk-ticker-in">
               {[...movers, ...movers].map((r, i) => <span key={i}><b>{name(r)}</b> {fmtNum(r.avgSqft || r.avgPrice)} <Change v={r.mom} /></span>)}
@@ -96,13 +106,15 @@ export default async function MarketPage({ params, searchParams }: { params: LP;
         )}
 
         <div className="container mk-body">
-          {!allCount ? (
+          {view === 'project' || view === 'broker' || view === 'developer' ? <DldList lang={lang} kind={view} sp={sp} />
+          : view === 'land' || view === 'building' || view === 'unit' ? <DldStock lang={lang} kind={view} sp={sp} />
+          : !allCount ? (
             <div className="mk-empty">{x.empty}</div>
           ) : (
             <>
               <div className="mk-tiles">
                 <div className="mk-tile big">
-                  <span>{x.index} · {kind === 'sale' ? x.perSqft : x.avgRent}</span>
+                  <span>{x.index} · {kind !== 'rent' ? x.perSqft : x.avgRent}</span>
                   <b dir="ltr">{fmtNum(cur?.avg)}</b>
                   <div className="mk-tile-row"><Change v={pc(cur?.avg, prev?.avg)} /> <small>{x.mom}</small> <Change v={pc(cur?.avg, yearAgo?.avg)} /> <small>{x.yoy}</small></div>
                   <Spark values={idx.slice(-12).map((p) => p.avg || 0).filter(Boolean)} w={260} h={60} />
@@ -134,7 +146,7 @@ export default async function MarketPage({ params, searchParams }: { params: LP;
               <div className="mk-table" id="mk-board" role="table" aria-label={x.title}>
                 <div className="mk-tr mk-th" role="row">
                   <span role="columnheader">{x.area}</span>
-                  <span role="columnheader">{kind === 'sale' ? x.perSqft : x.avgRent}</span>
+                  <span role="columnheader">{kind !== 'rent' ? x.perSqft : x.avgRent}</span>
                   <span role="columnheader">{x.mom}</span>
                   <span role="columnheader" className="hide-s">{x.yoy}</span>
                   <span role="columnheader" className="hide-s">{x.deals}</span>
@@ -147,7 +159,7 @@ export default async function MarketPage({ params, searchParams }: { params: LP;
                   return (
                     <div className="mk-tr" role="row" key={r.areaKey}>
                       <span role="cell" className="mk-name">{a ? <Link href={lp(lang, `/areas/${a.slug}`)}>{a.name}</Link> : name(r)}</span>
-                      <span role="cell" dir="ltr" className="mk-num">{fmtNum(kind === 'sale' ? r.avgSqft || r.avgPrice : r.avgPrice)}</span>
+                      <span role="cell" dir="ltr" className="mk-num">{fmtNum(kind !== 'rent' ? r.avgSqft || r.avgPrice : r.avgPrice)}</span>
                       <span role="cell"><Change v={r.mom} /></span>
                       <span role="cell" className="hide-s"><Change v={r.yoy} /></span>
                       <span role="cell" className="hide-s mk-num" dir="ltr">{fmtNum(r.count)}</span>
