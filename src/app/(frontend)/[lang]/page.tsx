@@ -27,7 +27,7 @@ export default async function Home({ params }: { params: Promise<{ lang: string 
     payload.count({ collection: 'projects', overrideAccess: false, where: { _status: { equals: 'published' } } }),
     payload.count({ collection: 'developers' }),
     payload.count({ collection: 'areas' }),
-    payload.find({ collection: 'properties', overrideAccess: false, limit: 3, depth: 1, sort: ['-featured', '-createdAt'], locale: lang }),
+    payload.find({ collection: 'properties', overrideAccess: false, limit: 4, depth: 1, sort: ['-featured', '-createdAt'], locale: lang }),
   ])
   // featured projects first, then the newest ones fill the rest of the row
   let projects = featured.docs
@@ -88,7 +88,7 @@ export default async function Home({ params }: { params: Promise<{ lang: string 
               <div><h2 className="h2">{t(lang).prop.latest}</h2></div>
               <Link href={L('/properties')} className="more">{t(lang).prop.allUnits}</Link>
             </div>
-            <div className="grid">{units.docs.map((p) => <PropertyCard key={p.id} p={p} whatsapp={s.whatsapp} phone={s.phone} lang={lang} />)}</div>
+            <div className="grid grid-4">{units.docs.map((p) => <PropertyCard key={p.id} p={p} whatsapp={s.whatsapp} phone={s.phone} lang={lang} />)}</div>
           </div>
         </section>
       )}
