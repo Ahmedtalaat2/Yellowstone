@@ -8,6 +8,9 @@ import { asLang, lp } from '@/lib/i18n'
 import { tp2 } from '@/lib/i18n-platform'
 import { statusOptions } from '@/collections/Projects'
 
+// reads the visitor's filters/login on each visit (kept explicit so the GitHub build without a database marks it the same)
+export const dynamic = 'force-dynamic'
+
 export const revalidate = 300
 type LP = Promise<{ lang: string }>
 type SP = Promise<Record<string, string | undefined>>

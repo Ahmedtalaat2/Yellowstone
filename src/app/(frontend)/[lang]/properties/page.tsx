@@ -13,6 +13,9 @@ import { KEYS, clean, whereOf, type Key, type F } from '@/lib/unitFilters'
 import { CardsSkeleton } from '@/components/site/Skeleton'
 import type { Lang } from '@/lib/i18n'
 
+// reads the visitor's filters/login on each visit (kept explicit so the GitHub build without a database marks it the same)
+export const dynamic = 'force-dynamic'
+
 export const revalidate = 60
 type LP = Promise<{ lang: string }>
 type SP = Promise<Record<string, string | undefined>>

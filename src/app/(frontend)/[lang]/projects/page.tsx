@@ -10,6 +10,9 @@ import { ProjectCard } from '@/components/site/ProjectCard'
 import { featureOptions, propertyTypeOptions } from '@/collections/Projects'
 import { asLang, lp, t } from '@/lib/i18n'
 
+// reads the visitor's filters/login on each visit (kept explicit so the GitHub build without a database marks it the same)
+export const dynamic = 'force-dynamic'
+
 type LP = Promise<{ lang: string }>
 
 export async function generateMetadata({ params }: { params: LP }): Promise<Metadata> {

@@ -3,6 +3,12 @@ import config from '@payload-config'
 import { unstable_cache } from 'next/cache'
 import { cache } from 'react'
 
+/**
+ * Set only while GitHub builds the image (BUILD_NO_DB=1): the database is closed to the internet,
+ * so no page is made at build time. Each page is made on its first visit and then cached as usual.
+ */
+export const noDbAtBuild = process.env.BUILD_NO_DB === '1'
+
 export const getPayloadClient = cache(async () => getPayload({ config }))
 
 /** Everything the public site reads is cached under this tag; saving in the admin clears it (src/hooks/refreshSite.ts). */
