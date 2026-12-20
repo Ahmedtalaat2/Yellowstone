@@ -11,6 +11,9 @@ import { propertyTypeOptions } from '@/collections/Projects'
 import { SaveSearch } from '@/components/platform/SaveSearch'
 import { KEYS, clean, whereOf, type Key, type F } from '@/lib/unitFilters'
 import { CardsSkeleton } from '@/components/site/Skeleton'
+import { FormSelect } from '@/components/site/FormSelect'
+import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
+import { faSliders } from '@fortawesome/free-solid-svg-icons'
 import type { Lang } from '@/lib/i18n'
 
 // reads the visitor's filters/login on each visit (kept explicit so the GitHub build without a database marks it the same)
@@ -40,35 +43,58 @@ export default async function PropertiesPage({ params, searchParams }: { params:
   const lang = asLang((await params).lang)
   const tp = t(lang).prop
   const x = tp2(lang).filters
+  const l = t(lang).list
   const sp = await searchParams
   const f = clean(sp)
   const sort = sp.sort === 'low' ? 'price' : sp.sort === 'high' ? '-price' : '-createdAt'
   const [areas, devs] = await Promise.all([
     cachedFind({ collection: 'areas', limit: 200, depth: 0, locale: lang, sort: 'name', select: { name: true } as never }),
-    cachedFind({ collection: 'developers', limit: 200, depth: 0, locale: lang, sort: 'name', select: { name: true } as never }),
+    cachedFind({ collection: 'developers', limit: 200, depth: 0, locale: lang, sort: 'name', select: { name: true } as never }), // names for the chips of ?developer= links
   ])
   const names = { areas: areas.docs as never as { id: number; name?: string }[], devs: devs.docs as never as { id: number; name?: string }[] }
   return (
     <Shell lang={lang}>
       <h1 className="sr-only">{tp.metaTitle}</h1>
       <div className="container" style={{ padding: '28px 0 80px' }}>
-        <form className="pf-filters" method="get" action={lp(lang, '/properties')} aria-label={x.title}>
-          <Sel name="purpose" label={x.purpose} value={f.purpose} opts={[['sale', x.sale], ['rent', x.rent]]} any={x.any} />
-          <Sel name="category" label={x.category} value={f.category} opts={[['residential', x.residential], ['commercial', x.commercial]]} any={x.any} />
-          <Sel name="type" label={x.type} value={f.type} opts={propertyTypeOptions.map((o) => [o.value, o.label[lang]])} any={x.any} />
-          <Sel name="area" label={x.area} value={f.area} opts={(areas.docs as never as { id: number; name: string }[]).map((a) => [String(a.id), a.name])} any={x.any} />
-          <Sel name="developer" label={x.developer} value={f.developer} opts={(devs.docs as never as { id: number; name: string }[]).map((a) => [String(a.id), a.name])} any={x.any} />
-          <Sel name="beds" label={x.beds} value={f.beds} opts={[['0', x.studio], ['1', '1'], ['2', '2'], ['3', '3'], ['4', '4+']]} any={x.any} />
-          <label className="pf-field"><span>{x.min}</span><input name="min" type="number" inputMode="numeric" min={0} step={50000} defaultValue={f.min} placeholder="0" /></label>
-          <label className="pf-field"><span>{x.max}</span><input name="max" type="number" inputMode="numeric" min={0} step={50000} defaultValue={f.max} placeholder="∞" /></label>
-          <Sel name="sort" label={x.sort} value={sp.sort} opts={[['low', x.sorts.low], ['high', x.sorts.high]]} any={x.sorts.new} />
-          <button className="btn btn-dark" type="submit">{x.apply}</button>
+        <div className="listing">
+        {/* Same filter card as the projects page. Only what a buyer/tenant really decides on (Ahmed 2026-12-20: keep it simple):
+            sale or rent, type, area, beds, price. Developer / residential-commercial still work from links (?developer= etc.). */}
+        <div className="filters-wrap">
+        <input type="checkbox" id="ft" className="ft-toggle" hidden />
+        <label htmlFor="ft" className="ft-btn"><FontAwesomeIcon icon={faSliders} /> {l.filter}</label>
+        <form className="filters" method="get" action={lp(lang, '/properties')} aria-label={x.title}>
+          <h3>{l.filter}</h3>
+          <div className="check-list seg">
+            {[['', x.any], ['sale', x.sale], ['rent', x.rent]].map(([v, lab]) => (
+              <label key={v}><input type="radio" name="purpose" value={v} defaultChecked={(f.purpose || '') === v} /><span className="chip">{lab}</span></label>
+            ))}
+          </div>
+          <div className="field"><label htmlFor="fty">{l.type}</label>
+            <FormSelect id="fty" name="type" label={l.type} defaultValue={f.type || ''} options={[{ v: '', l: x.any }, ...propertyTypeOptions.map((o) => ({ v: o.value, l: o.label[lang] }))]} />
+          </div>
+          <div className="field"><label htmlFor="fa">{l.area}</label>
+            <FormSelect id="fa" name="area" label={l.area} defaultValue={f.area || ''} options={[{ v: '', l: l.allAreas }, ...names.areas.map((a) => ({ v: String(a.id), l: a.name || '' }))]} />
+          </div>
+          <div className="field"><label htmlFor="fb">{l.beds}</label>
+            <FormSelect id="fb" name="beds" label={l.beds} defaultValue={f.beds || ''} options={[{ v: '', l: l.anyBeds }, { v: '0', l: x.studio }, { v: '1', l: '1' }, { v: '2', l: '2' }, { v: '3', l: '3' }, { v: '4', l: '+4' }]} />
+          </div>
+          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8 }}>
+            <div className="field"><label htmlFor="fmin">{l.min}</label><input id="fmin" name="min" type="number" inputMode="numeric" min={0} step={50000} defaultValue={f.min} /></div>
+            <div className="field"><label htmlFor="fmax">{l.max}</label><input id="fmax" name="max" type="number" inputMode="numeric" min={0} step={50000} defaultValue={f.max} /></div>
+          </div>
+          {f.developer && <input type="hidden" name="developer" value={f.developer} />}
+          {f.category && <input type="hidden" name="category" value={f.category} />}
+          <button className="btn btn-dark btn-block" type="submit">{l.show}</button>
+          <Link href={lp(lang, '/properties')} className="muted" style={{ textAlign: 'center', fontSize: 14 }}>{l.clear}</Link>
         </form>
-
+        </div>
+        <div>
         {/* filters show at once; the results stream in behind a skeleton of the same size */}
         <Suspense key={qs(f, sp.sort ? { sort: sp.sort } : {})} fallback={<CardsSkeleton label={x.title} />}>
           <Results lang={lang} f={f} sortKey={sp.sort} sort={sort} names={names} />
         </Suspense>
+        </div>
+        </div>
       </div>
     </Shell>
   )
@@ -115,6 +141,11 @@ async function Results({ lang, f, sortKey, sort, names }: { lang: Lang; f: F; so
     <>
       <div className="list-top">
         <span className="muted" aria-live="polite">{x.results(res.totalDocs)}</span>
+        <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+          {(['', 'low', 'high'] as const).map((k) => (
+            <Link key={k || 'new'} className={`chip${(sortKey || '') === k ? ' on' : ''}`} href={lp(lang, `/properties${qs(f, k ? { sort: k } : {})}`)}>{x.sorts[k || 'new']}</Link>
+          ))}
+        </div>
         {applied.length > 0 && (
           <div className="pf-chips" aria-label={x.title}>
             {applied.map((k) => {
@@ -142,16 +173,3 @@ async function Results({ lang, f, sortKey, sort, names }: { lang: Lang; f: F; so
     </>
   )
 }
-
-function Sel({ name, label, value, opts, any }: { name: string; label: string; value?: string; opts: string[][]; any: string }) {
-  return (
-    <label className="pf-field">
-      <span>{label}</span>
-      <select name={name} defaultValue={value || ''}>
-        <option value="">{any}</option>
-        {opts.map(([v, l]) => <option key={v} value={v}>{l}</option>)}
-      </select>
-    </label>
-  )
-}
-

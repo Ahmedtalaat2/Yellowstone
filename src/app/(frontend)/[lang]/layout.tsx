@@ -1,6 +1,6 @@
 import { safeJson, safeGaId, safePixelId, safeUrl } from '@/lib/security'
 import type { Metadata } from 'next'
-import { Cormorant_Garamond, IBM_Plex_Sans_Arabic } from 'next/font/google'
+import { Cormorant_Garamond, IBM_Plex_Sans_Arabic, Outfit } from 'next/font/google'
 import Script from 'next/script'
 import React from 'react'
 import { notFound } from 'next/navigation'
@@ -11,6 +11,9 @@ import '../styles.css'
 
 const ar = IBM_Plex_Sans_Arabic({ subsets: ['arabic', 'latin'], weight: ['300', '400', '500', '600', '700'], variable: '--font-ar', display: 'swap' })
 const latin = Cormorant_Garamond({ subsets: ['latin'], weight: ['500', '600'], variable: '--font-latin', display: 'swap' })
+
+// logo word mark (modern geometric, Ahmed 2026-12-20)
+const logoFont = Outfit({ subsets: ['latin'], weight: ['600', '700'], variable: '--font-logo', display: 'swap' })
 
 const site = process.env.NEXT_PUBLIC_SITE_URL || 'https://jisrix.com'
 
@@ -49,7 +52,7 @@ export default async function RootLayout({ children, params }: { children: React
     sameAs: [s.instagram, s.facebook, s.linkedin, s.youtube].map(safeUrl).filter(Boolean),
   }
   return (
-    <html lang={lang} dir={lang === 'en' ? 'ltr' : 'rtl'} className={`${ar.variable} ${latin.variable}${lang === 'en' ? ' en' : ''}`}>
+    <html lang={lang} dir={lang === 'en' ? 'ltr' : 'rtl'} className={`${ar.variable} ${latin.variable} ${logoFont.variable}${lang === 'en' ? ' en' : ''}`}>
       <body>
         {children}
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: safeJson(org) }} />

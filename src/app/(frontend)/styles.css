@@ -1392,3 +1392,22 @@ html[dir="ltr"] .cw { right: auto; left: 22px; }
 .mobile-group { display: flex; flex-direction: column; }
 .mobile-group-t { padding: 14px 0 4px; font-size: 12.5px; opacity: .6; }
 .mobile-group a { padding-inline-start: 12px; }
+
+/* ---- Logo word mark: no J, bigger modern name (Ahmed 2026-12-20) ---- */
+.logo { gap: 0; }
+.logo .logo-w, .header .logo .logo-w, .footer .logo .logo-w { font-family: var(--font-logo), system-ui, sans-serif; font-weight: 700; font-size: 28px; letter-spacing: .14em; line-height: 1; }
+.logo .logo-r, .header .logo .logo-r, .footer .logo .logo-r { font-family: var(--font-logo), system-ui, sans-serif; font-weight: 600; font-size: 9.5px; line-height: 1; margin-top: 5px; opacity: .8; }
+@media (max-width: 640px) {
+  .logo .logo-w, .header .logo .logo-w { font-size: 23px; }
+  .logo .logo-r, .header .logo .logo-r { font-size: 8px; margin-top: 4px; }
+}
+
+/* home: units in one row of 4 */
+.grid.grid-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+@media (max-width: 1200px) { .grid.grid-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 640px) { .grid.grid-4 { grid-template-columns: 1fr; } }
+
+/* units filter: sale/rent as one segmented row; applied chips on their own line */
+.check-list.seg { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+.check-list.seg .chip { display: block; text-align: center; }
+.list-top .pf-chips { flex-basis: 100%; }

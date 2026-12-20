@@ -20,7 +20,8 @@ const navItems = (lang: Lang): NavItem[] => {
   return [
     L('/', n.home),
     { ...L('/projects', n.properties), kids: [L('/projects', n.projects), L('/properties', n.units), L('/projects?status=offplan', n.offplan), L('/projects?status=ready', n.ready)] },
-    { ...L('/market', n.explore), kids: [L('/areas', n.areas), L('/developers', n.developers), L('/market', p.market.nav), L('/map', p.map.nav)] },
+    L('/market', n.market),
+    { ...L('/areas', n.explore), kids: [L('/areas', n.areas), L('/developers', n.developers), L('/map', p.map.nav)] },
     L('/blog', n.blog),
     { ...L('/about', n.company), kids: [L('/about', n.about), L('/contact', n.contact)] },
   ]

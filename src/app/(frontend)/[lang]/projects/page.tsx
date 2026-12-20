@@ -7,7 +7,7 @@ import { FormSelect } from '@/components/site/FormSelect'
 import { cachedFind, getSettings } from '@/lib/payload'
 import { Shell } from '@/components/site/Shell'
 import { ProjectCard } from '@/components/site/ProjectCard'
-import { featureOptions, propertyTypeOptions } from '@/collections/Projects'
+import { propertyTypeOptions } from '@/collections/Projects'
 import { asLang, lp, t } from '@/lib/i18n'
 
 // reads the visitor's filters/login on each visit (kept explicit so the GitHub build without a database marks it the same)
@@ -49,10 +49,9 @@ export default async function ProjectsPage({ searchParams, params }: { searchPar
   const sort = sp.sort === 'price-asc' ? 'startingPrice' : sp.sort === 'price-desc' ? '-startingPrice' : ['-featured', 'sortOrder', '-createdAt']
   const page = Math.max(1, Number(sp.page) || 1)
 
-  const [res, areas, devs] = await Promise.all([
+  const [res, areas] = await Promise.all([
     cachedFind({ collection: 'projects', overrideAccess: false, where: and.length ? { and } : undefined, sort, limit: PER, page, depth: 1, locale: lang }),
     cachedFind({ collection: 'areas', limit: 100, sort: 'name', locale: lang, depth: 0 }),
-    cachedFind({ collection: 'developers', limit: 100, sort: 'name', locale: lang, depth: 0 }),
   ])
 
   const qs = (extra: Record<string, string>) => {
@@ -79,9 +78,7 @@ export default async function ProjectsPage({ searchParams, params }: { searchPar
           <div className="field"><label htmlFor="fa">{l.area}</label>
             <FormSelect id="fa" name="area" label={l.area} defaultValue={sp.area || ''} options={[{ v: '', l: l.allAreas }, ...areas.docs.map((a) => ({ v: a.slug || '', l: a.name }))]} />
           </div>
-          <div className="field"><label htmlFor="fd">{l.developer}</label>
-            <FormSelect id="fd" name="developer" label={l.developer} defaultValue={sp.developer || ''} options={[{ v: '', l: l.allDevs }, ...devs.docs.map((d) => ({ v: d.slug || '', l: d.name }))]} />
-          </div>
+          {sp.developer && <input type="hidden" name="developer" value={sp.developer} />}
           <div className="field"><label htmlFor="fb">{l.beds}</label>
             <FormSelect id="fb" name="beds" label={l.beds} defaultValue={sp.beds || ''} options={[{ v: '', l: l.anyBeds }, { v: '0', l: t(lang).search.studio }, ...['1', '2', '3', '4'].map((n) => ({ v: n, l: n })), { v: '5', l: '+5' }]} />
           </div>
@@ -89,11 +86,7 @@ export default async function ProjectsPage({ searchParams, params }: { searchPar
             <div className="field"><label htmlFor="fmin">{l.min}</label><input id="fmin" name="min" type="number" defaultValue={sp.min} /></div>
             <div className="field"><label htmlFor="fmax">{l.max}</label><input id="fmax" name="max" type="number" defaultValue={sp.max} /></div>
           </div>
-          <div className="check-list">
-            {featureOptions.map((o) => (
-              <label key={o.value}><input type="radio" name="feature" value={o.value} defaultChecked={sp.feature === o.value} /><span className="chip">{o.label[lang]}</span></label>
-            ))}
-          </div>
+          {sp.feature && <input type="hidden" name="feature" value={sp.feature} />}
           <button className="btn btn-dark btn-block">{l.show}</button>
           <Link href={lp(lang, '/projects')} className="muted" style={{ textAlign: 'center', fontSize: 14 }}>{l.clear}</Link>
         </form>
