@@ -38,6 +38,8 @@ const usePostgres = /^postgres(ql)?:/.test(dbUrl)
 const filename = fileURLToPath(import.meta.url)
 const dirname = path.dirname(filename)
 
+import { syncFromDubaiPulse } from './lib/dldSync'
+
 export default buildConfig({
   serverURL: process.env.NEXT_PUBLIC_SITE_URL || '',
   // the site and admin only use the REST API
@@ -60,6 +62,7 @@ export default buildConfig({
         analytics: { Component: '/components/admin/Analytics#Analytics', path: '/analytics' },
         requests: { Component: '/components/admin/Requests#Requests', path: '/requests' },
         chats: { Component: '/components/admin/Chats#Chats', path: '/chats' },
+        market: { Component: '/components/admin/MarketUpload#MarketUpload', path: '/market' },
       },
     },
   },
@@ -100,6 +103,10 @@ export default buildConfig({
     if (process.env.NEXT_PHASE === 'phase-production-build') return
     // moving photos to new storage: copy in the background, never blocks the start
     void copyOldMedia(payload).catch((e) => payload.logger.error(`Media copy stopped: ${(e as Error).message}`))
+    // market figures from Dubai Pulse: checked twice a day, pulled at most once a week (needs the key in site settings)
+    const marketTick = () => void syncFromDubaiPulse(payload).catch(() => {})
+    setTimeout(marketTick, 3 * 60_000)
+    setInterval(marketTick, 12 * 3600_000).unref?.()
     // Manager account from the server settings (Coolify): ADMIN_EMAIL + ADMIN_PASSWORD.
     // Creates it, or resets its password and makes it manager again, on every start.
     const adminEmail = (process.env.ADMIN_EMAIL || '').trim().toLowerCase()

@@ -414,6 +414,7 @@ export interface Developer {
 export interface Media {
   id: number;
   alt?: string | null;
+  _objectKey?: string | null;
   updatedAt: string;
   createdAt: string;
   url?: string | null;
@@ -1492,6 +1493,7 @@ export interface ConsultationsSelect<T extends boolean = true> {
  */
 export interface MediaSelect<T extends boolean = true> {
   alt?: T;
+  _objectKey?: T;
   updatedAt?: T;
   createdAt?: T;
   url?: T;
@@ -1768,6 +1770,10 @@ export interface SiteSetting {
   tiktok?: string | null;
   gaId?: string | null;
   metaPixelId?: string | null;
+  dldApiKey?: string | null;
+  dldApiSecret?: string | null;
+  dldSyncStatus?: string | null;
+  dldLastSync?: string | null;
   updatedAt?: string | null;
   createdAt?: string | null;
 }
@@ -1805,6 +1811,10 @@ export interface SiteSettingsSelect<T extends boolean = true> {
   tiktok?: T;
   gaId?: T;
   metaPixelId?: T;
+  dldApiKey?: T;
+  dldApiSecret?: T;
+  dldSyncStatus?: T;
+  dldLastSync?: T;
   updatedAt?: T;
   createdAt?: T;
   globalType?: T;

@@ -31,6 +31,7 @@ import { MemberInterests as MemberInterests_1cddc8bf8dadc527237621cec5d7e13c } f
 import { PasswordMaker as PasswordMaker_ff23ba5467a374b285cd50a408b82d7b } from '../../../components/admin/PasswordMaker'
 import { PermissionChips as PermissionChips_309b6adc8670ca7e7a658a2cf565d2a3 } from '../../../components/admin/PermissionChips'
 import { StaffManager as StaffManager_968586199fcdb3f1d9156ed9228ed289 } from '../../../components/admin/StaffManager'
+import { SecretField as SecretField_07d896f55f8de512b4eaaa75ace76fa4 } from '../../../components/admin/SecretField'
 import { Icon as Icon_91a09b539d3c86b0aebf520e7564ce08 } from '../../../components/admin/Logo'
 import { Logo as Logo_91a09b539d3c86b0aebf520e7564ce08 } from '../../../components/admin/Logo'
 import { RecoverLink as RecoverLink_435be7c0f9ad1861e3dc5c45d4efefe8 } from '../../../components/admin/RecoverLink'
@@ -44,6 +45,7 @@ import { Dashboard as Dashboard_16b88e9b8c48e393fa86591406efd08f } from '../../.
 import { Analytics as Analytics_1f6a64c0ab3f4f1e5c9fb34fe2be6495 } from '../../../components/admin/Analytics'
 import { Requests as Requests_f4482221a4e2e1770bf2aab4339ed4b9 } from '../../../components/admin/Requests'
 import { Chats as Chats_9288da993bad2fbb82f0da4bda48686e } from '../../../components/admin/Chats'
+import { MarketUpload as MarketUpload_d05b22ff22cb2bb9bca8062abfa237f1 } from '../../../components/admin/MarketUpload'
 import { CollectionCards as CollectionCards_f9c02e79a4aed9a3924487c0cd4cafb1 } from '@payloadcms/next/rsc'
 import { VercelBlobClientUploadHandler as VercelBlobClientUploadHandler_16c82c5e25f430251a3e3ba57219ff4e } from '@payloadcms/storage-vercel-blob/client'
 import { S3ClientUploadHandler as S3ClientUploadHandler_f97aa6c64367fa259c5bc0567239ef24 } from '@payloadcms/storage-s3/client'
@@ -83,6 +85,7 @@ export const importMap = {
   "/components/admin/PasswordMaker#PasswordMaker": PasswordMaker_ff23ba5467a374b285cd50a408b82d7b,
   "/components/admin/PermissionChips#PermissionChips": PermissionChips_309b6adc8670ca7e7a658a2cf565d2a3,
   "/components/admin/StaffManager#StaffManager": StaffManager_968586199fcdb3f1d9156ed9228ed289,
+  "/components/admin/SecretField#SecretField": SecretField_07d896f55f8de512b4eaaa75ace76fa4,
   "/components/admin/Logo#Icon": Icon_91a09b539d3c86b0aebf520e7564ce08,
   "/components/admin/Logo#Logo": Logo_91a09b539d3c86b0aebf520e7564ce08,
   "/components/admin/RecoverLink#RecoverLink": RecoverLink_435be7c0f9ad1861e3dc5c45d4efefe8,
@@ -96,6 +99,7 @@ export const importMap = {
   "/components/admin/Analytics#Analytics": Analytics_1f6a64c0ab3f4f1e5c9fb34fe2be6495,
   "/components/admin/Requests#Requests": Requests_f4482221a4e2e1770bf2aab4339ed4b9,
   "/components/admin/Chats#Chats": Chats_9288da993bad2fbb82f0da4bda48686e,
+  "/components/admin/MarketUpload#MarketUpload": MarketUpload_d05b22ff22cb2bb9bca8062abfa237f1,
   "@payloadcms/next/rsc#CollectionCards": CollectionCards_f9c02e79a4aed9a3924487c0cd4cafb1,
   "@payloadcms/storage-vercel-blob/client#VercelBlobClientUploadHandler": VercelBlobClientUploadHandler_16c82c5e25f430251a3e3ba57219ff4e,
   "@payloadcms/storage-s3/client#S3ClientUploadHandler": S3ClientUploadHandler_f97aa6c64367fa259c5bc0567239ef24

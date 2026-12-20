@@ -2,6 +2,7 @@ import { getPayload, type CollectionSlug, type DataFromCollectionSlug, type Pagi
 import config from '@payload-config'
 import { unstable_cache } from 'next/cache'
 import { cache } from 'react'
+import type { SiteSetting } from '@/payload-types'
 
 /**
  * Set only while GitHub builds the image (BUILD_NO_DB=1): the database is closed to the internet,
@@ -15,7 +16,15 @@ export const getPayloadClient = cache(async () => getPayload({ config }))
 export const SITE_TAG = 'site'
 
 export const getSettings = cache((lang: 'ar' | 'en' = 'ar') =>
-  unstable_cache(async () => (await getPayloadClient()).findGlobal({ slug: 'site-settings', locale: lang }), ['settings', lang], { tags: [SITE_TAG], revalidate: 600 })(),
+  unstable_cache(
+    async () => {
+      // the Dubai Pulse key / secret never reach a page
+      const { dldApiKey: _k, dldApiSecret: _s, dldSyncStatus: _t, dldLastSync: _l, ...rest } = (await (await getPayloadClient()).findGlobal({ slug: 'site-settings', locale: lang })) as unknown as Record<string, unknown>
+      return rest as unknown as SiteSetting
+    },
+    ['settings2', lang],
+    { tags: [SITE_TAG], revalidate: 600 },
+  )(),
 )
 
 type FindArgs = Parameters<Awaited<ReturnType<typeof getPayloadClient>>['find']>[0]
