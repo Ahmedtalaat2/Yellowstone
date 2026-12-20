@@ -18,7 +18,7 @@ export async function generateMetadata({ params, searchParams }: { params: LP; s
   const lang = asLang((await params).lang)
   const x = tp2(lang).market
   const sp = await searchParams
-  return { title: x.title, description: x.sub, alternates: { canonical: lp(lang, '/market') }, robots: sp.sort || sp.kind ? { index: false, follow: true } : undefined }
+  return { title: x.title, description: x.sub, alternates: { canonical: lp(lang, '/market') }, robots: sp.sort || sp.kind || sp.q ? { index: false, follow: true } : undefined }
 }
 
 const SORTS = ['volume', 'up', 'down', 'yield'] as const
@@ -29,24 +29,37 @@ export default async function MarketPage({ params, searchParams }: { params: LP;
   const sp = await searchParams
   const kind = sp.kind === 'rent' ? 'rent' : 'sale'
   const sort = (SORTS as readonly string[]).includes(sp.sort || '') ? (sp.sort as (typeof SORTS)[number]) : 'volume'
-  const [stats, areas] = await Promise.all([
+  const q = String(sp.q || '').trim().slice(0, 60)
+  // a search also looks for a project or unit on the site with that name, so the visitor can jump straight to it
+  const live = { _status: { equals: 'published' } }
+  const [stats, areas, projHits, unitHits] = await Promise.all([
     loadStats({ emirate: { equals: 'dubai' } }),
     cachedFind({ collection: 'areas', limit: 500, depth: 0, locale: lang, select: { name: true, slug: true } as never }),
+    q ? cachedFind({ collection: 'projects', limit: 6, depth: 0, locale: lang, where: { and: [live, { title: { like: q } }] } as never, select: { title: true, slug: true } as never }) : null,
+    q ? cachedFind({ collection: 'properties', limit: 6, depth: 0, locale: lang, where: { and: [live, { title: { like: q } }] } as never, select: { title: true, slug: true } as never }) : null,
   ])
+  const hits = [
+    ...((projHits?.docs || []) as unknown as { title: string; slug: string }[]).map((d) => ({ ...d, href: lp(lang, `/projects/${d.slug}`), tag: lang === 'en' ? 'Project' : 'مشروع' })),
+    ...((unitHits?.docs || []) as unknown as { title: string; slug: string }[]).map((d) => ({ ...d, href: lp(lang, `/properties/${d.slug}`), tag: lang === 'en' ? 'Unit' : 'وحدة' })),
+  ]
   const areaById = new Map((areas.docs as unknown as { id: number; name: string; slug: string }[]).map((a) => [a.id, a]))
   let rows = boardRows(stats, kind)
   const latest = rows.reduce((m, r) => (r.month > m ? r.month : m), '')
   rows = rows.filter((r) => r.month === latest) // only areas with figures for the latest month
   const by = { volume: (a: typeof rows[0], b: typeof rows[0]) => b.count - a.count, up: (a: typeof rows[0], b: typeof rows[0]) => (b.mom ?? -1e9) - (a.mom ?? -1e9), down: (a: typeof rows[0], b: typeof rows[0]) => (a.mom ?? 1e9) - (b.mom ?? 1e9), yield: (a: typeof rows[0], b: typeof rows[0]) => (b.yieldPct ?? -1) - (a.yieldPct ?? -1) }
   rows.sort(by[sort])
+  const allCount = rows.length
   const idx = marketIndex(stats, kind)
   const cur = idx[idx.length - 1]
   const prev = idx[idx.length - 2]
   const yearAgo = idx.find((p) => cur && p.month === `${Number(cur.month.slice(0, 4)) - 1}${cur.month.slice(4)}`)
   const pc = (a?: number | null, b?: number | null) => (a && b ? Math.round(((a - b) / b) * 1000) / 10 : null)
   const name = (r: typeof rows[0]) => (r.areaId && areaById.get(r.areaId)?.name) || r.areaKey.replace(/\b\w/g, (c) => c.toUpperCase())
-  const href = (q: Record<string, string>) => lp(lang, `/market?${new URLSearchParams({ kind, sort, ...q })}`)
-  const movers = [...rows].filter((r) => r.mom != null).sort((a, b) => Math.abs(b.mom!) - Math.abs(a.mom!)).slice(0, 14)
+  const fold = (t: string) => t.toLowerCase().replace(/[أإآ]/g, 'ا').replace(/ة/g, 'ه').replace(/ى/g, 'ي').replace(/[^a-z0-9\u0600-\u06ff]+/g, ' ').trim()
+  const movers0 = rows
+  if (q) { const f = fold(q); rows = rows.filter((r) => { const a = r.areaId ? areaById.get(r.areaId) : undefined; return fold(`${a?.name || ''} ${r.areaKey}`).includes(f) }) }
+  const href = (o: Record<string, string>) => lp(lang, `/market?${new URLSearchParams({ kind, sort, ...(q ? { q } : {}), ...o })}`)
+  const movers = [...movers0].filter((r) => r.mom != null).sort((a, b) => Math.abs(b.mom!) - Math.abs(a.mom!)).slice(0, 14)
 
   return (
     <Shell lang={lang}>
@@ -68,7 +81,7 @@ export default async function MarketPage({ params, searchParams }: { params: LP;
         )}
 
         <div className="container mk-body">
-          {!rows.length ? (
+          {!allCount ? (
             <div className="mk-empty">{x.empty}</div>
           ) : (
             <>
@@ -84,6 +97,20 @@ export default async function MarketPage({ params, searchParams }: { params: LP;
                 <div className="mk-tile"><span>{x.month}</span><b dir="ltr">{latest}</b></div>
               </div>
 
+              <form className="mk-search" role="search" action={lp(lang, '/market')}>
+                <input type="hidden" name="kind" value={kind} />
+                <input type="hidden" name="sort" value={sort} />
+                <input type="search" name="q" defaultValue={q} placeholder={lang === 'en' ? 'Search an area, project or unit…' : 'ابحث عن منطقة أو مشروع أو وحدة…'} aria-label={lang === 'en' ? 'Search' : 'بحث'} />
+                <button type="submit" className="btn">{lang === 'en' ? 'Search' : 'بحث'}</button>
+                {q && <Link className="mk-search-clear" href={lp(lang, `/market?${new URLSearchParams({ kind, sort })}`)}>{lang === 'en' ? 'Clear' : 'مسح'}</Link>}
+              </form>
+
+              {hits.length > 0 && (
+                <div className="mk-hits">
+                  {hits.map((h) => <Link key={h.href} href={h.href} className="mk-hit"><small>{h.tag}</small> {h.title}</Link>)}
+                </div>
+              )}
+
               <nav className="mk-sorts" aria-label={x.title}>
                 {SORTS.map((s) => <Link key={s} className={`chip${s === sort ? ' on' : ''}`} aria-current={s === sort ? 'true' : undefined} href={href({ sort: s })}>{x.sorts[s]}</Link>)}
               </nav>
@@ -98,6 +125,7 @@ export default async function MarketPage({ params, searchParams }: { params: LP;
                   <span role="columnheader" className="hide-s">{x.yield}</span>
                   <span role="columnheader" className="hide-s">{x.trend}</span>
                 </div>
+                {!rows.length && <div className="mk-tr"><span role="cell">{lang === 'en' ? `No area matches “${q}”.` : `مفيش منطقة باسم «${q}».`}</span></div>}
                 {rows.map((r) => {
                   const a = r.areaId ? areaById.get(r.areaId) : undefined
                   return (

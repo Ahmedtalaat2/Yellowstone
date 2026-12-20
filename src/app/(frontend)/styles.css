@@ -1411,3 +1411,14 @@ html[dir="ltr"] .cw { right: auto; left: 22px; }
 .check-list.seg { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
 .check-list.seg .chip { display: block; text-align: center; }
 .list-top .pf-chips { flex-basis: 100%; }
+
+/* market search */
+.mk-search { display: flex; gap: 8px; align-items: center; margin: 4px 0 12px; }
+.mk-search input[type=search] { flex: 1; min-width: 0; height: 46px; padding: 0 16px; border-radius: 12px; border: 1px solid rgba(255,255,255,.18); background: rgba(255,255,255,.06); color: inherit; font: inherit; }
+.mk-search input[type=search]::placeholder { color: rgba(255,255,255,.55); }
+.mk-search input[type=search]:focus { outline: 2px solid #FF5E14; outline-offset: 1px; }
+.mk-search .btn { height: 46px; }
+.mk-search-clear { color: rgba(255,255,255,.7); font-size: 14px; }
+.mk-hits { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+.mk-hit { display: inline-flex; gap: 6px; align-items: center; padding: 8px 14px; border-radius: 999px; background: #fff; color: #07234B; font-weight: 600; font-size: 14px; }
+.mk-hit small { color: #FF5E14; font-weight: 700; }
