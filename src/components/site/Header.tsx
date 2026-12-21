@@ -6,6 +6,7 @@ import { useEffect, useState } from 'react'
 import { Logo } from './Logo'
 import { IcChevron, IcMenu } from './Icons'
 import { AccountLink } from '../platform/AccountLink'
+import { NotifBell } from '../platform/NotifBell'
 
 import { lp, switchPath, t, type Lang } from '@/lib/i18n'
 
@@ -80,6 +81,7 @@ export function Header({ transparent = false, lang = 'ar' }: { whatsapp?: string
         </nav>
         <div className="header-cta">
           <a href={switchPath(path, other)} className="lang-btn" hrefLang={other} lang={other} aria-label={n.switchLabel}>{other === 'en' ? <FlagUK /> : <FlagUAE />}<span className="lb-long">{n.switchTo}</span><span className="lb-short">{lang === 'en' ? 'ع' : 'EN'}</span></a>
+          <NotifBell />
           <AccountLink />
           <button className="menu-btn" aria-label={n.menu} aria-expanded={open} onClick={() => setOpen(!open)}>
             <IcMenu />

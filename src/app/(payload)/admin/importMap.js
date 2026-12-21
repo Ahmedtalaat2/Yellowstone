@@ -31,6 +31,7 @@ import { MemberInterests as MemberInterests_1cddc8bf8dadc527237621cec5d7e13c } f
 import { PasswordMaker as PasswordMaker_ff23ba5467a374b285cd50a408b82d7b } from '../../../components/admin/PasswordMaker'
 import { PermissionChips as PermissionChips_309b6adc8670ca7e7a658a2cf565d2a3 } from '../../../components/admin/PermissionChips'
 import { StaffManager as StaffManager_968586199fcdb3f1d9156ed9228ed289 } from '../../../components/admin/StaffManager'
+import { IntegrationsLock as IntegrationsLock_1c53cb8d0901c9f22fd520bfc5bd3650 } from '../../../components/admin/IntegrationsLock'
 import { SecretField as SecretField_07d896f55f8de512b4eaaa75ace76fa4 } from '../../../components/admin/SecretField'
 import { Icon as Icon_91a09b539d3c86b0aebf520e7564ce08 } from '../../../components/admin/Logo'
 import { Logo as Logo_91a09b539d3c86b0aebf520e7564ce08 } from '../../../components/admin/Logo'
@@ -85,6 +86,7 @@ export const importMap = {
   "/components/admin/PasswordMaker#PasswordMaker": PasswordMaker_ff23ba5467a374b285cd50a408b82d7b,
   "/components/admin/PermissionChips#PermissionChips": PermissionChips_309b6adc8670ca7e7a658a2cf565d2a3,
   "/components/admin/StaffManager#StaffManager": StaffManager_968586199fcdb3f1d9156ed9228ed289,
+  "/components/admin/IntegrationsLock#IntegrationsLock": IntegrationsLock_1c53cb8d0901c9f22fd520bfc5bd3650,
   "/components/admin/SecretField#SecretField": SecretField_07d896f55f8de512b4eaaa75ace76fa4,
   "/components/admin/Logo#Icon": Icon_91a09b539d3c86b0aebf520e7564ce08,
   "/components/admin/Logo#Logo": Logo_91a09b539d3c86b0aebf520e7564ce08,

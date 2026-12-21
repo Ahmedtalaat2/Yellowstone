@@ -1,3 +1,4 @@
+import { memberDashboard, memberUpdates, missingFields } from '../lib/memberDashboard'
 import type { CollectionConfig, PayloadRequest } from 'payload'
 import { allow, clientIp, tooMany } from '../lib/security'
 import { adminOnly, canSection, hiddenUnless, isStaff } from '../access'
@@ -15,6 +16,7 @@ const noStore = { 'Cache-Control': 'no-store' }
 /** What the site needs to know about the signed-in member (never the code hash or tokens). */
 const publicMember = (m: Any) => ({
   id: m.id, email: m.email, name: m.name || '', emailFrequency: m.emailFrequency || 'weekly',
+  phone: m.phone || '', followAreas: ids(m.followAreas), followDevs: ids(m.followDevs), notifSeenAt: m.notifSeenAt || null,
   favProperties: ids(m.favProperties), favProjects: ids(m.favProjects), savedSearches: (m.savedSearches || []).map((s: Any) => ({ id: s.id, label: s.label, query: s.query })),
 })
 
@@ -55,6 +57,9 @@ export const Members: CollectionConfig = {
     { name: 'interestsView', type: 'ui', admin: { components: { Field: '/components/admin/MemberInterests#MemberInterests' } } },
     { name: 'favProperties', type: 'relationship', relationTo: 'properties', hasMany: true, label: { ar: 'وحدات عمل لها ❤️', en: 'Favourite units' } },
     { name: 'favProjects', type: 'relationship', relationTo: 'projects', hasMany: true, label: { ar: 'مشاريع عمل لها ❤️', en: 'Favourite projects' } },
+    { name: 'followAreas', type: 'relationship', relationTo: 'areas', hasMany: true, label: { ar: 'مناطق بيتابعها', en: 'Followed areas' } },
+    { name: 'followDevs', type: 'relationship', relationTo: 'developers', hasMany: true, label: { ar: 'مطوّرين بيتابعهم', en: 'Followed developers' } },
+    { name: 'notifSeenAt', type: 'date', admin: { hidden: true } },
     {
       name: 'savedSearches', type: 'array', label: { ar: 'عمليات بحث محفوظة', en: 'Saved searches' },
       fields: [
@@ -186,6 +191,56 @@ export const Members: CollectionConfig = {
           if (d) drops.push({ ...card(d, h.kind), before: h.previous, ref: `${h.kind}:${h.refId}` })
         }
         return Response.json({ newUnits, drops: drops.slice(0, 6) }, { headers: noStore })
+      },
+    },
+    {
+      // GET /api/members/dashboard?lang= → everything "حسابي" shows (liked + followed items with live figures, updates)
+      path: '/dashboard',
+      method: 'get',
+      handler: async (req) => {
+        const m = me(req)
+        if (!m) return Response.json({ error: 'login' }, { status: 401, headers: noStore })
+        const lang = req.searchParams.get('lang') === 'en' ? 'en' : 'ar'
+        return Response.json(await memberDashboard(req.payload, m, lang), { headers: noStore })
+      },
+    },
+    {
+      // GET /api/members/updates?lang= → the bell: what changed in liked / followed items + "complete your details"
+      path: '/updates',
+      method: 'get',
+      handler: async (req) => {
+        const m = me(req)
+        if (!m) return Response.json({ updates: [], missing: [], seenAt: null }, { headers: noStore })
+        const lang = req.searchParams.get('lang') === 'en' ? 'en' : 'ar'
+        return Response.json({ updates: await memberUpdates(req.payload, m, lang), missing: missingFields(m), seenAt: m.notifSeenAt || null }, { headers: noStore })
+      },
+    },
+    {
+      // POST /api/members/updates-seen → the bell was opened
+      path: '/updates-seen',
+      method: 'post',
+      handler: async (req) => {
+        const m = me(req)
+        if (!m) return Response.json({ error: 'login' }, { status: 401 })
+        await req.payload.update({ collection: 'members', id: m.id, data: { notifSeenAt: new Date().toISOString() } as never, overrideAccess: true, depth: 0 })
+        return Response.json({ ok: true }, { headers: noStore })
+      },
+    },
+    {
+      // POST /api/members/follow { kind: 'area' | 'developer', id, on }
+      path: '/follow',
+      method: 'post',
+      handler: async (req) => {
+        const m = me(req)
+        if (!m) return Response.json({ error: 'login' }, { status: 401 })
+        const b = await body(req)
+        const id = Number(b.id)
+        const key = b.kind === 'developer' ? 'followDevs' : 'followAreas'
+        if (!Number.isInteger(id) || id <= 0) return Response.json({ error: 'bad id' }, { status: 400 })
+        const list = ids(m[key]).filter((x) => x !== id)
+        if (b.on) list.push(id)
+        const updated = await req.payload.update({ collection: 'members', id: m.id, data: { [key]: list.slice(-100) } as never, overrideAccess: true, depth: 0 })
+        return Response.json({ ok: true, member: publicMember(updated) }, { headers: noStore })
       },
     },
     {
