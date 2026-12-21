@@ -4,7 +4,7 @@ import { notFound } from 'next/navigation'
 import { RichText } from '@payloadcms/richtext-lexical/react'
 import { cachedFind, getSettings } from '@/lib/payload'
 import { Shell } from '@/components/site/Shell'
-import { ProjectCard } from '@/components/site/ProjectCard'
+import { ProjectGroups } from '@/components/platform/ProjectGroups'
 import { PropertyCard } from '@/components/site/PropertyCard'
 import { IcWhatsApp } from '@/components/site/Icons'
 import { WaButton } from '@/components/platform/WaButton'
@@ -19,7 +19,6 @@ export const revalidate = 60
 // pages are built on first visit, then cached (cleared when the admin saves)
 export function generateStaticParams() { return [] }
 type Params = Promise<{ slug: string; lang: string }>
-type SP = Promise<Record<string, string | undefined>>
 
 // cached like the other public pages (the status tab in the link makes this page run on every visit)
 async function get(slug: string, lang: Lang) {
@@ -36,13 +35,12 @@ export async function generateMetadata({ params }: { params: Params }): Promise<
 }
 
 /** Developer profile: who they are, what they delivered / are building / will launch, where, prices over time, units for sale. */
-export default async function DevPage({ params, searchParams }: { params: Params; searchParams: SP }) {
+export default async function DevPage({ params }: { params: Params }) {
   const { slug, lang: l } = await params
   const lang = asLang(l)
   const x = tp2(lang).dev
   const d = await get(slug, lang)
   if (!d) notFound()
-  const tab = (await searchParams).status || ''
   // independent reads run together, not one after another
   const [s, pins, all, units] = await Promise.all([
     getSettings(lang),
@@ -59,7 +57,6 @@ export default async function DevPage({ params, searchParams }: { params: Params
   const withPct = ongoing.filter((p) => p.completionPercent != null)
   const avgPct = withPct.length ? Math.round(withPct.reduce((a, p) => a + (p.completionPercent || 0), 0) / withPct.length) : null
   const areas = [...new Map(all.docs.map((p) => (typeof p.area === 'object' && p.area ? [p.area.id, p.area] : null)).filter(Boolean) as [number, { id: number; name: string; slug?: string | null }][]).values()]
-  const shown = tab ? all.docs.filter((p) => p.status === tab) : all.docs
   // one line per project that has at least two recorded prices
   const lines = ids
     .map((id) => ({ p: all.docs.find((q) => q.id === id)!, pts: history.docs.filter((h) => h.refId === id).map((h) => ({ date: h.date, price: h.price })) }))
@@ -67,7 +64,6 @@ export default async function DevPage({ params, searchParams }: { params: Params
     .slice(0, 6)
   const logo = mediaUrl(d.logo, 'thumb')
   const wa = waLink(s.whatsapp, tp2(lang).wa.dev(d.name))
-  const tabs: [string, string, number][] = [['', x.tabs.all, all.totalDocs], ['ready', x.tabs.ready, ready.length], ['offplan', x.tabs.offplan, ongoing.length], ['upcoming', x.tabs.upcoming, upcoming.length]]
 
   return (
     <Shell lang={lang}>
@@ -91,11 +87,19 @@ export default async function DevPage({ params, searchParams }: { params: Params
 
       <div className="container" style={{ padding: '32px 0 90px' }}>
         <div className="pf-stats">
+          {d.foundedYear && <div><b dir="ltr">{d.foundedYear}</b><small>{x.founded}</small></div>}
           <div><b>{ready.length}</b><small>{x.delivered}</small></div>
           <div><b>{ongoing.length}</b><small>{x.ongoing}</small></div>
           <div><b>{upcoming.length}</b><small>{x.upcoming}</small></div>
           {avgPct != null && <div><b dir="ltr">{avgPct}%</b><small>{x.avgDone}</small></div>}
         </div>
+
+        {d.description && (
+          <section className="pf-sec pf-about">
+            <h2 className="h3">{lang === 'en' ? `About ${d.name}` : `نبذة عن ${d.name}`}</h2>
+            <div className="prose"><RichText data={d.description} /></div>
+          </section>
+        )}
 
         {areas.length > 0 && (
           <section className="pf-sec">
@@ -104,21 +108,8 @@ export default async function DevPage({ params, searchParams }: { params: Params
           </section>
         )}
 
-        <section className="pf-sec">
-          <div className="pf-sec-head">
-            <h2 className="h3">{x.projects}</h2>
-            <nav className="pf-tabs" aria-label={x.projects}>
-              {tabs.filter(([, , n], i) => i === 0 || n > 0).map(([k, label, n]) => (
-                <Link key={k} href={lp(lang, `/developers/${d.slug}${k ? `?status=${k}` : ''}`)} className={tab === k ? 'on' : ''} aria-current={tab === k ? 'page' : undefined} scroll={false}>{label} <span>{n}</span></Link>
-              ))}
-            </nav>
-          </div>
-          {shown.length ? (
-            <div className="grid">{shown.map((p) => <ProjectCard key={p.id} p={p} whatsapp={s.whatsapp} phone={s.phone} lang={lang} />)}</div>
-          ) : (
-            <div className="empty"><b style={{ display: 'block', color: 'var(--ink)', fontSize: 18, marginBottom: 8 }}>{t(lang).areas.soon}</b>{t(lang).areas.soonSub}</div>
-          )}
-        </section>
+        <ProjectGroups projects={all.docs} lang={lang} whatsapp={s.whatsapp} phone={s.phone}
+          empty={<div className="empty"><b style={{ display: 'block', color: 'var(--ink)', fontSize: 18, marginBottom: 8 }}>{t(lang).areas.soon}</b>{t(lang).areas.soonSub}</div>} />
 
         {lines.length > 0 && (
           <section className="pf-sec">
@@ -139,7 +130,6 @@ export default async function DevPage({ params, searchParams }: { params: Params
           </section>
         )}
 
-        {d.description && <div className="prose" style={{ maxWidth: 820, marginTop: 40 }}><RichText data={d.description} /></div>}
 
         <div style={{ marginTop: 30 }}>
           <WaButton href={wa} kind="developer" id={d.id} className="btn btn-wa"><IcWhatsApp /> {tp2(lang).wa.dev(d.name).replace(/^مرحباً، |^Hello, /, '')}</WaButton>

@@ -53,32 +53,24 @@ export function CompareTable() {
     [x.rows.service, (d) => (d.serviceCharge ? `${d.serviceCharge} ${tp2(lang).unit.perSqft}` : '—')],
   ]
   return (
-    <div className="pf-ctable-wrap">
-      <table className="pf-ctable">
-        <thead>
-          <tr>
-            <th />
-            {docs.map((d) => (
-              <th key={d.id} scope="col">
-                <a href={lp(lang, `/properties/${d.slug}`)}>
-                  {mediaUrl(d.heroImage, 'card') && <img src={mediaUrl(d.heroImage, 'card')} alt="" />}
-                  <b>{d.title}</b>
-                </a>
-                <small>{typeLabel(d.type, lang)}</small>
-                <button type="button" onClick={() => writeCompare(readCompare().filter((n) => n !== d.id))}>{x.remove}</button>
-              </th>
+    <div className="pf-ccards" style={{ '--n': docs.length } as React.CSSProperties}>
+      {docs.map((d) => (
+        <article key={d.id} className="pf-ccard">
+          <a href={lp(lang, `/properties/${d.slug}`)} className="pf-ccard-head">
+            {mediaUrl(d.heroImage, 'card') && <img src={mediaUrl(d.heroImage, 'card')} alt="" />}
+            <b>{d.title}</b>
+          </a>
+          <div className="pf-ccard-sub">
+            <small>{typeLabel(d.type, lang)}</small>
+            <button type="button" onClick={() => writeCompare(readCompare().filter((n) => n !== d.id))}>{x.remove}</button>
+          </div>
+          <dl>
+            {rows.map(([label, cell, isBest]) => (
+              <div key={label} className={isBest?.(d) ? 'best' : ''}><dt>{label}</dt><dd>{cell(d)}</dd></div>
             ))}
-          </tr>
-        </thead>
-        <tbody>
-          {rows.map(([label, cell, isBest]) => (
-            <tr key={label}>
-              <th scope="row">{label}</th>
-              {docs.map((d) => <td key={d.id} className={isBest?.(d) ? 'best' : ''}>{cell(d)}</td>)}
-            </tr>
-          ))}
-        </tbody>
-      </table>
+          </dl>
+        </article>
+      ))}
     </div>
   )
 }
