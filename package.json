@@ -42,7 +42,7 @@
     "next": "16.4.6",
     "nodemailer": "^7.0.13",
     "payload": "3.94.2",
-    "react": "19.2.9",
+    "react": "19.3.1",
     "react-dom": "19.2.9",
     "sharp": "0.35.6"
   },
@@ -52,7 +52,7 @@
     "@types/leaflet": "^1.9.23",
     "@types/node": "22.19.9",
     "@types/nodemailer": "^8.0.2",
-    "@types/react": "19.2.14",
+    "@types/react": "19.3.4",
     "@types/react-dom": "19.2.3",
     "@vitejs/plugin-react": "4.5.2",
     "eslint": "^9.16.0",
