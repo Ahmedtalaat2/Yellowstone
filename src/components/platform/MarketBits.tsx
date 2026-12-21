@@ -17,11 +17,23 @@ export function Change({ v }: { v: number | null }) {
   return <span dir="ltr" className={`mk-chg ${flat ? '' : up ? 'up' : 'down'}`}>{flat ? '●' : up ? '▲' : '▼'} {up ? '+' : ''}{v.toFixed(1)}%</span>
 }
 
-/** Tiny 12-month line, plain SVG. */
+/** Tiny 12-month line with a soft fill, plain SVG. */
+let sid = 0
 export function Spark({ values, w = 96, h = 28 }: { values: number[]; w?: number; h?: number }) {
   if (values.length < 2) return <span className="muted">—</span>
   const lo = Math.min(...values), hi = Math.max(...values)
-  const d = values.map((v, i) => `${i ? 'L' : 'M'}${((i / (values.length - 1)) * (w - 4) + 2).toFixed(1)},${(h - 2 - ((v - lo) / Math.max(1, hi - lo)) * (h - 4)).toFixed(1)}`).join(' ')
+  const xy = values.map((v, i) => [(i / (values.length - 1)) * (w - 4) + 2, h - 3 - ((v - lo) / Math.max(1, hi - lo)) * (h - 6)] as const)
+  const d = xy.map(([x, y], i) => `${i ? 'L' : 'M'}${x.toFixed(1)},${y.toFixed(1)}`).join(' ')
   const up = values[values.length - 1] >= values[0]
-  return <svg className="mk-spark" viewBox={`0 0 ${w} ${h}`} width={w} height={h} aria-hidden="true"><path d={d} fill="none" stroke={up ? '#22C55E' : '#F97316'} strokeWidth="2" strokeLinejoin="round" /></svg>
+  const c = up ? '#22C55E' : '#F97316'
+  const id = `sp${++sid}`
+  const [lx, ly] = xy[xy.length - 1]
+  return (
+    <svg className="mk-spark" viewBox={`0 0 ${w} ${h}`} width={w} height={h} aria-hidden="true">
+      <defs><linearGradient id={id} x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stopColor={c} stopOpacity=".28" /><stop offset="100%" stopColor={c} stopOpacity="0" /></linearGradient></defs>
+      <path d={`${d} L${lx.toFixed(1)},${h} L2,${h} Z`} fill={`url(#${id})`} />
+      <path d={d} fill="none" stroke={c} strokeWidth="1.8" strokeLinejoin="round" strokeLinecap="round" />
+      <circle cx={lx} cy={ly} r="2.4" fill={c} />
+    </svg>
+  )
 }

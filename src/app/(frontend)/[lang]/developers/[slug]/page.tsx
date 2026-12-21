@@ -7,6 +7,7 @@ import { Shell } from '@/components/site/Shell'
 import { ProjectGroups } from '@/components/platform/ProjectGroups'
 import { PropertyCard } from '@/components/site/PropertyCard'
 import { IcWhatsApp } from '@/components/site/Icons'
+import { CoverHero } from '@/components/platform/CoverHero'
 import { WaButton } from '@/components/platform/WaButton'
 import { PriceSpark } from '@/components/platform/PriceSpark'
 import { MapView } from '@/components/platform/MapView'
@@ -14,6 +15,9 @@ import { projectPins } from '@/lib/pins'
 import { asLang, lp, t, type Lang } from '@/lib/i18n'
 import { tp2 } from '@/lib/i18n-platform'
 import { mediaUrl, waLink } from '@/lib/format'
+import { Change, fmtNum } from '@/components/platform/MarketBits'
+import { AreaChart, CompareBars, monthLabel } from '@/components/platform/MarketCharts'
+import { boardRows, loadStats } from '@/lib/market'
 
 export const revalidate = 60
 // pages are built on first visit, then cached (cleared when the admin saves)
@@ -46,7 +50,7 @@ export default async function DevPage({ params }: { params: Params }) {
     getSettings(lang),
     projectPins(lang, { developer: { equals: d.id } }),
     cachedFind({ collection: 'projects', overrideAccess: false, where: { developer: { equals: d.id } }, limit: 200, depth: 1, locale: lang, sort: '-createdAt' }),
-    cachedFind({ collection: 'properties', overrideAccess: false, where: { and: [{ developer: { equals: d.id } }, { availability: { equals: 'available' } }] }, limit: 6, depth: 1, locale: lang, sort: '-createdAt' }),
+    cachedFind({ collection: 'properties', overrideAccess: false, where: { and: [{ developer: { equals: d.id } }, { availability: { equals: 'available' } }] }, limit: 60, depth: 1, locale: lang, sort: '-createdAt' }),
   ])
   const ids = all.docs.map((p) => p.id)
   const history = ids.length ? await cachedFind({ collection: 'price-history', where: { and: [{ kind: { equals: 'project' } }, { refId: { in: ids } }] }, sort: 'date', limit: 1000, depth: 0 }) : { docs: [] as { refId: number; date: string; price: number }[] }
@@ -62,28 +66,33 @@ export default async function DevPage({ params }: { params: Params }) {
     .map((id) => ({ p: all.docs.find((q) => q.id === id)!, pts: history.docs.filter((h) => h.refId === id).map((h) => ({ date: h.date, price: h.price })) }))
     .filter((r) => r.pts.length > 1)
     .slice(0, 6)
+  // market of the areas this developer builds in (official DLD figures, per area)
+  const areaIds = areas.map((a) => a.id)
+  const areaMarket = areaIds.length ? boardRows(await loadStats({ area: { in: areaIds } }), 'sale').filter((r) => r.areaId != null && areaIds.includes(r.areaId)).slice(0, 6) : []
   const logo = mediaUrl(d.logo, 'thumb')
+  // cover: the developer photo from the admin, else one of their project photos, else the site photo
+  const cover = mediaUrl((d as { cover?: unknown }).cover as never, 'hero') || all.docs.map((p) => mediaUrl(p.heroImage, 'hero')).find(Boolean) || mediaUrl(s.heroImage, 'hero') || ''
   const wa = waLink(s.whatsapp, tp2(lang).wa.dev(d.name))
 
   return (
     <Shell lang={lang}>
-      <div className="page-title">
-        <div className="container">
-          <div className="crumbs" style={{ paddingTop: 0, marginBottom: 10 }}><Link href={lp(lang, '/developers')}>{t(lang).nav.developers}</Link> › {d.name}</div>
-          <div className="pf-dev-head">
-            {logo && <img src={logo} alt={d.name} className="pf-dev-logo" />}
-            <div>
-              <h1>{t(lang).devs.of(d.name)}</h1>
-              {d.shortDescription && <p>{d.shortDescription}</p>}
-              <ul className="pf-meta">
-                {d.foundedYear && <li><small>{x.founded}</small><b>{d.foundedYear}</b></li>}
-                {d.headquarters && <li><small>{x.hq}</small><b>{d.headquarters}</b></li>}
-                {d.dldNumber && <li><small>{x.dld}</small><b dir="ltr">{d.dldNumber}</b></li>}
-              </ul>
-            </div>
+      <CoverHero img={cover}>
+        <div className="crumbs" style={{ paddingTop: 0, marginBottom: 10 }}><Link href={lp(lang, '/developers')}>{t(lang).nav.developers}</Link> › {d.name}</div>
+        <div className="pf-dev-head">
+          {logo && <img src={logo} alt={d.name} className="pf-dev-logo" />}
+          <div>
+            <h1>{d.name}</h1>
+            {d.shortDescription && <p>{d.shortDescription}</p>}
           </div>
         </div>
-      </div>
+        <ul className="pf-meta">
+          {d.foundedYear && <li><small>{x.founded}</small><b dir="ltr">{d.foundedYear}</b></li>}
+          {d.headquarters && <li><small>{x.hq}</small><b>{d.headquarters}</b></li>}
+          {d.dldNumber && <li><small>{x.dld}</small><b dir="ltr">{d.dldNumber}</b></li>}
+          <li><small>{lang === 'en' ? 'Projects' : 'المشاريع'}</small><b>{all.totalDocs}</b></li>
+          <li><small>{lang === 'en' ? 'Units for sale or rent' : 'وحدات متاحة'}</small><b>{units.totalDocs}</b></li>
+        </ul>
+      </CoverHero>
 
       <div className="container" style={{ padding: '32px 0 90px' }}>
         <div className="pf-stats">
@@ -93,6 +102,41 @@ export default async function DevPage({ params }: { params: Params }) {
           <div><b>{upcoming.length}</b><small>{x.upcoming}</small></div>
           {avgPct != null && <div><b dir="ltr">{avgPct}%</b><small>{x.avgDone}</small></div>}
         </div>
+
+        {(all.docs.length > 0 || areaMarket.length > 0) && (
+          <section className="pf-sec">
+            <h2 className="h3">{lang === 'en' ? 'Developer at a glance' : 'المطوّر بالأرقام'}</h2>
+            <div className="dev-insights">
+              {all.docs.length > 0 && (
+                <div className="dev-ins-card">
+                  <span>{lang === 'en' ? 'Projects by stage' : 'المشاريع حسب المرحلة'}</span>
+                  <b>{all.totalDocs}</b>
+                  <CompareBars items={[
+                    { label: x.delivered, value: ready.length, on: true },
+                    { label: x.ongoing, value: ongoing.length },
+                    { label: x.upcoming, value: upcoming.length },
+                  ]} />
+                </div>
+              )}
+              {withPct.length > 0 && (
+                <div className="dev-ins-card">
+                  <span>{x.avgDone}</span>
+                  <b dir="ltr">{avgPct}%</b>
+                  <CompareBars max={100} suffix="%" items={withPct.slice(0, 5).map((p, i) => ({ label: String(p.title), value: p.completionPercent ?? null, on: i === 0 }))} />
+                </div>
+              )}
+              {areaMarket.map((r) => (
+                <div className="dev-ins-card" key={r.areaKey}>
+                  <span>{(lang === 'en' ? r.nameEn || r.nameAr : r.nameAr || r.nameEn) || ''} · {lang === 'en' ? 'AED / sqft' : 'درهم / قدم'}</span>
+                  <b dir="ltr">{fmtNum(r.avgSqft)}</b>
+                  <div className="mk-tile-row"><Change v={r.mom} /> <small>{lang === 'en' ? 'vs last month' : 'عن الشهر اللي فات'}</small></div>
+                  <AreaChart h={80} title={String(r.nameAr || r.nameEn || '')} points={r.months.map((m, i) => ({ label: monthLabel(m, lang), value: r.valSeries[i] }))} />
+                </div>
+              ))}
+            </div>
+            {areaMarket.length > 0 && <p className="pf-source">{tp2(lang).market.source}</p>}
+          </section>
+        )}
 
         {d.description && (
           <section className="pf-sec pf-about">

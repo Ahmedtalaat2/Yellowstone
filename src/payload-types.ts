@@ -344,6 +344,7 @@ export interface Developer {
   id: number;
   name: string;
   logo?: (number | null) | Media;
+  cover?: (number | null) | Media;
   shortDescription?: string | null;
   foundedYear?: number | null;
   headquarters?: string | null;
@@ -1357,6 +1358,7 @@ export interface AreasSelect<T extends boolean = true> {
 export interface DevelopersSelect<T extends boolean = true> {
   name?: T;
   logo?: T;
+  cover?: T;
   shortDescription?: T;
   foundedYear?: T;
   headquarters?: T;
@@ -1772,6 +1774,8 @@ export interface SiteSetting {
   tiktok?: string | null;
   gaId?: string | null;
   metaPixelId?: string | null;
+  smtpUser?: string | null;
+  smtpPass?: string | null;
   dldApiKey?: string | null;
   dldApiSecret?: string | null;
   dldSyncStatus?: string | null;
@@ -1813,6 +1817,8 @@ export interface SiteSettingsSelect<T extends boolean = true> {
   tiktok?: T;
   gaId?: T;
   metaPixelId?: T;
+  smtpUser?: T;
+  smtpPass?: T;
   dldApiKey?: T;
   dldApiSecret?: T;
   dldSyncStatus?: T;

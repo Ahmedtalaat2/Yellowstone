@@ -234,13 +234,13 @@ export default async function ProjectPage({ params }: { params: Params }) {
 
         {projectUnits.docs.length > 0 && (
           <section style={{ paddingBottom: 30 }}>
-            <div className="section-head"><h2 className="h2">{x2.dev.units.replace(lang === 'en' ? 'from this developer' : 'من المطوّر', lang === 'en' ? 'in this project' : 'في المشروع')}</h2></div>
+            <div className="section-head"><div><h2 className="h2">{x2.dev.units.replace(lang === 'en' ? 'from this developer' : 'من المطوّر', lang === 'en' ? 'in this project' : 'في المشروع')}</h2><p className="section-sub">{lang === 'en' ? 'All available units in this project.' : 'كل الوحدات المتاحة في المشروع ده.'}</p></div></div>
             <div className="grid">{projectUnits.docs.map((u) => <PropertyCard key={u.id} p={u} whatsapp={s.whatsapp} phone={s.phone} lang={lang} />)}</div>
           </section>
         )}
         {similar.docs.length > 0 && (
           <section style={{ paddingBottom: 80 }}>
-            <div className="section-head"><h2 className="h2">{tp.similar}</h2></div>
+            <div className="section-head"><div><h2 className="h2">{tp.similar}</h2><p className="section-sub">{lang === 'en' ? 'Projects close in price or area.' : 'مشاريع قريبة في السعر أو المنطقة.'}</p></div></div>
             <div className="grid">{similar.docs.map((x) => <ProjectCard key={x.id} p={x} whatsapp={s.whatsapp} phone={s.phone} lang={lang} />)}</div>
           </section>
         )}

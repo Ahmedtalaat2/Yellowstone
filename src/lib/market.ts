@@ -14,6 +14,9 @@ export type MarketRow = {
   yoy: number | null // % change vs. same month last year
   volume: number | null // total value of the month
   series: number[] // last 12 months AED/sqft (or price)
+  months: string[] // the last 12 months, oldest first
+  valSeries: (number | null)[] // AED/sqft (or price) for each of those months
+  countSeries: number[] // deals for each of those months
   yieldPct: number | null // gross rental yield: avg annual rent / avg sale price
 }
 
@@ -70,7 +73,9 @@ export function boardRows(all: Stat[], kind: 'sale' | 'rent' | 'valuation'): Mar
     const keys = [...months.keys()].sort()
     const last = keys[keys.length - 1]
     const cur = months.get(last)!
-    const series = Array.from({ length: 12 }, (_, i) => val(months.get(prevMonth(last, 11 - i)))).filter((v): v is number => v != null)
+    const mlist = Array.from({ length: 12 }, (_, i) => prevMonth(last, 11 - i))
+    const valSeries = mlist.map((k) => val(months.get(k)))
+    const series = valSeries.filter((v): v is number => v != null)
     const o = other.get(areaKey)
     const oLast = o ? o.get(last) || o.get(prevMonth(last, 1)) : undefined
     const sale = kind === 'sale' ? cur : oLast
@@ -88,6 +93,9 @@ export function boardRows(all: Stat[], kind: 'sale' | 'rent' | 'valuation'): Mar
       yoy: pct(val(cur), val(months.get(prevMonth(last, 12)))),
       volume: cur.total ?? null,
       series,
+      months: mlist,
+      valSeries,
+      countSeries: mlist.map((k) => months.get(k)?.count ?? 0),
       yieldPct: sale?.avgPrice && rent?.avgPrice ? Math.round((rent.avgPrice / sale.avgPrice) * 1000) / 10 : null,
     })
   }

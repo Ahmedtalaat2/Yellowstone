@@ -9,9 +9,11 @@ import { PropertyCard } from '@/components/site/PropertyCard'
 import { IcWhatsApp } from '@/components/site/Icons'
 import { MapEmbed } from '@/components/platform/MapEmbed'
 import { MapView } from '@/components/platform/MapView'
-import { Change, Spark, fmtNum } from '@/components/platform/MarketBits'
+import { Change, fmtNum } from '@/components/platform/MarketBits'
+import { AreaChart, BarChart, monthLabel } from '@/components/platform/MarketCharts'
 import { boardRows, loadStats } from '@/lib/market'
 import { projectPins } from '@/lib/pins'
+import { CoverHero } from '@/components/platform/CoverHero'
 import { WaButton } from '@/components/platform/WaButton'
 import { asLang, lp, t, type Lang } from '@/lib/i18n'
 import { tp2 } from '@/lib/i18n-platform'
@@ -72,17 +74,16 @@ export default async function AreaPage({ params }: { params: Params }) {
   const services = a.services || []
   const kinds = [...new Set(services.map((sv) => sv.kind))]
   const wa = waLink(s.whatsapp, tp2(lang).wa.area(a.name))
-  const img = mediaUrl(a.image, 'hero')
+  // cover: the area photo from the admin, else a project photo in the area, else the site photo
+  const img = mediaUrl(a.image, 'hero') || projects.docs.map((p) => mediaUrl(p.heroImage, 'hero')).find(Boolean) || mediaUrl(s.heroImage, 'hero') || ''
 
   return (
     <Shell lang={lang}>
-      <div className="page-title pf-area-head" style={img ? ({ '--area-img': `url(${img})` } as React.CSSProperties) : undefined}>
-        <div className="container">
-          <div className="crumbs" style={{ paddingTop: 0, marginBottom: 10 }}><Link href={lp(lang, '/areas')}>{x.title}</Link> › {a.name}</div>
-          <h1>{x.in(a.name)}</h1>
-          {a.shortDescription ? <p>{a.shortDescription}</p> : <p>{x.count(projects.totalDocs)}</p>}
-        </div>
-      </div>
+      <CoverHero img={img}>
+        <div className="crumbs" style={{ paddingTop: 0, marginBottom: 10 }}><Link href={lp(lang, '/areas')}>{x.title}</Link> › {a.name}</div>
+        <h1>{x.in(a.name)}</h1>
+        {a.shortDescription ? <p>{a.shortDescription}</p> : <p>{x.count(projects.totalDocs)}</p>}
+      </CoverHero>
 
       <div className="container" style={{ padding: '32px 0 90px' }}>
         <h2 className="sr-only">{y.stats}</h2>
@@ -102,10 +103,14 @@ export default async function AreaPage({ params }: { params: Params }) {
           <section className="pf-sec mk-area">
             <div className="pf-sec-head"><h2 className="h3">{m.areaBlock}</h2><Link href={lp(lang, '/market')} className="chip">{m.nav}</Link></div>
             <div className="mk-tiles">
-              {mSale && <div className="mk-tile"><span>{m.sale} · {m.perSqft}</span><b dir="ltr">{fmtNum(mSale.avgSqft || mSale.avgPrice)}</b><div className="mk-tile-row"><Change v={mSale.yoy} /> <small>{m.yoy}</small></div><Spark values={mSale.series} w={180} h={40} /></div>}
-              {mRent && <div className="mk-tile"><span>{m.avgRent}</span><b dir="ltr">{fmtNum(mRent.avgPrice)}</b><div className="mk-tile-row"><Change v={mRent.yoy} /> <small>{m.yoy}</small></div><Spark values={mRent.series} w={180} h={40} /></div>}
-              {mSale?.yieldPct != null && <div className="mk-tile"><span>{m.yield}</span><b dir="ltr">{mSale.yieldPct}%</b></div>}
-              {mSale && <div className="mk-tile"><span>{m.deals} · <span dir="ltr">{mSale.month}</span></span><b dir="ltr">{fmtNum(mSale.count)}</b><div className="mk-tile-row"><Change v={mSale.mom} /> <small>{m.mom}</small></div></div>}
+              {mSale && <div className="mk-tile"><span>{m.sale} · {m.perSqft}</span><b dir="ltr">{fmtNum(mSale.avgSqft || mSale.avgPrice)}</b><div className="mk-tile-row"><Change v={mSale.mom} /> <small>{m.mom}</small> <Change v={mSale.yoy} /> <small>{m.yoy}</small></div>
+                <AreaChart h={110} title={m.perSqft} points={mSale.months.map((k, i) => ({ label: monthLabel(k, lang), value: mSale.valSeries[i] }))} /></div>}
+              {mRent && <div className="mk-tile"><span>{m.avgRent}</span><b dir="ltr">{fmtNum(mRent.avgPrice)}</b><div className="mk-tile-row"><Change v={mRent.mom} /> <small>{m.mom}</small> <Change v={mRent.yoy} /> <small>{m.yoy}</small></div>
+                <AreaChart h={110} color="#0EA5E9" title={m.avgRent} points={mRent.months.map((k, i) => ({ label: monthLabel(k, lang), value: mRent.valSeries[i] }))} /></div>}
+              {mSale && <div className="mk-tile"><span>{m.deals} · <span dir="ltr">{mSale.month}</span></span><b dir="ltr">{fmtNum(mSale.count)}</b><div className="mk-tile-row"><Change v={mSale.mom} /> <small>{m.mom}</small></div>
+                <BarChart h={110} title={m.deals} points={mSale.months.map((k, i) => ({ label: monthLabel(k, lang), value: mSale.countSeries[i] }))} /></div>}
+              {mSale?.yieldPct != null && <div className="mk-tile"><span>{m.yield}</span><b dir="ltr">{mSale.yieldPct}%</b>
+                <div className="mc-gauge"><i style={{ width: `${Math.min(100, (mSale.yieldPct / 12) * 100)}%` }} /></div><div className="mc-gauge-axis"><span>0%</span><span>12%</span></div></div>}
             </div>
             <p className="pf-source">{m.source}</p>
           </section>

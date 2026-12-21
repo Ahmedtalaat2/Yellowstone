@@ -193,13 +193,13 @@ export default async function PropertyPage({ params }: { params: Params }) {
 
         {others.docs.length > 0 && (
           <section style={{ paddingBottom: 40 }}>
-            <div className="section-head"><h2 className="h2">{x.similar}</h2></div>
+            <div className="section-head"><div><h2 className="h2">{x.similar}</h2><p className="section-sub">{lang === 'en' ? 'Units close in price and size.' : 'وحدات قريبة في السعر والمساحة.'}</p></div></div>
             <div className="grid">{others.docs.map((o) => <PropertyCard key={o.id} p={o} whatsapp={s.whatsapp} phone={s.phone} lang={lang} />)}</div>
           </section>
         )}
         {sameArea.docs.length > 0 && (
           <section style={{ paddingBottom: 80 }}>
-            <div className="section-head"><h2 className="h2">{x.sameArea}{area ? ` · ${area.name}` : ''}</h2></div>
+            <div className="section-head"><div><h2 className="h2">{x.sameArea}{area ? ` · ${area.name}` : ''}</h2><p className="section-sub">{lang === 'en' ? 'More options in the same area.' : 'اختيارات تانية في نفس المنطقة.'}</p></div></div>
             <div className="grid">{sameArea.docs.map((o) => <PropertyCard key={o.id} p={o as never} whatsapp={s.whatsapp} phone={s.phone} lang={lang} />)}</div>
           </section>
         )}

@@ -62,6 +62,17 @@ export const SiteSettings: GlobalConfig = {
             { name: 'tiktok', type: 'text', validate: validUrl },
             { name: 'gaId', type: 'text', label: 'Google Analytics 4 ID', validate: (v: unknown) => !v || safeGaId(String(v)) ? true : 'G-XXXXXXX' },
             { name: 'metaPixelId', type: 'text', label: 'Meta Pixel ID', validate: (v: unknown) => !v || safePixelId(String(v)) ? true : '123456789' },
+            // E-mail sending (login codes, welcome mails, alerts) through the manager's mailbox (Gmail App Password for now).
+            // Only the manager can see or change these; they are never sent to the public site.
+            {
+              type: 'collapsible',
+              label: { ar: 'إرسال الإيميلات', en: 'Email sending' },
+              admin: { initCollapsed: false },
+              fields: [
+                { name: 'smtpUser', type: 'email', label: { ar: 'إيميل الإرسال', en: 'Sender email' }, access: { read: ({ req }) => isAdmin(req.user as never), update: ({ req }) => isAdmin(req.user as never), create: ({ req }) => isAdmin(req.user as never) } },
+                { name: 'smtpPass', type: 'text', label: 'App Password', access: { read: ({ req }) => isAdmin(req.user as never), update: ({ req }) => isAdmin(req.user as never), create: ({ req }) => isAdmin(req.user as never) }, admin: { components: { Field: '/components/admin/SecretField#SecretField' } } },
+              ],
+            },
             // Dubai Pulse (official Dubai Government open data): market figures update on their own once a week.
             // Only the manager can see or change these two; they are never sent to the public site.
             {

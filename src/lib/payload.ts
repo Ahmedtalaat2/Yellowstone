@@ -18,8 +18,8 @@ export const SITE_TAG = 'site'
 export const getSettings = cache((lang: 'ar' | 'en' = 'ar') =>
   unstable_cache(
     async () => {
-      // the Dubai Pulse key / secret never reach a page
-      const { dldApiKey: _k, dldApiSecret: _s, dldSyncStatus: _t, dldLastSync: _l, ...rest } = (await (await getPayloadClient()).findGlobal({ slug: 'site-settings', locale: lang })) as unknown as Record<string, unknown>
+      // the Dubai Pulse key / secret and the mail login never reach a page
+      const { dldApiKey: _k, dldApiSecret: _s, dldSyncStatus: _t, dldLastSync: _l, smtpUser: _u, smtpPass: _p, ...rest } = (await (await getPayloadClient()).findGlobal({ slug: 'site-settings', locale: lang })) as unknown as Record<string, unknown>
       return rest as unknown as SiteSetting
     },
     ['settings2', lang],

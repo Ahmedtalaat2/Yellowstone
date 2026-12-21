@@ -70,7 +70,7 @@ export default async function PostPage({ params }: { params: Params }) {
           </div>
         </article>
         {onlyTranslated(lang, more.docs).length > 0 && (
-          <section style={{ paddingBottom: 80 }}><div className="section-head"><h2 className="h2">{b.more}</h2></div><div className="posts">{onlyTranslated(lang, more.docs).slice(0, 3).map((p) => <PostCard key={p.id} post={p} lang={lang} />)}</div></section>
+          <section style={{ paddingBottom: 80 }}><div className="section-head"><div><h2 className="h2">{b.more}</h2><p className="section-sub">{lang === 'en' ? 'More reads you may find useful.' : 'مقالات تانية ممكن تفيدك.'}</p></div><Link href={`${lang === 'en' ? '/en' : ''}/blog`} className="more">{lang === 'en' ? 'All articles' : 'جميع المقالات'}</Link></div><div className="posts">{onlyTranslated(lang, more.docs).slice(0, 3).map((p) => <PostCard key={p.id} post={p} lang={lang} />)}</div></section>
         )}
       </div>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: safeJson(jsonLd) }} />
