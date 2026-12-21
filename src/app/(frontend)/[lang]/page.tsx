@@ -71,6 +71,7 @@ export default async function Home({ params }: { params: Promise<{ lang: string 
         const list = devs.docs.map((d) => ({ id: d.id, name: String(d.name || ''), slug: d.slug as string | undefined, logo: mediaUrl(d.logo as never, 'thumb') || (typeof d.logo === 'object' && d.logo ? (d.logo as { url?: string }).url : '') || '' }))
         const loop = list.length < 8 ? [...list, ...list, ...list] : list
         return (
+          <div className="dev-strip-wrap">
           <section className="dev-strip" aria-label={lang === 'en' ? 'Developers' : 'المطوّرون'}>
             <div className="dev-strip-track" style={{ '--dev-dur': `${Math.max(30, loop.length * 4)}s` } as React.CSSProperties}>
               {[0, 1].map((k) => (
@@ -84,6 +85,7 @@ export default async function Home({ params }: { params: Promise<{ lang: string 
               ))}
             </div>
           </section>
+          </div>
         )
       })()}
       <ForYou />

@@ -85,7 +85,6 @@ export default async function MarketPage({ params, searchParams }: { params: LP;
         <div className="mk-hero">
         <div className="container mk-head">
           <div className="mk-head-text">
-            <span className="mk-eyebrow"><i aria-hidden="true" />{lang === 'en' ? 'Official data' : 'بيانات رسمية'}{latest ? <> · {lang === 'en' ? 'updated' : 'آخر تحديث'} <b dir="ltr">{latest}</b></> : null}</span>
             <h1>{x.title}</h1>
             <p>{x.sub}</p>
           </div>
@@ -112,6 +111,8 @@ export default async function MarketPage({ params, searchParams }: { params: LP;
             <div className="mk-empty">{x.empty}</div>
           ) : (
             <>
+              <MarketCompare lang={lang} kind={kind} rows={allRows} rowName={name} keep={Object.fromEntries(Object.entries({ kind, sort, q }).filter(([, v]) => v)) as Record<string, string>} sp={sp} />
+
               <div className="mk-tiles">
                 <div className="mk-tile big">
                   <span>{x.index} · {kind !== 'rent' ? x.perSqft : x.avgRent}</span>
@@ -182,10 +183,9 @@ export default async function MarketPage({ params, searchParams }: { params: LP;
                 </nav>
               )}
 
-              <MarketCompare lang={lang} kind={kind} rows={allRows} rowName={name} keep={Object.fromEntries(Object.entries({ kind, sort, q }).filter(([, v]) => v)) as Record<string, string>} sp={sp} />
             </>
           )}
-          <p className="mk-src">{x.source} · {x.disclaimer}</p>
+          <p className="mk-src">{x.source}</p>
         </div>
       </div>
     </Shell>

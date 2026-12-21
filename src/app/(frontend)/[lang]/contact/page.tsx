@@ -25,11 +25,11 @@ export default async function Contact({ params }: { params: LP }) {
       <div className="container contact">
         <div className="contact-info">
           {s.whatsapp && <a className="ci" href={waLink(s.whatsapp)} target="_blank" rel="noopener"><span className="ic" style={{ color: '#25D366' }}><IcWhatsApp /></span><div><small>{c.wa}</small><b>{c.waNow}</b></div></a>}
-          {s.phone && <a className="ci" href={`tel:${s.phone.replace(/\s/g, '')}`}><span className="ic"><IcPhone /></span><div><small>{c.phone}</small><b className="ltr">{s.phone}</b>{s.phone2 && <> · <b className="ltr">{s.phone2}</b></>}</div></a>}
           {s.email && <a className="ci" href={`mailto:${s.email}`}><span className="ic"><IcMail /></span><div><small>{c.email}</small><b>{s.email}</b></div></a>}
-          {s.address && <div className="ci"><span className="ic"><IcPin /></span><div><small>{c.address}</small><b>{s.address}</b></div></div>}
-          {s.hours && <div className="ci"><span className="ic"><IcClock /></span><div><small>{c.hours}</small><b>{s.hours}</b></div></div>}
-          <div className="map" style={{ height: 260 }}><iframe title={c.map} loading="lazy" src="https://www.google.com/maps?q=Business+Bay+Dubai&output=embed" /></div>
+          {s.phone && <a className="ci ci-wide" href={`tel:${s.phone.replace(/\s/g, '')}`}><span className="ic"><IcPhone /></span><div><small>{c.phone}</small><b className="ltr">{s.phone}</b>{s.phone2 && <> · <b className="ltr">{s.phone2}</b></>}</div></a>}
+          {s.address && <div className="ci ci-wide"><span className="ic"><IcPin /></span><div><small>{c.address}</small><b>{s.address}</b></div></div>}
+          {s.hours && <div className="ci ci-wide"><span className="ic"><IcClock /></span><div><small>{c.hours}</small><b>{s.hours}</b></div></div>}
+          <div className="map contact-map"><iframe title={c.map} loading="lazy" src="https://www.google.com/maps?q=Business+Bay+Dubai&output=embed" /></div>
         </div>
         <div className="box">
           <h2 className="h2" style={{ fontSize: 28, marginBottom: 6 }}>{c.send}</h2>

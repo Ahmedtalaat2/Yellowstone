@@ -1,3 +1,4 @@
+import { FormSelect } from '@/components/site/FormSelect'
 import type { Metadata } from 'next'
 import type { Where } from 'payload'
 import { Shell } from '@/components/site/Shell'
@@ -41,15 +42,15 @@ export default async function MapPage({ params, searchParams }: { params: LP; se
     cachedFind({ collection: 'developers', limit: 300, depth: 0, sort: 'name', locale: lang, select: { name: true } as never }),
     cachedFind({ collection: 'areas', limit: 300, depth: 0, sort: 'name', locale: lang, select: { name: true } as never }),
   ])
-  const opts = (docs: unknown[]) => (docs as { id: number; name: string }[]).map((d) => <option key={d.id} value={d.id}>{d.name}</option>)
+  const opts = (docs: unknown[]) => (docs as { id: number; name: string }[]).map((d) => ({ v: String(d.id), l: d.name }))
   return (
     <Shell lang={lang}>
       <div className="page-title"><div className="container"><h1>{x.title}</h1><p>{x.sub}</p></div></div>
       <div className="container" style={{ padding: '24px 0 80px' }}>
         <form className="pf-filters" method="get">
-          <label className="pf-field"><span>{x.developer}</span><select name="developer" defaultValue={dev ?? ''}><option value="">{x.all}</option>{opts(devs.docs)}</select></label>
-          <label className="pf-field"><span>{x.area}</span><select name="area" defaultValue={area ?? ''}><option value="">{x.all}</option>{opts(areas.docs)}</select></label>
-          <label className="pf-field"><span>{x.status}</span><select name="status" defaultValue={status ?? ''}><option value="">{x.all}</option>{statusOptions.map((o) => <option key={o.value} value={o.value}>{o.label[lang]}</option>)}</select></label>
+          <label className="pf-field"><span>{x.developer}</span><FormSelect className="input" id="md" name="developer" label={x.developer} defaultValue={dev ? String(dev) : ''} options={[{ v: '', l: x.all }, ...opts(devs.docs)]} /></label>
+          <label className="pf-field"><span>{x.area}</span><FormSelect className="input" id="ma" name="area" label={x.area} defaultValue={area ? String(area) : ''} options={[{ v: '', l: x.all }, ...opts(areas.docs)]} /></label>
+          <label className="pf-field"><span>{x.status}</span><FormSelect className="input" id="mst" name="status" label={x.status} defaultValue={status ? String(status) : ''} options={[{ v: '', l: x.all }, ...statusOptions.map((o) => ({ v: o.value, l: o.label[lang] }))]} /></label>
           <button className="btn btn-dark" type="submit">{tp2(lang).filters.apply}</button>
         </form>
         <p className="muted" aria-live="polite" style={{ margin: '12px 0' }}>{pins.length ? x.count(pins.length) : x.none}</p>

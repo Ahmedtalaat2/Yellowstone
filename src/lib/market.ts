@@ -33,7 +33,30 @@ export async function loadStats(where?: Record<string, unknown>) {
   return res.docs as unknown as Stat[]
 }
 
-export function boardRows(stats: Stat[], kind: 'sale' | 'rent' | 'valuation'): MarketRow[] {
+/** Same area spelt two ways in DLD files (ى/ي, ة/ه, أ/ا): one key. */
+const normName = (v: string) => v.trim().toLowerCase().replace(/[\u064B-\u065F\u0640]/g, '').replace(/[أإآ]/g, 'ا').replace(/ى/g, 'ي').replace(/ة/g, 'ه').replace(/\s+/g, ' ')
+
+/** Merge rows of the same area, month and kind whose names only differ in spelling. */
+function mergeSpellings(stats: Stat[]): Stat[] {
+  const keyOf = new Map<string, string>()
+  const out = new Map<string, Stat>()
+  for (const s of stats) {
+    const n = normName(String(s.nameAr || s.areaKey))
+    if (!keyOf.has(n)) keyOf.set(n, s.areaKey)
+    const areaKey = keyOf.get(n)!
+    const id = `${areaKey}|${s.month}|${s.kind}`
+    const o = out.get(id)
+    if (!o) { out.set(id, { ...s, areaKey }); continue }
+    const c = o.count + s.count
+    const w = (x?: number | null, y?: number | null) => (x == null ? y ?? null : y == null ? x : Math.round((x * o.count + y * s.count) / (c || 1)))
+    out.set(id, { ...o, nameAr: o.nameAr || s.nameAr, nameEn: o.nameEn || s.nameEn, area: o.area || s.area, count: c,
+      total: (o.total ?? 0) + (s.total ?? 0) || null, avgPrice: w(o.avgPrice, s.avgPrice), avgSqft: w(o.avgSqft, s.avgSqft) })
+  }
+  return [...out.values()]
+}
+
+export function boardRows(all: Stat[], kind: 'sale' | 'rent' | 'valuation'): MarketRow[] {
+  const stats = mergeSpellings(all)
   const byArea = new Map<string, Map<string, Stat>>()
   const other = new Map<string, Map<string, Stat>>()
   for (const s of stats) {

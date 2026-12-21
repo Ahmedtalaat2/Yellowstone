@@ -4,7 +4,7 @@ import { notFound } from 'next/navigation'
 import { RichText } from '@payloadcms/richtext-lexical/react'
 import { cachedFind, getSettings } from '@/lib/payload'
 import { Shell } from '@/components/site/Shell'
-import { ProjectCard } from '@/components/site/ProjectCard'
+import { ProjectGroups } from '@/components/platform/ProjectGroups'
 import { PropertyCard } from '@/components/site/PropertyCard'
 import { IcWhatsApp } from '@/components/site/Icons'
 import { MapEmbed } from '@/components/platform/MapEmbed'
@@ -21,7 +21,6 @@ export const revalidate = 60
 // pages are built on first visit, then cached (cleared when the admin saves)
 export function generateStaticParams() { return [] }
 type Params = Promise<{ slug: string; lang: string }>
-type SP = Promise<Record<string, string | undefined>>
 
 // cached like the other public pages (the status tab in the link makes this page run on every visit)
 async function get(slug: string, lang: Lang) {
@@ -40,14 +39,13 @@ export async function generateMetadata({ params }: { params: Params }): Promise<
 const avg = (ns: number[]) => (ns.length ? Math.round(ns.reduce((a, b) => a + b, 0) / ns.length) : null)
 
 /** Area guide: what is built / being built / coming, prices and their change, services nearby, map, available units. */
-export default async function AreaPage({ params, searchParams }: { params: Params; searchParams: SP }) {
+export default async function AreaPage({ params }: { params: Params }) {
   const { slug, lang: l } = await params
   const lang = asLang(l)
   const x = t(lang).areas
   const y = tp2(lang).area
   const a = await get(slug, lang)
   if (!a) notFound()
-  const tab = (await searchParams).status || ''
   // independent reads run together, not one after another
   const [s, projects, units, stats, pins] = await Promise.all([
     getSettings(lang),
@@ -73,10 +71,8 @@ export default async function AreaPage({ params, searchParams }: { params: Param
   const m = tp2(lang).market
   const services = a.services || []
   const kinds = [...new Set(services.map((sv) => sv.kind))]
-  const shown = tab ? projects.docs.filter((p) => p.status === tab) : projects.docs
   const wa = waLink(s.whatsapp, tp2(lang).wa.area(a.name))
   const img = mediaUrl(a.image, 'hero')
-  const tabs: [string, string, number][] = [['', tp2(lang).dev.tabs.all, projects.totalDocs], ['ready', y.ready, by('ready')], ['offplan', y.offplan, by('offplan')], ['upcoming', y.upcoming, by('upcoming')]]
 
   return (
     <Shell lang={lang}>
@@ -111,20 +107,11 @@ export default async function AreaPage({ params, searchParams }: { params: Param
               {mSale?.yieldPct != null && <div className="mk-tile"><span>{m.yield}</span><b dir="ltr">{mSale.yieldPct}%</b></div>}
               {mSale && <div className="mk-tile"><span>{m.deals} · <span dir="ltr">{mSale.month}</span></span><b dir="ltr">{fmtNum(mSale.count)}</b><div className="mk-tile-row"><Change v={mSale.mom} /> <small>{m.mom}</small></div></div>}
             </div>
-            <p className="pf-source">{m.source} · {m.disclaimer}</p>
+            <p className="pf-source">{m.source}</p>
           </section>
         )}
-        <section className="pf-sec">
-          <div className="pf-sec-head">
-            <h2 className="h3">{tp2(lang).dev.projects.replace(lang === 'en' ? 'Projects' : 'مشاريع المطوّر', lang === 'en' ? 'Projects' : 'المشاريع')}</h2>
-            <nav className="pf-tabs" aria-label={y.projects}>
-              {tabs.filter(([, , n], i) => i === 0 || n > 0).map(([k, label, n]) => (
-                <Link key={k} href={lp(lang, `/areas/${a.slug}${k ? `?status=${k}` : ''}`)} className={tab === k ? 'on' : ''} aria-current={tab === k ? 'page' : undefined} scroll={false}>{label} <span>{n}</span></Link>
-              ))}
-            </nav>
-          </div>
-          {shown.length ? <div className="grid">{shown.map((p) => <ProjectCard key={p.id} p={p} whatsapp={s.whatsapp} phone={s.phone} lang={lang} />)}</div> : <div className="empty"><b style={{ display: 'block', color: 'var(--ink)', fontSize: 18, marginBottom: 8 }}>{x.soon}</b>{x.soonSub}</div>}
-        </section>
+        <ProjectGroups projects={projects.docs} lang={lang} whatsapp={s.whatsapp} phone={s.phone}
+          empty={<div className="empty"><b style={{ display: 'block', color: 'var(--ink)', fontSize: 18, marginBottom: 8 }}>{x.soon}</b>{x.soonSub}</div>} />
 
         {avail.length > 0 && (
           <section className="pf-sec">

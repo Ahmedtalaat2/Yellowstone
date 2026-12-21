@@ -4,12 +4,12 @@ import type { Lang } from './i18n'
 const ar = {
   dev: {
     founded: 'سنة التأسيس', hq: 'المقر', dld: 'رقم التسجيل في دائرة الأراضي',
-    delivered: 'مشاريع مسلّمة', ongoing: 'تحت الإنشاء', upcoming: 'قيد الإطلاق', avgDone: 'متوسط الإنجاز',
+    delivered: 'مشاريع مسلّمة', ongoing: 'تحت الإنشاء', upcoming: 'تحت التخطيط', avgDone: 'متوسط الإنجاز',
     areas: 'المناطق التي يعمل بها', projects: 'مشاريع المطوّر', units: 'الوحدات المتاحة من المطوّر', noUnits: 'لا توجد وحدات متاحة حالياً.',
     prices: 'تطور أسعار مشاريعه', tabs: { all: 'الكل', ready: 'مسلّمة', offplan: 'تحت الإنشاء', upcoming: 'قيد الإطلاق' },
   },
   area: {
-    stats: 'المنطقة بالأرقام', projects: 'مشاريع', ready: 'جاهزة', offplan: 'تحت الإنشاء', upcoming: 'قيد الإطلاق',
+    stats: 'المنطقة بالأرقام', projects: 'مشاريع', ready: 'مسلّمة', offplan: 'تحت الإنشاء', upcoming: 'تحت التخطيط',
     avgSale: 'متوسط سعر البيع', avgRent: 'متوسط الإيجار السنوي', change: 'تغيّر الأسعار',
     services: 'الخدمات في المنطقة', map: 'المنطقة على الخريطة', units: 'وحدات متاحة في المنطقة', min: 'دقيقة',
     kinds: { school: 'مدارس', university: 'جامعات', mosque: 'مساجد', hospital: 'مستشفيات وعيادات', park: 'مناطق خضراء', mall: 'مولات وسوبرماركت', metro: 'مواصلات', beach: 'شواطئ' } as Record<string, string>,
@@ -52,7 +52,7 @@ const ar = {
     sale: 'بيع', rent: 'إيجار', area: 'المنطقة', perSqft: 'درهم/قدم²', avgPrice: 'متوسط السعر', avgRent: 'متوسط الإيجار السنوي',
     mom: 'شهري', yoy: 'سنوي', deals: 'صفقات', volume: 'قيمة الصفقات', trend: '12 شهر', yield: 'العائد الإيجاري',
     sorts: { volume: 'الأكثر تداولاً', up: 'الأكثر ارتفاعاً', down: 'الأكثر انخفاضاً', yield: 'أعلى عائد' } as Record<string, string>,
-    index: 'مؤشر السوق', month: 'آخر شهر', total: 'إجمالي الصفقات', source: 'المصدر: دائرة الأراضي والأملاك في دبي (بيانات مفتوحة)، أرقام مجمّعة شهرياً',
+    index: 'مؤشر السوق', month: 'آخر شهر', total: 'إجمالي الصفقات', source: 'المصدر: دائرة الأراضي والأملاك في دبي',
     empty: 'أرقام السوق ستظهر هنا فور تشغيل الربط مع بيانات دبي المفتوحة.', noArea: 'منطقة غير مضافة بعد',
     areaBlock: 'السوق في المنطقة', disclaimer: 'الأرقام للاسترشاد فقط وليست تقييماً لوحدة بعينها.',
   },
@@ -90,12 +90,12 @@ const ar = {
 const en: typeof ar = {
   dev: {
     founded: 'Founded', hq: 'Headquarters', dld: 'DLD registration no.',
-    delivered: 'Delivered projects', ongoing: 'Under construction', upcoming: 'Upcoming', avgDone: 'Average completion',
+    delivered: 'Delivered projects', ongoing: 'Under construction', upcoming: 'Planned', avgDone: 'Average completion',
     areas: 'Areas they build in', projects: 'Projects', units: 'Available units from this developer', noUnits: 'No units available right now.',
     prices: 'Their project prices over time', tabs: { all: 'All', ready: 'Delivered', offplan: 'Under construction', upcoming: 'Upcoming' },
   },
   area: {
-    stats: 'The area in numbers', projects: 'Projects', ready: 'Ready', offplan: 'Under construction', upcoming: 'Upcoming',
+    stats: 'The area in numbers', projects: 'Projects', ready: 'Delivered', offplan: 'Under construction', upcoming: 'Planned',
     avgSale: 'Average sale price', avgRent: 'Average yearly rent', change: 'Price change',
     services: 'Services in the area', map: 'Area map', units: 'Available units in the area', min: 'min',
     kinds: { school: 'Schools', university: 'Universities', mosque: 'Mosques', hospital: 'Hospitals & clinics', park: 'Parks', mall: 'Malls & supermarkets', metro: 'Transport', beach: 'Beaches' },
@@ -138,7 +138,7 @@ const en: typeof ar = {
     sale: 'Sale', rent: 'Rent', area: 'Area', perSqft: 'AED/sqft', avgPrice: 'Average price', avgRent: 'Average annual rent',
     mom: 'Monthly', yoy: 'Yearly', deals: 'Deals', volume: 'Deal value', trend: '12 months', yield: 'Rental yield',
     sorts: { volume: 'Most traded', up: 'Top gainers', down: 'Top losers', yield: 'Highest yield' } as Record<string, string>,
-    index: 'Market index', month: 'Latest month', total: 'Total deals', source: 'Source: Dubai Land Department (open data), summed monthly',
+    index: 'Market index', month: 'Latest month', total: 'Total deals', source: 'Source: Dubai Land Department',
     empty: 'Market figures will appear here once the Dubai open data link is running.', noArea: 'Area not added yet',
     areaBlock: 'Market in this area', disclaimer: 'Figures are a guide only, not a valuation of any unit.',
   },
