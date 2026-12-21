@@ -2,6 +2,7 @@ import type { Metadata } from 'next'
 import Link from 'next/link'
 import { Shell } from '@/components/site/Shell'
 import { Change, Spark, fmtBig, fmtNum } from '@/components/platform/MarketBits'
+import { AreaChart, BarChart, CompareBars, monthLabel } from '@/components/platform/MarketCharts'
 import { cachedFind } from '@/lib/payload'
 import { boardRows, loadStats, marketIndex } from '@/lib/market'
 import { asLang, lp } from '@/lib/i18n'
@@ -61,6 +62,7 @@ export default async function MarketPage({ params, searchParams }: { params: LP;
   const idx = marketIndex(stats, kind)
   const cur = idx[idx.length - 1]
   const prev = idx[idx.length - 2]
+  const last12 = idx.slice(-12)
   const yearAgo = idx.find((p) => cur && p.month === `${Number(cur.month.slice(0, 4)) - 1}${cur.month.slice(4)}`)
   const pc = (a?: number | null, b?: number | null) => (a && b ? Math.round(((a - b) / b) * 1000) / 10 : null)
   // the site's own area name first, then the DLD name in the page language, then the other one
@@ -118,11 +120,18 @@ export default async function MarketPage({ params, searchParams }: { params: LP;
                   <span>{x.index} · {kind !== 'rent' ? x.perSqft : x.avgRent}</span>
                   <b dir="ltr">{fmtNum(cur?.avg)}</b>
                   <div className="mk-tile-row"><Change v={pc(cur?.avg, prev?.avg)} /> <small>{x.mom}</small> <Change v={pc(cur?.avg, yearAgo?.avg)} /> <small>{x.yoy}</small></div>
-                  <Spark values={idx.slice(-12).map((p) => p.avg || 0).filter(Boolean)} w={260} h={60} />
+                  <AreaChart dark h={130} title={x.index} points={last12.map((p) => ({ label: monthLabel(p.month, lang), value: p.avg }))} />
                 </div>
-                <div className="mk-tile"><span>{x.total}</span><b dir="ltr">{fmtNum(cur?.count)}</b><Change v={pc(cur?.count, prev?.count)} /></div>
-                <div className="mk-tile"><span>{x.volume}</span><b>{fmtBig(cur?.total, lang)}</b><small>{lang === 'en' ? 'AED' : 'درهم'}</small></div>
-                <div className="mk-tile"><span>{x.month}</span><b dir="ltr">{latest}</b></div>
+                <div className="mk-tile"><span>{x.total}</span><b dir="ltr">{fmtNum(cur?.count)}</b><Change v={pc(cur?.count, prev?.count)} />
+                  <BarChart dark h={90} title={x.total} points={last12.map((p) => ({ label: monthLabel(p.month, lang), value: p.count }))} /></div>
+                <div className="mk-tile"><span>{x.volume}</span><b>{fmtBig(cur?.total, lang)}</b><small>{lang === 'en' ? 'AED' : 'درهم'}</small>
+                  <BarChart dark h={90} color="#38BDF8" title={x.volume} points={last12.map((p) => ({ label: monthLabel(p.month, lang), value: p.total }))} /></div>
+                <div className="mk-tile"><span>{x.month}</span><b dir="ltr">{latest}</b>
+                  <CompareBars dark items={[
+                    { label: lang === 'en' ? 'This month' : 'الشهر ده', value: cur?.count ?? null, on: true },
+                    { label: lang === 'en' ? 'Last month' : 'اللي قبله', value: prev?.count ?? null },
+                    { label: lang === 'en' ? 'A year ago' : 'من سنة', value: yearAgo?.count ?? null },
+                  ]} /></div>
               </div>
 
               <form className="mk-search" role="search" action={lp(lang, '/market')}>

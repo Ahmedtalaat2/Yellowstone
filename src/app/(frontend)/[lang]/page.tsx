@@ -93,7 +93,7 @@ export default async function Home({ params }: { params: Promise<{ lang: string 
       <section className="section">
         <div className="container">
           <div className="section-head">
-            <div><div className="kicker">Featured Projects</div><h2 className="h2">{h.featured}</h2></div>
+            <div><div className="kicker">Featured Projects</div><h2 className="h2">{h.featured}</h2><p className="section-sub">{h.featuredSub}</p></div>
             <Link href={L('/projects')} className="more">{h.allProjects}</Link>
           </div>
           {projects.length ? (
@@ -108,7 +108,7 @@ export default async function Home({ params }: { params: Promise<{ lang: string 
         <section className="section" style={{ paddingTop: 0 }}>
           <div className="container">
             <div className="section-head">
-              <div><h2 className="h2">{t(lang).prop.latest}</h2></div>
+              <div><h2 className="h2">{t(lang).prop.latest}</h2><p className="section-sub">{h.unitsSub}</p></div>
               <Link href={L('/properties')} className="more">{t(lang).prop.allUnits}</Link>
             </div>
             <div className="grid grid-4">{units.docs.map((p) => <PropertyCard key={p.id} p={p} whatsapp={s.whatsapp} phone={s.phone} lang={lang} />)}</div>
@@ -120,7 +120,7 @@ export default async function Home({ params }: { params: Promise<{ lang: string 
         <section className="section" style={{ paddingTop: 0 }}>
           <div className="container">
             <div className="section-head">
-              <div><div className="kicker">Explore by Area</div><h2 className="h2">{h.byArea}</h2></div>
+              <div><div className="kicker">Explore by Area</div><h2 className="h2">{h.byArea}</h2><p className="section-sub">{h.byAreaSub}</p></div>
               <Link href={L('/areas')} className="more">{h.allAreas}</Link>
             </div>
             <div className="areas">
@@ -163,7 +163,7 @@ export default async function Home({ params }: { params: Promise<{ lang: string 
         <section className="section">
           <div className="container">
             <div className="section-head">
-              <div><div className="kicker">Insights & News</div><h2 className="h2">{h.fromBlog}</h2></div>
+              <div><div className="kicker">Insights & News</div><h2 className="h2">{h.fromBlog}</h2><p className="section-sub">{h.fromBlogSub}</p></div>
               <Link href={L('/blog')} className="more">{h.allPosts}</Link>
             </div>
             <div className="posts home-posts">{onlyTranslated(lang, posts.docs).slice(0, 4).map((p) => <PostCard key={p.id} post={p} lang={lang} />)}</div>

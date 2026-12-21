@@ -50,7 +50,7 @@ export const Areas: CollectionConfig = {
         { label: { ar: 'عجمان', en: 'Ajman' }, value: 'ajman' },
       ],
     },
-    { name: 'image', type: 'upload', relationTo: 'media', label: { ar: 'صورة', en: 'Image' } },
+    { name: 'image', type: 'upload', relationTo: 'media', label: { ar: 'صورة الغلاف', en: 'Cover image' } },
     { name: 'shortDescription', type: 'textarea', localized: true, maxLength: 300, label: { ar: 'وصف مختصر', en: 'Short description' } },
     { ...(mapsLinkField as any), label: { ar: 'لينك المنطقة على الخريطة', en: 'Google Maps link' } },
     ...(pinFields as any),

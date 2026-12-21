@@ -9,6 +9,7 @@ import * as migration_20261219_142029_platform_phase6 from './20261219_142029_pl
 import * as migration_20261220_143027_market_dubai_pulse from './20261220_143027_market_dubai_pulse';
 import * as migration_20261220_163449_market_names from './20261220_163449_market_names';
 import * as migration_20261220_171242_dld_all_sections from './20261220_171242_dld_all_sections';
+import * as migration_20261221_075737_dev_cover_smtp from './20261221_075737_dev_cover_smtp';
 
 export const migrations = [
   {
@@ -64,6 +65,11 @@ export const migrations = [
   {
     up: migration_20261220_171242_dld_all_sections.up,
     down: migration_20261220_171242_dld_all_sections.down,
-    name: '20261220_171242_dld_all_sections'
+    name: '20261220_171242_dld_all_sections',
+  },
+  {
+    up: migration_20261221_075737_dev_cover_smtp.up,
+    down: migration_20261221_075737_dev_cover_smtp.down,
+    name: '20261221_075737_dev_cover_smtp'
   },
 ];
