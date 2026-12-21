@@ -20,7 +20,7 @@ export default async function AccountPage({ params, searchParams }: { params: LP
   const sp = await searchParams
   return (
     <Shell lang={lang}>
-      <div className="container" style={{ padding: '40px 0 90px', maxWidth: 1000 }}><AccountView unsubscribed={sp.unsubscribed === '1'} /></div>
+      <div className="container" style={{ padding: '40px 0 90px', maxWidth: 1200 }}><AccountView unsubscribed={sp.unsubscribed === '1'} /></div>
     </Shell>
   )
 }

@@ -53,15 +53,22 @@ export const SiteSettings: GlobalConfig = {
           ],
         },
         {
-          label: { ar: 'السوشيال والتتبع', en: 'Social & tracking' },
+          label: { ar: 'السوشيال', en: 'Social' },
           fields: [
             { name: 'instagram', type: 'text', defaultValue: '', validate: validUrl },
             { name: 'facebook', type: 'text', validate: validUrl },
             { name: 'linkedin', type: 'text', validate: validUrl },
             { name: 'youtube', type: 'text', validate: validUrl },
             { name: 'tiktok', type: 'text', validate: validUrl },
-            { name: 'gaId', type: 'text', label: 'Google Analytics 4 ID', validate: (v: unknown) => !v || safeGaId(String(v)) ? true : 'G-XXXXXXX' },
-            { name: 'metaPixelId', type: 'text', label: 'Meta Pixel ID', validate: (v: unknown) => !v || safePixelId(String(v)) ? true : '123456789' },
+          ],
+        },
+        {
+          // الربط: tracking ids, e-mail sending, DLD. Manager only, and opens only after the manager types the password again.
+          label: { ar: 'الربط', en: 'Integrations' },
+          fields: [
+            { name: 'integrationsLock', type: 'ui', admin: { components: { Field: '/components/admin/IntegrationsLock#IntegrationsLock' } } },
+            { name: 'gaId', type: 'text', label: 'Google Analytics 4 ID', access: { update: ({ req }) => isAdmin(req.user as never), create: ({ req }) => isAdmin(req.user as never) }, validate: (v: unknown) => !v || safeGaId(String(v)) ? true : 'G-XXXXXXX' },
+            { name: 'metaPixelId', type: 'text', label: 'Meta Pixel ID', access: { update: ({ req }) => isAdmin(req.user as never), create: ({ req }) => isAdmin(req.user as never) }, validate: (v: unknown) => !v || safePixelId(String(v)) ? true : '123456789' },
             // E-mail sending (login codes, welcome mails, alerts) through the manager's mailbox (Gmail App Password for now).
             // Only the manager can see or change these; they are never sent to the public site.
             {

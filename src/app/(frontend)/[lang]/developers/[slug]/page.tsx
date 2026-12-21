@@ -7,6 +7,7 @@ import { Shell } from '@/components/site/Shell'
 import { ProjectGroups } from '@/components/platform/ProjectGroups'
 import { PropertyCard } from '@/components/site/PropertyCard'
 import { IcWhatsApp } from '@/components/site/Icons'
+import { FollowButton } from '@/components/platform/FollowButton'
 import { CoverHero } from '@/components/platform/CoverHero'
 import { WaButton } from '@/components/platform/WaButton'
 import { PriceSpark } from '@/components/platform/PriceSpark'
@@ -92,6 +93,7 @@ export default async function DevPage({ params }: { params: Params }) {
           <li><small>{lang === 'en' ? 'Projects' : 'المشاريع'}</small><b>{all.totalDocs}</b></li>
           <li><small>{lang === 'en' ? 'Units for sale or rent' : 'وحدات متاحة'}</small><b>{units.totalDocs}</b></li>
         </ul>
+        <div className="cover-actions"><FollowButton kind="developer" id={d.id} name={d.name} /></div>
       </CoverHero>
 
       <div className="container" style={{ padding: '32px 0 90px' }}>

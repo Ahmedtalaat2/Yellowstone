@@ -1,5 +1,6 @@
 import type { CollectionConfig } from 'payload'
 import { githubLogin } from '../endpoints/githubLogin'
+import { confirmPassword } from '../endpoints/confirmPassword'
 import { plainHttpCookie } from '../auth/plainHttpCookie'
 import { adminOnly, adminOnlyField, isAdmin, sectionOptions, selfOrAdmin } from '../access'
 
@@ -19,7 +20,7 @@ export const Users: CollectionConfig = {
     loginWithUsername: { allowEmailLogin: true, requireEmail: false, requireUsername: false },
     strategies: [plainHttpCookie],
   },
-  endpoints: [githubLogin],
+  endpoints: [githubLogin, confirmPassword],
   access: {
     create: adminOnly,
     read: selfOrAdmin,

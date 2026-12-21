@@ -10,7 +10,6 @@ import { PostCard } from '@/components/site/PostCard'
 import { LeadForm } from '@/components/site/LeadForm'
 import { mediaUrl } from '@/lib/format'
 import { asLang, lp, t } from '@/lib/i18n'
-import { ForYou } from '@/components/platform/Recent'
 
 export const revalidate = 60
 
@@ -88,7 +87,6 @@ export default async function Home({ params }: { params: Promise<{ lang: string 
           </div>
         )
       })()}
-      <ForYou />
 
       <section className="section">
         <div className="container">

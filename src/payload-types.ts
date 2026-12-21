@@ -671,6 +671,9 @@ export interface Member {
   lastSeen?: string | null;
   favProperties?: (number | Property)[] | null;
   favProjects?: (number | Project)[] | null;
+  followAreas?: (number | Area)[] | null;
+  followDevs?: (number | Developer)[] | null;
+  notifSeenAt?: string | null;
   savedSearches?:
     | {
         label?: string | null;
@@ -1413,6 +1416,9 @@ export interface MembersSelect<T extends boolean = true> {
   lastSeen?: T;
   favProperties?: T;
   favProjects?: T;
+  followAreas?: T;
+  followDevs?: T;
+  notifSeenAt?: T;
   savedSearches?:
     | T
     | {
