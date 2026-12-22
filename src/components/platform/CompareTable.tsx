@@ -50,6 +50,7 @@ export function CompareTable() {
     [x.rows.developer, (d) => name(d.developer) || '—'],
     [x.rows.status, (d) => (d.completion === 'offplan' ? tp.offplan : tp.ready)],
     [x.rows.handover, (d) => (typeof d.project === 'object' && d.project?.handover) || '—'],
+    [lang === 'en' ? 'Payment plan' : 'خطة الدفع', (d) => { const pl = (typeof d.project === 'object' && d.project?.paymentPlan) || []; return pl.length ? pl.map((m: Any) => `${m.percent}%`).join(' / ') : '—' }],
     [x.rows.service, (d) => (d.serviceCharge ? `${d.serviceCharge} ${tp2(lang).unit.perSqft}` : '—')],
   ]
   return (

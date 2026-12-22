@@ -16,6 +16,8 @@ import { CompareButton } from '@/components/platform/CompareButton'
 import { MemberHeart } from '@/components/platform/MemberHeart'
 import { RecordRecent } from '@/components/platform/Recent'
 import type { Where } from 'payload'
+import { RoiCalc } from '@/components/platform/RoiCalc'
+import { boardRows, loadStats } from '@/lib/market'
 
 // Built on first visit, then cached (new units work too; saving in the admin clears the cache).
 export const revalidate = 60
@@ -78,6 +80,17 @@ export default async function PropertyPage({ params }: { params: Params }) {
   const sameArea = areaId ? await payload.find({ collection: 'properties', overrideAccess: false, limit: 3, depth: 1, locale: lang, sort: '-createdAt', where: { and: [...base, { area: { equals: areaId } }, { id: { not_in: similar.docs.map((d) => d.id) } }] } }) : { docs: [] }
   const others = similar.docs.length ? similar : await payload.find({ collection: 'properties', overrideAccess: false, limit: 3, depth: 1, locale: lang, where: { and: base }, sort: '-createdAt' })
   const isRent = p.purpose === 'rent'
+  // payment plan + handover come from the unit's project
+  const plan = (project?.paymentPlan ?? []).filter((m) => m.percent)
+  const handover = project?.handover || null
+  // rental return: rent suggested from the area's official gross yield, costs = service charge
+  let areaYield: number | null = null
+  if (!isRent && p.price && areaId) {
+    try { areaYield = boardRows(await loadStats({ area: { equals: areaId } }), 'sale').find((r) => r.areaId === areaId)?.yieldPct ?? null } catch {}
+  }
+  const rentGuess = p.price ? Math.round((p.price * (areaYield || 6)) / 100 / 1000) * 1000 : 0
+  const costGuess = p.serviceCharge && p.size ? Math.round(p.serviceCharge * p.size) : p.price ? Math.round(p.price * 0.01) : 0
+  const ar = lang !== 'en'
 
   return (
     <Shell lang={lang}>
@@ -129,6 +142,23 @@ export default async function PropertyPage({ params }: { params: Params }) {
               {isRent && p.furnished ? <div><small>{x.furnished}</small><b>✓</b></div> : null}
             </div>
 
+            {(plan.length > 0 || handover) && (
+              <section className="p-sec">
+                <h2>{ar ? 'خطة الدفع والتسليم' : 'Payment plan & handover'}</h2>
+                {handover && <div className="u-hand"><small>{ar ? 'موعد التسليم' : 'Handover'}</small><b>{handover}</b>{project?.completionPercent != null && p.completion === 'offplan' ? <span>{ar ? `الإنجاز ${project.completionPercent}%` : `${project.completionPercent}% built`}</span> : null}</div>}
+                {plan.length > 0 && (
+                  <>
+                    <div className="u-plan-bar" aria-hidden="true">{plan.map((m, i) => <i key={i} style={{ flex: m.percent || 1 }} />)}</div>
+                    <ol className="u-plan">
+                      {plan.map((m, i) => (
+                        <li key={i}><b>{m.percent}%</b><span>{m.label}</span>{p.price ? <em>{formatPrice(Math.round((p.price * (m.percent || 0)) / 100), lang)}</em> : null}</li>
+                      ))}
+                    </ol>
+                  </>
+                )}
+              </section>
+            )}
+
             <div className="pf-trust">
               {p.permitNumber && <span><small>{x.permit}</small><b dir="ltr">{p.permitNumber}</b><em>{x.permitHelp}</em></span>}
               <span><small>{x.updated}</small><b>{dateAr(p.updatedAt, lang)}</b></span>
@@ -156,6 +186,14 @@ export default async function PropertyPage({ params }: { params: Params }) {
               <section className="p-sec">
                 <h2>{tp.features}</h2>
                 <div className="amen">{p.features.map((f) => <span key={f.id} className="tag">{f.name}</span>)}</div>
+              </section>
+            )}
+
+            {!isRent && !!p.price && (
+              <section className="p-sec">
+                <h2>{ar ? 'احسب العائد' : 'Rental return'}</h2>
+                <p className="section-sub" style={{ marginBottom: 14 }}>{areaYield ? (ar ? `الإيجار مقترح على متوسط عائد ${area?.name} (${areaYield}%) من بيانات الدائرة. غيّر الأرقام براحتك.` : `Rent is suggested from the ${area?.name} average yield (${areaYield}%, DLD data). Change any number.`) : (ar ? 'الإيجار مقترح على عائد 6%. غيّر الأرقام براحتك.' : 'Rent is suggested at a 6% yield. Change any number.')}</p>
+                <RoiCalc price={p.price} rent={rentGuess} costs={costGuess} lang={lang} />
               </section>
             )}
 
