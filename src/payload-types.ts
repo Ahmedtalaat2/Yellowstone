@@ -381,7 +381,6 @@ export interface Developer {
 export interface Media {
   id: number;
   alt?: string | null;
-  _objectKey?: string | null;
   updatedAt: string;
   createdAt: string;
   url?: string | null;
@@ -1480,7 +1479,6 @@ export interface ConsultationsSelect<T extends boolean = true> {
  */
 export interface MediaSelect<T extends boolean = true> {
   alt?: T;
-  _objectKey?: T;
   updatedAt?: T;
   createdAt?: T;
   url?: T;
@@ -1782,6 +1780,8 @@ export interface SiteSetting {
   metaPixelId?: string | null;
   smtpUser?: string | null;
   smtpPass?: string | null;
+  chatWebhookUrl?: string | null;
+  chatWebhookSecret?: string | null;
   dldApiKey?: string | null;
   dldApiSecret?: string | null;
   dldSyncStatus?: string | null;
@@ -1825,6 +1825,8 @@ export interface SiteSettingsSelect<T extends boolean = true> {
   metaPixelId?: T;
   smtpUser?: T;
   smtpPass?: T;
+  chatWebhookUrl?: T;
+  chatWebhookSecret?: T;
   dldApiKey?: T;
   dldApiSecret?: T;
   dldSyncStatus?: T;

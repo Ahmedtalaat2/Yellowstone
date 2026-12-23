@@ -11,6 +11,7 @@ import * as migration_20261220_163449_market_names from './20261220_163449_marke
 import * as migration_20261220_171242_dld_all_sections from './20261220_171242_dld_all_sections';
 import * as migration_20261221_075737_dev_cover_smtp from './20261221_075737_dev_cover_smtp';
 import * as migration_20261221_084757_member_follow from './20261221_084757_member_follow';
+import * as migration_20261223_083454_chat_webhook from './20261223_083454_chat_webhook';
 
 export const migrations = [
   {
@@ -76,6 +77,11 @@ export const migrations = [
   {
     up: migration_20261221_084757_member_follow.up,
     down: migration_20261221_084757_member_follow.down,
-    name: '20261221_084757_member_follow'
+    name: '20261221_084757_member_follow',
+  },
+  {
+    up: migration_20261223_083454_chat_webhook.up,
+    down: migration_20261223_083454_chat_webhook.down,
+    name: '20261223_083454_chat_webhook'
   },
 ];

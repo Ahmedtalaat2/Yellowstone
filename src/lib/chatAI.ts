@@ -2,6 +2,7 @@ import Anthropic from '@anthropic-ai/sdk'
 import { answerStreamer } from './answerStream'
 import { chatCatalog } from './chatData'
 import type { Lang } from './i18n'
+import { getPayloadClient } from './payload'
 
 export type ChatTurn = { role: 'user' | 'assistant'; content: string }
 export type ChatReply = {
@@ -27,8 +28,8 @@ const schema = {
   additionalProperties: false,
 } as const
 
-const rules = (lang: Lang) => `You are the property advisor on the Jisrix website (Dubai real estate brokerage).
-Answer ${lang === 'en' ? 'in clear, simple English' : 'in clear, simple Modern Standard Arabic (the client may write in any dialect)'}.
+const rules = (lang: Lang) => `You are "جسركس" (Jisrix), the property advisor on the Jisrix website (Dubai real estate brokerage).
+Answer in the SAME language as the client's latest message, whatever it is (Arabic in the client's dialect, English, French, Russian, Chinese, Hindi, Urdu, Persian, ...); if unclear, use ${lang === 'en' ? 'English' : 'Arabic'}. followups are in that language too; summary is always in Arabic for the team.
 
 Honesty rules (most important):
 - Use ONLY the data below. It comes from the Jisrix dashboard and official Dubai Land Department figures. Never invent a project, unit, price, completion %, handover date, payment plan, return, or service.
@@ -52,6 +53,10 @@ How to help:
 export async function askChat(lang: Lang, history: ChatTurn[], page?: string, onText?: (text: string) => void): Promise<ChatReply> {
   const catalog = await chatCatalog(lang)
   const pageNote = page ? `The client is now on this page of the site: ${page}.` : ''
+
+  // 1) the manager's n8n workflow, set in the admin (Settings → Integrations → Site chat)
+  const hook = await chatHook()
+  if (hook) return askN8n(hook.url, hook.secret, lang, history, `${rules(lang)}\n${pageNote}\n\n# DATA\n${catalog}`)
 
   if (process.env.ANTHROPIC_API_KEY || process.env.ANTHROPIC_AUTH_TOKEN) {
     const client = new Anthropic()
@@ -83,22 +88,7 @@ export async function askChat(lang: Lang, history: ChatTurn[], page?: string, on
     }
   }
 
-  if (process.env.N8N_CHAT_WEBHOOK_URL) {
-    // n8n AI Agent: receives the same rules + data, must answer with the ChatReply JSON
-    try {
-      const r = await fetch(process.env.N8N_CHAT_WEBHOOK_URL, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json', 'x-webhook-secret': process.env.N8N_WEBHOOK_SECRET || '' },
-        body: JSON.stringify({ lang, system: `${rules(lang)}\n${pageNote}\n\n# DATA\n${catalog}`, messages: history, schema }),
-        signal: AbortSignal.timeout(45000),
-      })
-      const j = (await r.json()) as Partial<ChatReply>
-      if (j && typeof j.answer === 'string') return { followups: [], projectIds: [], unitIds: [], action: 'none', summary: '', ...j } as ChatReply
-    } catch (e) {
-      console.error('[chat:n8n]', e)
-    }
-    return handoff(lang)
-  }
+  if (process.env.N8N_CHAT_WEBHOOK_URL) return askN8n(process.env.N8N_CHAT_WEBHOOK_URL, process.env.N8N_WEBHOOK_SECRET || '', lang, history, `${rules(lang)}\n${pageNote}\n\n# DATA\n${catalog}`)
 
   return handoff(lang, true)
 }
@@ -113,3 +103,35 @@ const handoff = (lang: Lang, offline = false): ChatReply => ({
   action: 'book',
   summary: '',
 })
+
+/** n8n chat link + secret saved by the manager in the admin (never sent to pages). */
+async function chatHook(): Promise<{ url: string; secret: string } | null> {
+  try {
+    const payload = await getPayloadClient()
+    const st = (await payload.findGlobal({ slug: 'site-settings', depth: 0, overrideAccess: true })) as unknown as { chatWebhookUrl?: string; chatWebhookSecret?: string }
+    const url = (st.chatWebhookUrl || '').trim()
+    return /^https:\/\//.test(url) ? { url, secret: (st.chatWebhookSecret || '').trim() } : null
+  } catch {
+    return null
+  }
+}
+
+/** n8n workflow: gets the same rules + data, answers with the ChatReply JSON. */
+async function askN8n(url: string, secret: string, lang: Lang, history: ChatTurn[], system: string): Promise<ChatReply> {
+  try {
+    const r = await fetch(url, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'x-webhook-secret': secret },
+      body: JSON.stringify({ lang, system, messages: history, schema }),
+      signal: AbortSignal.timeout(45000),
+    })
+    if (!r.ok) throw new Error(`n8n ${r.status}`)
+    const j = (await r.json()) as Partial<ChatReply>
+    if (j && typeof j.answer === 'string') {
+      return { action: 'none', summary: '', ...j, followups: (j.followups || []).slice(0, 3), projectIds: (j.projectIds || []).slice(0, 4), unitIds: (j.unitIds || []).slice(0, 4) } as ChatReply
+    }
+  } catch (e) {
+    console.error('[chat:n8n]', e)
+  }
+  return handoff(lang)
+}

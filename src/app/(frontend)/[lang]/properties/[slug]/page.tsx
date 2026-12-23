@@ -189,14 +189,6 @@ export default async function PropertyPage({ params }: { params: Params }) {
               </section>
             )}
 
-            {!isRent && !!p.price && (
-              <section className="p-sec">
-                <h2>{ar ? 'احسب العائد' : 'Rental return'}</h2>
-                <p className="section-sub" style={{ marginBottom: 14 }}>{areaYield ? (ar ? `الإيجار مقترح على متوسط عائد ${area?.name} (${areaYield}%) من بيانات الدائرة. غيّر الأرقام براحتك.` : `Rent is suggested from the ${area?.name} average yield (${areaYield}%, DLD data). Change any number.`) : (ar ? 'الإيجار مقترح على عائد 6%. غيّر الأرقام براحتك.' : 'Rent is suggested at a 6% yield. Change any number.')}</p>
-                <RoiCalc price={p.price} rent={rentGuess} costs={costGuess} lang={lang} />
-              </section>
-            )}
-
             {video && <section className="p-sec"><h2>{tp.video}</h2><div className="video"><iframe src={video} title={p.title} allowFullScreen loading="lazy" /></div></section>}
 
             {(p.address || p.lat != null) && (
@@ -220,6 +212,13 @@ export default async function PropertyPage({ params }: { params: Params }) {
                   <dd className="sum"><span>{x.totalSum}</span><b>{formatPrice((p.price || 0) + dld, lang)}</b></dd>
                   <dd className="note">{x.totalNote}</dd>
                 </dl>
+              )}
+              {!isRent && !!p.price && (
+                <div className="box-roi">
+                  <b className="box-roi-h">{ar ? 'احسب العائد' : 'Rental return'}</b>
+                  <small className="box-roi-sub">{areaYield ? (ar ? `الإيجار مقترح على متوسط عائد ${area?.name} (${areaYield}%). غيّر الأرقام براحتك.` : `Rent suggested from the ${area?.name} average yield (${areaYield}%). Change any number.`) : (ar ? 'الإيجار مقترح على عائد 6%. غيّر الأرقام براحتك.' : 'Rent suggested at a 6% yield. Change any number.')}</small>
+                  <RoiCalc price={p.price} rent={rentGuess} costs={costGuess} lang={lang} />
+                </div>
               )}
               <hr />
               <b id="book" style={{ display: 'block', marginBottom: 12 }}>{tp.book}</b>

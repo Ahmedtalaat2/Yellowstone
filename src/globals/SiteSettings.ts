@@ -80,6 +80,16 @@ export const SiteSettings: GlobalConfig = {
                 { name: 'smtpPass', type: 'text', label: 'App Password', access: { read: ({ req }) => isAdmin(req.user as never), update: ({ req }) => isAdmin(req.user as never), create: ({ req }) => isAdmin(req.user as never) }, admin: { components: { Field: '/components/admin/SecretField#SecretField' } } },
               ],
             },
+            // Site chat (جسركس) through the manager's n8n workflow. Only the manager can see or change these.
+            {
+              type: 'collapsible',
+              label: { ar: 'شات الموقع (n8n)', en: 'Site chat (n8n)' },
+              admin: { initCollapsed: false },
+              fields: [
+                { name: 'chatWebhookUrl', type: 'text', label: { ar: 'رابط شات n8n', en: 'n8n chat webhook URL' }, access: { read: ({ req }) => isAdmin(req.user as never), update: ({ req }) => isAdmin(req.user as never), create: ({ req }) => isAdmin(req.user as never) }, validate: (v: unknown) => !v || /^https:\/\/[^\s]+$/.test(String(v)) ? true : 'https://…' },
+                { name: 'chatWebhookSecret', type: 'text', label: { ar: 'كلمة سر الشات', en: 'Chat secret' }, access: { read: ({ req }) => isAdmin(req.user as never), update: ({ req }) => isAdmin(req.user as never), create: ({ req }) => isAdmin(req.user as never) }, admin: { components: { Field: '/components/admin/SecretField#SecretField' } } },
+              ],
+            },
             // Dubai Pulse (official Dubai Government open data): market figures update on their own once a week.
             // Only the manager can see or change these two; they are never sent to the public site.
             {
