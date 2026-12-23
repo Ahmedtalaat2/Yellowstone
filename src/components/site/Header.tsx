@@ -20,7 +20,7 @@ const navItems = (lang: Lang): NavItem[] => {
   const L = (href: string, label: string): NavLink => ({ href: lp(lang, href), label })
   return [
     L('/', n.home),
-    { ...L('/projects', n.properties), kids: [L('/projects', n.projects), L('/properties', n.units), L('/projects?status=offplan', n.offplan), L('/projects?status=ready', n.ready)] },
+    { ...L('/projects', n.properties), kids: [L('/projects', n.projects), L('/properties', n.units), L('/projects?status=offplan', n.offplan), L('/projects?status=ready', n.ready), L('/find', lang === 'en' ? 'Help me choose' : 'ساعدني أختار')] },
     L('/market', n.market),
     { ...L('/areas', n.explore), kids: [L('/areas', n.areas), L('/developers', n.developers), L('/map', p.map.nav)] },
     L('/blog', n.blog),
