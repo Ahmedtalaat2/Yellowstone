@@ -1,36 +1,61 @@
 'use client'
 import { useRouter } from 'next/navigation'
-import { useState } from 'react'
+import { useMemo, useState } from 'react'
+import { pickerFlow, pickerSegments, type PickerStep } from '@/lib/picker'
 
 type Opt = { v: string; l: string }
-/** Three quick questions (goal, budget, area), then the matching units show on the same page. */
-export function PropertyPicker({ areas, base, lang, init }: { areas: Opt[]; base: string; lang: 'ar' | 'en'; init?: { g?: string; b?: string; a?: string } }) {
+/**
+ * Asks who the client is first (family, first home, rental income, growth, golden visa, tenant),
+ * then only the questions that matter for that kind of buyer. Answers go in the address so results are shareable.
+ */
+export function PropertyPicker({ areas, base, lang, init }: { areas: Opt[]; base: string; lang: 'ar' | 'en'; init?: Record<string, string> }) {
   const ar = lang !== 'en'
   const router = useRouter()
+  const [ans, setAns] = useState<Record<string, string>>(init?.s ? init : {})
   const [step, setStep] = useState(0)
-  const [g, setG] = useState(init?.g || '')
-  const [b, setB] = useState(init?.b || '')
-  const goals: Opt[] = ar
-    ? [{ v: 'live', l: 'أسكن فيه' }, { v: 'invest', l: 'استثمار' }, { v: 'rent', l: 'أأجّر' }]
-    : [{ v: 'live', l: 'To live in' }, { v: 'invest', l: 'To invest' }, { v: 'rent', l: 'To rent' }]
-  const budgets: Opt[] = g === 'rent'
-    ? (ar ? [{ v: '0-80000', l: 'لحد 80 ألف في السنة' }, { v: '80000-150000', l: '80 – 150 ألف' }, { v: '150000-300000', l: '150 – 300 ألف' }, { v: '300000-', l: 'أكتر من 300 ألف' }]
-          : [{ v: '0-80000', l: 'Up to 80k a year' }, { v: '80000-150000', l: '80k – 150k' }, { v: '150000-300000', l: '150k – 300k' }, { v: '300000-', l: 'Over 300k' }])
-    : (ar ? [{ v: '0-1000000', l: 'لحد مليون' }, { v: '1000000-2000000', l: '1 – 2 مليون' }, { v: '2000000-5000000', l: '2 – 5 مليون' }, { v: '5000000-', l: 'أكتر من 5 مليون' }]
-          : [{ v: '0-1000000', l: 'Up to 1M' }, { v: '1000000-2000000', l: '1M – 2M' }, { v: '2000000-5000000', l: '2M – 5M' }, { v: '5000000-', l: 'Over 5M' }])
-  const go = (a: string) => router.push(`${base}?g=${g}&b=${b}&a=${a}#results`)
-  const qs = [ar ? 'بتدوّر على عقار عشان إيه؟' : 'What is it for?', ar ? 'ميزانيتك قد إيه؟' : 'What is your budget?', ar ? 'في أي منطقة؟' : 'Which area?']
-  const list = step === 0 ? goals : step === 1 ? budgets : [{ v: 'any', l: ar ? 'أي منطقة' : 'Any area' }, ...areas]
-  const pick = (v: string) => { if (step === 0) { setG(v); setB(''); setStep(1) } else if (step === 1) { setB(v); setStep(2) } else go(v) }
+  const [multi, setMulti] = useState<string[]>([])
+  const seg = ans.s || ''
+  const steps: PickerStep[] = useMemo(() => {
+    const first: PickerStep = { key: 's', q: ar ? 'إنت مين فيهم؟' : 'Which one is you?', opts: pickerSegments(lang).map((x) => ({ v: x.v, l: x.l, d: x.d })) }
+    return seg ? [first, ...pickerFlow(seg, lang, areas)] : [first]
+  }, [seg, lang, areas, ar])
+  const cur = steps[step] || steps[0]
+  const total = seg ? steps.length : 5
+  const finish = (a: Record<string, string>) => {
+    const q = new URLSearchParams(Object.entries(a).filter(([, v]) => v))
+    router.push(`${base}?${q.toString()}#results`)
+  }
+  const pick = (v: string) => {
+    const a = cur.key === 's' ? { s: v } : { ...ans, [cur.key]: v }
+    setAns(a)
+    setMulti([])
+    const next = cur.key === 's' ? 1 : step + 1
+    const len = cur.key === 's' ? 1 + pickerFlow(v, lang, areas).length : steps.length
+    if (next >= len) finish(a)
+    else setStep(next)
+  }
+  const toggle = (v: string) => setMulti((m) => (m.includes(v) ? m.filter((x) => x !== v) : [...m, v]))
   return (
     <div className="picker">
-      <div className="picker-dots" aria-hidden="true">{[0, 1, 2].map((i) => <i key={i} className={i <= step ? 'on' : ''} />)}</div>
-      <small className="picker-n">{ar ? `سؤال ${step + 1} من 3` : `Question ${step + 1} of 3`}</small>
-      <h2>{qs[step]}</h2>
-      <div className={`picker-opts${step === 2 ? ' many' : ''}`}>
-        {list.map((o) => <button key={o.v} type="button" onClick={() => pick(o.v)}>{o.l}</button>)}
+      <div className="picker-dots" aria-hidden="true">{Array.from({ length: total }, (_, i) => <i key={i} className={i <= step ? 'on' : ''} />)}</div>
+      <small className="picker-n">{ar ? `سؤال ${step + 1} من ${total}` : `Question ${step + 1} of ${total}`}</small>
+      <h2>{cur.q}</h2>
+      {cur.hint && <p className="picker-hint">{cur.hint}</p>}
+      <div className={`picker-opts${cur.opts.length > 8 ? ' many' : ''}${cur.key === 's' ? ' seg' : ''}`}>
+        {cur.opts.map((o) =>
+          cur.multi ? (
+            <button key={o.v} type="button" aria-pressed={multi.includes(o.v)} className={multi.includes(o.v) ? 'on' : ''} onClick={() => toggle(o.v)}>{o.l}</button>
+          ) : (
+            <button key={o.v} type="button" onClick={() => pick(o.v)}>{o.l}{o.d && <small>{o.d}</small>}</button>
+          ),
+        )}
       </div>
-      {step > 0 && <button type="button" className="picker-back" onClick={() => setStep(step - 1)}>{ar ? '→ رجوع' : '← Back'}</button>}
+      {cur.multi && (
+        <div className="picker-multi">
+          <button type="button" className="picker-go" onClick={() => pick(multi.join(',') || 'none')}>{multi.length ? (ar ? `تمام (${multi.length})` : `Done (${multi.length})`) : ar ? 'مش فارقة معايا' : 'No preference'}</button>
+        </div>
+      )}
+      {step > 0 && <button type="button" className="picker-back" onClick={() => { setMulti([]); setStep(step - 1) }}>{ar ? '→ رجوع' : '← Back'}</button>}
     </div>
   )
 }
