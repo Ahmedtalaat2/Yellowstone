@@ -1891,3 +1891,8 @@ form + .btn, form + a.btn, .btn-block + .btn-block, form .btn-block + .btn-block
 .box-roi .roi-in { overflow: hidden; }
 .box-roi .roi-ins, .box-roi .roi-f, .box-roi .roi-in { min-width: 0; width: 100%; box-sizing: border-box; }
 .box-roi .roi-in input { width: 100%; }
+
+/* phone menu: scrolls inside the screen, and nothing floats over its links */
+.mobile-nav.open { max-height: calc(100vh - 60px); max-height: calc(100dvh - 60px); overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; padding-bottom: calc(40px + env(safe-area-inset-bottom)); }
+.mobile-nav.open > * { flex: none; }
+body:has(.mobile-nav.open) :is(.wa-float, .cw-fab, .pf-privacy, .pf-sticky) { display: none; }
