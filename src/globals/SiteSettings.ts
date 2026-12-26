@@ -40,6 +40,12 @@ export const SiteSettings: GlobalConfig = {
           fields: [
             { name: 'aboutIntro', type: 'textarea', localized: true, label: { ar: 'مقدمة صفحة من نحن', en: 'About intro' } },
             { name: 'aboutStory', type: 'textarea', localized: true, label: { ar: 'قصتنا', en: 'Our story' } },
+          ],
+        },
+        {
+          // the brokers shown on the site: typed in by hand, never taken from the DLD brokers file
+          label: { ar: 'فريق العمل', en: 'Team' },
+          fields: [
             {
               name: 'team',
               type: 'array',
@@ -47,6 +53,7 @@ export const SiteSettings: GlobalConfig = {
               fields: [
                 { name: 'name', type: 'text', localized: true, required: true, label: { ar: 'الاسم', en: 'Name' } },
                 { name: 'role', type: 'text', localized: true, label: { ar: 'المنصب', en: 'Role' } },
+                { name: 'brn', type: 'text', label: { ar: 'رقم الوسيط (BRN)', en: 'Broker number (BRN)' } },
                 { name: 'photo', type: 'upload', relationTo: 'media', label: { ar: 'الصورة', en: 'Photo' } },
               ],
             },

@@ -12,6 +12,8 @@ import { SaveSearch } from '@/components/platform/SaveSearch'
 import { KEYS, clean, whereOf, type Key, type F } from '@/lib/unitFilters'
 import { CardsSkeleton } from '@/components/site/Skeleton'
 import { FormSelect } from '@/components/site/FormSelect'
+import { SearchSelect } from '@/components/site/SearchSelect'
+import { NO_MATCH } from '@/lib/fold'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import { faSliders } from '@fortawesome/free-solid-svg-icons'
 import type { Lang } from '@/lib/i18n'
@@ -73,7 +75,7 @@ export default async function PropertiesPage({ params, searchParams }: { params:
             <FormSelect id="fty" name="type" label={l.type} defaultValue={f.type || ''} options={[{ v: '', l: x.any }, ...propertyTypeOptions.map((o) => ({ v: o.value, l: o.label[lang] }))]} />
           </div>
           <div className="field"><label htmlFor="fa">{l.area}</label>
-            <FormSelect id="fa" name="area" label={l.area} defaultValue={f.area || ''} options={[{ v: '', l: l.allAreas }, ...names.areas.map((a) => ({ v: String(a.id), l: a.name || '' }))]} />
+            <SearchSelect none={NO_MATCH[lang === 'en' ? 'en' : 'ar']} id="fa" name="area" label={l.area} defaultValue={f.area || ''} options={[{ v: '', l: l.allAreas }, ...names.areas.map((a) => ({ v: String(a.id), l: a.name || '' }))]} />
           </div>
           <div className="field"><label htmlFor="fb">{l.beds}</label>
             <FormSelect id="fb" name="beds" label={l.beds} defaultValue={f.beds || ''} options={[{ v: '', l: l.anyBeds }, { v: '0', l: x.studio }, { v: '1', l: '1' }, { v: '2', l: '2' }, { v: '3', l: '3' }, { v: '4', l: '+4' }]} />

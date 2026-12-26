@@ -3,8 +3,9 @@ import { cachedFind } from '@/lib/payload'
 import { lp, type Lang } from '@/lib/i18n'
 import { propertyTypeOptions } from '@/lib/options'
 import type { MarketRow } from '@/lib/market'
+import { NO_MATCH } from '@/lib/fold'
 import { Change, Spark, fmtNum } from './MarketBits'
-import { FormSelect } from '@/components/site/FormSelect'
+import { SearchSelect } from '@/components/site/SearchSelect'
 
 /**
  * «قارن» on the market page: the visitor picks what to compare (two areas, two projects or two units)
@@ -91,7 +92,7 @@ export async function MarketCompare({ lang, kind, rows, rowName, keep, sp }: {
         {Object.entries(keep).map(([k, v]) => <input key={k} type="hidden" name={k} value={v} />)}
         <input type="hidden" name="cmp" value={cmp} />
         {(['a', 'b'] as const).map((n, i) => (
-          <FormSelect key={`${cmp}-${n}`} id={`cmp-${n}`} className="input mk-cmp-sel" name={n} label={`${x.pick}…`} defaultValue={i ? b : a} options={opts.map((o) => ({ v: o.value, l: o.label }))} />
+          <SearchSelect none={NO_MATCH[lang === 'en' ? 'en' : 'ar']} key={`${cmp}-${n}`} id={`cmp-${n}`} className="input mk-cmp-sel" name={n} label={`${x.pick}…`} defaultValue={i ? b : a} options={opts.map((o) => ({ v: o.value, l: o.label }))} />
         ))}
         <button type="submit" className="btn">{x.go}</button>
       </form>

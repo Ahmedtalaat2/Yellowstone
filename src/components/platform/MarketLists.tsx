@@ -1,21 +1,23 @@
 import Link from 'next/link'
 import { unstable_cache } from 'next/cache'
-import { cachedFind, getPayloadClient, SITE_TAG } from '@/lib/payload'
-import { findDldRows, foldSearch, type DldDoc } from '@/lib/dldRecords'
+import { cachedFind, getPayloadClient, getSettings, SITE_TAG } from '@/lib/payload'
+import { mediaUrl } from '@/lib/format'
+import { foldSearch } from '@/lib/fold'
+import { findDldRows, type DldDoc } from '@/lib/dldRecords'
 import { lp, type Lang } from '@/lib/i18n'
 import { fmtNum } from './MarketBits'
 
-/** Market page tabs for the DLD lists (projects, brokers, developers) and area stock (lands, buildings, units). */
+/** Market page tabs for the DLD lists (projects, developers) and area stock (lands, buildings, units). */
 const PER = 10
 type SP = Record<string, string | undefined>
 const date = (v?: string) => { const m = String(v || '').match(/^(\d{4})-(\d{2})-(\d{2})/) || String(v || '').match(/^(\d{1,2})[-/](\d{1,2})[-/](\d{4})/); if (!m) return v || '—'; return m[1].length === 4 ? `${m[3]}/${m[2]}/${m[1]}` : `${m[1].padStart(2, '0')}/${m[2].padStart(2, '0')}/${m[3]}` }
 
 const L = {
   ar: { search: 'ابحث بالاسم…', go: 'بحث', none: 'ستتوفر البيانات قريبًا.', noMatch: 'مفيش نتيجة.', count: (n: number) => `${fmtNum(n)} نتيجة`,
-    project: ['المشروع', 'المطوّر', 'المنطقة', 'الحالة', 'الإنجاز', 'الوحدات', 'التسليم المتوقع'], broker: ['الوسيط', 'المكتب', 'رقم الوسيط', 'الرخصة سارية حتى'], developer: ['المطوّر', 'الشكل القانوني', 'رقم الرخصة', 'مسجّل من'],
+    project: ['المشروع', 'المطوّر', 'المنطقة', 'الحالة', 'الإنجاز', 'الوحدات', 'التسليم المتوقع'], developer: ['المطوّر', 'الشكل القانوني', 'رقم الرخصة', 'مسجّل من'],
     stock: ['المنطقة', 'العدد', 'تملّك حر', 'أكثر الأنواع'] },
   en: { search: 'Search by name…', go: 'Search', none: 'Data will be available soon.', noMatch: 'No results.', count: (n: number) => `${fmtNum(n)} results`,
-    project: ['Project', 'Developer', 'Area', 'Status', 'Completion', 'Units', 'Expected handover'], broker: ['Broker', 'Office', 'Broker no.', 'Licence valid until'], developer: ['Developer', 'Legal status', 'Licence no.', 'Registered'],
+    project: ['Project', 'Developer', 'Area', 'Status', 'Completion', 'Units', 'Expected handover'], developer: ['Developer', 'Legal status', 'Licence no.', 'Registered'],
     stock: ['Area', 'Count', 'Freehold', 'Main types'] },
 }
 
@@ -56,7 +58,7 @@ function SearchForm({ lang, kind, q }: { lang: Lang; kind: string; q: string }) 
   )
 }
 
-export async function DldList({ lang, kind, sp }: { lang: Lang; kind: 'project' | 'broker' | 'developer'; sp: SP }) {
+export async function DldList({ lang, kind, sp }: { lang: Lang; kind: 'project' | 'developer'; sp: SP }) {
   const x = L[lang === 'en' ? 'en' : 'ar']
   const q = String(sp.q || '').trim().slice(0, 60)
   const asked = Math.min(100000, Math.max(1, Number(sp.page) || 1))
@@ -71,8 +73,7 @@ export async function DldList({ lang, kind, sp }: { lang: Lang; kind: 'project' 
   const heads = x[kind]
   const cells = (d: DldDoc): React.ReactNode[] =>
     kind === 'project' ? [<b key="n">{nm(d)}</b>, tx(d, 'developer'), tx(d, 'area'), statusName(tx(d, 'status'), lang), d.plain?.percent ? <span key="p" className="mk-bar"><i style={{ width: `${Math.min(100, Number(d.plain.percent) || 0)}%` }} /><em dir="ltr">{Math.round(Number(d.plain.percent) || 0)}%</em></span> : '—', <span key="u" dir="ltr">{homes(d.plain) ? fmtNum(homes(d.plain)) : '—'}</span>, <span key="e" dir="ltr">{date(d.plain?.end || d.plain?.completion)}</span>]
-      : kind === 'broker' ? [<b key="n">{nm(d)}</b>, tx(d, 'office'), <span key="no" dir="ltr">{d.number}</span>, <span key="l" dir="ltr">{date(d.plain?.licenseEnd)}</span>]
-        : [<b key="n">{nm(d)}</b>, tx(d, 'legalStatus'), <span key="l" dir="ltr">{d.plain?.licenseNumber || '—'}</span>, <span key="r" dir="ltr">{date(d.plain?.registered)}</span>]
+      : [<b key="n">{nm(d)}</b>, tx(d, 'legalStatus'), <span key="l" dir="ltr">{d.plain?.licenseNumber || '—'}</span>, <span key="r" dir="ltr">{date(d.plain?.registered)}</span>]
   const href = (p: number) => lp(lang, `/market?${new URLSearchParams({ kind, ...(q ? { q } : {}), page: String(p) })}#mk-board`)
   return (
     <>
@@ -135,5 +136,24 @@ export async function DldStock({ lang, kind, sp }: { lang: Lang; kind: 'land' | 
         </>
       )}
     </>
+  )
+}
+
+/** «وسطاء»: only our own team, typed in by hand in the site settings. */
+export async function TeamBrokers({ lang }: { lang: Lang }) {
+  const team = ((await getSettings(lang)).team ?? []).filter((m) => m.name)
+  if (!team.length) return <div className="mk-empty">{L[lang === 'en' ? 'en' : 'ar'].none}</div>
+  return (
+    <div className="mk-team">
+      {team.map((m) => {
+        const img = mediaUrl(m.photo as never, 'card')
+        return (
+          <figure key={m.id}>
+            {img ? <img src={img} alt={m.name} loading="lazy" /> : <span className="mk-team-av">{m.name.trim().charAt(0)}</span>}
+            <figcaption><b>{m.name}</b>{m.role && <small>{m.role}</small>}{m.brn && <small><bdi dir="ltr">BRN {m.brn}</bdi></small>}</figcaption>
+          </figure>
+        )
+      })}
+    </div>
   )
 }

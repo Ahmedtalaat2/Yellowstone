@@ -1,4 +1,6 @@
 import { FormSelect } from '@/components/site/FormSelect'
+import { SearchSelect } from '@/components/site/SearchSelect'
+import { NO_MATCH } from '@/lib/fold'
 import type { Metadata } from 'next'
 import type { Where } from 'payload'
 import { Shell } from '@/components/site/Shell'
@@ -48,8 +50,8 @@ export default async function MapPage({ params, searchParams }: { params: LP; se
       <div className="page-title"><div className="container"><h1>{x.title}</h1><p>{x.sub}</p></div></div>
       <div className="container" style={{ padding: '24px 0 80px' }}>
         <form className="pf-filters" method="get">
-          <label className="pf-field"><span>{x.developer}</span><FormSelect className="input" id="md" name="developer" label={x.developer} defaultValue={dev ? String(dev) : ''} options={[{ v: '', l: x.all }, ...opts(devs.docs)]} /></label>
-          <label className="pf-field"><span>{x.area}</span><FormSelect className="input" id="ma" name="area" label={x.area} defaultValue={area ? String(area) : ''} options={[{ v: '', l: x.all }, ...opts(areas.docs)]} /></label>
+          <label className="pf-field"><span>{x.developer}</span><SearchSelect className="input" none={NO_MATCH[lang === 'en' ? 'en' : 'ar']} id="md" name="developer" label={x.developer} defaultValue={dev ? String(dev) : ''} options={[{ v: '', l: x.all }, ...opts(devs.docs)]} /></label>
+          <label className="pf-field"><span>{x.area}</span><SearchSelect className="input" none={NO_MATCH[lang === 'en' ? 'en' : 'ar']} id="ma" name="area" label={x.area} defaultValue={area ? String(area) : ''} options={[{ v: '', l: x.all }, ...opts(areas.docs)]} /></label>
           <label className="pf-field"><span>{x.status}</span><FormSelect className="input" id="mst" name="status" label={x.status} defaultValue={status ? String(status) : ''} options={[{ v: '', l: x.all }, ...statusOptions.map((o) => ({ v: o.value, l: o.label[lang] }))]} /></label>
           <button className="btn btn-dark" type="submit">{tp2(lang).filters.apply}</button>
         </form>

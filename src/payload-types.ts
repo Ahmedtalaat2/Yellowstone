@@ -343,13 +343,14 @@ export interface Project {
 export interface Developer {
   id: number;
   name: string;
+  foundedYear?: number | null;
+  headquarters?: string | null;
+  dldNumber?: string | null;
+  website?: string | null;
   slug?: string | null;
   logo?: (number | null) | Media;
   cover?: (number | null) | Media;
   shortDescription?: string | null;
-  foundedYear?: number | null;
-  headquarters?: string | null;
-  dldNumber?: string | null;
   description?: {
     root: {
       type: string;
@@ -365,7 +366,6 @@ export interface Developer {
     };
     [k: string]: unknown;
   } | null;
-  website?: string | null;
   seo?: {
     metaTitle?: string | null;
     metaDescription?: string | null;
@@ -381,7 +381,6 @@ export interface Developer {
 export interface Media {
   id: number;
   alt?: string | null;
-  _objectKey?: string | null;
   updatedAt: string;
   createdAt: string;
   url?: string | null;
@@ -429,13 +428,13 @@ export interface Area {
   name: string;
   dldName?: string | null;
   emirate?: ('dubai' | 'abu-dhabi' | 'sharjah' | 'rak' | 'ajman') | null;
+  mapsLink?: string | null;
+  lat?: number | null;
+  lng?: number | null;
   slug?: string | null;
   featured?: boolean | null;
   image?: (number | null) | Media;
   shortDescription?: string | null;
-  mapsLink?: string | null;
-  lat?: number | null;
-  lng?: number | null;
   description?: {
     root: {
       type: string;
@@ -565,6 +564,7 @@ export interface Property {
 export interface Post {
   id: number;
   title: string;
+  relatedProjects?: (number | Project)[] | null;
   slug?: string | null;
   category?: ('news' | 'guides' | 'tips' | 'investment' | 'launches') | null;
   publishedAt?: string | null;
@@ -586,7 +586,6 @@ export interface Post {
     };
     [k: string]: unknown;
   } | null;
-  relatedProjects?: (number | Project)[] | null;
   seo?: {
     metaTitle?: string | null;
     metaDescription?: string | null;
@@ -604,12 +603,12 @@ export interface User {
   id: number;
   name: string;
   phone?: string | null;
-  active?: boolean | null;
   role: 'admin' | 'staff' | 'developer';
   developer?: (number | null) | Developer;
   permissions?:
     | ('projects' | 'properties' | 'posts' | 'catalog' | 'media' | 'leads_all' | 'leads_own' | 'clients' | 'settings')[]
     | null;
+  active?: boolean | null;
   updatedAt: string;
   createdAt: string;
   email?: string | null;
@@ -639,7 +638,6 @@ export interface Lead {
   id: number;
   leadStatus?: ('new' | 'contacted' | 'interested' | 'viewing' | 'won' | 'lost') | null;
   assignedTo?: (number | null) | User;
-  notes?: string | null;
   name: string;
   phone: string;
   email?: string | null;
@@ -649,12 +647,13 @@ export interface Lead {
   budget?: string | null;
   preferredArea?: string | null;
   preferredTime?: string | null;
-  message?: string | null;
   source?:
     ('website' | 'viewing' | 'brochure' | 'recommendations' | 'whatsapp' | 'chat' | 'booking' | 'instagram') | null;
   pageUrl?: string | null;
   utmSource?: string | null;
   utmCampaign?: string | null;
+  notes?: string | null;
+  message?: string | null;
   updatedAt: string;
   createdAt: string;
 }
@@ -669,7 +668,6 @@ export interface Consultation {
   source?: ('site' | 'chat' | 'staff') | null;
   member?: (number | null) | Member;
   lead?: (number | null) | Lead;
-  notes?: string | null;
   name: string;
   phone?: string | null;
   email?: string | null;
@@ -678,11 +676,12 @@ export interface Consultation {
   mode?: ('call' | 'video' | 'office' | 'viewing') | null;
   project?: (number | null) | Project;
   property?: (number | null) | Property;
-  topic?: string | null;
-  chatSummary?: string | null;
   calendarEventId?: string | null;
   manageToken?: string | null;
   reminderSentAt?: string | null;
+  notes?: string | null;
+  topic?: string | null;
+  chatSummary?: string | null;
   updatedAt: string;
   createdAt: string;
 }
@@ -697,9 +696,6 @@ export interface Member {
   phone?: string | null;
   score?: number | null;
   lastSeen?: string | null;
-  lead?: (number | null) | Lead;
-  blocked?: boolean | null;
-  consentAt?: string | null;
   favProperties?: (number | Property)[] | null;
   favProjects?: (number | Project)[] | null;
   followAreas?: (number | Area)[] | null;
@@ -735,6 +731,9 @@ export interface Member {
   otpExpires?: string | null;
   otpTries?: number | null;
   unsubscribeToken?: string | null;
+  lead?: (number | null) | Lead;
+  blocked?: boolean | null;
+  consentAt?: string | null;
   updatedAt: string;
   createdAt: string;
   collection: 'members';
@@ -1295,6 +1294,7 @@ export interface PropertiesSelect<T extends boolean = true> {
  */
 export interface PostsSelect<T extends boolean = true> {
   title?: T;
+  relatedProjects?: T;
   slug?: T;
   category?: T;
   publishedAt?: T;
@@ -1302,7 +1302,6 @@ export interface PostsSelect<T extends boolean = true> {
   cover?: T;
   excerpt?: T;
   content?: T;
-  relatedProjects?: T;
   seo?:
     | T
     | {
@@ -1322,13 +1321,13 @@ export interface AreasSelect<T extends boolean = true> {
   name?: T;
   dldName?: T;
   emirate?: T;
+  mapsLink?: T;
+  lat?: T;
+  lng?: T;
   slug?: T;
   featured?: T;
   image?: T;
   shortDescription?: T;
-  mapsLink?: T;
-  lat?: T;
-  lng?: T;
   description?: T;
   features?:
     | T
@@ -1360,15 +1359,15 @@ export interface AreasSelect<T extends boolean = true> {
  */
 export interface DevelopersSelect<T extends boolean = true> {
   name?: T;
+  foundedYear?: T;
+  headquarters?: T;
+  dldNumber?: T;
+  website?: T;
   slug?: T;
   logo?: T;
   cover?: T;
   shortDescription?: T;
-  foundedYear?: T;
-  headquarters?: T;
-  dldNumber?: T;
   description?: T;
-  website?: T;
   seo?:
     | T
     | {
@@ -1386,7 +1385,6 @@ export interface DevelopersSelect<T extends boolean = true> {
 export interface LeadsSelect<T extends boolean = true> {
   leadStatus?: T;
   assignedTo?: T;
-  notes?: T;
   name?: T;
   phone?: T;
   email?: T;
@@ -1396,11 +1394,12 @@ export interface LeadsSelect<T extends boolean = true> {
   budget?: T;
   preferredArea?: T;
   preferredTime?: T;
-  message?: T;
   source?: T;
   pageUrl?: T;
   utmSource?: T;
   utmCampaign?: T;
+  notes?: T;
+  message?: T;
   updatedAt?: T;
   createdAt?: T;
 }
@@ -1414,7 +1413,6 @@ export interface ConsultationsSelect<T extends boolean = true> {
   source?: T;
   member?: T;
   lead?: T;
-  notes?: T;
   name?: T;
   phone?: T;
   email?: T;
@@ -1423,11 +1421,12 @@ export interface ConsultationsSelect<T extends boolean = true> {
   mode?: T;
   project?: T;
   property?: T;
-  topic?: T;
-  chatSummary?: T;
   calendarEventId?: T;
   manageToken?: T;
   reminderSentAt?: T;
+  notes?: T;
+  topic?: T;
+  chatSummary?: T;
   updatedAt?: T;
   createdAt?: T;
 }
@@ -1441,9 +1440,6 @@ export interface MembersSelect<T extends boolean = true> {
   phone?: T;
   score?: T;
   lastSeen?: T;
-  lead?: T;
-  blocked?: T;
-  consentAt?: T;
   favProperties?: T;
   favProjects?: T;
   followAreas?: T;
@@ -1471,6 +1467,9 @@ export interface MembersSelect<T extends boolean = true> {
   otpExpires?: T;
   otpTries?: T;
   unsubscribeToken?: T;
+  lead?: T;
+  blocked?: T;
+  consentAt?: T;
   updatedAt?: T;
   createdAt?: T;
 }
@@ -1480,7 +1479,6 @@ export interface MembersSelect<T extends boolean = true> {
  */
 export interface MediaSelect<T extends boolean = true> {
   alt?: T;
-  _objectKey?: T;
   updatedAt?: T;
   createdAt?: T;
   url?: T;
@@ -1534,10 +1532,10 @@ export interface MediaSelect<T extends boolean = true> {
 export interface UsersSelect<T extends boolean = true> {
   name?: T;
   phone?: T;
-  active?: T;
   role?: T;
   developer?: T;
   permissions?: T;
+  active?: T;
   updatedAt?: T;
   createdAt?: T;
   email?: T;
@@ -1769,6 +1767,7 @@ export interface SiteSetting {
     | {
         name: string;
         role?: string | null;
+        brn?: string | null;
         photo?: (number | null) | Media;
         id?: string | null;
       }[]
@@ -1815,6 +1814,7 @@ export interface SiteSettingsSelect<T extends boolean = true> {
     | {
         name?: T;
         role?: T;
+        brn?: T;
         photo?: T;
         id?: T;
       };

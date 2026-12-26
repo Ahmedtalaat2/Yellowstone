@@ -124,7 +124,7 @@ const EN: Record<string, string> = {
   'نزّل نفس الملف مرتين، مرة من الموقع بالعربي ومرة بالإنجليزي (نفس التواريخ)، وارفع كل واحد في خانته. أسماء المناطق بتظهر على الموقع بلغة الصفحة، والأرقام مش بتتكرر.': 'Download the same file twice, once from the Arabic site and once from the English one (same dates), and upload each in its box. Area names show in the page language, and the figures are not doubled.',
   'تقييمات': 'Valuations',
   'مشاريع': 'Projects',
-  'وسطاء': 'Brokers',
+  'الوسطاء بيتضافوا يدوي من إعدادات الموقع، تبويب فريق العمل.': 'Brokers are added by hand in Site settings, Team tab.',
   'مطوّرين': 'Developers',
   'أراضي': 'Lands',
   'مباني': 'Buildings',

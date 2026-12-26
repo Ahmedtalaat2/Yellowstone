@@ -8,7 +8,7 @@ import { boardRows, loadStats, marketIndex } from '@/lib/market'
 import { asLang, lp } from '@/lib/i18n'
 import { tp2 } from '@/lib/i18n-platform'
 import { MarketCompare } from '@/components/platform/MarketCompare'
-import { DldList, DldStock } from '@/components/platform/MarketLists'
+import { DldList, DldStock, TeamBrokers } from '@/components/platform/MarketLists'
 
 // reads the visitor's filters/login on each visit (kept explicit so the GitHub build without a database marks it the same)
 export const dynamic = 'force-dynamic'
@@ -25,7 +25,7 @@ export async function generateMetadata({ params, searchParams }: { params: LP; s
 }
 
 const SORTS = ['volume', 'up', 'down', 'yield'] as const
-// every Dubai Land Department open-data section, in the order of their website
+// the Dubai Land Department open-data sections, in the order of their website («وسطاء» is our own team)
 const TABS = ['sale', 'rent', 'valuation', 'project', 'land', 'building', 'unit', 'broker', 'developer'] as const
 const TAB_NAMES: Record<string, { ar: string; en: string }> = {
   sale: { ar: 'بيع', en: 'Sales' }, rent: { ar: 'إيجار', en: 'Rents' }, valuation: { ar: 'تقييمات', en: 'Valuations' }, project: { ar: 'مشاريع', en: 'Projects' },
@@ -107,7 +107,8 @@ export default async function MarketPage({ params, searchParams }: { params: LP;
         )}
 
         <div className="container mk-body">
-          {view === 'project' || view === 'broker' || view === 'developer' ? <DldList lang={lang} kind={view} sp={sp} />
+          {view === 'broker' ? <TeamBrokers lang={lang} />
+          : view === 'project' || view === 'developer' ? <DldList lang={lang} kind={view} sp={sp} />
           : view === 'land' || view === 'building' || view === 'unit' ? <DldStock lang={lang} kind={view} sp={sp} />
           : !allCount ? (
             <div className="mk-empty">{x.empty}</div>
@@ -194,7 +195,7 @@ export default async function MarketPage({ params, searchParams }: { params: LP;
 
             </>
           )}
-          <p className="mk-src">{x.source}</p>
+          {view !== 'broker' && <p className="mk-src">{x.source}</p>}
         </div>
       </div>
     </Shell>

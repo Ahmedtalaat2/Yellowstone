@@ -1,10 +1,11 @@
+import { foldSearch } from '@/lib/fold'
 import { sql } from '@payloadcms/db-postgres'
 import type { Payload } from 'payload'
 import type { ListRow, ListSet } from './dldDatasets'
 
 /**
- * Reads and writes the DLD lists (projects, brokers, developers) straight in Postgres: the brokers file
- * alone has 45,000 rows, too many to save one by one or to load into a page.
+ * Reads and writes the DLD lists (projects, developers) straight in Postgres: a DLD file can
+ * hold tens of thousands of rows, too many to save one by one or to load into a page.
  */
 type Db = { execute: (q: ReturnType<typeof sql>) => Promise<{ rows: Record<string, unknown>[] }> }
 const pg = (payload: Payload): Db | null => (payload.db.name === 'postgres' ? (payload.db as unknown as { drizzle: Db }).drizzle : null)
@@ -37,8 +38,6 @@ export async function saveDldRows(payload: Payload, dataset: ListSet, lang: 'ar'
   return byNumber.size
 }
 
-/** Same letters whatever the spelling (أ / ا, ة / ه, ى / ي): applied to the search words and to the stored text. */
-export const foldSearch = (t: string) => t.toLowerCase().replace(/[أإآ]/g, 'ا').replace(/ة/g, 'ه').replace(/ى/g, 'ي').replace(/[^a-z0-9\u0600-\u06ff]+/g, ' ').trim()
 
 /** One page of a list, with the number of matches and whether the list holds anything at all. */
 export async function findDldRows(payload: Payload, o: { dataset: ListSet; lang: 'ar' | 'en'; q: string; page: number; per: number }): Promise<{ docs: DldDoc[]; total: number; page: number; any: boolean }> {

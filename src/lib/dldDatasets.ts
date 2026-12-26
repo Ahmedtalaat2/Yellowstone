@@ -1,13 +1,13 @@
 /**
  * The other Dubai Land Department open-data files (besides sales / rents / valuations, which are summed
- * per area × month by DldAggregator): projects, brokers and developers are kept as lists; lands,
+ * per area × month by DldAggregator): projects and developers are kept as lists (brokers are refused: the site shows our own team); lands,
  * buildings and units are counted per area (the stock of each area). Column names are matched loosely
  * (the DLD website CSV in Arabic or English, or the Dubai Pulse files), with or without _EN / _AR.
  */
 import { normHead } from './dldAggregate'
 
 export type Dataset = 'sale' | 'rent' | 'valuation' | 'project' | 'broker' | 'developer' | 'land' | 'building' | 'unit'
-export const LIST_SETS = ['project', 'broker', 'developer'] as const
+export const LIST_SETS = ['project', 'developer'] as const
 export const STOCK_SETS = ['land', 'building', 'unit'] as const
 export type ListSet = (typeof LIST_SETS)[number]
 export type StockSet = (typeof STOCK_SETS)[number]
@@ -42,12 +42,6 @@ export const LIST_FIELDS: Record<ListSet, { number: string[]; name: string[]; te
     name: ['projectname', 'project'],
     text: { developer: ['developername', 'developer'], area: ['areaname', 'area'], status: ['projectstatus'], type: ['projecttype', 'prjtype'], master: ['masterproject'], zone: ['zoneauthority', 'zone'] },
     plain: { developerNumber: ['developernumber'], start: ['projectstartdate', 'startdate'], end: ['projectenddate', 'enddate'], completion: ['completiondate'], percent: ['percentcompleted', 'completed', 'completedpercent'], units: ['noofunits', 'totalunits', 'cntunit'], villas: ['noofvillas', 'totalvillas', 'cntvilla'], buildings: ['noofbuildings', 'totalbuildings', 'cntbuilding'], lands: ['nooflands', 'totallands', 'cntland'], value: ['projectvalue'] },
-  },
-  broker: {
-    number: ['brokernumber', 'brokerid'],
-    name: ['brokername', 'broker'],
-    text: { office: ['realestatename', 'realestate', 'officename', 'companyname'] },
-    plain: { officeNumber: ['realestatenumber', 'officenumber'], licenseStart: ['licensestartdate'], licenseEnd: ['licenseenddate'] },
   },
   developer: {
     number: ['developernumber', 'developerid'],

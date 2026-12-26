@@ -5,14 +5,15 @@ import { LIST_SETS, type ListRow } from '../lib/dldDatasets'
 import { saveDldRows } from '../lib/dldRecords'
 
 /**
- * Lists from Dubai Land Department open data: registered projects, brokers and developers.
+ * Lists from Dubai Land Department open data: registered projects and developers.
  * One row per DLD number; the Arabic and English files fill nameAr / nameEn (and text.ar / text.en).
  */
 export const DldRecords: CollectionConfig = {
   slug: 'dld-records',
   labels: { singular: { ar: 'سجل الدائرة', en: 'DLD record' }, plural: { ar: 'سجلات الدائرة', en: 'DLD records' } },
   admin: { hidden: true },
-  access: { read: () => true, create: ({ req }) => isAdmin(req.user as never), update: ({ req }) => isAdmin(req.user as never), delete: ({ req }) => isAdmin(req.user as never) },
+  // brokers from the DLD file are not shown: the site lists only our own team (site settings)
+  access: { read: ({ req }) => (isAdmin(req.user as never) ? true : { dataset: { not_equals: 'broker' } }), create: ({ req }) => isAdmin(req.user as never), update: ({ req }) => isAdmin(req.user as never), delete: ({ req }) => isAdmin(req.user as never) },
   timestamps: true,
   indexes: [{ fields: ['dataset', 'number'], unique: true }],
   fields: [

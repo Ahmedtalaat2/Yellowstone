@@ -67,7 +67,7 @@ export default async function About({ params }: { params: LP }) {
                 return (
                   <figure key={m.id}>
                     {img ? <img src={img} alt={m.name} loading="lazy" /> : <span className="team-av">{m.name.trim().charAt(0)}</span>}
-                    <figcaption><b>{m.name}</b>{m.role && <small>{m.role}</small>}</figcaption>
+                    <figcaption><b>{m.name}</b>{m.role && <small>{m.role}</small>}{m.brn && <small> · <bdi dir="ltr">BRN {m.brn}</bdi></small>}</figcaption>
                   </figure>
                 )
               })}
