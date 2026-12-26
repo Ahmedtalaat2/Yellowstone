@@ -31,7 +31,7 @@ type Staff = {
 type Draft = { id?: Staff['id']; name: string; username: string; password: string; role: string; permissions: string[]; active: boolean; developer: string; email: string }
 const devId = (d: Staff['developer']) => (d && typeof d === 'object' ? String(d.id) : d != null ? String(d) : '')
 
-const INK = '#0D1411'
+const INK = '#07234B'
 const LINE = '#D9DCDB'
 const MUTED = '#5B6461'
 
@@ -172,9 +172,8 @@ export function StaffManager() {
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12, flexWrap: 'wrap', marginBottom: 20 }}>
         <div>
           <h1 style={{ margin: 0, fontSize: 28 }}>{T('المستخدمين والصلاحيات')}</h1>
-          <p style={{ margin: '6px 0 0', color: MUTED }}>{T('كل موظف بيدخل باسم مستخدم وكلمة سر، وبيشوف الأقسام اللي انت تختارها بس.')}</p>
         </div>
-        <button type="button" style={btn(true)} onClick={openNew}>{T('+ إضافة موظف')}</button>
+        <button type="button" className="ys-staff-add" style={btn(true)} onClick={openNew}>{T('+ إضافة موظف')}</button>
       </div>
 
       {note && (
@@ -363,5 +362,5 @@ export function StaffManager() {
 }
 
 function Shell({ children }: { children: React.ReactNode }) {
-  return <div style={{ padding: 'calc(var(--base, 20px) * 2) var(--gutter-h, 24px)', color: INK }}>{children}</div>
+  return <div className="ys-staff" style={{ color: INK }}>{children}</div>
 }
