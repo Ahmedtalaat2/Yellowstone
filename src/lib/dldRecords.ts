@@ -8,7 +8,7 @@ import type { ListRow, ListSet } from './dldDatasets'
  * hold tens of thousands of rows, too many to save one by one or to load into a page.
  */
 type Db = { execute: (q: ReturnType<typeof sql>) => Promise<{ rows: Record<string, unknown>[] }> }
-const pg = (payload: Payload): Db | null => (payload.db.name === 'postgres' ? (payload.db as unknown as { drizzle: Db }).drizzle : null)
+export const pg = (payload: Payload): Db | null => (payload.db.name === 'postgres' ? (payload.db as unknown as { drizzle: Db }).drizzle : null)
 
 export type DldDoc = { number: string; nameAr?: string | null; nameEn?: string | null; text?: { ar?: Record<string, string>; en?: Record<string, string> } | null; plain?: Record<string, string> | null }
 

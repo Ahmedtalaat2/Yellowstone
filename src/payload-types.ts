@@ -1781,6 +1781,7 @@ export interface SiteSetting {
   metaPixelId?: string | null;
   smtpUser?: string | null;
   smtpPass?: string | null;
+  mailStatus?: string | null;
   chatWebhookUrl?: string | null;
   chatWebhookSecret?: string | null;
   dldApiKey?: string | null;
@@ -1827,6 +1828,7 @@ export interface SiteSettingsSelect<T extends boolean = true> {
   metaPixelId?: T;
   smtpUser?: T;
   smtpPass?: T;
+  mailStatus?: T;
   chatWebhookUrl?: T;
   chatWebhookSecret?: T;
   dldApiKey?: T;

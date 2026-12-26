@@ -109,7 +109,8 @@ export const Members: CollectionConfig = {
         } else {
           await req.payload.create({ collection: 'members', data: { email, lang, unsubscribeToken: newToken(), ...data } as never, overrideAccess: true })
         }
-        await notifyN8n(req.payload, 'member.otp', { email, code, lang, minutes: 10 })
+        // never say «sent» when it was not
+        if (!(await notifyN8n(req.payload, 'member.otp', { email, code, lang, minutes: 10 }))) return Response.json({ error: 'mail' }, { status: 502, headers: noStore })
         return Response.json({ ok: true }, { headers: noStore })
       },
     },

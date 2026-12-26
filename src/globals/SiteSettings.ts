@@ -85,6 +85,7 @@ export const SiteSettings: GlobalConfig = {
               fields: [
                 { name: 'smtpUser', type: 'email', label: { ar: 'إيميل الإرسال', en: 'Sender email' }, access: { read: ({ req }) => isAdmin(req.user as never), update: ({ req }) => isAdmin(req.user as never), create: ({ req }) => isAdmin(req.user as never) } },
                 { name: 'smtpPass', type: 'text', label: 'App Password', access: { read: ({ req }) => isAdmin(req.user as never), update: ({ req }) => isAdmin(req.user as never), create: ({ req }) => isAdmin(req.user as never) }, admin: { components: { Field: '/components/admin/SecretField#SecretField' } } },
+                { name: 'mailStatus', type: 'text', label: { ar: 'آخر إرسال', en: 'Last e-mail' }, admin: { readOnly: true }, access: { read: ({ req }) => isAdmin(req.user as never), update: () => false, create: () => false } },
               ],
             },
             // Site chat (جسركس) through the manager's n8n workflow. Only the manager can see or change these.
