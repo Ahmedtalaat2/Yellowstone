@@ -145,7 +145,7 @@ export function MarketUploadClient() {
         const other = msg.startsWith('wrong-kind:') ? msg.slice(11) : ''
         const error = other
           ? `${T('ده ملف')} ${T(KIND_LABEL[other] || other)}، ${T('ارفعه في تبويب')} ${T(KIND_LABEL[other] || other)}.`
-          : msg === 'brokers' ? T('الوسطاء بيتضافوا يدوي من إعدادات الموقع، تبويب فريق العمل.') : msg === 'wrong-en' ? T('ده ملف إنجليزي، ارفعه في خانة الملف الإنجليزي.') : msg === 'wrong-ar' ? T('ده ملف عربي، ارفعه في خانة الملف العربي.') : msg === 'missing-columns' ? T('مش لاقي الأعمدة المطلوبة في الملف ده. ابعته لي وأنا أظبطه.') : msg
+          : msg === 'brokers' ? T('الوسطاء بيتضافوا يدوي من قسم الوسطاء.') : msg === 'wrong-en' ? T('ده ملف إنجليزي، ارفعه في خانة الملف الإنجليزي.') : msg === 'wrong-ar' ? T('ده ملف عربي، ارفعه في خانة الملف العربي.') : msg === 'missing-columns' ? T('مش لاقي الأعمدة المطلوبة في الملف ده. ابعته لي وأنا أظبطه.') : msg
         setLog((l) => [...l.filter((x) => x.file !== f.name), { file: f.name, read: 0, used: 0, months: [], areas: 0, error, tab: want }])
       }
     }

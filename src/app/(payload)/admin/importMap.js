@@ -27,6 +27,8 @@ import { SeoPreview as SeoPreview_752ed51552c58b98feed87d2595b772d } from '../..
 import { DocName as DocName_fe28eabf1be4a8dd2efc1495a125b3bd } from '../../../components/admin/DocName'
 import { ProjectsList as ProjectsList_12815c95e990f8b7581474f368129137 } from '../../../components/admin/ProjectsList'
 import { UnitsList as UnitsList_4d76b2215b09fa5852dbdec1f1b21983 } from '../../../components/admin/UnitsList'
+import { PlainCell as PlainCell_4457618b2dbb464ab7314d91e3b11cb4 } from '../../../components/admin/BrokerCells'
+import { ActiveCell as ActiveCell_4457618b2dbb464ab7314d91e3b11cb4 } from '../../../components/admin/BrokerCells'
 import { EstateTabs as EstateTabs_0464586c96a9deaff5f909e239d1e2c3 } from '../../../components/admin/EstateTabs'
 import { ClientsTabs as ClientsTabs_6537ee87d08378247e41b6e5f2bfb847 } from '../../../components/admin/ClientsTabs'
 import { MemberInterests as MemberInterests_1cddc8bf8dadc527237621cec5d7e13c } from '../../../components/admin/MemberInterests'
@@ -84,6 +86,8 @@ export const importMap = {
   "/components/admin/DocName#DocName": DocName_fe28eabf1be4a8dd2efc1495a125b3bd,
   "/components/admin/ProjectsList#ProjectsList": ProjectsList_12815c95e990f8b7581474f368129137,
   "/components/admin/UnitsList#UnitsList": UnitsList_4d76b2215b09fa5852dbdec1f1b21983,
+  "/components/admin/BrokerCells#PlainCell": PlainCell_4457618b2dbb464ab7314d91e3b11cb4,
+  "/components/admin/BrokerCells#ActiveCell": ActiveCell_4457618b2dbb464ab7314d91e3b11cb4,
   "/components/admin/EstateTabs#EstateTabs": EstateTabs_0464586c96a9deaff5f909e239d1e2c3,
   "/components/admin/ClientsTabs#ClientsTabs": ClientsTabs_6537ee87d08378247e41b6e5f2bfb847,
   "/components/admin/MemberInterests#MemberInterests": MemberInterests_1cddc8bf8dadc527237621cec5d7e13c,

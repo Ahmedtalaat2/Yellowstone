@@ -4,7 +4,7 @@ import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import { useAuth, useNav } from '@payloadcms/ui'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
-import { faHouse, faBuilding, faInbox, faPlus, faBars, faHouseChimney, faNewspaper, faXmark, faMapLocationDot } from '@fortawesome/free-solid-svg-icons'
+import { faHouse, faBuilding, faInbox, faPlus, faBars, faHouseChimney, faNewspaper, faXmark, faMapLocationDot, faUserTie } from '@fortawesome/free-solid-svg-icons'
 import { has } from '../../access'
 import { useT } from './useT'
 
@@ -60,6 +60,7 @@ export function MobileBar({ children }: { children?: React.ReactNode }) {
     { href: '/admin/collections/posts/create', label: T('مقال جديد'), icon: faNewspaper, show: has(u, 'posts') },
     { href: '/admin/collections/properties/create', label: T('وحدة جديدة'), icon: faHouseChimney, show: canProjects },
     { href: '/admin/collections/areas/create', label: T('منطقة جديدة'), icon: faMapLocationDot, show: has(u, 'catalog') },
+    { href: '/admin/collections/brokers/create', label: T('وسيط جديد'), icon: faUserTie, show: has(u, 'settings') },
   ].filter((a) => a.show)
 
   return (

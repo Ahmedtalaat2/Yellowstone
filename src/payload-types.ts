@@ -71,6 +71,7 @@ export interface Config {
     projects: Project;
     properties: Property;
     posts: Post;
+    brokers: Broker;
     areas: Area;
     developers: Developer;
     leads: Lead;
@@ -96,6 +97,7 @@ export interface Config {
     projects: ProjectsSelect<false> | ProjectsSelect<true>;
     properties: PropertiesSelect<false> | PropertiesSelect<true>;
     posts: PostsSelect<false> | PostsSelect<true>;
+    brokers: BrokersSelect<false> | BrokersSelect<true>;
     areas: AreasSelect<false> | AreasSelect<true>;
     developers: DevelopersSelect<false> | DevelopersSelect<true>;
     leads: LeadsSelect<false> | LeadsSelect<true>;
@@ -381,6 +383,7 @@ export interface Developer {
 export interface Media {
   id: number;
   alt?: string | null;
+  _objectKey?: string | null;
   updatedAt: string;
   createdAt: string;
   url?: string | null;
@@ -629,6 +632,22 @@ export interface User {
     | null;
   password?: string | null;
   collection: 'users';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "brokers".
+ */
+export interface Broker {
+  id: number;
+  name: string;
+  role?: string | null;
+  brn?: string | null;
+  phone?: string | null;
+  email?: string | null;
+  active?: boolean | null;
+  photo?: (number | null) | Media;
+  updatedAt: string;
+  createdAt: string;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -1023,6 +1042,10 @@ export interface PayloadLockedDocument {
         value: number | Post;
       } | null)
     | ({
+        relationTo: 'brokers';
+        value: number | Broker;
+      } | null)
+    | ({
         relationTo: 'areas';
         value: number | Area;
       } | null)
@@ -1315,6 +1338,21 @@ export interface PostsSelect<T extends boolean = true> {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "brokers_select".
+ */
+export interface BrokersSelect<T extends boolean = true> {
+  name?: T;
+  role?: T;
+  brn?: T;
+  phone?: T;
+  email?: T;
+  active?: T;
+  photo?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "areas_select".
  */
 export interface AreasSelect<T extends boolean = true> {
@@ -1479,6 +1517,7 @@ export interface MembersSelect<T extends boolean = true> {
  */
 export interface MediaSelect<T extends boolean = true> {
   alt?: T;
+  _objectKey?: T;
   updatedAt?: T;
   createdAt?: T;
   url?: T;
@@ -1763,15 +1802,6 @@ export interface SiteSetting {
   heroVideo?: (number | null) | Media;
   aboutIntro?: string | null;
   aboutStory?: string | null;
-  team?:
-    | {
-        name: string;
-        role?: string | null;
-        brn?: string | null;
-        photo?: (number | null) | Media;
-        id?: string | null;
-      }[]
-    | null;
   instagram?: string | null;
   facebook?: string | null;
   linkedin?: string | null;
@@ -1788,6 +1818,15 @@ export interface SiteSetting {
   dldApiSecret?: string | null;
   dldSyncStatus?: string | null;
   dldLastSync?: string | null;
+  team?:
+    | {
+        name: string;
+        role?: string | null;
+        brn?: string | null;
+        photo?: (number | null) | Media;
+        id?: string | null;
+      }[]
+    | null;
   updatedAt?: string | null;
   createdAt?: string | null;
 }
@@ -1810,15 +1849,6 @@ export interface SiteSettingsSelect<T extends boolean = true> {
   heroVideo?: T;
   aboutIntro?: T;
   aboutStory?: T;
-  team?:
-    | T
-    | {
-        name?: T;
-        role?: T;
-        brn?: T;
-        photo?: T;
-        id?: T;
-      };
   instagram?: T;
   facebook?: T;
   linkedin?: T;
@@ -1835,6 +1865,15 @@ export interface SiteSettingsSelect<T extends boolean = true> {
   dldApiSecret?: T;
   dldSyncStatus?: T;
   dldLastSync?: T;
+  team?:
+    | T
+    | {
+        name?: T;
+        role?: T;
+        brn?: T;
+        photo?: T;
+        id?: T;
+      };
   updatedAt?: T;
   createdAt?: T;
   globalType?: T;

@@ -1,6 +1,6 @@
 import Link from 'next/link'
 import { unstable_cache } from 'next/cache'
-import { cachedFind, getPayloadClient, getSettings, SITE_TAG } from '@/lib/payload'
+import { cachedFind, companyBrokers, getPayloadClient, SITE_TAG } from '@/lib/payload'
 import { mediaUrl } from '@/lib/format'
 import { foldSearch } from '@/lib/fold'
 import { findDldRows, type DldDoc } from '@/lib/dldRecords'
@@ -139,9 +139,9 @@ export async function DldStock({ lang, kind, sp }: { lang: Lang; kind: 'land' | 
   )
 }
 
-/** «وسطاء»: only our own team, typed in by hand in the site settings. */
+/** «وسطاء»: only our own team, typed in by hand in the admin («الوسطاء»). */
 export async function TeamBrokers({ lang }: { lang: Lang }) {
-  const team = ((await getSettings(lang)).team ?? []).filter((m) => m.name)
+  const team = await companyBrokers(lang)
   if (!team.length) return <div className="mk-empty">{L[lang === 'en' ? 'en' : 'ar'].none}</div>
   return (
     <div className="mk-team">

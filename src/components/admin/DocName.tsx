@@ -4,7 +4,7 @@ import { useDocumentInfo, useDocumentTitle } from '@payloadcms/ui'
 import { useT } from './useT'
 
 const NEW: Record<string, string> = {
-  projects: 'مشروع جديد', properties: 'وحدة جديدة', areas: 'منطقة جديدة', developers: 'مطوّر جديد', posts: 'مقال جديد',
+  projects: 'مشروع جديد', properties: 'وحدة جديدة', areas: 'منطقة جديدة', developers: 'مطوّر جديد', posts: 'مقال جديد', brokers: 'وسيط جديد',
   leads: 'عميل جديد', members: 'عميل جديد', consultations: 'استشارة جديدة', users: 'مستخدم جديد', media: 'صورة جديدة',
 }
 
