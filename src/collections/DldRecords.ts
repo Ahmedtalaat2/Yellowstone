@@ -12,7 +12,7 @@ export const DldRecords: CollectionConfig = {
   slug: 'dld-records',
   labels: { singular: { ar: 'سجل الدائرة', en: 'DLD record' }, plural: { ar: 'سجلات الدائرة', en: 'DLD records' } },
   admin: { hidden: true },
-  // brokers from the DLD file are not shown: the site lists only our own team (site settings)
+  // brokers from the DLD file are not shown: the site lists only our own brokers (collections/Brokers.ts)
   access: { read: ({ req }) => (isAdmin(req.user as never) ? true : { dataset: { not_equals: 'broker' } }), create: ({ req }) => isAdmin(req.user as never), update: ({ req }) => isAdmin(req.user as never), delete: ({ req }) => isAdmin(req.user as never) },
   timestamps: true,
   indexes: [{ fields: ['dataset', 'number'], unique: true }],

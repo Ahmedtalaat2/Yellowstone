@@ -1,5 +1,5 @@
 import type { Metadata } from 'next'
-import { getSettings } from '@/lib/payload'
+import { companyBrokers, getSettings } from '@/lib/payload'
 import { Shell } from '@/components/site/Shell'
 import { IcWhatsApp } from '@/components/site/Icons'
 import { mediaUrl, waLink } from '@/lib/format'
@@ -21,7 +21,7 @@ export default async function About({ params }: { params: LP }) {
   const h = t(lang).home
   const s = await getSettings(lang)
   const story = String(s.aboutStory || '').split(/\n\s*\n/).map((x) => x.trim()).filter(Boolean)
-  const team = (s.team ?? []).filter((m) => m.name)
+  const team = await companyBrokers(lang)
   return (
     <Shell lang={lang}>
       <div className="container about">

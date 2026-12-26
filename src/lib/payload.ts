@@ -38,3 +38,9 @@ export function cachedFind<S extends CollectionSlug>(args: Omit<FindArgs, 'colle
 /** On the English site, hide posts that were never translated (their title is still Arabic). */
 export const onlyTranslated = <T extends { title?: string | null }>(lang: string, docs: T[]) =>
   lang === 'en' ? docs.filter((d) => !/[\u0600-\u06FF]/.test(d.title || '')) : docs
+
+/** The company's own brokers that are marked to show on the site. */
+export async function companyBrokers(lang: 'ar' | 'en') {
+  const r = await cachedFind({ collection: 'brokers', overrideAccess: false, where: { active: { equals: true } }, sort: 'createdAt', limit: 200, depth: 1, locale: lang })
+  return r.docs.filter((b) => b.name)
+}

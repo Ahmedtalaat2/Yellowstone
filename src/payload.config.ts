@@ -18,6 +18,7 @@ import { Projects } from './collections/Projects'
 import { Areas } from './collections/Areas'
 import { Developers } from './collections/Developers'
 import { Posts } from './collections/Posts'
+import { Brokers } from './collections/Brokers'
 import { Leads } from './collections/Leads'
 import { Properties } from './collections/Properties'
 import { PageViews } from './collections/PageViews'
@@ -87,7 +88,7 @@ export default buildConfig({
     fallback: true,
   },
   collections: [
-    ...[Projects, Properties, Posts, Areas, Developers].map((c) => adminLayout(c)),
+    ...[Projects, Properties, Posts, Brokers, Areas, Developers].map((c) => adminLayout(c)),
     // a client's status and owner come first
     ...[Leads, Consultations].map((c) => adminLayout(c, { first: true })),
     ...[Members, Media, Users].map((c) => adminLayout(c, { keep: true })),

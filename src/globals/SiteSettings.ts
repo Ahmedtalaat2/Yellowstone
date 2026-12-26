@@ -43,23 +43,6 @@ export const SiteSettings: GlobalConfig = {
           ],
         },
         {
-          // the brokers shown on the site: typed in by hand, never taken from the DLD brokers file
-          label: { ar: 'فريق العمل', en: 'Team' },
-          fields: [
-            {
-              name: 'team',
-              type: 'array',
-              label: { ar: 'فريق العمل', en: 'Team' },
-              fields: [
-                { name: 'name', type: 'text', localized: true, required: true, label: { ar: 'الاسم', en: 'Name' } },
-                { name: 'role', type: 'text', localized: true, label: { ar: 'المنصب', en: 'Role' } },
-                { name: 'brn', type: 'text', label: { ar: 'رقم الوسيط (BRN)', en: 'Broker number (BRN)' } },
-                { name: 'photo', type: 'upload', relationTo: 'media', label: { ar: 'الصورة', en: 'Photo' } },
-              ],
-            },
-          ],
-        },
-        {
           label: { ar: 'السوشيال', en: 'Social' },
           fields: [
             { name: 'instagram', type: 'text', defaultValue: '', validate: validUrl },
@@ -115,5 +98,12 @@ export const SiteSettings: GlobalConfig = {
         },
       ],
     },
+    // moved to the «الوسطاء» section (collections/Brokers.ts); the old rows are kept, not shown
+    { name: 'team', type: 'array', admin: { hidden: true }, access: { read: ({ req }) => isAdmin(req.user as never) }, fields: [
+      { name: 'name', type: 'text', localized: true, required: true },
+      { name: 'role', type: 'text', localized: true },
+      { name: 'brn', type: 'text' },
+      { name: 'photo', type: 'upload', relationTo: 'media' },
+    ] },
   ],
 }
