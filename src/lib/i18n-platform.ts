@@ -53,7 +53,7 @@ const ar = {
     mom: 'شهري', yoy: 'سنوي', deals: 'صفقات', volume: 'قيمة الصفقات', trend: '12 شهر', yield: 'العائد الإيجاري',
     sorts: { volume: 'الأكثر تداولاً', up: 'الأكثر ارتفاعاً', down: 'الأكثر انخفاضاً', yield: 'أعلى عائد' } as Record<string, string>,
     index: 'مؤشر السوق', month: 'آخر شهر', total: 'إجمالي الصفقات', source: 'المصدر: دائرة الأراضي والأملاك في دبي',
-    empty: 'أرقام السوق ستظهر هنا فور تشغيل الربط مع بيانات دبي المفتوحة.', noArea: 'منطقة غير مضافة بعد',
+    empty: 'ستتوفر البيانات قريبًا.', noArea: 'منطقة غير مضافة بعد',
     areaBlock: 'السوق في المنطقة', disclaimer: 'الأرقام للاسترشاد فقط وليست تقييماً لوحدة بعينها.',
   },
   map: {
@@ -139,7 +139,7 @@ const en: typeof ar = {
     mom: 'Monthly', yoy: 'Yearly', deals: 'Deals', volume: 'Deal value', trend: '12 months', yield: 'Rental yield',
     sorts: { volume: 'Most traded', up: 'Top gainers', down: 'Top losers', yield: 'Highest yield' } as Record<string, string>,
     index: 'Market index', month: 'Latest month', total: 'Total deals', source: 'Source: Dubai Land Department',
-    empty: 'Market figures will appear here once the Dubai open data link is running.', noArea: 'Area not added yet',
+    empty: 'Data will be available soon.', noArea: 'Area not added yet',
     areaBlock: 'Market in this area', disclaimer: 'Figures are a guide only, not a valuation of any unit.',
   },
   map: {
