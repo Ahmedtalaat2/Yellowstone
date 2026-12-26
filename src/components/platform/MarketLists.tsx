@@ -1,12 +1,13 @@
 import Link from 'next/link'
-import { cachedFind } from '@/lib/payload'
+import { unstable_cache } from 'next/cache'
+import { cachedFind, getPayloadClient, SITE_TAG } from '@/lib/payload'
+import { findDldRows, foldSearch, type DldDoc } from '@/lib/dldRecords'
 import { lp, type Lang } from '@/lib/i18n'
 import { fmtNum } from './MarketBits'
 
 /** Market page tabs for the DLD lists (projects, brokers, developers) and area stock (lands, buildings, units). */
 const PER = 10
 type SP = Record<string, string | undefined>
-const fold = (t: string) => t.toLowerCase().replace(/[أإآ]/g, 'ا').replace(/ة/g, 'ه').replace(/ى/g, 'ي').replace(/[^a-z0-9\u0600-\u06ff]+/g, ' ').trim()
 const date = (v?: string) => { const m = String(v || '').match(/^(\d{4})-(\d{2})-(\d{2})/) || String(v || '').match(/^(\d{1,2})[-/](\d{1,2})[-/](\d{4})/); if (!m) return v || '—'; return m[1].length === 4 ? `${m[3]}/${m[2]}/${m[1]}` : `${m[1].padStart(2, '0')}/${m[2].padStart(2, '0')}/${m[3]}` }
 
 const L = {
@@ -24,7 +25,7 @@ const STATUS: Record<string, { ar: string; en: string }> = {
 }
 const statusName = (s: string, lang: Lang) => STATUS[s.trim().toUpperCase()]?.[lang === 'en' ? 'en' : 'ar'] || s
 /** Homes in a project: flats and villas are counted in separate columns. */
-const homes = (p?: Record<string, string>) => (Number(p?.units) || 0) + (Number(p?.villas) || 0)
+const homes = (p?: Record<string, string> | null) => (Number(p?.units) || 0) + (Number(p?.villas) || 0)
 
 function Pager({ lang, page, pages, href }: { lang: Lang; page: number; pages: number; href: (p: number) => string }) {
   if (pages <= 1) return null
@@ -58,19 +59,17 @@ function SearchForm({ lang, kind, q }: { lang: Lang; kind: string; q: string }) 
 export async function DldList({ lang, kind, sp }: { lang: Lang; kind: 'project' | 'broker' | 'developer'; sp: SP }) {
   const x = L[lang === 'en' ? 'en' : 'ar']
   const q = String(sp.q || '').trim().slice(0, 60)
-  const res = await cachedFind({ collection: 'dld-records' as never, where: { dataset: { equals: kind } } as never, limit: 0, pagination: false, depth: 0, select: { number: true, nameAr: true, nameEn: true, text: true, plain: true } as never })
-  type Doc = { number: string; nameAr?: string; nameEn?: string; text?: { ar?: Record<string, string>; en?: Record<string, string> }; plain?: Record<string, string> }
-  let docs = res.docs as unknown as Doc[]
-  const nm = (d: Doc) => (lang === 'en' ? d.nameEn || d.nameAr : d.nameAr || d.nameEn) || d.number
-  const tx = (d: Doc, k: string) => (lang === 'en' ? d.text?.en?.[k] || d.text?.ar?.[k] : d.text?.ar?.[k] || d.text?.en?.[k]) || '—'
-  if (q) { const f = fold(q); docs = docs.filter((d) => fold(`${d.nameAr || ''} ${d.nameEn || ''} ${d.number} ${Object.values(d.text?.ar || {}).join(' ')} ${Object.values(d.text?.en || {}).join(' ')}`).includes(f)) }
-  if (kind === 'project') docs.sort((a, b) => homes(b.plain) - homes(a.plain))
-  else docs.sort((a, b) => nm(a).localeCompare(nm(b), lang))
-  const pages = Math.max(1, Math.ceil(docs.length / PER))
-  const page = Math.min(pages, Math.max(1, Number(sp.page) || 1))
-  const rows = docs.slice((page - 1) * PER, page * PER)
+  const asked = Math.min(100000, Math.max(1, Number(sp.page) || 1))
+  const { docs: rows, total, page, any } = await unstable_cache(
+    async () => findDldRows(await getPayloadClient(), { dataset: kind, lang, q, page: asked, per: PER }),
+    ['dld-list', lang, kind, foldSearch(q), String(asked)],
+    { tags: [SITE_TAG], revalidate: 600 },
+  )()
+  const pages = Math.max(1, Math.ceil(total / PER))
+  const nm = (d: DldDoc) => (lang === 'en' ? d.nameEn || d.nameAr : d.nameAr || d.nameEn) || d.number
+  const tx = (d: DldDoc, k: string) => (lang === 'en' ? d.text?.en?.[k] || d.text?.ar?.[k] : d.text?.ar?.[k] || d.text?.en?.[k]) || '—'
   const heads = x[kind]
-  const cells = (d: Doc): React.ReactNode[] =>
+  const cells = (d: DldDoc): React.ReactNode[] =>
     kind === 'project' ? [<b key="n">{nm(d)}</b>, tx(d, 'developer'), tx(d, 'area'), statusName(tx(d, 'status'), lang), d.plain?.percent ? <span key="p" className="mk-bar"><i style={{ width: `${Math.min(100, Number(d.plain.percent) || 0)}%` }} /><em dir="ltr">{Math.round(Number(d.plain.percent) || 0)}%</em></span> : '—', <span key="u" dir="ltr">{homes(d.plain) ? fmtNum(homes(d.plain)) : '—'}</span>, <span key="e" dir="ltr">{date(d.plain?.end || d.plain?.completion)}</span>]
       : kind === 'broker' ? [<b key="n">{nm(d)}</b>, tx(d, 'office'), <span key="no" dir="ltr">{d.number}</span>, <span key="l" dir="ltr">{date(d.plain?.licenseEnd)}</span>]
         : [<b key="n">{nm(d)}</b>, tx(d, 'legalStatus'), <span key="l" dir="ltr">{d.plain?.licenseNumber || '—'}</span>, <span key="r" dir="ltr">{date(d.plain?.registered)}</span>]
@@ -78,9 +77,9 @@ export async function DldList({ lang, kind, sp }: { lang: Lang; kind: 'project' 
   return (
     <>
       <SearchForm lang={lang} kind={kind} q={q} />
-      {!res.docs.length ? <div className="mk-empty">{x.none}</div> : (
+      {!any ? <div className="mk-empty">{x.none}</div> : (
         <>
-          <p className="mk-count">{x.count(docs.length)}</p>
+          <p className="mk-count">{x.count(total)}</p>
           <div className={`mk-table mk-list mk-list-${kind}`} id="mk-board" role="table">
             <div className="mk-tr mk-th" role="row">{heads.map((h, i) => <span key={h} role="columnheader" className={i > 1 ? 'hide-s' : ''}>{h}</span>)}</div>
             {!rows.length && <div className="mk-tr"><span role="cell">{x.noMatch}</span></div>}
@@ -104,7 +103,7 @@ export async function DldStock({ lang, kind, sp }: { lang: Lang; kind: 'land' | 
   type Doc = { areaKey: string; nameAr?: string; nameEn?: string; area?: number | null; count: number; freehold?: number; subs?: { ar?: Record<string, number>; en?: Record<string, number> } }
   let docs = (res.docs as unknown as Doc[]).sort((a, b) => b.count - a.count)
   const nm = (d: Doc) => (d.area && byId.get(d.area)?.name) || (lang === 'en' ? d.nameEn || d.nameAr : d.nameAr || d.nameEn) || d.areaKey
-  if (q) { const f = fold(q); docs = docs.filter((d) => fold(`${nm(d)} ${d.nameAr || ''} ${d.nameEn || ''}`).includes(f)) }
+  if (q) { const f = foldSearch(q); docs = docs.filter((d) => foldSearch(`${nm(d)} ${d.nameAr || ''} ${d.nameEn || ''}`).includes(f)) }
   const total = docs.reduce((t, d) => t + d.count, 0)
   const pages = Math.max(1, Math.ceil(docs.length / PER))
   const page = Math.min(pages, Math.max(1, Number(sp.page) || 1))
