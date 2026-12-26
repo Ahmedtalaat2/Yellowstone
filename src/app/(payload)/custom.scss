@@ -1156,3 +1156,31 @@ body.ys-dev .ys-feat, body.ys-dev .ys-plist .danger, body.ys-dev .ys-units .dang
 .int-lock-btn { flex: none; height: 44px; padding: 0 22px; border: 0; border-radius: 12px; background: #07234B; color: #fff; font-weight: 600; font-size: 15px; cursor: pointer; }
 .int-lock-btn:disabled { opacity: .5; cursor: default; }
 .int-lock-err { color: #c62828; margin: 0; }
+
+/* market numbers page: one tab per data section, phone first */
+.mk-up { padding-inline: 0 32px; }
+.mk-tabs { display: flex; gap: 8px; overflow-x: auto; padding: 4px 2px 12px; margin: 10px 0 14px; scrollbar-width: none; -webkit-overflow-scrolling: touch; scroll-snap-type: x proximity; }
+.mk-tabs::-webkit-scrollbar { display: none; }
+.mk-tabs button { flex: none; scroll-snap-align: start; display: inline-flex; align-items: center; gap: 8px; height: 42px; padding: 0 16px; border-radius: 99px; border: 1px solid #d5dbe4; background: #fff; color: #07234B; font: inherit; font-weight: 600; font-size: 14.5px; cursor: pointer; white-space: nowrap; transition: background .15s, border-color .15s; }
+.mk-tabs button:hover { border-color: #FF5E14; }
+.mk-tabs button.on { background: #07234B; border-color: #07234B; color: #fff; }
+.mk-tabs button:disabled { opacity: .45; cursor: not-allowed; }
+.mk-tabs button i { font-style: normal; min-width: 22px; height: 22px; padding: 0 6px; border-radius: 99px; background: #FFE7DB; color: #c2410c; font-size: 12px; line-height: 22px; text-align: center; }
+.mk-tabs button.on i { background: #FF5E14; color: #fff; }
+.mk-months { list-style: none; margin: 0; padding: 0; background: #fff; border-radius: 16px; overflow: hidden; border: 1px solid #eef1f5; }
+.mk-months li { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 13px 18px; border-bottom: 1px solid #eef1f5; }
+.mk-months li:last-child { border-bottom: 0; }
+.mk-months b { color: #07234B; font-weight: 600; direction: ltr; }
+.mk-months span { color: #5b6470; font-size: 14px; }
+@media (max-width: 768px) {
+  .mk-up { padding: 18px 16px calc(120px + env(safe-area-inset-bottom)); width: 100%; box-sizing: border-box; }
+  .mk-up h1 { font-size: 26px; margin-bottom: 4px; }
+  .mk-up h2 { margin: 24px 0 10px; font-size: 18px; }
+  .mk-tabs { margin-inline: 0; padding-inline: 2px; }
+  .mk-drops { grid-template-columns: 1fr 1fr; gap: 10px; }
+  .mk-drop { padding: 20px 10px; border-radius: 16px; }
+  .mk-drop b { font-size: 14px; line-height: 1.5; }
+  .mk-res { padding: 12px 14px; font-size: 13px; word-break: break-word; }
+  .mk-months li { padding: 12px 14px; }
+}
+@media (max-width: 360px) { .mk-drops { grid-template-columns: 1fr; } }
