@@ -1,5 +1,7 @@
 import type { Payload } from 'payload'
 import nodemailer from 'nodemailer'
+import { sql } from '@payloadcms/db-postgres'
+import { pg } from './dldRecords'
 
 /**
  * Everything that goes out by e-mail.
@@ -13,6 +15,7 @@ export async function notifyN8n(payload: Payload, event: string, data: Record<st
   const url = process.env.N8N_EMAIL_WEBHOOK_URL
   if (!url) {
     payload.logger.info(`[mail:${event}] not sent (no sender set)`)
+    if (!(await hasSender(payload))) await note(payload, 'ما اتبعتش: إيميل الإرسال أو الـ App Password فاضي')
     return false
   }
   try {
@@ -28,6 +31,25 @@ export async function notifyN8n(payload: Payload, event: string, data: Record<st
     return false
   }
 }
+
+/** «آخر إرسال» on the integrations tab. Plain SQL: saving the whole settings here could undo what the manager is typing. */
+async function note(payload: Payload, text: string) {
+  const at = new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Dubai', dateStyle: 'short', timeStyle: 'short' }).format(new Date())
+  try { await pg(payload)?.execute(sql`UPDATE site_settings SET mail_status = ${`${text} · ${at}`.slice(0, 300)}`) } catch (err) { payload.logger.error({ err, msg: 'mail status' }) }
+}
+
+async function sender(payload: Payload) {
+  const s = (await payload.findGlobal({ slug: 'site-settings', depth: 0, overrideAccess: true })) as unknown as { smtpUser?: string; smtpPass?: string }
+  return { user: (s.smtpUser || '').trim(), pass: (s.smtpPass || '').replace(/\s+/g, '') }
+}
+const hasSender = async (payload: Payload) => { try { const s = await sender(payload); return Boolean(s.user && s.pass) } catch { return false } }
+
+const OFFLINE = ['ETIMEDOUT', 'ESOCKET', 'ECONNECTION', 'EDNS', 'ECONNREFUSED']
+const reason = (e: { code?: string; responseCode?: number; message?: string }) =>
+  e.code === 'EAUTH' ? 'الإيميل أو الـ App Password غلط'
+    : e.code === 'EENVELOPE' ? 'عنوان المستلم اترفض'
+      : OFFLINE.includes(e.code || '') ? 'السيرفر مش قادر يوصل لخدمة الإيميل'
+        : String(e.responseCode || e.code || e.message || 'خطأ').slice(0, 120)
 
 type Mail = { to: string; subject: string; text: string; html: string }
 
@@ -69,22 +91,27 @@ function build(event: string, d: Record<string, unknown>, staff: string): Mail[]
 
 async function sendByMail(payload: Payload, event: string, data: Record<string, unknown>) {
   let user = '', pass = ''
-  try {
-    const s = (await payload.findGlobal({ slug: 'site-settings', depth: 0, overrideAccess: true })) as unknown as { smtpUser?: string; smtpPass?: string }
-    user = (s.smtpUser || '').trim()
-    pass = (s.smtpPass || '').replace(/\s+/g, '')
-  } catch { return false }
+  try { ({ user, pass } = await sender(payload)) } catch { return false }
   if (!user || !pass) return false
   const host = user.toLowerCase().endsWith('@gmail.com') || user.toLowerCase().endsWith('@googlemail.com') ? 'smtp.gmail.com' : process.env.SMTP_HOST || 'smtp.gmail.com'
-  const tx = nodemailer.createTransport({ host, port: 465, secure: true, auth: { user, pass }, connectionTimeout: 10000 })
+  const open = (port: 465 | 587) => nodemailer.createTransport({ host, port, secure: port === 465, requireTLS: port === 587, auth: { user, pass }, connectionTimeout: 8000, greetingTimeout: 8000 })
+  let tx = open(465)
   try {
     for (const m of build(event, data, user)) {
       if (!m.to) continue
-      await tx.sendMail({ from: { name: 'Jisrix', address: user }, to: m.to, subject: m.subject, text: m.text, html: m.html })
+      const mail = { from: { name: 'Jisrix', address: user }, to: m.to, subject: m.subject, text: m.text, html: m.html }
+      try { await tx.sendMail(mail) } catch (err) {
+        // some hosts close 465 and leave 587 open
+        if (!OFFLINE.includes((err as { code?: string }).code || '')) throw err
+        tx = open(587)
+        await tx.sendMail(mail)
+      }
     }
+    await note(payload, 'اتبعت ✓')
     return true
   } catch (err) {
     payload.logger.error({ err, msg: `mail ${event} failed` })
+    await note(payload, `ما اتبعتش: ${reason(err as Error)}`)
     return false
   }
 }

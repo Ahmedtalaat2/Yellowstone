@@ -1926,3 +1926,4 @@ body:has(.mobile-nav.open) :is(.wa-float, .cw-fab, .pf-privacy, .pf-sticky) { di
 .fsel-find .fsel-menu li.at { background: rgba(255,255,255,.1); color: #fff; }
 .fsel-find .fsel-menu li.fsel-none { color: rgba(255,255,255,.7); cursor: default; background: none; }
 .mk-cmp .fsel-find:focus-within { outline-color: rgba(255,255,255,.5); }
+.pf-spam { font-size: 13.5px; margin: 12px 0 0; }

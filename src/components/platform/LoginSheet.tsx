@@ -40,6 +40,7 @@ export function LoginSheet({ title, sub, onClose, onDone }: { title?: string; su
     try {
       const r = await fetch('/api/members/otp', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ email: email.trim(), lang }) })
       if (r.status === 429) setErr(x.errMany)
+      else if (r.status === 502) setErr(x.errMail)
       else if (!r.ok) setErr(x.errEmail)
       else { setStep('code'); setCode('') }
     } catch { setErr(x.errNet) }
@@ -93,6 +94,7 @@ export function LoginSheet({ title, sub, onClose, onDone }: { title?: string; su
             </label>
             {err && <p className="pf-err" role="alert">{err}</p>}
             <button className="btn btn-dark btn-block" type="submit" disabled={busy || code.length !== 6}>{busy ? '…' : x.verify}</button>
+            <p className="muted pf-spam">{x.spam}</p>
             <div className="pf-sheet-links">
               <button type="button" onClick={() => sendCode()} disabled={busy}>{x.resend}</button>
               <button type="button" onClick={() => { setStep('email'); setErr('') }}>{x.change}</button>

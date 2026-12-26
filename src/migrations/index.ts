@@ -13,6 +13,7 @@ import * as migration_20261221_075737_dev_cover_smtp from './20261221_075737_dev
 import * as migration_20261221_084757_member_follow from './20261221_084757_member_follow';
 import * as migration_20261223_083454_chat_webhook from './20261223_083454_chat_webhook';
 import * as migration_20261226_174633_team_brn from './20261226_174633_team_brn';
+import * as migration_20261226_175400_mail_status from './20261226_175400_mail_status';
 
 export const migrations = [
   {
@@ -88,6 +89,11 @@ export const migrations = [
   {
     up: migration_20261226_174633_team_brn.up,
     down: migration_20261226_174633_team_brn.down,
-    name: '20261226_174633_team_brn'
+    name: '20261226_174633_team_brn',
+  },
+  {
+    up: migration_20261226_175400_mail_status.up,
+    down: migration_20261226_175400_mail_status.down,
+    name: '20261226_175400_mail_status'
   },
 ];
