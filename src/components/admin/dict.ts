@@ -390,6 +390,11 @@ const EN: Record<string, string> = {
   'اتوافق عليه': 'Approved',
   'اترفض': 'Rejected',
   'الإيميل (اختياري، للتنبيهات)': 'E-mail (optional, for alerts)',
+  'العقارات': 'Real estate',
+  'مطوّر جديد': 'New developer',
+  'استشارة جديدة': 'New consultation',
+  'مستخدم جديد': 'New user',
+  'صورة جديدة': 'New image',
 }
 
 export const tr = (lang: string | undefined, ar: string) => (lang === 'en' ? EN[ar] ?? ar : ar)

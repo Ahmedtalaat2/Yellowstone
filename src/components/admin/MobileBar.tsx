@@ -91,8 +91,8 @@ export function MobileBar({ children }: { children?: React.ReactNode }) {
           </button>
         )}
         {canProjects && (
-          <Link href="/admin/collections/projects" prefetch={false} className={is('/admin/collections/projects') ? 'on' : ''} onClick={() => setNavOpen(false)}>
-            <span className="ic"><FontAwesomeIcon icon={faBuilding} /></span><span className="lb">{T('المشاريع')}</span>
+          <Link href="/admin/collections/projects" prefetch={false} className={/^\/admin\/collections\/(projects|properties|areas|developers)/.test(path) ? 'on' : ''} onClick={() => setNavOpen(false)}>
+            <span className="ic"><FontAwesomeIcon icon={faBuilding} /></span><span className="lb">{T('العقارات')}</span>
           </Link>
         )}
         <button type="button" className={navOpen ? 'on' : ''} onClick={() => { setSheet(false); setNavOpen(!navOpen) }} aria-label={T('القائمة')}>

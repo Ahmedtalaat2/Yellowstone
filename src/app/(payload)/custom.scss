@@ -1300,3 +1300,108 @@ body.ys-dev .ys-feat, body.ys-dev .ys-plist .danger, body.ys-dev .ys-units .dang
 .ys-mbar a.is-going, .ys-sheet a.is-going, .nav a.is-going { animation: ys-going .7s ease-in-out infinite alternate; }
 @keyframes ys-going { from { opacity: 1; } to { opacity: .4; } }
 @media (prefers-reduced-motion: reduce) { .ys-mbar a.is-going, .ys-sheet a.is-going, .nav a.is-going { animation: none; opacity: .55; } }
+
+/* ============ 2026-12-26 b (Ahmed): one real-estate section, even fields, matching buttons and dropdowns ============ */
+/* projects, units, areas and developers live under one link */
+#nav-estate .nav__link-label::before { -webkit-mask-image: url("data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20384%20512%22%3E%3Cpath%20d%3D%22M64%200C28.7%200%200%2028.7%200%2064L0%20448c0%2035.3%2028.7%2064%2064%2064l256%200c35.3%200%2064-28.7%2064-64l0-384c0-35.3-28.7-64-64-64L64%200zM176%20352l32%200c17.7%200%2032%2014.3%2032%2032l0%2080-96%200%200-80c0-17.7%2014.3-32%2032-32zM96%20112c0-8.8%207.2-16%2016-16l32%200c8.8%200%2016%207.2%2016%2016l0%2032c0%208.8-7.2%2016-16%2016l-32%200c-8.8%200-16-7.2-16-16l0-32zM240%2096l32%200c8.8%200%2016%207.2%2016%2016l0%2032c0%208.8-7.2%2016-16%2016l-32%200c-8.8%200-16-7.2-16-16l0-32c0-8.8%207.2-16%2016-16zM96%20240c0-8.8%207.2-16%2016-16l32%200c8.8%200%2016%207.2%2016%2016l0%2032c0%208.8-7.2%2016-16%2016l-32%200c-8.8%200-16-7.2-16-16l0-32zm144-16l32%200c8.8%200%2016%207.2%2016%2016l0%2032c0%208.8-7.2%2016-16%2016l-32%200c-8.8%200-16-7.2-16-16l0-32c0-8.8%207.2-16%2016-16z%22%2F%3E%3C%2Fsvg%3E"); mask-image: url("data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20384%20512%22%3E%3Cpath%20d%3D%22M64%200C28.7%200%200%2028.7%200%2064L0%20448c0%2035.3%2028.7%2064%2064%2064l256%200c35.3%200%2064-28.7%2064-64l0-384c0-35.3-28.7-64-64-64L64%200zM176%20352l32%200c17.7%200%2032%2014.3%2032%2032l0%2080-96%200%200-80c0-17.7%2014.3-32%2032-32zM96%20112c0-8.8%207.2-16%2016-16l32%200c8.8%200%2016%207.2%2016%2016l0%2032c0%208.8-7.2%2016-16%2016l-32%200c-8.8%200-16-7.2-16-16l0-32zM240%2096l32%200c8.8%200%2016%207.2%2016%2016l0%2032c0%208.8-7.2%2016-16%2016l-32%200c-8.8%200-16-7.2-16-16l0-32c0-8.8%207.2-16%2016-16zM96%20240c0-8.8%207.2-16%2016-16l32%200c8.8%200%2016%207.2%2016%2016l0%2032c0%208.8-7.2%2016-16%2016l-32%200c-8.8%200-16-7.2-16-16l0-32zm144-16l32%200c8.8%200%2016%207.2%2016%2016l0%2032c0%208.8-7.2%2016-16%2016l-32%200c-8.8%200-16-7.2-16-16l0-32c0-8.8%207.2-16%2016-16z%22%2F%3E%3C%2Fsvg%3E"); }
+#nav-projects, #nav-properties, #nav-areas, #nav-developers { display: none !important; }
+.ys-estate + .ys-plist { padding-top: 0; }
+.ys-plist-bar { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 16px; }
+.ys-plist-bar .ys-plist-search { flex: 1 1 260px; margin: 0; box-sizing: border-box; height: 48px; border-radius: 999px; }
+.ys-plist-bar .ys-plist-search input { min-height: 0 !important; }
+.ys-plist-bar .ys-plist-add { height: 48px; }
+
+/* a page never opens with "[...]" as its name (DocName fills it in) */
+.doc-header__title[title^="["] { visibility: hidden; }
+
+/* ---- edit pages: two equal columns; long fields take the full width ---- */
+.document-fields__main { width: 100% !important; }
+.document-fields__edit { padding-inline: var(--gutter-h) !important; border: 0 !important; }
+.document-fields .render-fields { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 20px 16px; align-items: start; }
+.document-fields .render-fields > *, .document-fields .row__fields > * { margin: 0 !important; width: auto !important; max-width: none !important; min-width: 0; }
+.document-fields .field-type.row, .document-fields .row__fields { display: contents !important; }
+.document-fields .render-fields > :is(.tabs-field, .group-field, .collapsible-field, .array-field, .blocks-field, .rich-text-lexical, .textarea, .upload, .ys-serp, .ys-wide),
+.document-fields .render-fields > :not(.field-type) { grid-column: 1 / -1; }
+.document-fields .render-fields > [type=hidden], .document-fields .render-fields > :empty { display: none; }
+.document-fields .field-type.checkbox { align-self: end; min-height: 50px; display: flex; align-items: center; }
+.document-fields .field-type :is(input:not([type=checkbox]):not([type=radio]), .rs__control) { box-sizing: border-box; min-height: 50px; }
+.document-fields .date-time-picker, .document-fields .date-time-picker input { width: 100%; }
+.ys-serp-box { max-width: none; border-radius: 16px; }
+.ys-serp { margin: 0; }
+
+/* ---- the "+" beside a list: same height, colour and round corners as the field, a small gap between them ---- */
+.relationship__wrap { gap: 8px; }
+.relationship__wrap .relationship-add-new { flex: none; }
+.relationship__wrap .relationship-add-new button.relationship-add-new__add-button {
+  box-sizing: border-box; width: 50px; min-width: 50px; height: 50px !important; margin: 0 !important; padding: 0 !important; justify-content: center;
+  border: 1px solid #DCE1E7 !important; border-radius: 16px !important; background: rgba(255, 255, 255, .78) !important; box-shadow: none !important; color: var(--nx-navy);
+}
+.relationship__wrap .relationship-add-new button.relationship-add-new__add-button:hover { background: #fff !important; border-color: var(--nx-navy) !important; }
+
+/* ---- every dropdown in the admin opens the same way ---- */
+.react-select .rs__menu, .ys-sel-menu {
+  margin: 6px 0 0; padding: 6px; box-sizing: border-box; background: #fff !important; border: 1px solid #DCE1E7; border-radius: 16px !important;
+  box-shadow: 0 18px 44px -14px rgba(7, 35, 75, .28) !important; overflow: hidden;
+}
+.react-select .rs__menu { z-index: 30; }
+.react-select .rs__menu-list { padding: 0; max-height: 268px; }
+.react-select .rs__option, .ys-sel-menu li {
+  display: flex; align-items: center; min-height: 42px; box-sizing: border-box; padding: 8px 14px; border-radius: 11px; font: inherit; font-size: 15px; color: var(--nx-text); background: transparent; cursor: pointer;
+}
+.react-select .rs__option + .rs__option, .ys-sel-menu li + li { margin-top: 2px; }
+.react-select .rs__option--is-focused, .ys-sel-menu li.at { background: #EEF2F7 !important; }
+.react-select .rs__option--is-selected, .ys-sel-menu li[aria-selected=true] { background: #FFEDE4 !important; color: #B23C05; font-weight: 600; }
+.react-select .rs__menu-notice { border-radius: 11px; color: var(--nx-muted); }
+/* the hidden typing box inside a list never draws its own border or cursor over the chosen word; the cursor shows once they type */
+.react-select input.rs__input:not([type=checkbox]):not([type=radio]) { border: 0 !important; outline: 0 !important; box-shadow: none !important; }
+.react-select .rs__control:has(.rs__single-value, .rs__placeholder) input.rs__input { caret-color: transparent !important; }
+.react-select .rs__input-container { margin: 0; padding: 0; }
+.ys-sel-menu { position: fixed; z-index: 200; margin: 0; list-style: none; overflow-y: auto; font-family: var(--font-body); }
+.ys-sel {
+  display: inline-flex; align-items: center; justify-content: space-between; gap: 10px; box-sizing: border-box; width: 100%; height: 42px; padding: 0 14px; border: 1px solid #DCE1E7; border-radius: 14px;
+  background: #fff; color: var(--nx-text); font: inherit; font-size: 14px; text-align: start; cursor: pointer;
+}
+.ys-sel > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ys-sel .ph { color: var(--nx-muted); }
+.ys-sel svg { flex: none; transition: transform .2s; }
+.ys-sel[aria-expanded=true] svg { transform: rotate(180deg); }
+.ys-sel:focus-visible, .ys-sel[aria-expanded=true] { outline: 0; border-color: var(--nx-navy); box-shadow: 0 0 0 3px rgba(7, 35, 75, .1); }
+.ys-sel:disabled { opacity: .6; }
+.ys-bulk-set { display: inline-flex; align-items: center; gap: 8px; }
+.ys-bulk-set .ys-sel { width: 150px; height: 38px; border: 0; }
+.ys-bulk .ys-sel { background: #fff; color: var(--nx-text); border-radius: 14px; padding: 0 14px; }
+.ys-inline { box-sizing: border-box; height: 42px; border-color: #DCE1E7; border-radius: 14px; padding: 0 14px; }
+
+@media (max-width: 1100px) { .ys-ulist .ys-sel:not(.ys-bulk .ys-sel) { width: 150px; } }
+@media (max-width: 768px) {
+  .document-fields .render-fields { grid-template-columns: minmax(0, 1fr); gap: 16px; }
+  .document-fields .field-type.checkbox { min-height: 0; }
+  .ys-plist-bar .ys-plist-search { flex-basis: 100%; }
+  .ys-plist-bar .ys-plist-actions { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); width: 100%; }
+  .ys-estate > div { display: grid; grid-template-columns: repeat(auto-fit, minmax(60px, 1fr)); }
+  .ys-estate a { padding: 10px 2px; font-size: 14px; }
+}
+
+/* computers and tablets: every page starts exactly as far from the top as the logo does */
+@media (min-width: 769px) {
+  .template-default__wrap > :is(.ys-dash, .ys-ctabs, .mk-up, .ys-req, .ys-staff), .collection-list .ys-ctabs { padding-top: 32px !important; }
+  .template-default__wrap .collection-list, .template-default__wrap > .collection-list { padding-top: 0 !important; }
+  .collection-list:not(:has(.ys-ctabs)) > .gutter { padding-top: 32px !important; }
+  .ys-chat { padding-top: 0 !important; margin-top: 32px; height: calc(100dvh - 64px); }
+  .template-default__wrap .doc-header { margin-top: 0 !important; padding-top: 32px !important; }
+}
+/* the page already says «مشروع جديد»: no second line saying the same beside the buttons */
+.doc-controls__meta li:only-child:not(:has(.doc-controls__label)) .doc-controls__value { display: none; }
+.document-fields .field-type.upload .dropzone { border-radius: 16px; border-color: #C9D2DD; background: rgba(255, 255, 255, .4); }
+/* the calendar sign sits in the middle of the taller field */
+.document-fields .date-time-picker :is(.icon--calendar, .date-time-picker__clear-button) { top: 16px; }
+
+/* grouped fields (SEO) and the search box line up with everything else on the page */
+.document-fields .group-field, .document-fields .group-field__wrap { padding-inline: 0 !important; margin-inline: 0 !important; border-inline: 0 !important; }
+.collection-list .list-controls, .collection-list .search-bar, .collection-list .search-bar__wrap { margin-inline: 0 !important; padding-inline: 0 !important; width: 100%; }
+@media (max-width: 768px) {
+  .ys-plist-bar .ys-seg { display: flex; width: 100%; box-sizing: border-box; }
+  .ys-plist-bar .ys-seg button { flex: 1; }
+  .collection-list:has(.ys-ctabs) :is(.list-header__title-and-actions, .list-header__title-actions, .list-create-new-doc__create-new-button.btn) { width: 100%; }
+}
+.collection-list .search-bar__actions { display: none; }

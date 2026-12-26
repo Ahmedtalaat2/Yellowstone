@@ -32,7 +32,7 @@ export const Areas: CollectionConfig = {
     ],
   },
   labels: { singular: { ar: 'منطقة', en: 'Area' }, plural: { ar: 'المناطق', en: 'Areas' } },
-  admin: { hidden: hiddenUnless('catalog'), useAsTitle: 'name', group: { ar: 'المحتوى', en: 'Content' }, defaultColumns: ['name', 'emirate', 'updatedAt'] },
+  admin: { hidden: hiddenUnless('catalog'), components: { beforeList: ['/components/admin/EstateTabs#EstateTabs'] }, useAsTitle: 'name', group: { ar: 'المحتوى', en: 'Content' }, defaultColumns: ['name', 'emirate', 'updatedAt'] },
   access: { create: canSection('catalog'), update: canSection('catalog'), delete: adminOnly, read: () => true },
   fields: [
     { name: 'name', type: 'text', required: true, localized: true, label: { ar: 'اسم المنطقة', en: 'Name' } },

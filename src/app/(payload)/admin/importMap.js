@@ -1,4 +1,5 @@
 import { AiNotice as AiNotice_f116c5fa18b2a8641f6310ccdeb43796 } from '../../../components/admin/AiNotice'
+import { DevDeleteRequest as DevDeleteRequest_b367de4b480cc0c15b45232ef6801173 } from '../../../components/admin/DevDeleteRequest'
 import { RscEntryLexicalCell as RscEntryLexicalCell_44fe37237e0ebf4470c9990d8cb7b07e } from '@payloadcms/richtext-lexical/rsc'
 import { RscEntryLexicalField as RscEntryLexicalField_44fe37237e0ebf4470c9990d8cb7b07e } from '@payloadcms/richtext-lexical/rsc'
 import { LexicalDiffComponent as LexicalDiffComponent_44fe37237e0ebf4470c9990d8cb7b07e } from '@payloadcms/richtext-lexical/rsc'
@@ -23,9 +24,10 @@ import { UnderlineFeatureClient as UnderlineFeatureClient_e70f5e05f09f93e00b997e
 import { BoldFeatureClient as BoldFeatureClient_e70f5e05f09f93e00b997edb1ef0c864 } from '@payloadcms/richtext-lexical/client'
 import { ItalicFeatureClient as ItalicFeatureClient_e70f5e05f09f93e00b997edb1ef0c864 } from '@payloadcms/richtext-lexical/client'
 import { SeoPreview as SeoPreview_752ed51552c58b98feed87d2595b772d } from '../../../components/admin/SeoPreview'
-import { DevDeleteRequest as DevDeleteRequest_b367de4b480cc0c15b45232ef6801173 } from '../../../components/admin/DevDeleteRequest'
+import { DocName as DocName_fe28eabf1be4a8dd2efc1495a125b3bd } from '../../../components/admin/DocName'
 import { ProjectsList as ProjectsList_12815c95e990f8b7581474f368129137 } from '../../../components/admin/ProjectsList'
 import { UnitsList as UnitsList_4d76b2215b09fa5852dbdec1f1b21983 } from '../../../components/admin/UnitsList'
+import { EstateTabs as EstateTabs_0464586c96a9deaff5f909e239d1e2c3 } from '../../../components/admin/EstateTabs'
 import { ClientsTabs as ClientsTabs_6537ee87d08378247e41b6e5f2bfb847 } from '../../../components/admin/ClientsTabs'
 import { MemberInterests as MemberInterests_1cddc8bf8dadc527237621cec5d7e13c } from '../../../components/admin/MemberInterests'
 import { PasswordMaker as PasswordMaker_ff23ba5467a374b285cd50a408b82d7b } from '../../../components/admin/PasswordMaker'
@@ -54,6 +56,7 @@ import { S3ClientUploadHandler as S3ClientUploadHandler_f97aa6c64367fa259c5bc056
 /** @type import('payload').ImportMap */
 export const importMap = {
   "/components/admin/AiNotice#AiNotice": AiNotice_f116c5fa18b2a8641f6310ccdeb43796,
+  "/components/admin/DevDeleteRequest#DevDeleteRequest": DevDeleteRequest_b367de4b480cc0c15b45232ef6801173,
   "@payloadcms/richtext-lexical/rsc#RscEntryLexicalCell": RscEntryLexicalCell_44fe37237e0ebf4470c9990d8cb7b07e,
   "@payloadcms/richtext-lexical/rsc#RscEntryLexicalField": RscEntryLexicalField_44fe37237e0ebf4470c9990d8cb7b07e,
   "@payloadcms/richtext-lexical/rsc#LexicalDiffComponent": LexicalDiffComponent_44fe37237e0ebf4470c9990d8cb7b07e,
@@ -78,9 +81,10 @@ export const importMap = {
   "@payloadcms/richtext-lexical/client#BoldFeatureClient": BoldFeatureClient_e70f5e05f09f93e00b997edb1ef0c864,
   "@payloadcms/richtext-lexical/client#ItalicFeatureClient": ItalicFeatureClient_e70f5e05f09f93e00b997edb1ef0c864,
   "/components/admin/SeoPreview#SeoPreview": SeoPreview_752ed51552c58b98feed87d2595b772d,
-  "/components/admin/DevDeleteRequest#DevDeleteRequest": DevDeleteRequest_b367de4b480cc0c15b45232ef6801173,
+  "/components/admin/DocName#DocName": DocName_fe28eabf1be4a8dd2efc1495a125b3bd,
   "/components/admin/ProjectsList#ProjectsList": ProjectsList_12815c95e990f8b7581474f368129137,
   "/components/admin/UnitsList#UnitsList": UnitsList_4d76b2215b09fa5852dbdec1f1b21983,
+  "/components/admin/EstateTabs#EstateTabs": EstateTabs_0464586c96a9deaff5f909e239d1e2c3,
   "/components/admin/ClientsTabs#ClientsTabs": ClientsTabs_6537ee87d08378247e41b6e5f2bfb847,
   "/components/admin/MemberInterests#MemberInterests": MemberInterests_1cddc8bf8dadc527237621cec5d7e13c,
   "/components/admin/PasswordMaker#PasswordMaker": PasswordMaker_ff23ba5467a374b285cd50a408b82d7b,

@@ -74,8 +74,8 @@ export interface Config {
     areas: Area;
     developers: Developer;
     leads: Lead;
-    members: Member;
     consultations: Consultation;
+    members: Member;
     media: Media;
     users: User;
     'page-views': PageView;
@@ -99,8 +99,8 @@ export interface Config {
     areas: AreasSelect<false> | AreasSelect<true>;
     developers: DevelopersSelect<false> | DevelopersSelect<true>;
     leads: LeadsSelect<false> | LeadsSelect<true>;
-    members: MembersSelect<false> | MembersSelect<true>;
     consultations: ConsultationsSelect<false> | ConsultationsSelect<true>;
+    members: MembersSelect<false> | MembersSelect<true>;
     media: MediaSelect<false> | MediaSelect<true>;
     users: UsersSelect<false> | UsersSelect<true>;
     'page-views': PageViewsSelect<false> | PageViewsSelect<true>;
@@ -228,6 +228,12 @@ export interface Project {
   sizeFrom?: number | null;
   sizeTo?: number | null;
   features?: ('post-handover' | 'golden-visa' | 'waterfront' | 'luxury' | 'furnished' | 'freehold')[] | null;
+  slug?: string | null;
+  featured?: boolean | null;
+  aiReviewed?: boolean | null;
+  likes?: number | null;
+  rating?: number | null;
+  sortOrder?: number | null;
   summary?: string | null;
   heroImage: number | Media;
   gallery?:
@@ -317,8 +323,6 @@ export interface Project {
     metaDescription?: string | null;
     ogImage?: (number | null) | Media;
   };
-  slug?: string | null;
-  featured?: boolean | null;
   aiFilled?:
     | {
         [k: string]: unknown;
@@ -328,10 +332,6 @@ export interface Project {
     | number
     | boolean
     | null;
-  aiReviewed?: boolean | null;
-  likes?: number | null;
-  rating?: number | null;
-  sortOrder?: number | null;
   updatedAt: string;
   createdAt: string;
   _status?: ('draft' | 'published') | null;
@@ -343,6 +343,7 @@ export interface Project {
 export interface Developer {
   id: number;
   name: string;
+  slug?: string | null;
   logo?: (number | null) | Media;
   cover?: (number | null) | Media;
   shortDescription?: string | null;
@@ -370,7 +371,6 @@ export interface Developer {
     metaDescription?: string | null;
     ogImage?: (number | null) | Media;
   };
-  slug?: string | null;
   updatedAt: string;
   createdAt: string;
 }
@@ -381,6 +381,7 @@ export interface Developer {
 export interface Media {
   id: number;
   alt?: string | null;
+  _objectKey?: string | null;
   updatedAt: string;
   createdAt: string;
   url?: string | null;
@@ -428,6 +429,8 @@ export interface Area {
   name: string;
   dldName?: string | null;
   emirate?: ('dubai' | 'abu-dhabi' | 'sharjah' | 'rak' | 'ajman') | null;
+  slug?: string | null;
+  featured?: boolean | null;
   image?: (number | null) | Media;
   shortDescription?: string | null;
   mapsLink?: string | null;
@@ -467,8 +470,6 @@ export interface Area {
     metaDescription?: string | null;
     ogImage?: (number | null) | Media;
   };
-  slug?: string | null;
-  featured?: boolean | null;
   updatedAt: string;
   createdAt: string;
 }
@@ -508,6 +509,10 @@ export interface Property {
   lng?: number | null;
   cheques?: number | null;
   furnished?: boolean | null;
+  slug?: string | null;
+  availability?: ('available' | 'reserved' | 'sold' | 'rented') | null;
+  refNo?: string | null;
+  featured?: boolean | null;
   zone?: ('freezone' | 'mainland') | null;
   allowedUse?: string | null;
   powerKw?: number | null;
@@ -549,10 +554,6 @@ export interface Property {
     metaDescription?: string | null;
     ogImage?: (number | null) | Media;
   };
-  slug?: string | null;
-  availability?: ('available' | 'reserved' | 'sold' | 'rented') | null;
-  refNo?: string | null;
-  featured?: boolean | null;
   updatedAt: string;
   createdAt: string;
   _status?: ('draft' | 'published') | null;
@@ -564,6 +565,10 @@ export interface Property {
 export interface Post {
   id: number;
   title: string;
+  slug?: string | null;
+  category?: ('news' | 'guides' | 'tips' | 'investment' | 'launches') | null;
+  publishedAt?: string | null;
+  author?: (number | null) | User;
   cover?: (number | null) | Media;
   excerpt?: string | null;
   content?: {
@@ -587,10 +592,6 @@ export interface Post {
     metaDescription?: string | null;
     ogImage?: (number | null) | Media;
   };
-  slug?: string | null;
-  category?: ('news' | 'guides' | 'tips' | 'investment' | 'launches') | null;
-  publishedAt?: string | null;
-  author?: (number | null) | User;
   updatedAt: string;
   createdAt: string;
   _status?: ('draft' | 'published') | null;
@@ -603,12 +604,12 @@ export interface User {
   id: number;
   name: string;
   phone?: string | null;
+  active?: boolean | null;
   role: 'admin' | 'staff' | 'developer';
   developer?: (number | null) | Developer;
   permissions?:
     | ('projects' | 'properties' | 'posts' | 'catalog' | 'media' | 'leads_all' | 'leads_own' | 'clients' | 'settings')[]
     | null;
-  active?: boolean | null;
   updatedAt: string;
   createdAt: string;
   email?: string | null;
@@ -636,6 +637,9 @@ export interface User {
  */
 export interface Lead {
   id: number;
+  leadStatus?: ('new' | 'contacted' | 'interested' | 'viewing' | 'won' | 'lost') | null;
+  assignedTo?: (number | null) | User;
+  notes?: string | null;
   name: string;
   phone: string;
   email?: string | null;
@@ -651,9 +655,34 @@ export interface Lead {
   pageUrl?: string | null;
   utmSource?: string | null;
   utmCampaign?: string | null;
-  leadStatus?: ('new' | 'contacted' | 'interested' | 'viewing' | 'won' | 'lost') | null;
-  assignedTo?: (number | null) | User;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "consultations".
+ */
+export interface Consultation {
+  id: number;
+  status?: ('upcoming' | 'done' | 'cancelled' | 'noshow') | null;
+  advisor?: (number | null) | User;
+  source?: ('site' | 'chat' | 'staff') | null;
+  member?: (number | null) | Member;
+  lead?: (number | null) | Lead;
   notes?: string | null;
+  name: string;
+  phone?: string | null;
+  email?: string | null;
+  startsAt: string;
+  minutes?: number | null;
+  mode?: ('call' | 'video' | 'office' | 'viewing') | null;
+  project?: (number | null) | Project;
+  property?: (number | null) | Property;
+  topic?: string | null;
+  chatSummary?: string | null;
+  calendarEventId?: string | null;
+  manageToken?: string | null;
+  reminderSentAt?: string | null;
   updatedAt: string;
   createdAt: string;
 }
@@ -668,6 +697,9 @@ export interface Member {
   phone?: string | null;
   score?: number | null;
   lastSeen?: string | null;
+  lead?: (number | null) | Lead;
+  blocked?: boolean | null;
+  consentAt?: string | null;
   favProperties?: (number | Property)[] | null;
   favProjects?: (number | Project)[] | null;
   followAreas?: (number | Area)[] | null;
@@ -684,8 +716,6 @@ export interface Member {
   emailFrequency?: ('instant' | 'weekly' | 'monthly' | 'off') | null;
   lang?: ('ar' | 'en') | null;
   lastDigestAt?: string | null;
-  lead?: (number | null) | Lead;
-  blocked?: boolean | null;
   interests?:
     | {
         [k: string]: unknown;
@@ -705,38 +735,9 @@ export interface Member {
   otpExpires?: string | null;
   otpTries?: number | null;
   unsubscribeToken?: string | null;
-  consentAt?: string | null;
   updatedAt: string;
   createdAt: string;
   collection: 'members';
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "consultations".
- */
-export interface Consultation {
-  id: number;
-  name: string;
-  phone?: string | null;
-  email?: string | null;
-  startsAt: string;
-  minutes?: number | null;
-  mode?: ('call' | 'video' | 'office' | 'viewing') | null;
-  project?: (number | null) | Project;
-  property?: (number | null) | Property;
-  topic?: string | null;
-  chatSummary?: string | null;
-  status?: ('upcoming' | 'done' | 'cancelled' | 'noshow') | null;
-  advisor?: (number | null) | User;
-  source?: ('site' | 'chat' | 'staff') | null;
-  member?: (number | null) | Member;
-  lead?: (number | null) | Lead;
-  notes?: string | null;
-  calendarEventId?: string | null;
-  manageToken?: string | null;
-  reminderSentAt?: string | null;
-  updatedAt: string;
-  createdAt: string;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -1035,12 +1036,12 @@ export interface PayloadLockedDocument {
         value: number | Lead;
       } | null)
     | ({
-        relationTo: 'members';
-        value: number | Member;
-      } | null)
-    | ({
         relationTo: 'consultations';
         value: number | Consultation;
+      } | null)
+    | ({
+        relationTo: 'members';
+        value: number | Member;
       } | null)
     | ({
         relationTo: 'media';
@@ -1153,6 +1154,12 @@ export interface ProjectsSelect<T extends boolean = true> {
   sizeFrom?: T;
   sizeTo?: T;
   features?: T;
+  slug?: T;
+  featured?: T;
+  aiReviewed?: T;
+  likes?: T;
+  rating?: T;
+  sortOrder?: T;
   summary?: T;
   heroImage?: T;
   gallery?:
@@ -1216,13 +1223,7 @@ export interface ProjectsSelect<T extends boolean = true> {
         metaDescription?: T;
         ogImage?: T;
       };
-  slug?: T;
-  featured?: T;
   aiFilled?: T;
-  aiReviewed?: T;
-  likes?: T;
-  rating?: T;
-  sortOrder?: T;
   updatedAt?: T;
   createdAt?: T;
   _status?: T;
@@ -1251,6 +1252,10 @@ export interface PropertiesSelect<T extends boolean = true> {
   lng?: T;
   cheques?: T;
   furnished?: T;
+  slug?: T;
+  availability?: T;
+  refNo?: T;
+  featured?: T;
   zone?: T;
   allowedUse?: T;
   powerKw?: T;
@@ -1280,10 +1285,6 @@ export interface PropertiesSelect<T extends boolean = true> {
         metaDescription?: T;
         ogImage?: T;
       };
-  slug?: T;
-  availability?: T;
-  refNo?: T;
-  featured?: T;
   updatedAt?: T;
   createdAt?: T;
   _status?: T;
@@ -1294,6 +1295,10 @@ export interface PropertiesSelect<T extends boolean = true> {
  */
 export interface PostsSelect<T extends boolean = true> {
   title?: T;
+  slug?: T;
+  category?: T;
+  publishedAt?: T;
+  author?: T;
   cover?: T;
   excerpt?: T;
   content?: T;
@@ -1305,10 +1310,6 @@ export interface PostsSelect<T extends boolean = true> {
         metaDescription?: T;
         ogImage?: T;
       };
-  slug?: T;
-  category?: T;
-  publishedAt?: T;
-  author?: T;
   updatedAt?: T;
   createdAt?: T;
   _status?: T;
@@ -1321,6 +1322,8 @@ export interface AreasSelect<T extends boolean = true> {
   name?: T;
   dldName?: T;
   emirate?: T;
+  slug?: T;
+  featured?: T;
   image?: T;
   shortDescription?: T;
   mapsLink?: T;
@@ -1348,8 +1351,6 @@ export interface AreasSelect<T extends boolean = true> {
         metaDescription?: T;
         ogImage?: T;
       };
-  slug?: T;
-  featured?: T;
   updatedAt?: T;
   createdAt?: T;
 }
@@ -1359,6 +1360,7 @@ export interface AreasSelect<T extends boolean = true> {
  */
 export interface DevelopersSelect<T extends boolean = true> {
   name?: T;
+  slug?: T;
   logo?: T;
   cover?: T;
   shortDescription?: T;
@@ -1374,7 +1376,6 @@ export interface DevelopersSelect<T extends boolean = true> {
         metaDescription?: T;
         ogImage?: T;
       };
-  slug?: T;
   updatedAt?: T;
   createdAt?: T;
 }
@@ -1383,6 +1384,9 @@ export interface DevelopersSelect<T extends boolean = true> {
  * via the `definition` "leads_select".
  */
 export interface LeadsSelect<T extends boolean = true> {
+  leadStatus?: T;
+  assignedTo?: T;
+  notes?: T;
   name?: T;
   phone?: T;
   email?: T;
@@ -1397,9 +1401,33 @@ export interface LeadsSelect<T extends boolean = true> {
   pageUrl?: T;
   utmSource?: T;
   utmCampaign?: T;
-  leadStatus?: T;
-  assignedTo?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "consultations_select".
+ */
+export interface ConsultationsSelect<T extends boolean = true> {
+  status?: T;
+  advisor?: T;
+  source?: T;
+  member?: T;
+  lead?: T;
   notes?: T;
+  name?: T;
+  phone?: T;
+  email?: T;
+  startsAt?: T;
+  minutes?: T;
+  mode?: T;
+  project?: T;
+  property?: T;
+  topic?: T;
+  chatSummary?: T;
+  calendarEventId?: T;
+  manageToken?: T;
+  reminderSentAt?: T;
   updatedAt?: T;
   createdAt?: T;
 }
@@ -1413,6 +1441,9 @@ export interface MembersSelect<T extends boolean = true> {
   phone?: T;
   score?: T;
   lastSeen?: T;
+  lead?: T;
+  blocked?: T;
+  consentAt?: T;
   favProperties?: T;
   favProjects?: T;
   followAreas?: T;
@@ -1429,8 +1460,6 @@ export interface MembersSelect<T extends boolean = true> {
   emailFrequency?: T;
   lang?: T;
   lastDigestAt?: T;
-  lead?: T;
-  blocked?: T;
   interests?: T;
   visitorIds?:
     | T
@@ -1442,34 +1471,6 @@ export interface MembersSelect<T extends boolean = true> {
   otpExpires?: T;
   otpTries?: T;
   unsubscribeToken?: T;
-  consentAt?: T;
-  updatedAt?: T;
-  createdAt?: T;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "consultations_select".
- */
-export interface ConsultationsSelect<T extends boolean = true> {
-  name?: T;
-  phone?: T;
-  email?: T;
-  startsAt?: T;
-  minutes?: T;
-  mode?: T;
-  project?: T;
-  property?: T;
-  topic?: T;
-  chatSummary?: T;
-  status?: T;
-  advisor?: T;
-  source?: T;
-  member?: T;
-  lead?: T;
-  notes?: T;
-  calendarEventId?: T;
-  manageToken?: T;
-  reminderSentAt?: T;
   updatedAt?: T;
   createdAt?: T;
 }
@@ -1479,6 +1480,7 @@ export interface ConsultationsSelect<T extends boolean = true> {
  */
 export interface MediaSelect<T extends boolean = true> {
   alt?: T;
+  _objectKey?: T;
   updatedAt?: T;
   createdAt?: T;
   url?: T;
@@ -1532,10 +1534,10 @@ export interface MediaSelect<T extends boolean = true> {
 export interface UsersSelect<T extends boolean = true> {
   name?: T;
   phone?: T;
+  active?: T;
   role?: T;
   developer?: T;
   permissions?: T;
-  active?: T;
   updatedAt?: T;
   createdAt?: T;
   email?: T;

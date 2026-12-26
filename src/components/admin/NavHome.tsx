@@ -4,6 +4,7 @@ import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import { useAuth } from '@payloadcms/ui'
 import { has, isAdmin, isDev } from '../../access'
+import { useEstateSections } from './EstateTabs'
 import { useT } from './useT'
 
 function Item({ id, href, label, active, badge }: { id: string; href: string; label: string; active: boolean; badge?: number }) {
@@ -24,6 +25,7 @@ export function NavHome() {
   const u = user as any
   const reviewer = has(u, 'projects')
   const dev = isDev(u)
+  const estate = useEstateSections()
   // badges: unread chat messages + requests waiting (refreshed every 30 s and on page change)
   const [unread, setUnread] = useState(0)
   const [pending, setPending] = useState(0)
@@ -44,6 +46,7 @@ export function NavHome() {
   return (
     <>
       <Item id="nav-home" href="/admin" label={T('الرئيسية')} active={path === '/admin' || path === '/admin/'} />
+      {estate[0] && <Item id="nav-estate" href={`/admin/collections/${estate[0][0]}`} label={T('العقارات')} active={estate.some(([slug]) => path.startsWith(`/admin/collections/${slug}`))} />}
       {isAdmin(user as any) && <Item id="nav-analytics" href="/admin/analytics" label={T('الإحصائيات')} active={path.startsWith('/admin/analytics')} />}
       {isAdmin(user as any) && <Item id="nav-market" href="/admin/market" label={T('أرقام السوق')} active={path.startsWith('/admin/market')} />}
       {has(user as any, 'leads_all', 'leads_own', 'clients') && (
