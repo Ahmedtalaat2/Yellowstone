@@ -968,7 +968,7 @@ html[dir="ltr"] .table td { white-space: nowrap; }
 .pc-rows .pc-total { font-weight: 600; }
 
 /* "most searched": one line exactly as wide as the search card; chips that don't fit are dropped, not scrolled or cut */
-.hero-content.lux .s-popular { flex-wrap: wrap; overflow: hidden; row-gap: 40px; max-height: 32px; margin-inline: 0; padding-inline: 0; width: 100%; }
+.hero-content.lux .s-popular { flex-wrap: wrap; overflow: hidden; row-gap: 48px; max-height: 40px; margin-inline: 0; padding-inline: 0; width: 100%; }
 .hero-content.lux .s-popular > * { flex: none; }
 /* very small phones (iPhone SE, 320px): section titles + "all" link must fit on one row without pushing the page sideways */
 @media (max-width: 380px) {
