@@ -130,6 +130,7 @@ const EN: Record<string, string> = {
   'مباني': 'Buildings',
   'وحدات': 'Units',
   'مش لاقي الأعمدة المطلوبة في الملف ده. ابعته لي وأنا أظبطه.': 'Some needed columns are missing in this file. Send it over and it will be adjusted.',
+  'الحفظ وقف قبل ما يكمل. ارفع الملف تاني.': 'Saving stopped before the end. Upload the file again.',
   'الملف العربي': 'Arabic file',
   'الملف الإنجليزي': 'English file',
   'أسماء المناطق بالعربي، للموقع العربي.': 'Area names in Arabic, for the Arabic site.',

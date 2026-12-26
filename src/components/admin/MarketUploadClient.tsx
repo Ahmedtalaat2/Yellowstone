@@ -135,7 +135,7 @@ export function MarketUploadClient() {
           const body = out.endpoint === '/api/market-stats/import' ? { rows: (rows as Record<string, unknown>[]).map((x) => ({ ...x, nameLang: lang })) } : { ...out.extra, lang, rows }
           const r = await fetch(out.endpoint, { method: 'POST', credentials: 'include', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) })
           const d = await r.json().catch(() => ({}))
-          if (!r.ok) throw new Error(d.error || `HTTP ${r.status}`)
+          if (!r.ok) throw new Error(d.error || `${T('الحفظ وقف قبل ما يكمل. ارفع الملف تاني.')} (${r.status})`)
           saved += d.saved || 0; skipped += d.skipped || 0
         }
         setLog((l) => [...l.filter((x) => x.file !== f.name), { ...st, saved, skipped, tab: want }])
