@@ -1531,8 +1531,8 @@ html[dir="ltr"] .cw { right: auto; left: 22px; }
 .dd-menu li + li, .fsel .fsel-menu li + li { margin-top: 2px; }
 .dd-menu li:hover, .dd-menu li:focus-visible, .fsel .fsel-menu li:hover, .fsel .fsel-menu li:focus-visible,
 .nav .nav-dd-menu a:hover, .nav .nav-dd-menu a:focus-visible { background: rgba(255,255,255,.1); color: #fff; }
-.dd-menu li[aria-selected="true"], .fsel .fsel-menu li[aria-selected="true"], .nav .nav-dd-menu a.active { background: rgba(255,94,20,.2); color: #fff; font-weight: 600; }
-.dd-ok, .fsel .fsel-menu .dd-ok { color: #FF7A3D; }
+.dd-menu li[aria-selected="true"], .fsel .fsel-menu li[aria-selected="true"], .nav .nav-dd-menu a.active { background: rgba(255,255,255,.16); color: #fff; font-weight: 600; }
+.dd-ok, .fsel .fsel-menu .dd-ok { color: rgba(255,255,255,.92); }
 
 /* 6: developer strip: shorter, sitting on the line between the hero and the next section */
 .dev-strip-wrap { position: relative; z-index: 5; width: min(1200px, calc(100% - 32px)); margin: -34px auto 0; background: #fff; border: 1px solid #eef1f5; border-radius: 18px; box-shadow: 0 16px 40px rgba(7,35,75,.12); overflow: hidden; }
