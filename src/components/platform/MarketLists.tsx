@@ -11,10 +11,10 @@ type SP = Record<string, string | undefined>
 const date = (v?: string) => { const m = String(v || '').match(/^(\d{4})-(\d{2})-(\d{2})/) || String(v || '').match(/^(\d{1,2})[-/](\d{1,2})[-/](\d{4})/); if (!m) return v || '—'; return m[1].length === 4 ? `${m[3]}/${m[2]}/${m[1]}` : `${m[1].padStart(2, '0')}/${m[2].padStart(2, '0')}/${m[3]}` }
 
 const L = {
-  ar: { search: 'ابحث بالاسم…', go: 'بحث', none: 'لسه مفيش بيانات هنا.', noMatch: 'مفيش نتيجة.', count: (n: number) => `${fmtNum(n)} نتيجة`,
+  ar: { search: 'ابحث بالاسم…', go: 'بحث', none: 'ستتوفر البيانات قريبًا.', noMatch: 'مفيش نتيجة.', count: (n: number) => `${fmtNum(n)} نتيجة`,
     project: ['المشروع', 'المطوّر', 'المنطقة', 'الحالة', 'الإنجاز', 'الوحدات', 'التسليم المتوقع'], broker: ['الوسيط', 'المكتب', 'رقم الوسيط', 'الرخصة سارية حتى'], developer: ['المطوّر', 'الشكل القانوني', 'رقم الرخصة', 'مسجّل من'],
     stock: ['المنطقة', 'العدد', 'تملّك حر', 'أكثر الأنواع'] },
-  en: { search: 'Search by name…', go: 'Search', none: 'No data here yet.', noMatch: 'No results.', count: (n: number) => `${fmtNum(n)} results`,
+  en: { search: 'Search by name…', go: 'Search', none: 'Data will be available soon.', noMatch: 'No results.', count: (n: number) => `${fmtNum(n)} results`,
     project: ['Project', 'Developer', 'Area', 'Status', 'Completion', 'Units', 'Expected handover'], broker: ['Broker', 'Office', 'Broker no.', 'Licence valid until'], developer: ['Developer', 'Legal status', 'Licence no.', 'Registered'],
     stock: ['Area', 'Count', 'Freehold', 'Main types'] },
 }
