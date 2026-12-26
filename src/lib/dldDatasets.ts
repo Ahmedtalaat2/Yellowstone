@@ -20,8 +20,8 @@ function col(heads: string[], names: string[]): number {
   return -1
 }
 
-/** Which DLD file this is, from its header row. */
-export function detectDataset(raw: string[]): Dataset {
+/** Which DLD file this is, from its header row (null when the header does not tell). */
+export function detectDataset(raw: string[]): Dataset | null {
   const h = raw.map(normHead)
   const has = (...n: string[]) => col(h, n) >= 0
   if (has('brokernumber', 'brokerid')) return 'broker'
@@ -32,26 +32,26 @@ export function detectDataset(raw: string[]): Dataset {
   if (has('builtuparea', 'buidlinglevels', 'buildinglevels', 'elevators', 'swimmingpools', 'flats')) return 'building'
   if (has('landtype', 'landtypeen') && !has('transvalue', 'amount', 'annualamount', 'procedurearea')) return 'land'
   if (has('annualamount', 'contractamount')) return 'rent'
-  return 'sale'
+  return has('transvalue', 'transactionnumber', 'transactionid', 'actualworth', 'amount') ? 'sale' : null
 }
 
 /** Fields kept per list row. Text fields come in the file's language; numbers and dates are shared. */
 export const LIST_FIELDS: Record<ListSet, { number: string[]; name: string[]; text: Record<string, string[]>; plain: Record<string, string[]> }> = {
   project: {
     number: ['projectnumber', 'projectid'],
-    name: ['projectname'],
-    text: { developer: ['developername'], area: ['areaname', 'area'], status: ['projectstatus'], type: ['projecttype'], master: ['masterproject'], zone: ['zoneauthority'] },
-    plain: { developerNumber: ['developernumber'], start: ['projectstartdate', 'startdate'], end: ['projectenddate', 'enddate'], completion: ['completiondate'], percent: ['percentcompleted', 'completed', 'completedpercent'], units: ['noofunits', 'totalunits'], villas: ['noofvillas', 'totalvillas'], buildings: ['noofbuildings', 'totalbuildings'], lands: ['nooflands', 'totallands'], value: ['projectvalue'] },
+    name: ['projectname', 'project'],
+    text: { developer: ['developername', 'developer'], area: ['areaname', 'area'], status: ['projectstatus'], type: ['projecttype', 'prjtype'], master: ['masterproject'], zone: ['zoneauthority', 'zone'] },
+    plain: { developerNumber: ['developernumber'], start: ['projectstartdate', 'startdate'], end: ['projectenddate', 'enddate'], completion: ['completiondate'], percent: ['percentcompleted', 'completed', 'completedpercent'], units: ['noofunits', 'totalunits', 'cntunit'], villas: ['noofvillas', 'totalvillas', 'cntvilla'], buildings: ['noofbuildings', 'totalbuildings', 'cntbuilding'], lands: ['nooflands', 'totallands', 'cntland'], value: ['projectvalue'] },
   },
   broker: {
     number: ['brokernumber', 'brokerid'],
-    name: ['brokername'],
-    text: { office: ['realestatename', 'officename', 'companyname'] },
+    name: ['brokername', 'broker'],
+    text: { office: ['realestatename', 'realestate', 'officename', 'companyname'] },
     plain: { officeNumber: ['realestatenumber', 'officenumber'], licenseStart: ['licensestartdate'], licenseEnd: ['licenseenddate'] },
   },
   developer: {
     number: ['developernumber', 'developerid'],
-    name: ['developername'],
+    name: ['developername', 'developer'],
     text: { legalStatus: ['legalstatus', 'legaltype'], licenseType: ['licensetype'], licenseSource: ['licensesource'] },
     plain: { registered: ['registrationdate'], licenseNumber: ['licensenumber'], licenseIssue: ['licenseissuedate'], licenseExpiry: ['licenseexpirydate'] },
   },
@@ -88,7 +88,7 @@ export class StockCounter {
   constructor(public set: StockSet, raw: string[]) {
     const h = raw.map(normHead)
     this.iArea = col(h, ['areaname', 'area'])
-    this.iSub = col(h, set === 'land' ? ['landtype', 'propertysubtype', 'landsubtype'] : ['propertysubtype', 'roomtype', 'buildingtype'])
+    this.iSub = col(h, set === 'land' ? ['landtype', 'propertysubtype', 'propsubtype', 'propsbtype', 'landsubtype'] : ['propertysubtype', 'propsubtype', 'propsbtype', 'roomtype', 'buildingtype'])
     this.iFree = col(h, ['isfreehold', 'freehold'])
     this.ok = this.iArea >= 0
   }

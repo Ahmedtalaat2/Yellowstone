@@ -18,6 +18,14 @@ const L = {
     stock: ['Area', 'Count', 'Freehold', 'Main types'] },
 }
 
+/** The DLD files give the project status in English capitals, in the Arabic file too. */
+const STATUS: Record<string, { ar: string; en: string }> = {
+  ACTIVE: { ar: 'نشط', en: 'Active' }, PENDING: { ar: 'قيد الانتظار', en: 'Pending' }, FINISHED: { ar: 'مكتمل', en: 'Completed' }, COMPLETED: { ar: 'مكتمل', en: 'Completed' }, CANCELLED: { ar: 'ملغي', en: 'Cancelled' },
+}
+const statusName = (s: string, lang: Lang) => STATUS[s.trim().toUpperCase()]?.[lang === 'en' ? 'en' : 'ar'] || s
+/** Homes in a project: flats and villas are counted in separate columns. */
+const homes = (p?: Record<string, string>) => (Number(p?.units) || 0) + (Number(p?.villas) || 0)
+
 function Pager({ lang, page, pages, href }: { lang: Lang; page: number; pages: number; href: (p: number) => string }) {
   if (pages <= 1) return null
   const list = Array.from({ length: pages }, (_, i) => i + 1).filter((n) => n === 1 || n === pages || Math.abs(n - page) <= 1)
@@ -56,14 +64,14 @@ export async function DldList({ lang, kind, sp }: { lang: Lang; kind: 'project' 
   const nm = (d: Doc) => (lang === 'en' ? d.nameEn || d.nameAr : d.nameAr || d.nameEn) || d.number
   const tx = (d: Doc, k: string) => (lang === 'en' ? d.text?.en?.[k] || d.text?.ar?.[k] : d.text?.ar?.[k] || d.text?.en?.[k]) || '—'
   if (q) { const f = fold(q); docs = docs.filter((d) => fold(`${d.nameAr || ''} ${d.nameEn || ''} ${d.number} ${Object.values(d.text?.ar || {}).join(' ')} ${Object.values(d.text?.en || {}).join(' ')}`).includes(f)) }
-  if (kind === 'project') docs.sort((a, b) => Number(b.plain?.units || 0) - Number(a.plain?.units || 0))
+  if (kind === 'project') docs.sort((a, b) => homes(b.plain) - homes(a.plain))
   else docs.sort((a, b) => nm(a).localeCompare(nm(b), lang))
   const pages = Math.max(1, Math.ceil(docs.length / PER))
   const page = Math.min(pages, Math.max(1, Number(sp.page) || 1))
   const rows = docs.slice((page - 1) * PER, page * PER)
   const heads = x[kind]
   const cells = (d: Doc): React.ReactNode[] =>
-    kind === 'project' ? [<b key="n">{nm(d)}</b>, tx(d, 'developer'), tx(d, 'area'), tx(d, 'status'), d.plain?.percent ? <span key="p" className="mk-bar"><i style={{ width: `${Math.min(100, Number(d.plain.percent) || 0)}%` }} /><em dir="ltr">{Math.round(Number(d.plain.percent) || 0)}%</em></span> : '—', <span key="u" dir="ltr">{d.plain?.units ? fmtNum(Number(d.plain.units)) : '—'}</span>, <span key="e" dir="ltr">{date(d.plain?.end || d.plain?.completion)}</span>]
+    kind === 'project' ? [<b key="n">{nm(d)}</b>, tx(d, 'developer'), tx(d, 'area'), statusName(tx(d, 'status'), lang), d.plain?.percent ? <span key="p" className="mk-bar"><i style={{ width: `${Math.min(100, Number(d.plain.percent) || 0)}%` }} /><em dir="ltr">{Math.round(Number(d.plain.percent) || 0)}%</em></span> : '—', <span key="u" dir="ltr">{homes(d.plain) ? fmtNum(homes(d.plain)) : '—'}</span>, <span key="e" dir="ltr">{date(d.plain?.end || d.plain?.completion)}</span>]
       : kind === 'broker' ? [<b key="n">{nm(d)}</b>, tx(d, 'office'), <span key="no" dir="ltr">{d.number}</span>, <span key="l" dir="ltr">{date(d.plain?.licenseEnd)}</span>]
         : [<b key="n">{nm(d)}</b>, tx(d, 'legalStatus'), <span key="l" dir="ltr">{d.plain?.licenseNumber || '—'}</span>, <span key="r" dir="ltr">{date(d.plain?.registered)}</span>]
   const href = (p: number) => lp(lang, `/market?${new URLSearchParams({ kind, ...(q ? { q } : {}), page: String(p) })}#mk-board`)

@@ -2,6 +2,7 @@
 import React, { useEffect, useState } from 'react'
 import { useT } from './useT'
 import { DldAggregator } from '../../lib/dldAggregate'
+import { CsvRecords, splitCsv } from '../../lib/csvRecords'
 import { detectDataset, listReader, StockCounter, type Dataset, type ListRow } from '../../lib/dldDatasets'
 
 /**
@@ -13,30 +14,16 @@ import { detectDataset, listReader, StockCounter, type Dataset, type ListRow } f
 
 type Status = { lang?: 'ar' | 'en'; file: string; read: number; used: number; kind?: string; months: string[]; areas: number; saved?: number; skipped?: number; error?: string }
 
-/** Splits one CSV line (quotes and "" escapes handled). */
-function splitCsv(line: string, sep: string): string[] {
-  const out: string[] = []
-  let cur = '', q = false
-  for (let i = 0; i < line.length; i++) {
-    const c = line[i]
-    if (q) { if (c === '"') { if (line[i + 1] === '"') { cur += '"'; i++ } else q = false } else cur += c }
-    else if (c === '"') q = true
-    else if (c === sep) { out.push(cur); cur = '' }
-    else cur += c
-  }
-  out.push(cur)
-  return out.map((s) => s.trim())
-}
-
 type Payload = { endpoint: string; batches: unknown[][]; extra: Record<string, unknown>; names: string[] }
 
 const KIND_LABEL: Record<string, string> = { sale: 'مبيعات', rent: 'إيجارات', valuation: 'تقييمات', project: 'مشاريع', broker: 'وسطاء', developer: 'مطوّرين', land: 'أراضي', building: 'مباني', unit: 'وحدات' }
 
 /** Reads any DLD open-data CSV: works out which file it is from the header, then sums it up or lists it. */
-async function readFile(file: File, onProgress: (s: Status) => void): Promise<{ out: Payload; st: Status }> {
+async function readFile(file: File, want: Dataset, onProgress: (s: Status) => void): Promise<{ out: Payload; st: Status }> {
   const st: Status = { file: file.name, read: 0, used: 0, months: [], areas: 0 }
   const reader = file.stream().pipeThrough(new TextDecoderStream()).getReader()
-  let buf = '', sep = ','
+  let buf = ''
+  let records = null as CsvRecords | null
   let set = null as Dataset | null
   let agg = null as DldAggregator | null
   let list = null as ReturnType<typeof listReader> | null
@@ -47,18 +34,20 @@ async function readFile(file: File, onProgress: (s: Status) => void): Promise<{ 
   let decided = false
   const decide = () => { if (!agg) return; agg.guessDateOrder(sample); decided = true; sample.splice(0).forEach((c) => agg!.add(c)) }
   const line = (l: string) => {
-    if (!l.trim()) return
     if (!set) {
-      sep = (l.match(/;/g) || []).length > (l.match(/,/g) || []).length ? ';' : ','
+      if (!l.trim()) return
+      const sep = (l.match(/;/g) || []).length > (l.match(/,/g) || []).length ? ';' : ','
       const heads = splitCsv(l.replace(/^\uFEFF/, ''), sep)
-      set = detectDataset(heads)
+      records = new CsvRecords(sep, heads.length)
+      set = detectDataset(heads) || want
       st.kind = set
       if (set === 'sale' || set === 'rent' || set === 'valuation') { agg = new DldAggregator('DLD'); if (!agg.setHeads(heads)) throw new Error('missing-columns') }
       else if (set === 'project' || set === 'broker' || set === 'developer') { list = listReader(set, heads); if (!list.ok) throw new Error('missing-columns') }
       else { stock = new StockCounter(set, heads); if (!stock.ok) throw new Error('missing-columns') }
       return
     }
-    const c = splitCsv(l, sep)
+    const c = records!.push(l)
+    if (!c) return
     readN++
     if (agg) { if (!decided) { sample.push(c); if (sample.length >= 2000) decide() } else agg.add(c) }
     else if (list) { const r = list.read(c); if (r) listed.push(r) }
@@ -70,13 +59,12 @@ async function readFile(file: File, onProgress: (s: Status) => void): Promise<{ 
     if (value) buf += value
     let i: number
     while ((i = buf.indexOf('\n')) >= 0) {
-      let chunk = buf.slice(0, i)
-      // a line break inside quotes: keep the quoted text together
-      if ((chunk.match(/"/g) || []).length % 2) { const j = buf.indexOf('\n', i + 1); if (j < 0 && !done) break; chunk = buf.slice(0, j < 0 ? buf.length : j); buf = buf.slice(j < 0 ? buf.length : j + 1) } else buf = buf.slice(i + 1)
-      line(chunk.replace(/\r$/, ''))
+      const l = buf.slice(0, i)
+      buf = buf.slice(i + 1)
+      line(l.replace(/\r$/, ''))
     }
     if (readN - last > 20000) { last = readN; onProgress({ ...st, read: readN }) }
-    if (done) { if (buf) line(buf); break }
+    if (done) { if (buf) line(buf.replace(/\r$/, '')); (records as CsvRecords | null)?.end(); break }
   }
   st.read = readN
   const batch = <T,>(a: T[], n: number) => Array.from({ length: Math.ceil(a.length / n) }, (_, i) => a.slice(i * n, i * n + n))
@@ -136,7 +124,7 @@ export function MarketUploadClient() {
     setBusy(true)
     for (const f of Array.from(files)) {
       try {
-        const { out, st } = await readFile(f, (s) => setLog((l) => [...l.filter((x) => x.file !== f.name), { ...s, tab: want }]))
+        const { out, st } = await readFile(f, want, (s) => setLog((l) => [...l.filter((x) => x.file !== f.name), { ...s, tab: want }]))
         // each section takes only its own kind of file, so numbers never get mixed
         if (st.kind && st.kind !== want) throw new Error(`wrong-kind:${st.kind}`)
         // the names tell the file's language: stop if it went in the wrong box
