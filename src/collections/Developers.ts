@@ -9,7 +9,7 @@ export const Developers: CollectionConfig = {
   slug: 'developers',
   hooks: { ...refreshSite, beforeChange: [developerBeforeChange] },
   labels: { singular: { ar: 'مطوّر', en: 'Developer' }, plural: { ar: 'المطوّرين', en: 'Developers' } },
-  admin: { hidden: hiddenUnlessDev('catalog'), useAsTitle: 'name', group: { ar: 'المحتوى', en: 'Content' } },
+  admin: { hidden: hiddenUnlessDev('catalog'), components: { beforeList: ['/components/admin/EstateTabs#EstateTabs'] }, useAsTitle: 'name', defaultColumns: ['name', 'updatedAt'], group: { ar: 'المحتوى', en: 'Content' } },
   access: {
     create: canSection('catalog'),
     // a developer account edits only its own profile (as a request, see developerBeforeChange)

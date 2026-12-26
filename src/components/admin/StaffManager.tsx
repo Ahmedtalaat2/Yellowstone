@@ -2,6 +2,7 @@
 import React, { useCallback, useEffect, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { useAuth } from '@payloadcms/ui'
+import { AdminSelect } from './AdminSelect'
 import { useT } from './useT'
 import { tr } from './dict'
 
@@ -312,10 +313,7 @@ export function StaffManager() {
             {draft.role === 'developer' && (
               <div>
                 <label style={label}>{T('شركة التطوير')}</label>
-                <select style={input} value={draft.developer} onChange={(e) => setDraft({ ...draft, developer: e.target.value })}>
-                  <option value="">{T('اختار…')}</option>
-                  {devs.map((d) => <option key={d.id} value={d.id}>{d.name}</option>)}
-                </select>
+                <AdminSelect value={String(draft.developer || '')} options={devs.map((d) => ({ v: String(d.id), l: d.name }))} label={T('شركة التطوير')} placeholder={T('اختار…')} onChange={(v) => setDraft({ ...draft, developer: v })} />
                 <p style={{ color: MUTED, fontSize: 13, margin: '6px 0 0' }}>{T('يشوف ويعدّل بيانات الشركة دي ومشاريعها ووحداتها بس. مش بيشوف العملاء، وأي إضافة أو تعديل أو حذف بيستنى موافقتكم.')}</p>
               </div>
             )}

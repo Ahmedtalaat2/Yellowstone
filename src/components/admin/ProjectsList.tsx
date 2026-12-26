@@ -4,6 +4,7 @@ import { useAuth } from '@payloadcms/ui'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import { faCheck, faEye, faMagnifyingGlass, faPen, faTrash } from '@fortawesome/free-solid-svg-icons'
 import { useT } from './useT'
+import { EstateTabs } from './EstateTabs'
 import { BrochureButton } from './BrochureButton'
 
 /** المشاريع: a clean table (cards on phones) with a one-tap "featured" switch, edit and delete. */
@@ -86,16 +87,16 @@ export function ProjectsList() {
   const fmt = (d?: string) => (d ? new Intl.DateTimeFormat(lang === 'en' ? 'en-GB' : 'ar-EG', { day: 'numeric', month: 'short', year: 'numeric' }).format(new Date(d)) : '')
 
   return (
+    <>
+    <EstateTabs />
     <div className="ys-plist">
-      <div className="ys-plist-head">
-        <h1>{T('المشاريع')}</h1>
+      <div className="ys-plist-bar">
+        <label className="ys-plist-search">
+          <FontAwesomeIcon icon={faMagnifyingGlass} />
+          <input value={q} onChange={(e) => { setQ(e.target.value); setPage(1) }} placeholder={T('ابحث باسم المشروع…')} aria-label={T('بحث')} />
+        </label>
         <span className="ys-plist-actions"><BrochureButton /><a className="ys-plist-add" href="/admin/collections/projects/create">{T('+ إضافة مشروع')}</a></span>
       </div>
-
-      <label className="ys-plist-search">
-        <FontAwesomeIcon icon={faMagnifyingGlass} />
-        <input value={q} onChange={(e) => { setQ(e.target.value); setPage(1) }} placeholder={T('ابحث باسم المشروع…')} aria-label={T('بحث')} />
-      </label>
 
       {err && <p role="alert" className="ys-plist-err">{err}</p>}
 
@@ -178,5 +179,6 @@ export function ProjectsList() {
         </nav>
       )}
     </div>
+    </>
   )
 }

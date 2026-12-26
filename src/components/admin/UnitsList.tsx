@@ -3,6 +3,8 @@ import React, { useCallback, useEffect, useState } from 'react'
 import { useAuth } from '@payloadcms/ui'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import { faClone, faEye, faMagnifyingGlass, faPen, faTrash } from '@fortawesome/free-solid-svg-icons'
+import { AdminSelect } from './AdminSelect'
+import { EstateTabs } from './EstateTabs'
 import { useT } from './useT'
 
 /**
@@ -139,13 +141,10 @@ export function UnitsList() {
   const toggle = (id: number | string) => setPicked((s) => { const n = new Set(s); n.has(id) ? n.delete(id) : n.add(id); return n })
 
   return (
+    <>
+    <EstateTabs />
     <div className="ys-plist ys-ulist">
-      <div className="ys-plist-head">
-        <h1>{T('الوحدات')}</h1>
-        <a className="ys-plist-add" href="/admin/collections/properties/create">{T('+ إضافة وحدة')}</a>
-      </div>
-
-      <div className="ys-ulist-tools">
+      <div className="ys-plist-bar">
         <label className="ys-plist-search">
           <FontAwesomeIcon icon={faMagnifyingGlass} />
           <input value={q} onChange={(e) => { setQ(e.target.value); setPage(1) }} placeholder={T('ابحث باسم الوحدة أو الرقم المرجعي…')} aria-label={T('بحث')} />
@@ -155,18 +154,16 @@ export function UnitsList() {
             <button key={v} type="button" className={purpose === v ? 'on' : ''} aria-pressed={purpose === v} onClick={() => { setPurpose(v); setPage(1) }}>{T(l)}</button>
           ))}
         </div>
+        <span className="ys-plist-actions"><a className="ys-plist-add" href="/admin/collections/properties/create">{T('+ إضافة وحدة')}</a></span>
       </div>
 
       {picked.size > 0 && (
         <div className="ys-bulk" role="region" aria-label={T('تعديل جماعي')}>
           <b>{picked.size} {T('محددين')}</b>
-          <label>
+          <span className="ys-bulk-set">
             {T('غيّر الحالة لـ')}
-            <select defaultValue="" onChange={(e) => bulk(e.target.value)}>
-              <option value="" disabled>—</option>
-              {AVAIL.map(([v, l]) => <option key={v} value={v}>{T(l)}</option>)}
-            </select>
-          </label>
+            <AdminSelect value="" options={AVAIL.map(([v, l]) => ({ v, l: T(l) }))} label={T('غيّر الحالة لـ')} onChange={bulk} />
+          </span>
           <button type="button" onClick={() => setPicked(new Set())}>{T('إلغاء التحديد')}</button>
         </div>
       )}
@@ -217,9 +214,7 @@ export function UnitsList() {
                 />
               </span>
               <span role="cell">
-                <select className="ys-inline" value={p.availability || 'available'} disabled={busy === p.id} aria-label={T('الحالة')} onChange={(e) => save(p, { availability: e.target.value })}>
-                  {AVAIL.map(([v, l]) => <option key={v} value={v}>{T(l)}</option>)}
-                </select>
+                <AdminSelect value={p.availability || 'available'} options={AVAIL.map(([v, l]) => ({ v, l: T(l) }))} disabled={busy === p.id} label={T('الحالة')} onChange={(v) => save(p, { availability: v })} />
               </span>
               <span role="cell" className="c"><span className={`ys-pill ${pub ? 'pub' : 'draft'}`}>{pub ? T('منشور') : T('مسودة')}</span></span>
               <span role="cell" className="ys-plist-act">
@@ -254,5 +249,6 @@ export function UnitsList() {
         </nav>
       )}
     </div>
+    </>
   )
 }

@@ -40,6 +40,7 @@ const usePostgres = /^postgres(ql)?:/.test(dbUrl)
 const filename = fileURLToPath(import.meta.url)
 const dirname = path.dirname(filename)
 
+import { adminLayout } from './lib/adminLayout'
 import { syncFromDubaiPulse } from './lib/dldSync'
 
 export default buildConfig({
@@ -72,7 +73,10 @@ export default buildConfig({
     supportedLanguages: { ar, en },
     fallbackLanguage: 'ar',
     // the login box asks for the username (an e-mail still works there too)
-    translations: { ar: { authentication: { emailOrUsername: 'اسم المستخدم' } }, en: { authentication: { emailOrUsername: 'Username' } } },
+    translations: {
+      ar: { authentication: { emailOrUsername: 'اسم المستخدم' }, general: { untitled: 'بدون اسم' } },
+      en: { authentication: { emailOrUsername: 'Username' }, general: { untitled: 'No name' } },
+    },
   },
   localization: {
     locales: [
@@ -82,7 +86,12 @@ export default buildConfig({
     defaultLocale: 'ar',
     fallback: true,
   },
-  collections: [Projects, Properties, Posts, Areas, Developers, Leads, Members, Consultations, Media, Users, PageViews, PriceHistory, MarketStats, DldRecords, MarketStock, DevRequests, Messages],
+  collections: [
+    ...[Projects, Properties, Posts, Areas, Developers].map((c) => adminLayout(c)),
+    // a client's status and owner come first
+    ...[Leads, Consultations].map((c) => adminLayout(c, { first: true })),
+    ...[Members, Media, Users].map((c) => adminLayout(c, { keep: true })),
+    PageViews, PriceHistory, MarketStats, DldRecords, MarketStock, DevRequests, Messages],
   globals: [SiteSettings],
   editor: lexicalEditor(),
   secret: process.env.PAYLOAD_SECRET || '',
