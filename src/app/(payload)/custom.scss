@@ -1350,7 +1350,7 @@ body.ys-dev .ys-feat, body.ys-dev .ys-plist .danger, body.ys-dev .ys-units .dang
 }
 .react-select .rs__option + .rs__option, .ys-sel-menu li + li { margin-top: 2px; }
 .react-select .rs__option--is-focused, .ys-sel-menu li.at { background: #EEF2F7 !important; }
-.react-select .rs__option--is-selected, .ys-sel-menu li[aria-selected=true] { background: #FFEDE4 !important; color: #B23C05; font-weight: 600; }
+.react-select .rs__option--is-selected, .ys-sel-menu li[aria-selected=true] { background: #E3E9F1 !important; color: #07234B; font-weight: 600; }
 .react-select .rs__menu-notice { border-radius: 11px; color: var(--nx-muted); }
 /* the hidden typing box inside a list never draws its own border or cursor over the chosen word; the cursor shows once they type */
 .react-select input.rs__input:not([type=checkbox]):not([type=radio]) { border: 0 !important; outline: 0 !important; box-shadow: none !important; }
