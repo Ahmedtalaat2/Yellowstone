@@ -71,7 +71,6 @@ export function RequestsClient({ reviewer, dev }: { reviewer: boolean; dev: bool
       <header className="ys-req-head">
         <div>
           <h1>{dev ? T('طلباتي') : T('طلبات المطورين')}</h1>
-          <p>{dev ? T('أي إضافة أو تعديل أو حذف بتعمله بيستنى موافقة الإدارة. هنا تشوف حالة كل طلب.') : T('كل اللي المطورين ضافوه أو عدّلوه أو طلبوا يمسحوه. مفيش حاجة بتتنشر غير لما توافق.')}</p>
         </div>
       </header>
       <div className="ys-req-tabs" role="tablist">

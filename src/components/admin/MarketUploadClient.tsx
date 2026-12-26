@@ -97,21 +97,26 @@ async function readFile(file: File, onProgress: (s: Status) => void): Promise<{ 
   return { out: { endpoint: '/api/dld-records/import', batches: batch(listed, 500), extra: { dataset: set }, names: listed.map((r) => r.name) }, st }
 }
 
+const TABS = ['sale', 'rent', 'valuation', 'project', 'developer', 'broker', 'land', 'building', 'unit'] as const
+type Tab = (typeof TABS)[number]
+const MONTHLY: Tab[] = ['sale', 'rent', 'valuation']
+
 export function MarketUploadClient() {
   const { T } = useT()
+  const [tab, setTab] = useState<Tab>('sale')
   const [busy, setBusy] = useState(false)
-  const [log, setLog] = useState<Status[]>([])
+  const [log, setLog] = useState<(Status & { tab: Tab })[]>([])
   const [have, setHave] = useState<{ month: string; kind: string; n: number }[]>([])
-  const [lists, setLists] = useState<{ kind: string; n: number }[]>([])
+  const [lists, setLists] = useState<Record<string, number>>({})
   const loadLists = async () => {
     const one = async (url: string) => (await fetch(url, { credentials: 'include' }).then((r) => r.json()).catch(() => ({}))).totalDocs || 0
-    const out: { kind: string; n: number }[] = []
-    for (const k of ['project', 'broker', 'developer']) out.push({ kind: k, n: await one(`/api/dld-records?limit=1&depth=0&where[dataset][equals]=${k}`) })
+    const out: Record<string, number> = {}
+    for (const k of ['project', 'broker', 'developer']) out[k] = await one(`/api/dld-records?limit=1&depth=0&where[dataset][equals]=${k}`)
     for (const k of ['land', 'building', 'unit']) {
       const d = await fetch(`/api/market-stock?limit=0&pagination=false&depth=0&where[kind][equals]=${k}&select[count]=true`, { credentials: 'include' }).then((r) => r.json()).catch(() => ({}))
-      out.push({ kind: k, n: (d.docs || []).reduce((t: number, x: { count?: number }) => t + (x.count || 0), 0) })
+      out[k] = (d.docs || []).reduce((t: number, x: { count?: number }) => t + (x.count || 0), 0)
     }
-    setLists(out.filter((x) => x.n > 0))
+    setLists(out)
   }
   useEffect(() => { loadLists() }, [])
 
@@ -126,12 +131,14 @@ export function MarketUploadClient() {
       .catch(() => {})
   useEffect(() => { loadHave() }, [])
 
-  const onFiles = async (files: FileList | null, lang: 'ar' | 'en') => {
+  const onFiles = async (files: FileList | null, lang: 'ar' | 'en', want: Tab) => {
     if (!files?.length) return
     setBusy(true)
     for (const f of Array.from(files)) {
       try {
-        const { out, st } = await readFile(f, (s) => setLog((l) => [...l.filter((x) => x.file !== f.name), s]))
+        const { out, st } = await readFile(f, (s) => setLog((l) => [...l.filter((x) => x.file !== f.name), { ...s, tab: want }]))
+        // each section takes only its own kind of file, so numbers never get mixed
+        if (st.kind && st.kind !== want) throw new Error(`wrong-kind:${st.kind}`)
         // the names tell the file's language: stop if it went in the wrong box
         const ar = out.names.filter((n) => /[\u0600-\u06ff]/.test(n)).length
         if (out.names.length && (lang === 'ar' ? ar < out.names.length / 2 : ar > out.names.length / 2)) throw new Error(lang === 'ar' ? 'wrong-en' : 'wrong-ar')
@@ -143,49 +150,68 @@ export function MarketUploadClient() {
           if (!r.ok) throw new Error(d.error || `HTTP ${r.status}`)
           saved += d.saved || 0; skipped += d.skipped || 0
         }
-        setLog((l) => [...l.filter((x) => x.file !== f.name), { ...st, saved, skipped }])
+        setLog((l) => [...l.filter((x) => x.file !== f.name), { ...st, saved, skipped, tab: want }])
       } catch (e) {
         const msg = String((e as Error).message || e)
-        setLog((l) => [...l.filter((x) => x.file !== f.name), { file: f.name, read: 0, used: 0, months: [], areas: 0, error: msg === 'wrong-en' ? T('ده ملف إنجليزي، ارفعه في خانة الملف الإنجليزي.') : msg === 'wrong-ar' ? T('ده ملف عربي، ارفعه في خانة الملف العربي.') : msg === 'missing-columns' ? T('مش لاقي الأعمدة المطلوبة في الملف ده. ابعته لي وأنا أظبطه.') : msg }])
+        const other = msg.startsWith('wrong-kind:') ? msg.slice(11) : ''
+        const error = other
+          ? `${T('ده ملف')} ${T(KIND_LABEL[other] || other)}، ${T('ارفعه في تبويب')} ${T(KIND_LABEL[other] || other)}.`
+          : msg === 'wrong-en' ? T('ده ملف إنجليزي، ارفعه في خانة الملف الإنجليزي.') : msg === 'wrong-ar' ? T('ده ملف عربي، ارفعه في خانة الملف العربي.') : msg === 'missing-columns' ? T('مش لاقي الأعمدة المطلوبة في الملف ده. ابعته لي وأنا أظبطه.') : msg
+        setLog((l) => [...l.filter((x) => x.file !== f.name), { file: f.name, read: 0, used: 0, months: [], areas: 0, error, tab: want }])
       }
     }
     setBusy(false)
     loadHave(); loadLists()
   }
 
+  const monthly = MONTHLY.includes(tab)
+  const rows = have.filter((h) => h.kind === tab)
+  const count = (k: Tab) => (MONTHLY.includes(k) ? have.filter((h) => h.kind === k).length : lists[k] || 0)
+
   return (
     <div className="mk-up">
       <h1>{T('أرقام السوق')}</h1>
+      <div className="mk-tabs" role="tablist">
+        {TABS.map((k) => (
+          <button key={k} type="button" role="tab" aria-selected={tab === k} className={tab === k ? 'on' : ''} onClick={() => setTab(k)} disabled={busy && tab !== k}>
+            {T(KIND_LABEL[k])}{count(k) > 0 && <i>{MONTHLY.includes(k) ? count(k) : '✓'}</i>}
+          </button>
+        ))}
+      </div>
       <div className="mk-drops">
         {(['ar', 'en'] as const).map((lg) => (
           <label key={lg} className={`mk-drop${busy ? ' busy' : ''}`}>
-            <input type="file" accept=".csv,text/csv" multiple disabled={busy} onChange={(e) => { onFiles(e.target.files, lg); e.target.value = '' }} />
-            <b>{busy ? T('جاري القراءة والحفظ…') : lg === 'ar' ? T('الملف العربي') : T('الملف الإنجليزي')}</b>
+            <input type="file" accept=".csv,text/csv" multiple disabled={busy} onChange={(e) => { onFiles(e.target.files, lg, tab); e.target.value = '' }} />
+            <b>{busy ? T('جاري القراءة والحفظ…') : `${T(KIND_LABEL[tab])} · ${lg === 'ar' ? T('الملف العربي') : T('الملف الإنجليزي')}`}</b>
           </label>
         ))}
       </div>
-      {log.map((s) => (
+      {log.filter((s) => s.tab === tab).map((s) => (
         <div key={s.file} className={`mk-res${s.error ? ' err' : ''}`}>
           <b>{s.file}</b>
           {s.error ? <span>{s.error}</span> : (
             <span>
-              {T(KIND_LABEL[s.kind || 'sale'] || 'مبيعات')} · {T('صفوف')} {s.read.toLocaleString('en-US')} · {T('مستخدمة')} {s.used.toLocaleString('en-US')}
+              {T('صفوف')} {s.read.toLocaleString('en-US')} · {T('مستخدمة')} {s.used.toLocaleString('en-US')}
               {s.months.length ? ` · ${s.months[0]} → ${s.months[s.months.length - 1]} · ${s.areas} ${T('منطقة')}` : ''}
               {s.saved != null ? ` · ${T('اتحفظ')} ${s.saved}` : ` · ${T('جاري…')}`}
             </span>
           )}
         </div>
       ))}
-      <h2>{T('الشهور الموجودة')}</h2>
-      {have.length ? (
-        <table className="mk-have"><tbody>
-          {have.map((h) => <tr key={`${h.month}${h.kind}`}><td>{h.month}</td><td>{T(KIND_LABEL[h.kind] || 'مبيعات')}</td><td>{h.n.toLocaleString('en-US')} {T('صفقة')}</td></tr>)}
-        </tbody></table>
-      ) : <p className="mk-sub">{T('لسه مفيش أرقام.')}</p>}
-      {lists.length > 0 && (
-        <table className="mk-have"><tbody>
-          {lists.map((x) => <tr key={x.kind}><td>{T(KIND_LABEL[x.kind])}</td><td>{x.n.toLocaleString('en-US')}</td></tr>)}
-        </tbody></table>
+      {monthly ? (
+        <>
+          <h2>{T('الشهور الموجودة')}</h2>
+          {rows.length ? (
+            <ul className="mk-months">
+              {rows.map((h) => <li key={h.month}><b>{h.month}</b><span>{h.n.toLocaleString('en-US')} {T(tab === 'rent' ? 'عقد' : tab === 'valuation' ? 'تقييم' : 'صفقة')}</span></li>)}
+            </ul>
+          ) : <p className="mk-sub">{T('لسه مفيش أرقام.')}</p>}
+        </>
+      ) : (
+        <>
+          <h2>{T('الموجود')}</h2>
+          {lists[tab] ? <ul className="mk-months"><li><b>{T(KIND_LABEL[tab])}</b><span>{lists[tab].toLocaleString('en-US')}</span></li></ul> : <p className="mk-sub">{T('لسه مفيش أرقام.')}</p>}
+        </>
       )}
     </div>
   )

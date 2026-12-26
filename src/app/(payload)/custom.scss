@@ -1156,3 +1156,142 @@ body.ys-dev .ys-feat, body.ys-dev .ys-plist .danger, body.ys-dev .ys-units .dang
 .int-lock-btn { flex: none; height: 44px; padding: 0 22px; border: 0; border-radius: 12px; background: #07234B; color: #fff; font-weight: 600; font-size: 15px; cursor: pointer; }
 .int-lock-btn:disabled { opacity: .5; cursor: default; }
 .int-lock-err { color: #c62828; margin: 0; }
+
+/* market numbers page: one tab per data section, phone first */
+.mk-tabs { display: flex; gap: 8px; overflow-x: auto; padding: 4px 2px 12px; margin: 10px 0 14px; scrollbar-width: none; -webkit-overflow-scrolling: touch; scroll-snap-type: x proximity; }
+.mk-tabs::-webkit-scrollbar { display: none; }
+.mk-tabs button { flex: none; scroll-snap-align: start; display: inline-flex; align-items: center; gap: 8px; height: 42px; padding: 0 16px; border-radius: 99px; border: 1px solid #d5dbe4; background: #fff; color: #07234B; font: inherit; font-weight: 600; font-size: 14.5px; cursor: pointer; white-space: nowrap; transition: background .15s, border-color .15s; }
+.mk-tabs button:hover { border-color: #FF5E14; }
+.mk-tabs button.on { background: #07234B; border-color: #07234B; color: #fff; }
+.mk-tabs button:disabled { opacity: .45; cursor: not-allowed; }
+.mk-tabs button i { font-style: normal; min-width: 22px; height: 22px; padding: 0 6px; border-radius: 99px; background: #FFE7DB; color: #c2410c; font-size: 12px; line-height: 22px; text-align: center; }
+.mk-tabs button.on i { background: #FF5E14; color: #fff; }
+.mk-months { list-style: none; margin: 0; padding: 0; background: #fff; border-radius: 16px; overflow: hidden; border: 1px solid #eef1f5; }
+.mk-months li { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 13px 18px; border-bottom: 1px solid #eef1f5; }
+.mk-months li:last-child { border-bottom: 0; }
+.mk-months b { color: #07234B; font-weight: 600; direction: ltr; }
+.mk-months span { color: #5b6470; font-size: 14px; }
+@media (max-width: 768px) {
+  .mk-up { padding: 18px 16px calc(120px + env(safe-area-inset-bottom)); width: 100%; box-sizing: border-box; }
+  .mk-up h1 { font-size: 26px; margin-bottom: 4px; }
+  .mk-up h2 { margin: 24px 0 10px; font-size: 18px; }
+  .mk-tabs { margin-inline: 0; padding-inline: 2px; }
+  .mk-drops { grid-template-columns: 1fr 1fr; gap: 10px; }
+  .mk-drop { padding: 20px 10px; border-radius: 16px; }
+  .mk-drop b { font-size: 14px; line-height: 1.5; }
+  .mk-res { padding: 12px 14px; font-size: 13px; word-break: break-word; }
+  .mk-months li { padding: 12px 14px; }
+}
+@media (max-width: 360px) { .mk-drops { grid-template-columns: 1fr; } }
+
+/* 2026-12-26: each dashboard number in its own tidy card */
+.nx-stats { gap: 12px; margin-top: 16px; }
+.nx-stat { background: #fff; border: 1px solid #E4E8EE; border-radius: 22px; padding: 14px 16px 16px; gap: 6px; align-items: stretch; transition: background .15s, box-shadow .15s; }
+.nx-stat:hover { background: #fff; box-shadow: 0 4px 14px rgba(7, 35, 75, .07); }
+.nx-stat .nx-chip { align-self: flex-start; order: 0; height: 22px; padding: 0 9px; font-size: 11px; background: #F1F4F8; color: var(--nx-muted); }
+.nx-stat .nx-num { order: 1; line-height: 1.05; }
+.nx-stat .nx-cap { order: 2; font-size: 12.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+@media (max-width: 1200px) and (min-width: 769px) { .nx-stats { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+@media (max-width: 768px) {
+  .nx-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  .nx-stat { padding: 12px 14px 14px; border-radius: 18px; }
+  .nx-num { font-size: 34px; }
+}
+
+/* ============ 2026-12-26: one layout for every admin page, on every device ============ */
+/* same side margin everywhere: computer 40, tablet 24, phone 16 */
+:root { --gutter-h: 40px; }
+@media (max-width: 1200px) { :root { --gutter-h: 24px; } }
+@media (max-width: 768px) { :root, .gutter--left, .gutter--right { --gutter-h: 16px; } }
+.ys-dash, .ys-plist, .mk-up, .ys-req, .ys-staff { box-sizing: border-box; width: 100%; max-width: none; padding: 24px var(--gutter-h) 64px; }
+.ys-ctabs { box-sizing: border-box; margin: 0; padding: 24px var(--gutter-h) 16px; }
+.ys-chat { margin: 24px var(--gutter-h); height: calc(100dvh - 48px); }
+.collection-list > .gutter { padding-top: 10px; }
+
+/* same title and main button everywhere */
+.ys-dash-head h1, .ys-plist-head h1, .mk-up h1, .ys-req-head h1, .ys-staff h1, .ys-ctabs h1, .ys-chat-side h1, .list-header h1, .doc-header__title {
+  font-size: 28px !important; font-weight: 600 !important; line-height: 1.3 !important; color: var(--nx-text) !important; margin: 0;
+}
+.ys-plist-add, .list-create-new-doc__create-new-button.btn, .ys-staff-add {
+  display: inline-flex !important; align-items: center; justify-content: center; box-sizing: border-box; height: 44px; min-height: 44px; margin: 0 !important;
+  padding: 0 20px !important; border-radius: 999px !important; font-size: 14px !important; font-weight: 600 !important; white-space: nowrap;
+}
+.list-create-new-doc__create-new-button .btn__label::after { font-size: 14px !important; }
+.ys-plist-add:not(.ghost), .list-create-new-doc__create-new-button.btn, .ys-staff-add { background: var(--nx-navy) !important; color: #fff !important; }
+.list-header .btn:not(.list-create-new-doc__create-new-button) { height: 44px; margin: 0; border-radius: 999px; padding: 0 18px; background: #fff; display: inline-flex; align-items: center; }
+
+/* clients: the tabs already name the page, so no second title */
+.collection-list:has(.ys-ctabs) .list-header h1 { display: none; }
+.collection-list:has(.ys-ctabs) .list-header__title-and-actions { justify-content: flex-end; }
+
+/* the API tab is for programmers only */
+.doc-tabs__tabs li:has(a[href$="/api"]) { display: none; }
+.doc-tabs:not(:has(a[href*="/versions"])) { display: none; }
+
+/* tables sit exactly inside the page margins */
+.collection-list .table { left: auto !important; right: auto !important; margin-inline: 0 !important; padding-inline: 0 !important; width: 100% !important; box-sizing: border-box; }
+.search-bar { background: transparent !important; padding: 0 !important; }
+.search-bar .search-filter { width: 100%; margin: 0 !important; background: transparent !important; }
+
+/* edit pages: tabs line up with the fields; dropdowns are one height and never hide their first letter */
+.tabs-field { margin-inline: 0 !important; }
+.tabs-field__tabs { padding: 4px; scrollbar-width: none; }
+.tabs-field__tab-button { margin: 0 !important; }
+.tabs-field__content-wrap { padding-inline: 0 !important; }
+.react-select input.rs__input:not([type=checkbox]):not([type=radio]) { min-height: 0 !important; height: auto !important; background: transparent !important; border-radius: 0 !important; box-shadow: none !important; }
+.auth-fields { background: #fff !important; border: 1px solid #E4E8EE; border-radius: 20px; }
+.ys-kpis { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+@media (min-width: 1500px) { .ys-kpis { grid-template-columns: repeat(6, minmax(0, 1fr)); } }
+
+/* dashboard: the number sits under its label's side; the row gets the full width on laptops */
+.nx-stat .nx-num { justify-content: flex-start; direction: inherit; text-align: start; }
+.nx-stat .nx-cap { white-space: normal; overflow: visible; }
+@media (max-width: 1500px) {
+  .nx-hero { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+  .nx-hero.no-score { grid-template-columns: minmax(0, 1fr); }
+  .nx-sum { grid-column: 1 / -1; }
+}
+
+/* tablets: the lists become cards too (the table does not fit beside the sidebar) */
+@media (max-width: 1100px) {
+  .collection-list .table { overflow: visible; }
+  .collection-list .table table, .collection-list .table tbody { display: block; width: 100% !important; background: transparent !important; border: 0; box-shadow: none !important; backdrop-filter: none; }
+  .collection-list .table thead { display: none; }
+  .collection-list .table tbody tr { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; background: #fff !important; border: 1px solid #E4E8EE; border-radius: 16px; padding: 14px 16px; margin-bottom: 10px; box-shadow: none; }
+  .collection-list .table tbody td { display: block; padding: 0 !important; border: 0 !important; white-space: normal; min-width: 0; max-width: 100%; background: transparent !important; }
+  .collection-list .table tbody td:first-child { width: 28px; }
+  .collection-list .table tbody td:nth-child(2) { width: calc(100% - 40px); font-size: 16px; font-weight: 600; }
+  .collection-list .table tbody td:nth-child(n+3) { color: var(--nx-muted); font-size: 13px; }
+
+  .ys-plist-table { background: transparent; border: 0; overflow: visible; }
+  .ys-plist-row.ys-plist-th, .ys-ulist .ys-plist-row.ys-plist-th { display: none; }
+  .ys-plist-row, .ys-ulist .ys-plist-row { display: flex; flex-wrap: wrap; gap: 8px 10px; background: #fff; border: 1px solid #E4E8EE; border-radius: 16px; margin-bottom: 10px; padding: 14px 16px; }
+  .ys-plist-row > :nth-child(3), .ys-ulist .ys-plist-row > :nth-child(3) { display: block; }
+  .ys-plist-main { flex: 1 1 calc(100% - 40px); }
+  .ys-plist-row .c { justify-self: auto; }
+  .ys-plist-act { margin-inline-start: auto; }
+  .ys-ulist .ys-inline { width: 150px; }
+  .ys-feat { width: auto; height: 32px; padding: 0 10px; gap: 6px; display: inline-flex; align-items: center; font: inherit; font-size: 13px; }
+  .ys-feat-l { display: inline; }
+  .ys-feat:not(.on) { color: #5B6470; }
+}
+
+@media (max-width: 768px) {
+  .ys-dash, .ys-plist, .mk-up, .ys-req, .ys-staff { padding: 16px var(--gutter-h) 32px; }
+  .ys-ctabs { padding: 16px var(--gutter-h) 10px; gap: 12px; }
+  .ys-ctabs > div { display: flex; width: 100%; }
+  .ys-ctabs a { flex: 1; text-align: center; padding: 10px 6px; }
+  .ys-dash-head h1, .ys-plist-head h1, .mk-up h1, .ys-req-head h1, .ys-staff h1, .ys-ctabs h1, .ys-chat-side h1, .list-header h1, .doc-header__title { font-size: 24px !important; }
+  .ys-chat { margin: 16px var(--gutter-h) 0; height: calc(100dvh - 120px - env(safe-area-inset-bottom)); }
+  .ys-plist-head:has(.ys-broch) { flex-direction: column; align-items: stretch; }
+  .ys-plist-head:has(.ys-broch) .ys-plist-actions { display: grid; grid-template-columns: 1fr 1fr; }
+  .ys-broch, .ys-broch .ys-plist-add { width: 100%; }
+  .ys-plist-actions .ys-plist-add { padding: 0 10px !important; font-size: 13px !important; }
+  .ys-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .nx-hero { grid-template-columns: minmax(0, 1fr); }
+  /* edit pages: no empty band above the save buttons */
+  .doc-controls__content { display: none; }
+  .doc-controls__wrapper { padding: 10px var(--gutter-h) !important; }
+  .doc-controls__controls-wrapper { width: 100%; padding: 0 !important; }
+}
+.nx-sum { padding-inline: 0; }
