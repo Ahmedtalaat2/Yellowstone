@@ -4,6 +4,8 @@ import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import { faSliders } from '@fortawesome/free-solid-svg-icons'
 import type { Where } from 'payload'
 import { FormSelect } from '@/components/site/FormSelect'
+import { SearchSelect } from '@/components/site/SearchSelect'
+import { NO_MATCH } from '@/lib/fold'
 import { cachedFind, getSettings } from '@/lib/payload'
 import { Shell } from '@/components/site/Shell'
 import { ProjectCard } from '@/components/site/ProjectCard'
@@ -76,7 +78,7 @@ export default async function ProjectsPage({ searchParams, params }: { searchPar
             <FormSelect id="fty" name="type" label={l.type} defaultValue={sp.type || ''} options={[{ v: '', l: t(lang).search.all }, ...propertyTypeOptions.map((o) => ({ v: o.value, l: o.label[lang] }))]} />
           </div>
           <div className="field"><label htmlFor="fa">{l.area}</label>
-            <FormSelect id="fa" name="area" label={l.area} defaultValue={sp.area || ''} options={[{ v: '', l: l.allAreas }, ...areas.docs.map((a) => ({ v: a.slug || '', l: a.name }))]} />
+            <SearchSelect none={NO_MATCH[lang === 'en' ? 'en' : 'ar']} id="fa" name="area" label={l.area} defaultValue={sp.area || ''} options={[{ v: '', l: l.allAreas }, ...areas.docs.map((a) => ({ v: a.slug || '', l: a.name }))]} />
           </div>
           {sp.developer && <input type="hidden" name="developer" value={sp.developer} />}
           <div className="field"><label htmlFor="fb">{l.beds}</label>

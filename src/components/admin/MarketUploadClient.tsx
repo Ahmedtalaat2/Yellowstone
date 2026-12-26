@@ -16,7 +16,7 @@ type Status = { lang?: 'ar' | 'en'; file: string; read: number; used: number; ki
 
 type Payload = { endpoint: string; batches: unknown[][]; extra: Record<string, unknown>; names: string[] }
 
-const KIND_LABEL: Record<string, string> = { sale: 'مبيعات', rent: 'إيجارات', valuation: 'تقييمات', project: 'مشاريع', broker: 'وسطاء', developer: 'مطوّرين', land: 'أراضي', building: 'مباني', unit: 'وحدات' }
+const KIND_LABEL: Record<string, string> = { sale: 'مبيعات', rent: 'إيجارات', valuation: 'تقييمات', project: 'مشاريع', developer: 'مطوّرين', land: 'أراضي', building: 'مباني', unit: 'وحدات' }
 
 /** Reads any DLD open-data CSV: works out which file it is from the header, then sums it up or lists it. */
 async function readFile(file: File, want: Dataset, onProgress: (s: Status) => void): Promise<{ out: Payload; st: Status }> {
@@ -42,7 +42,8 @@ async function readFile(file: File, want: Dataset, onProgress: (s: Status) => vo
       set = detectDataset(heads) || want
       st.kind = set
       if (set === 'sale' || set === 'rent' || set === 'valuation') { agg = new DldAggregator('DLD'); if (!agg.setHeads(heads)) throw new Error('missing-columns') }
-      else if (set === 'project' || set === 'broker' || set === 'developer') { list = listReader(set, heads); if (!list.ok) throw new Error('missing-columns') }
+      else if (set === 'broker') throw new Error('brokers')
+      else if (set === 'project' || set === 'developer') { list = listReader(set, heads); if (!list.ok) throw new Error('missing-columns') }
       else { stock = new StockCounter(set, heads); if (!stock.ok) throw new Error('missing-columns') }
       return
     }
@@ -85,7 +86,7 @@ async function readFile(file: File, want: Dataset, onProgress: (s: Status) => vo
   return { out: { endpoint: '/api/dld-records/import', batches: batch(listed, 500), extra: { dataset: set }, names: listed.map((r) => r.name) }, st }
 }
 
-const TABS = ['sale', 'rent', 'valuation', 'project', 'developer', 'broker', 'land', 'building', 'unit'] as const
+const TABS = ['sale', 'rent', 'valuation', 'project', 'developer', 'land', 'building', 'unit'] as const
 type Tab = (typeof TABS)[number]
 const MONTHLY: Tab[] = ['sale', 'rent', 'valuation']
 
@@ -99,7 +100,7 @@ export function MarketUploadClient() {
   const loadLists = async () => {
     const one = async (url: string) => (await fetch(url, { credentials: 'include' }).then((r) => r.json()).catch(() => ({}))).totalDocs || 0
     const out: Record<string, number> = {}
-    for (const k of ['project', 'broker', 'developer']) out[k] = await one(`/api/dld-records?limit=1&depth=0&where[dataset][equals]=${k}`)
+    for (const k of ['project', 'developer']) out[k] = await one(`/api/dld-records?limit=1&depth=0&where[dataset][equals]=${k}`)
     for (const k of ['land', 'building', 'unit']) {
       const d = await fetch(`/api/market-stock?limit=0&pagination=false&depth=0&where[kind][equals]=${k}&select[count]=true`, { credentials: 'include' }).then((r) => r.json()).catch(() => ({}))
       out[k] = (d.docs || []).reduce((t: number, x: { count?: number }) => t + (x.count || 0), 0)
@@ -144,7 +145,7 @@ export function MarketUploadClient() {
         const other = msg.startsWith('wrong-kind:') ? msg.slice(11) : ''
         const error = other
           ? `${T('ده ملف')} ${T(KIND_LABEL[other] || other)}، ${T('ارفعه في تبويب')} ${T(KIND_LABEL[other] || other)}.`
-          : msg === 'wrong-en' ? T('ده ملف إنجليزي، ارفعه في خانة الملف الإنجليزي.') : msg === 'wrong-ar' ? T('ده ملف عربي، ارفعه في خانة الملف العربي.') : msg === 'missing-columns' ? T('مش لاقي الأعمدة المطلوبة في الملف ده. ابعته لي وأنا أظبطه.') : msg
+          : msg === 'brokers' ? T('الوسطاء بيتضافوا يدوي من إعدادات الموقع، تبويب فريق العمل.') : msg === 'wrong-en' ? T('ده ملف إنجليزي، ارفعه في خانة الملف الإنجليزي.') : msg === 'wrong-ar' ? T('ده ملف عربي، ارفعه في خانة الملف العربي.') : msg === 'missing-columns' ? T('مش لاقي الأعمدة المطلوبة في الملف ده. ابعته لي وأنا أظبطه.') : msg
         setLog((l) => [...l.filter((x) => x.file !== f.name), { file: f.name, read: 0, used: 0, months: [], areas: 0, error, tab: want }])
       }
     }

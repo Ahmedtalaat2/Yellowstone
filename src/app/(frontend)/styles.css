@@ -1268,6 +1268,7 @@ body:has(.pf-sticky) .pf-privacy { bottom: 84px; }
 .mk-chg.down { color: #F97316; }
 .mk-sorts { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; }
 .mk .chip { background: #0B2A55; border-color: #12366A; color: #C9D5E6; text-decoration: none; min-height: 40px; display: inline-flex; align-items: center; }
+.mk .chip:not(.on):hover { background: #12366A; border-color: rgba(255,255,255,.3); color: #fff; }
 .mk .chip.on { background: #fff; color: #07234B; border-color: #fff; }
 .mk-table { border: 1px solid #12366A; border-radius: 16px; overflow: hidden; }
 .mk-tr { display: grid; grid-template-columns: 2fr 1.2fr 1fr 1fr .8fr .9fr 110px; gap: 10px; align-items: center; padding: 12px 16px; border-top: 1px solid #12366A; }
@@ -1906,3 +1907,22 @@ body:has(.mobile-nav.open) :is(.wa-float, .cw-fab, .pf-privacy, .pf-sticky) { di
 .mk-cmp .fsel.input { min-height: 50px; }
 .dd-menu, .fsel .fsel-menu, .dd:last-of-type .fsel-menu, .nav-dd-menu { background: rgba(10,30,62,.97); }
 @media (max-width: 760px) { .input, .pf-field input, .pf-field textarea { font-size: 16px; } }
+
+/* market page, brokers tab: our team */
+.mk-team { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 16px; }
+.mk-team figure { margin: 0; border-radius: 18px; overflow: hidden; background: rgba(255,255,255,.06); border: 1px solid rgba(255,255,255,.12); }
+.mk-team img, .mk-team-av { width: 100%; aspect-ratio: 1; object-fit: cover; display: grid; place-items: center; background: rgba(255,255,255,.08); color: #fff; font-size: 48px; font-weight: 600; }
+.mk-team figcaption { display: grid; gap: 3px; padding: 14px 16px; }
+.mk-team b { color: #fff; }
+.mk-team small { color: rgba(255,255,255,.7); font-size: 13.5px; }
+@media (max-width: 560px) { .mk-team { grid-template-columns: 1fr 1fr; gap: 12px; } }
+
+/* dropdowns the visitor can type in */
+.fsel-find .fsel-in { all: unset; box-sizing: border-box; flex: 1; min-width: 0; width: 100%; min-height: 48px; padding-inline-end: 24px; font-size: 16px; color: inherit; text-overflow: ellipsis; cursor: text; }
+.fsel-find .fsel-in::placeholder { color: #6B6B6B; opacity: 1; }
+.mk-cmp .fsel-find .fsel-in::placeholder { color: rgba(255,255,255,.8); }
+.fsel-find:focus-within { outline: 2px solid var(--ys-orange); outline-offset: 1px; }
+.fsel-find > .dd-chev { position: absolute; inset-inline-end: 14px; top: 50%; margin-top: -6px; pointer-events: none; }
+.fsel-find .fsel-menu li.at { background: rgba(255,255,255,.1); color: #fff; }
+.fsel-find .fsel-menu li.fsel-none { color: rgba(255,255,255,.7); cursor: default; background: none; }
+.mk-cmp .fsel-find:focus-within { outline-color: rgba(255,255,255,.5); }
