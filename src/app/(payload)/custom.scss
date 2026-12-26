@@ -1295,3 +1295,8 @@ body.ys-dev .ys-feat, body.ys-dev .ys-plist .danger, body.ys-dev .ys-units .dang
   .doc-controls__controls-wrapper { width: 100%; padding: 0 !important; }
 }
 .nx-sum { padding-inline: 0; }
+
+/* a menu link that was just tapped, until its page opens */
+.ys-mbar a.is-going, .ys-sheet a.is-going, .nav a.is-going { animation: ys-going .7s ease-in-out infinite alternate; }
+@keyframes ys-going { from { opacity: 1; } to { opacity: .4; } }
+@media (prefers-reduced-motion: reduce) { .ys-mbar a.is-going, .ys-sheet a.is-going, .nav a.is-going { animation: none; opacity: .55; } }

@@ -30,6 +30,24 @@ export function MobileBar({ children }: { children?: React.ReactNode }) {
     wide.addEventListener('change', fix)
     return () => { mo.disconnect(); wide.removeEventListener('change', fix) }
   }, [path, navOpen])
+  // Phones and tablets: menu links open like ordinary links (a real page load), and light up at once.
+  // Stopping the click here keeps the in-page router out of it; the browser then follows the href itself.
+  useEffect(() => {
+    const touch = window.matchMedia('(max-width: 1024px), (pointer: coarse)')
+    const clear = () => document.querySelectorAll('.is-going').forEach((el) => el.classList.remove('is-going'))
+    const go = (e: MouseEvent) => {
+      if (!touch.matches || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return
+      const link = (e.target as Element | null)?.closest?.('.nav a[href], .ys-mbar a[href], .ys-sheet a[href]')
+      if (!link) return
+      e.stopPropagation()
+      clear()
+      link.classList.add('is-going')
+      setTimeout(() => link.classList.remove('is-going'), 8000) // e.g. they chose to stay on unsaved changes
+    }
+    window.addEventListener('click', go, true)
+    window.addEventListener('pageshow', clear) // coming back with the back button
+    return () => { window.removeEventListener('click', go, true); window.removeEventListener('pageshow', clear) }
+  }, [])
   const u = user as any
   const inAdmin = path.startsWith('/admin') && !/\/admin\/(login|logout|forgot|reset|create-first-user)/.test(path)
   if (!u || !inAdmin) return <>{children}</>
