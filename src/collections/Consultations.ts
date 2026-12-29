@@ -201,7 +201,7 @@ export const Consultations: CollectionConfig = {
         const lead = await req.payload.create({ collection: 'leads', overrideAccess: true, data: { name, phone, email: email || undefined, project: id(b.project), property: id(b.property), message: [topic, chatSummary && `— ${chatSummary}`].filter(Boolean).join('\n'), source: chatSummary ? 'chat' : 'booking', status: 'new' } as never })
         const token = newToken()
         const c = await req.payload.create({ collection: 'consultations', overrideAccess: true, depth: 1, data: { name, phone, email: email || undefined, startsAt: iso, minutes: SLOT_MIN, mode, project: id(b.project), property: id(b.property), topic, chatSummary, source: chatSummary ? 'chat' : 'site', member: member?.id, lead: lead.id, manageToken: token, status: 'upcoming' } as never })
-        if (member && !member.lead) await req.payload.update({ collection: 'members', id: member.id, data: { lead: lead.id, phone: member.phone || phone } as never, overrideAccess: true }).catch(() => {})
+        if (member && (!member.lead || !member.name)) await req.payload.update({ collection: 'members', id: member.id, data: { lead: member.lead || lead.id, phone: member.phone || phone, name: member.name || name } as never, overrideAccess: true }).catch(() => {})
         const manage = siteUrl(`${lang === 'en' ? '/en' : ''}/booking/${token}`)
         later(req.payload, notifyN8n(req.payload, 'booking.created', { ...publicBooking(c as Any), phone, email, topic, lang, manage }))
         later(req.payload, syncCreated(req.payload, c as Any, chat))

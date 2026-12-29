@@ -2014,3 +2014,12 @@ body:has(.mobile-nav.open) :is(.wa-float, .cw-fab, .pf-privacy, .pf-sticky) { di
 .cw-say.on .cw-wave i:nth-child(2n) { animation-delay: .2s; } .cw-say.on .cw-wave i:nth-child(3n) { animation-delay: .4s; }
 @keyframes cw-bar { from { transform: scaleY(.45); } to { transform: scaleY(1.15); } }
 @media (prefers-reduced-motion: reduce) { .bk-pane, .cw-say.on .cw-wave i, .cw-live i { animation: none; } }
+
+/* chat head: the client's name when signed in, the company otherwise */
+.cw-ini { font-size: 19px; font-weight: 700; line-height: 1; }
+.cw-logo { flex: none; display: grid; justify-items: stretch; gap: 3px; padding: 9px 11px 8px; border-radius: 13px; background: #07234B; color: var(--brand-gold); direction: ltr; font-family: var(--font-logo), system-ui, sans-serif; }
+.cw-head .cw-logo b { font-size: 17px; font-weight: 700; letter-spacing: .12em; line-height: 1; margin-inline-end: -.12em; }
+.cw-logo i { font-style: normal; font-weight: 600; font-size: 6.5px; line-height: 1; letter-spacing: .2em; white-space: nowrap; }
+.cw-who b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; text-align: start; }
+/* phones, English pages: the chat fills the screen (it sat 22px to the side) */
+@media (max-width: 640px) { html[dir="ltr"] .cw { left: 0; right: 0; } }
