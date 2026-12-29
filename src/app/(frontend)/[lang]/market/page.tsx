@@ -116,7 +116,7 @@ export default async function MarketPage({ params, searchParams }: { params: LP;
             <>
               <MarketCompare lang={lang} kind={kind} rows={allRows} rowName={name} keep={Object.fromEntries(Object.entries({ kind, sort, q }).filter(([, v]) => v)) as Record<string, string>} sp={sp} />
 
-              <div className="mk-tiles">
+              <div className="mk-tiles mk-trio">
                 <div className="mk-tile big">
                   <span>{x.index} · {kind !== 'rent' ? x.perSqft : x.avgRent}</span>
                   <b dir="ltr">{fmtNum(cur?.avg)}</b>
@@ -127,7 +127,7 @@ export default async function MarketPage({ params, searchParams }: { params: LP;
                   <BarChart dark h={90} title={x.total} points={last12.map((p) => ({ label: monthLabel(p.month, lang), value: p.count }))} /></div>
                 <div className="mk-tile"><span>{x.volume}</span><b>{fmtBig(cur?.total, lang)}</b><small>{lang === 'en' ? 'AED' : 'درهم'}</small>
                   <BarChart dark h={90} color="#38BDF8" title={x.volume} points={last12.map((p) => ({ label: monthLabel(p.month, lang), value: p.total }))} /></div>
-                <div className="mk-tile"><span>{x.month}</span><b dir="ltr">{latest}</b>
+                <div className="mk-tile"><span>{x.month}</span><b>{monthLabel(latest, lang)}</b>
                   <CompareBars dark items={[
                     { label: lang === 'en' ? 'This month' : 'الشهر ده', value: cur?.count ?? null, on: true },
                     { label: lang === 'en' ? 'Last month' : 'اللي قبله', value: prev?.count ?? null },
