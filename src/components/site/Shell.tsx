@@ -23,7 +23,7 @@ export async function Shell({ children, transparent = false, lang = 'ar' }: { ch
       <WhatsAppFloat number={s.whatsapp} lang={lang} />
       <CompareBar />
       <Tracker lang={lang} />
-      <ChatWidget />
+      <ChatWidget whatsapp={s.whatsapp} />
       <PrivacyBar />
       </MemberProvider>
     </LangProvider>

@@ -21,7 +21,7 @@ export const SiteSettings: GlobalConfig = {
             { name: 'whatsapp', type: 'text', label: { ar: 'رقم الواتساب (أرقام بس)', en: 'WhatsApp (digits only)' }, defaultValue: '971500000000' },
             { name: 'email', type: 'email', label: { ar: 'الإيميل', en: 'Email' }, defaultValue: 'info@jisrix.com' },
             { name: 'address', type: 'text', localized: true, label: { ar: 'العنوان', en: 'Address' }, defaultValue: 'برج تجريبي، الدور 10، مكتب 1001، الخليج التجاري، دبي' },
-            { name: 'hours', type: 'text', localized: true, label: { ar: 'مواعيد العمل', en: 'Hours' }, defaultValue: 'الإثنين - الجمعة 10 ص - 7 م · السبت والأحد 10 ص - 1 م' },
+            { name: 'hours', type: 'text', localized: true, label: { ar: 'مواعيد العمل', en: 'Hours' }, defaultValue: 'الإثنين - السبت 9 ص - 5 م · الأحد إجازة' },
             { name: 'reraNumber', type: 'text', label: { ar: 'رقم RERA / ORN', en: 'RERA / ORN number' } },
           ],
         },

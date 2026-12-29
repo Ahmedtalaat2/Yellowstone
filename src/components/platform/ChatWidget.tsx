@@ -4,14 +4,14 @@ import { useLang } from '../site/LangProvider'
 import { usePublicPath } from '../site/usePublicPath'
 import { tp2 } from '@/lib/i18n-platform'
 import { lp } from '@/lib/i18n'
-import { formatPrice } from '@/lib/fmt'
+import { formatPrice, waLink } from '@/lib/fmt'
 import { BookingForm } from './BookingForm'
 
 type Card = { id: number; kind: 'project' | 'property'; title: string; slug: string; img: string; price: number | null; purpose?: string }
-type Msg = { role: 'user' | 'assistant'; content: string; cards?: Card[]; followups?: string[]; action?: string }
+type Msg = { role: 'user' | 'assistant'; content: string; cards?: Card[]; action?: string }
 const KEY = 'jx-chat'
 
-/** Which kind of page the client is on, for page-aware starter questions and context. */
+/** Which kind of page the client is on, sent as context. */
 function pageKind(path: string) {
   const p = path.replace(/^\/en(?=\/|$)/, '') || '/'
   if (p.startsWith('/projects/')) return 'project'
@@ -24,9 +24,20 @@ function pageKind(path: string) {
 
 /**
  * The smart advisor. Answers only from the dashboard data (server side), shows projects/units as cards,
- * offers follow-up questions, and always has "talk to a consultant". Booking happens inside the chat.
+ * and books a consultation inside the chat: days, then free times, then the client's details.
  */
-export function ChatWidget() {
+const Spark = ({ size }: { size: number }) => (
+  <svg viewBox="0 0 24 24" width={size} height={size} fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <path d="M20.5 11.2a8.3 8.3 0 0 1-8.4 8.1 8.8 8.8 0 0 1-3.6-.8L4 20l1.3-3.9a7.8 7.8 0 0 1-1.6-4.9 8.3 8.3 0 0 1 8.4-8.1c.8 0 1.6.1 2.3.3" />
+    <path d="M12 7.8c.4 2 1.3 2.9 3.3 3.3-2 .4-2.9 1.3-3.3 3.3-.4-2-1.3-2.9-3.3-3.3 2-.4 2.9-1.3 3.3-3.3Z" fill="currentColor" stroke="none" />
+    <path d="M18.9 2.5c.3 1.5 1 2.2 2.5 2.5-1.5.3-2.2 1-2.5 2.5-.3-1.5-1-2.2-2.5-2.5 1.5-.3 2.2-1 2.5-2.5Z" fill="currentColor" stroke="none" />
+  </svg>
+)
+const Close = ({ size }: { size: number }) => (
+  <svg viewBox="0 0 24 24" width={size} height={size} fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11" /></svg>
+)
+
+export function ChatWidget({ whatsapp }: { whatsapp?: string | null }) {
   const lang = useLang()
   const x = tp2(lang).chat
   const path = usePublicPath()
@@ -36,14 +47,13 @@ export function ChatWidget() {
   const [text, setText] = useState('')
   const [busy, setBusy] = useState(false)
   const [booking, setBooking] = useState(false)
-  const [summary, setSummary] = useState('')
   const list = useRef<HTMLDivElement>(null)
   const input = useRef<HTMLTextAreaElement>(null)
   const fab = useRef<HTMLButtonElement>(null)
 
   // keep the conversation while the client moves between pages (this tab only)
-  useEffect(() => { try { const s = JSON.parse(sessionStorage.getItem(KEY) || 'null'); if (s?.msgs) { setMsgs(s.msgs); setSummary(s.summary || '') } } catch {} }, [])
-  useEffect(() => { try { sessionStorage.setItem(KEY, JSON.stringify({ msgs: msgs.slice(-30), summary })) } catch {} }, [msgs, summary])
+  useEffect(() => { try { const s = JSON.parse(sessionStorage.getItem(KEY) || 'null'); if (s?.msgs) setMsgs(s.msgs) } catch {} }, [])
+  useEffect(() => { try { sessionStorage.setItem(KEY, JSON.stringify({ msgs: msgs.slice(-60) })) } catch {} }, [msgs])
   useEffect(() => { list.current?.scrollTo({ top: list.current.scrollHeight, behavior: 'smooth' }) }, [msgs, busy, booking])
   useEffect(() => { if (open) setTimeout(() => input.current?.focus(), 50) }, [open])
   useEffect(() => {
@@ -69,7 +79,7 @@ export function ChatWidget() {
       const dec = new TextDecoder()
       let buf = ''
       let shown = ''
-      let j: { answer: string; cards?: Card[]; followups?: string[]; action?: string; summary?: string } | null = null
+      let j: { answer: string; cards?: Card[]; action?: string } | null = null
       for (;;) {
         const { value, done } = await reader.read()
         if (done) break
@@ -88,28 +98,24 @@ export function ChatWidget() {
         }
       }
       if (!j) throw new Error()
-      setMsgs([...next, { role: 'assistant', content: j.answer, cards: j.cards, followups: j.followups, action: j.action }])
-      if (j.summary) setSummary(j.summary)
+      setMsgs([...next, { role: 'assistant', content: j.answer, cards: j.cards, action: j.action }])
       if (j.action === 'book') setBooking(true)
     } catch {
       setMsgs([...next, { role: 'assistant', content: x.error }])
     } finally { setBusy(false) }
   }
 
-  const transcript = () => [summary, ...msgs.slice(-8).map((m) => `${m.role === 'user' ? '👤' : '🤖'} ${m.content}`)].filter(Boolean).join('\n').slice(0, 3800)
-  const last = msgs[msgs.length - 1]
-  const starters = x.starters[kind] || x.starters.home
-
   return (
     <>
       <button ref={fab} type="button" className={`cw-fab${open ? ' on' : ''}`} aria-expanded={open} aria-controls="cw-panel" onClick={() => setOpen(!open)} aria-label={x.open}>
-        {open ? <span aria-hidden="true">×</span> : <svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><path fill="currentColor" d="M12 3C6.5 3 2 6.9 2 11.7c0 2.4 1.1 4.6 3 6.2L4.3 21l3.6-1.7c1.3.4 2.7.7 4.1.7 5.5 0 10-3.9 10-8.7S17.5 3 12 3Zm-4 9.5a1.3 1.3 0 1 1 0-2.6 1.3 1.3 0 0 1 0 2.6Zm4 0a1.3 1.3 0 1 1 0-2.6 1.3 1.3 0 0 1 0 2.6Zm4 0a1.3 1.3 0 1 1 0-2.6 1.3 1.3 0 0 1 0 2.6Z" /></svg>}
+        {open ? <Close size={24} /> : <Spark size={29} />}
       </button>
       {open && (
         <section id="cw-panel" className="cw" role="dialog" aria-label={x.title}>
           <header className="cw-head">
-            <div><b>{x.title}</b><small>{x.sub}</small></div>
-            <button type="button" className="cw-x" onClick={() => { setOpen(false); fab.current?.focus() }} aria-label={x.close}>×</button>
+            <span className="cw-ava"><Spark size={22} /></span>
+            <div className="cw-who"><b>{x.title}</b><small>{x.sub}</small></div>
+            <button type="button" className="cw-x" onClick={() => { setOpen(false); fab.current?.focus() }} aria-label={x.close}><Close size={20} /></button>
           </header>
           <div className="cw-list" ref={list} aria-live="polite">
             <div className="cw-msg bot">{x.hello}</div>
@@ -127,24 +133,25 @@ export function ChatWidget() {
                     ))}
                   </div>
                 )}
+                {m.action === 'handoff' && (
+                  <div className="cw-acts">
+                    <button type="button" className="cw-act" onClick={() => setBooking(true)}>{x.book}</button>
+                    {whatsapp && <a className="cw-act wa" href={waLink(whatsapp)} target="_blank" rel="noopener">{x.wa}</a>}
+                  </div>
+                )}
               </div>
             ))}
             {busy && msgs[msgs.length - 1]?.role !== 'assistant' && <div className="cw-msg bot cw-typing" aria-label={x.thinking}><span /><span /><span /></div>}
-            {booking && <div className="cw-book"><BookingForm compact chatSummary={transcript()} /></div>}
-          </div>
-          <div className="cw-suggest">
-            {(!msgs.length ? starters : last?.role === 'assistant' ? last.followups || [] : []).map((s) => <button key={s} type="button" className="chip" onClick={() => send(s)}>{s}</button>)}
-            {!booking && msgs.length > 0 && <button type="button" className="chip cw-human" onClick={() => setBooking(true)}>{x.human}</button>}
+            {booking && <div className="cw-book"><BookingForm compact chat={msgs.map(({ role, content }) => ({ role, content }))} /></div>}
           </div>
           <form className="cw-input" onSubmit={(e) => { e.preventDefault(); send(text) }}>
             <textarea ref={input} rows={1} value={text} maxLength={1000} placeholder={x.placeholder} aria-label={x.placeholder}
               onChange={(e) => setText(e.target.value)}
               onKeyDown={(e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); send(text) } }} />
             <button type="submit" className="cw-send" disabled={busy || !text.trim()} aria-label={x.send}>
-              <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M3 20.5 21 12 3 3.5l.01 6.6L15 12 3.01 13.9 3 20.5Z" /></svg>
+              <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M12 19V5.5M5.8 11.5 12 5.3l6.2 6.2" /></svg>
             </button>
           </form>
-          <p className="cw-note">{x.note}</p>
         </section>
       )}
     </>
