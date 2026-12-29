@@ -2023,3 +2023,9 @@ body:has(.mobile-nav.open) :is(.wa-float, .cw-fab, .pf-privacy, .pf-sticky) { di
 .cw-who b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; text-align: start; }
 /* phones, English pages: the chat fills the screen (it sat 22px to the side) */
 @media (max-width: 640px) { html[dir="ltr"] .cw { left: 0; right: 0; } }
+/* phones: chat and WhatsApp buttons stay above the privacy bar, and the bar never covers the open chat */
+@media (max-width: 760px) {
+  body:has(.pf-privacy) :is(.cw-fab, .wa-float) { bottom: calc(24px + var(--privacy-h, 90px)); }
+  body:has(.pf-sticky):has(.pf-privacy) :is(.cw-fab, .wa-float) { bottom: calc(96px + var(--privacy-h, 90px)); }
+  body:has(.cw) .pf-privacy { display: none; }
+}
