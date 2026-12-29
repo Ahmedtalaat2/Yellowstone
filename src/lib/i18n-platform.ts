@@ -63,7 +63,7 @@ const ar = {
     open: 'عرض المشروع', devMap: 'مشاريع المطور على الخريطة', areaMap: 'مشاريع المنطقة على الخريطة', none: 'لا توجد مشاريع بموقع محدد بعد.',
   },
   chat: {
-    open: 'اسأل مستشار جسركس الذكي', title: 'مستشار جسركس', sub: 'يجيب من بيانات مشاريعنا والأرقام الرسمية فقط',
+    open: 'اسأل مستشار جسركس الذكي', title: 'مستشار جسركس', company: 'جسركس العقارية', hi: (n: string) => `أهلاً ${n}`, sub: 'يجيب من بيانات مشاريعنا والأرقام الرسمية فقط',
     placeholder: 'اكتب سؤالك…', send: 'إرسال', close: 'إغلاق', thinking: 'يكتب…', wa: 'واتساب', book: 'احجز استشارة',
     hello: 'أهلاً! أنا مستشار جسركس. أخبرني عن ميزانيتك والمنطقة التي تفضّلها، وسأقترح عليك ما يناسبك من مشاريعنا.',
     error: 'تعذّر الاتصال. حاول مرة أخرى.',
@@ -143,7 +143,7 @@ const en: typeof ar = {
     open: 'View project', devMap: "Developer's projects on the map", areaMap: 'Projects in this area on the map', none: 'No projects with a location yet.',
   },
   chat: {
-    open: 'Ask the Jisrix smart advisor', title: 'Jisrix advisor', sub: 'Answers only from our project data and official figures',
+    open: 'Ask the Jisrix smart advisor', title: 'Jisrix advisor', company: 'Jisrix Real Estate', hi: (n: string) => `Hi ${n}`, sub: 'Answers only from our project data and official figures',
     placeholder: 'Type your question…', send: 'Send', close: 'Close', thinking: 'Typing…', wa: 'WhatsApp', book: 'Book a consultation',
     hello: "Hi! I'm the Jisrix advisor. Tell me your budget and the area you like, and I'll suggest what fits from our projects.",
     error: 'Could not connect. Please try again.',

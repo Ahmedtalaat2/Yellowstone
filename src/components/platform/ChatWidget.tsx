@@ -7,6 +7,7 @@ import { lp } from '@/lib/i18n'
 import { formatPrice, waLink } from '@/lib/fmt'
 import { BookingForm } from './BookingForm'
 import { useVoice } from './useVoice'
+import { useMember } from './MemberProvider'
 
 type Card = { id: number; kind: 'project' | 'property'; title: string; slug: string; img: string; price: number | null; purpose?: string }
 type Msg = { role: 'user' | 'assistant'; content: string; cards?: Card[]; action?: string; lang?: string; say?: string }
@@ -56,6 +57,7 @@ export function ChatWidget({ whatsapp }: { whatsapp?: string | null }) {
   const [hearing, setHearing] = useState(false) // turning the recording into text
   const [note, setNote] = useState('')
   const voice = useVoice()
+  const client = useMember().member?.name?.trim() || '' // signed-in client; everyone else sees the company
   const shutRef = useRef(() => {})
   const list = useRef<HTMLDivElement>(null)
   const input = useRef<HTMLTextAreaElement>(null)
@@ -145,8 +147,10 @@ export function ChatWidget({ whatsapp }: { whatsapp?: string | null }) {
       {open && (
         <section id="cw-panel" className="cw" role="dialog" aria-label={x.title}>
           <header className="cw-head">
-            <span className="cw-ava"><Spark size={22} /></span>
-            <div className="cw-who"><b>{x.title}</b><small>{x.sub}</small></div>
+            {client
+              ? <span className="cw-ava cw-ini" aria-hidden="true">{[...client][0].toUpperCase()}</span>
+              : <span className="cw-logo" aria-hidden="true"><b>JISRIX</b><i>REAL ESTATE</i></span>}
+            <div className="cw-who"><b dir="auto">{client ? x.hi(client) : x.company}</b><small>{client ? x.title : x.sub}</small></div>
             <button type="button" className="cw-x" onClick={shut} aria-label={x.close}><Close size={20} /></button>
           </header>
           <div className="cw-list" ref={list} aria-live="polite">
