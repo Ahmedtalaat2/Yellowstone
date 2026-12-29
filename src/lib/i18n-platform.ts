@@ -67,6 +67,7 @@ const ar = {
     placeholder: 'اكتب سؤالك…', send: 'إرسال', close: 'إغلاق', thinking: 'يكتب…', wa: 'واتساب', book: 'احجز استشارة',
     hello: 'أهلاً! أنا مستشار جسركس. أخبرني عن ميزانيتك والمنطقة التي تفضّلها، وسأقترح عليك ما يناسبك من مشاريعنا.',
     error: 'تعذّر الاتصال. حاول مرة أخرى.',
+    voice: { start: 'تحدّث بصوتك', stop: 'إرسال التسجيل', cancel: 'إلغاء التسجيل', listening: 'أسمعك…', reading: 'أفهم رسالتك…', play: 'تشغيل الصوت', pause: 'إيقاف الصوت', denied: 'اسمح للموقع باستخدام الميكروفون من إعدادات المتصفح، ثم حاول مرة أخرى.', empty: 'لم أسمعك جيداً. حاول مرة أخرى أو اكتب سؤالك.', off: 'الصوت غير متاح الآن. اكتب سؤالك وسأجيبك.' },
   },
   book: {
     title: 'احجز استشارة مجانية', sub: 'اختر الموعد المناسب وسيتصل بك أحد مستشارينا.', name: 'الاسم', phone: 'رقم الموبايل (واتساب)', email: 'البريد الإلكتروني',
@@ -146,6 +147,7 @@ const en: typeof ar = {
     placeholder: 'Type your question…', send: 'Send', close: 'Close', thinking: 'Typing…', wa: 'WhatsApp', book: 'Book a consultation',
     hello: "Hi! I'm the Jisrix advisor. Tell me your budget and the area you like, and I'll suggest what fits from our projects.",
     error: 'Could not connect. Please try again.',
+    voice: { start: 'Speak', stop: 'Send recording', cancel: 'Cancel recording', listening: 'Listening…', reading: 'Understanding…', play: 'Play voice', pause: 'Stop voice', denied: 'Allow the microphone for this site in your browser settings, then try again.', empty: 'I did not hear you well. Try again or type your question.', off: 'Voice is not available right now. Type your question and I will answer.' },
   },
   book: {
     title: 'Book a free consultation', sub: 'Pick a time and one of our consultants will contact you.', name: 'Name', phone: 'Mobile (WhatsApp)', email: 'Email',

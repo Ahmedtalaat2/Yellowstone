@@ -2,26 +2,29 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { useLang } from '../site/LangProvider'
 import { tp2 } from '@/lib/i18n-platform'
+import { bookUi, uiDir, uiLang, uiLocale } from '@/lib/i18n-chat'
 import { useMember } from './MemberProvider'
 
 const TZ = 'Asia/Dubai'
 const dayKey = (iso: string) => new Intl.DateTimeFormat('en-CA', { timeZone: TZ }).format(new Date(iso))
 export const fmtWhen = (iso: string, lang: string) =>
-  new Intl.DateTimeFormat(lang === 'en' ? 'en-GB' : 'ar-AE', { timeZone: TZ, weekday: 'long', day: 'numeric', month: 'long', hour: 'numeric', minute: '2-digit' }).format(new Date(iso))
+  new Intl.DateTimeFormat(uiLocale(lang), { timeZone: TZ, weekday: 'long', day: 'numeric', month: 'long', hour: 'numeric', minute: '2-digit' }).format(new Date(iso))
+const fmtDay = (key: string, lang: string, o: Intl.DateTimeFormatOptions) => new Intl.DateTimeFormat(uiLocale(lang), { timeZone: TZ, ...o }).format(new Date(`${key}T08:00:00Z`))
+const LONG = { weekday: 'long', day: 'numeric', month: 'long' } as const
 
-/** Pick a day from the week table, then a free time. Used on /book, in the chat, and on the manage page (reschedule). */
-export function SlotPicker({ value, onChange }: { value: string; onChange: (iso: string) => void }) {
-  const lang = useLang()
-  const x = tp2(lang).book
+function useSlots(round = 0) {
   const [slots, setSlots] = useState<string[] | null>(null)
-  const [day, setDay] = useState('')
-  const times = useRef<HTMLDivElement>(null)
-  useEffect(() => { if (day) times.current?.scrollIntoView({ block: 'nearest', behavior: 'smooth' }) }, [day])
   useEffect(() => {
-    fetch('/api/consultations/slots', { cache: 'no-store' }).then((r) => r.json()).then((j) => setSlots(j.slots || [])).catch(() => setSlots([]))
-  }, [])
-  const days = useMemo(() => new Set((slots || []).map(dayKey)), [slots])
-  // week table, Monday to Saturday (Sunday is off): from the first free day's week to the last one's
+    let on = true
+    fetch('/api/consultations/slots', { cache: 'no-store' }).then((r) => r.json()).then((j) => on && setSlots(j.slots || [])).catch(() => on && setSlots([]))
+    return () => { on = false }
+  }, [round])
+  return slots
+}
+
+/** Small week table, Monday to Saturday (Sunday is off). Only days with free times can be picked. */
+function DayGrid({ slots, day, onPick, lang, label }: { slots: string[]; day: string; onPick: (k: string) => void; lang: string; label: string }) {
+  const days = useMemo(() => new Set(slots.map(dayKey)), [slots])
   const cells = useMemo(() => {
     const all = [...days].sort()
     if (!all.length) return []
@@ -33,75 +36,146 @@ export function SlotPicker({ value, onChange }: { value: string; onChange: (iso:
     for (const d = first; d <= last; d.setUTCDate(d.getUTCDate() + 1)) if (d.getUTCDay() !== 0) out.push(d.toISOString().slice(0, 10))
     return out
   }, [days])
-  const loc = lang === 'en' ? 'en-GB' : 'ar-AE'
-  if (slots === null) return <div className="bk-load" aria-busy="true"><span className="sk" /><span className="sk" /></div>
-  if (!slots.length) return <p className="muted">{x.none}</p>
-  const fmt = (k: string, o: Intl.DateTimeFormatOptions) => new Intl.DateTimeFormat(loc, { timeZone: TZ, ...o }).format(new Date(`${k}T08:00:00Z`))
-  const time = (iso: string) => new Intl.DateTimeFormat(loc, { timeZone: TZ, hour: 'numeric', minute: '2-digit' }).format(new Date(iso))
   return (
-    <div className="bk-picker">
-      <span className="bk-label">{x.day}</span>
-      <div className="bk-week" role="radiogroup" aria-label={x.day}>
-        {cells.slice(0, 6).map((k) => <span key={`h${k}`} className="bk-wd" aria-hidden="true">{fmt(k, { weekday: lang === 'en' ? 'short' : 'long' })}</span>)}
-        {cells.map((k) => (
-          <button key={k} type="button" role="radio" aria-checked={k === day} disabled={!days.has(k)} className={`bk-day${k === day ? ' on' : ''}`} aria-label={fmt(k, { weekday: 'long', day: 'numeric', month: 'long' })} onClick={() => { setDay(k); if (value && dayKey(value) !== k) onChange('') }}>
-            <b>{fmt(k, { day: 'numeric' })}</b><small>{fmt(k, { month: 'short' })}</small>
-          </button>
-        ))}
-      </div>
-      {day && (
-        <>
-          <span className="bk-label">{x.time}</span>
-          <div ref={times} className="bk-times" role="radiogroup" aria-label={x.time}>
-            {slots.filter((s) => dayKey(s) === day).map((s) => <button key={s} type="button" role="radio" aria-checked={s === value} className={`chip${s === value ? ' on' : ''}`} onClick={() => onChange(s)}>{time(s)}</button>)}
-          </div>
-        </>
-      )}
+    <div className="bk-week" role="radiogroup" aria-label={label}>
+      {cells.slice(0, 6).map((k) => <span key={`h${k}`} className="bk-wd" aria-hidden="true">{fmtDay(k, lang, { weekday: lang === 'ar' || lang === 'fa' || lang === 'ur' ? 'long' : 'short' })}</span>)}
+      {cells.map((k) => (
+        <button key={k} type="button" role="radio" aria-checked={k === day} disabled={!days.has(k)} className={`bk-day${k === day ? ' on' : ''}`} aria-label={fmtDay(k, lang, LONG)} onClick={() => onPick(k)}>
+          <b>{Number(k.slice(8))}</b><small>{fmtDay(k, lang, { month: 'short' })}</small>
+        </button>
+      ))}
     </div>
   )
 }
 
-export function BookingForm({ project, property, chat, compact = false }: { project?: number; property?: number; chat?: { role: string; content: string }[]; compact?: boolean }) {
+function TimeGrid({ slots, day, value, onPick, lang, label }: { slots: string[]; day: string; value: string; onPick: (iso: string) => void; lang: string; label: string }) {
+  const time = new Intl.DateTimeFormat(uiLocale(lang), { timeZone: TZ, hour: 'numeric', minute: '2-digit' })
+  return (
+    <div className="bk-times" role="radiogroup" aria-label={label}>
+      {slots.filter((s) => dayKey(s) === day).map((s) => <button key={s} type="button" role="radio" aria-checked={s === value} className={`chip${s === value ? ' on' : ''}`} onClick={() => onPick(s)}>{time.format(new Date(s))}</button>)}
+    </div>
+  )
+}
+
+const Loading = () => <div className="bk-load" aria-busy="true"><span className="sk" /><span className="sk" /></div>
+
+/** Day and time together, for moving a booking on the client's own page. */
+export function SlotPicker({ value, onChange }: { value: string; onChange: (iso: string) => void }) {
   const lang = useLang()
   const x = tp2(lang).book
+  const slots = useSlots()
+  const [day, setDay] = useState('')
+  if (slots === null) return <Loading />
+  if (!slots.length) return <p className="muted">{x.none}</p>
+  return (
+    <div className="bk-picker">
+      <span className="bk-label">{x.day}</span>
+      <DayGrid slots={slots} day={day} lang={lang} label={x.day} onPick={(k) => { setDay(k); if (value && dayKey(value) !== k) onChange('') }} />
+      {day && <><span className="bk-label">{x.time}</span><TimeGrid slots={slots} day={day} value={value} lang={lang} label={x.time} onPick={onChange} /></>}
+    </div>
+  )
+}
+
+const STEPS = ['day', 'time', 'details', 'review'] as const
+
+/** Books in four small steps, one at a time: day → time → details → check and confirm. Used in the chat and on /book. */
+export function BookingForm({ project, property, chat, compact = false, language }: { project?: number; property?: number; chat?: { role: string; content: string }[]; compact?: boolean; language?: string }) {
+  const site = useLang()
+  const lang = language ? uiLang(language) : site
+  const x = bookUi(lang)
+  const p = tp2(site).book
   const { member } = useMember()
   const [f, setF] = useState({ name: '', phone: '', email: '', mode: property ? 'viewing' : 'call', topic: '' })
+  const [step, setStep] = useState(0)
+  const [day, setDay] = useState('')
   const [slot, setSlot] = useState('')
   const [round, setRound] = useState(0) // loads the free times again after a clash
   const [busy, setBusy] = useState(false)
   const [err, setErr] = useState('')
   const [done, setDone] = useState<{ when: string; manage: string } | null>(null)
+  const slots = useSlots(round)
+  const box = useRef<HTMLFormElement>(null)
+  const moved = useRef(false)
   useEffect(() => { if (member) setF((v) => ({ ...v, name: v.name || member.name || '', email: v.email || member.email || '' })) }, [member])
-  const set = (k: keyof typeof f) => (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) => setF({ ...f, [k]: e.target.value })
+  // each step takes the place of the one before: keep it in view and move the keyboard to it
+  useEffect(() => {
+    if (!moved.current) return
+    box.current?.scrollIntoView({ block: 'nearest', behavior: 'smooth' })
+    if (step === 2) box.current?.querySelector<HTMLInputElement>('input')?.focus({ preventScroll: true })
+    else box.current?.querySelector<HTMLElement>('.bk-title')?.focus({ preventScroll: true })
+  }, [step])
+  const go = (n: number) => { moved.current = true; setErr(''); setStep(n) }
+  const set = (k: keyof typeof f) => (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => { setF({ ...f, [k]: e.target.value }); setErr('') }
+
   const submit = async (e: React.FormEvent) => {
     e.preventDefault()
-    if (!slot) return setErr(x.pick)
-    if (f.name.trim().length < 2 || f.phone.replace(/\D/g, '').length < 7 || !/^[^\s@]+@[^\s@]+\.[a-z]{2,}$/i.test(f.email.trim())) return setErr(x.fields)
+    if (step === 2) {
+      if (f.name.trim().length < 2 || f.phone.replace(/\D/g, '').length < 7 || !/^[^\s@]+@[^\s@]+\.[a-z]{2,}$/i.test(f.email.trim())) return setErr(x.fields)
+      return go(3)
+    }
+    if (step !== 3 || busy) return
     setBusy(true); setErr('')
-    const r = await fetch('/api/consultations/book', { method: 'POST', credentials: 'include', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ...f, startsAt: slot, project, property, chat, lang }) }).catch(() => null)
-    setBusy(false)
+    const r = await fetch('/api/consultations/book', { method: 'POST', credentials: 'include', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ...f, startsAt: slot, project, property, chat, lang: lang === 'ar' ? 'ar' : 'en' }) }).catch(() => null)
     const j = r ? await r.json().catch(() => ({})) : {}
+    setBusy(false)
     if (r?.ok) return setDone({ when: fmtWhen(slot, lang), manage: j.manage })
-    setErr(j.error === 'slot' ? x.slotTaken : j.error === 'fields' ? x.fields : tp2(lang).chat.error)
-    if (j.error === 'slot') { setSlot(''); setRound((n) => n + 1) }
+    if (j.error === 'slot') { setSlot(''); setRound((n) => n + 1); go(1); return setErr(x.taken) }
+    setErr(j.error === 'fields' ? x.fields : x.error)
   }
-  if (done) return <div className="bk-done" role="status"><p>{x.done(done.when)}</p>{done.manage && <a className="btn btn-outline" href={done.manage}>{x.manage}</a>}</div>
+
+  if (done) return (
+    <div className="bk-done" role="status" dir={uiDir(lang)}>
+      <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9.5" /><path d="m7.8 12.4 2.8 2.8 5.6-6" /></svg>
+      <p>{done.when}<small>{x.done}</small></p>
+      {done.manage && <a className="btn btn-outline" href={done.manage}>{x.manage}</a>}
+    </div>
+  )
+  if (slots === null) return <Loading />
+  if (!slots.length) return <p className="muted" dir={uiDir(lang)}>{x.none}</p>
+  const chosen = step === 0 ? '' : slot && step > 1 ? fmtWhen(slot, lang) : fmtDay(day, lang, LONG)
+  const rows: [string, string, number][] = [[x.time, slot && fmtWhen(slot, lang), 0], [x.name, f.name, 2], [x.phone, f.phone, 2], [x.email, f.email, 2]]
   return (
-    <form className={`bk-form${compact ? ' compact' : ''}`} onSubmit={submit} noValidate>
-      <SlotPicker key={round} value={slot} onChange={(s) => { setSlot(s); setErr('') }} />
-      {(slot || !compact) && (
-        <>
-          <label className="pf-field"><span>{x.name}</span><input value={f.name} onChange={set('name')} autoComplete="name" required /></label>
-          <label className="pf-field"><span>{x.phone}</span><input value={f.phone} onChange={set('phone')} inputMode="tel" autoComplete="tel" dir="ltr" required /></label>
-          <label className="pf-field"><span>{x.email}</span><input value={f.email} onChange={set('email')} type="email" inputMode="email" autoComplete="email" dir="ltr" required /></label>
-          <div className="bk-modes" role="radiogroup" aria-label={x.mode}>
-            {Object.entries(x.modes).map(([k, l]) => <button key={k} type="button" role="radio" aria-checked={f.mode === k} className={`chip${f.mode === k ? ' on' : ''}`} onClick={() => setF({ ...f, mode: k })}>{l}</button>)}
-          </div>
-        </>
-      )}
-      {!compact && <label className="pf-field"><span>{x.topic}</span><textarea value={f.topic} onChange={set('topic')} rows={3} /></label>}
+    <form ref={box} className={`bk-form bk-steps${compact ? ' compact' : ''}`} dir={uiDir(lang)} lang={lang} onSubmit={submit} noValidate>
+      <div className="bk-top">
+        {step > 0 && (
+          <button type="button" className="bk-back" onClick={() => go(step - 1)} aria-label={x.back}>
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M15 5.5 8.5 12l6.5 6.5" /></svg>
+          </button>
+        )}
+        <div className="bk-title" tabIndex={-1}><b>{x[STEPS[step]]}</b>{chosen && step < 3 && <small>{chosen}</small>}</div>
+        <span className="bk-dots" role="img" aria-label={`${step + 1} / 4`}>{STEPS.map((s, i) => <i key={s} className={i <= step ? 'on' : ''} />)}</span>
+      </div>
+      <div key={step} className="bk-pane">
+        {step === 0 && <DayGrid slots={slots} day={day} lang={lang} label={x.day} onPick={(k) => { if (slot && dayKey(slot) !== k) setSlot(''); setDay(k); go(1) }} />}
+        {step === 1 && <TimeGrid slots={slots} day={day} value={slot} lang={lang} label={x.time} onPick={(s) => { setSlot(s); go(2) }} />}
+        {step === 2 && (
+          <>
+            <label className="pf-field"><span>{x.name}</span><input value={f.name} onChange={set('name')} autoComplete="name" required /></label>
+            <label className="pf-field"><span>{x.phone}</span><input value={f.phone} onChange={set('phone')} type="tel" inputMode="tel" autoComplete="tel" dir="ltr" required /></label>
+            <label className="pf-field"><span>{x.email}</span><input value={f.email} onChange={set('email')} type="email" inputMode="email" autoComplete="email" dir="ltr" required /></label>
+            {!compact && (
+              <>
+                <div className="bk-modes" role="radiogroup" aria-label={p.mode}>
+                  {Object.entries(p.modes).map(([k, l]) => <button key={k} type="button" role="radio" aria-checked={f.mode === k} className={`chip${f.mode === k ? ' on' : ''}`} onClick={() => setF({ ...f, mode: k })}>{l}</button>)}
+                </div>
+                <label className="pf-field"><span>{p.topic}</span><textarea value={f.topic} onChange={set('topic')} rows={3} /></label>
+              </>
+            )}
+          </>
+        )}
+        {step === 3 && (
+          <ul className="bk-check">
+            {rows.map(([l, v, to]) => (
+              <li key={l}>
+                {l !== x.time && <span>{l}</span>}<b><bdi>{v}</bdi></b>
+                <button type="button" onClick={() => go(to)} aria-label={`${x.edit}: ${l}`}>{x.edit}</button>
+              </li>
+            ))}
+          </ul>
+        )}
+      </div>
       {err && <p className="pf-err" role="alert">{err}</p>}
-      {(slot || !compact) && <button className="btn btn-dark btn-block" type="submit" disabled={busy}>{busy ? '…' : x.submit}</button>}
+      {step > 1 && <button className="btn btn-dark btn-block" type="submit" disabled={busy}>{busy ? '…' : step === 2 ? x.next : x.confirm}</button>}
     </form>
   )
 }

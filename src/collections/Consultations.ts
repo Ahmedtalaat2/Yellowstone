@@ -6,6 +6,7 @@ import { newToken } from '../lib/memberAuth'
 import { askChat, type ChatTurn } from '../lib/chatAI'
 import { mediaUrl } from '../lib/fmt'
 import { endOf, freeSlots, openSlots, SLOT_MIN } from '../lib/officeHours'
+import { answerSigned, audioExt, hear, MAX_AUDIO, say, signAnswer, voiceOpen } from '../lib/voice'
 import { calendarBusy, later, syncChanged, syncCreated, transcript, type ChatLine } from '../lib/bookingSync'
 
 type Any = Record<string, any>
@@ -125,9 +126,9 @@ export const Consultations: CollectionConfig = {
           async start(ctrl) {
             const send = (o: unknown) => ctrl.enqueue(enc.encode(`${JSON.stringify(o)}\n`))
             try {
-              const reply = await askChat(lang, history, page, (t) => send({ t }))
+              const reply = await askChat(lang, history, page, (t) => send({ t }), b.voice === true)
               const [projects, units] = await Promise.all([find('projects', reply.projectIds), find('properties', reply.unitIds)])
-              send({ done: { ...reply, cards: [...projects.map((p) => lite(p as Any, 'project')), ...units.map((u) => lite(u as Any, 'property'))] } })
+              send({ done: { ...reply, ...(b.voice === true ? { say: signAnswer(reply.answer) } : {}), cards: [...projects.map((p) => lite(p as Any, 'project')), ...units.map((u) => lite(u as Any, 'property'))] } })
             } catch (e) {
               console.error('[chat]', e)
               send({ error: true })
@@ -136,6 +137,35 @@ export const Consultations: CollectionConfig = {
           },
         })
         return new Response(stream, { headers: { ...noStore, 'Content-Type': 'application/x-ndjson; charset=utf-8', 'X-Accel-Buffering': 'no' } })
+      },
+    },
+    {
+      // POST /api/consultations/hear (form: audio, seconds) → { text }: what the client said
+      path: '/hear',
+      method: 'post',
+      handler: async (req) => {
+        if (!allow('hear', clientIp(req), 30, 10 * 60e3)) return tooMany()
+        if (Number(req.headers.get('content-length') || 0) > MAX_AUDIO + 10e3) return Response.json({ error: 'big' }, { status: 413 })
+        const form = await req.formData?.().catch(() => null)
+        const file = form?.get('audio')
+        if (!file || typeof file === 'string' || !audioExt(file.type) || file.size < 200 || file.size > MAX_AUDIO) return Response.json({ error: 'bad request' }, { status: 400 })
+        if (!(await voiceOpen(req.payload))) return Response.json({ error: 'cap' }, { status: 503 })
+        const text = await hear(req.payload, file, Math.min(65, Number(form?.get('seconds')) || 5))
+        return text === null ? Response.json({ error: 'voice' }, { status: 502 }) : Response.json({ text }, { headers: noStore })
+      },
+    },
+    {
+      // POST /api/consultations/say { text, sig } → mp3 of an answer the chat wrote (sig comes with the answer)
+      path: '/say',
+      method: 'post',
+      handler: async (req) => {
+        if (!allow('say', clientIp(req), 40, 10 * 60e3)) return tooMany()
+        const b = await body(req)
+        const text = typeof b.text === 'string' ? b.text : ''
+        if (!text || text.length > 1500 || !answerSigned(text, String(b.sig || ''))) return Response.json({ error: 'bad request' }, { status: 400 })
+        if (!(await voiceOpen(req.payload))) return Response.json({ error: 'cap' }, { status: 503 })
+        const audio = await say(req.payload, text)
+        return audio ? new Response(audio, { headers: { ...noStore, 'Content-Type': 'audio/mpeg' } }) : Response.json({ error: 'voice' }, { status: 502 })
       },
     },
     {

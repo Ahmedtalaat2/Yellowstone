@@ -6,9 +6,10 @@ import { tp2 } from '@/lib/i18n-platform'
 import { lp } from '@/lib/i18n'
 import { formatPrice, waLink } from '@/lib/fmt'
 import { BookingForm } from './BookingForm'
+import { useVoice } from './useVoice'
 
 type Card = { id: number; kind: 'project' | 'property'; title: string; slug: string; img: string; price: number | null; purpose?: string }
-type Msg = { role: 'user' | 'assistant'; content: string; cards?: Card[]; action?: string }
+type Msg = { role: 'user' | 'assistant'; content: string; cards?: Card[]; action?: string; lang?: string; say?: string }
 const KEY = 'jx-chat'
 
 /** Which kind of page the client is on, sent as context. */
@@ -37,6 +38,11 @@ const Close = ({ size }: { size: number }) => (
   <svg viewBox="0 0 24 24" width={size} height={size} fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11" /></svg>
 )
 
+const Mic = ({ size }: { size: number }) => (
+  <svg viewBox="0 0 24 24" width={size} height={size} fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3" /><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3" /></svg>
+)
+const Up = () => <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M12 19V5.5M5.8 11.5 12 5.3l6.2 6.2" /></svg>
+
 export function ChatWidget({ whatsapp }: { whatsapp?: string | null }) {
   const lang = useLang()
   const x = tp2(lang).chat
@@ -47,6 +53,10 @@ export function ChatWidget({ whatsapp }: { whatsapp?: string | null }) {
   const [text, setText] = useState('')
   const [busy, setBusy] = useState(false)
   const [booking, setBooking] = useState(false)
+  const [hearing, setHearing] = useState(false) // turning the recording into text
+  const [note, setNote] = useState('')
+  const voice = useVoice()
+  const shutRef = useRef(() => {})
   const list = useRef<HTMLDivElement>(null)
   const input = useRef<HTMLTextAreaElement>(null)
   const fab = useRef<HTMLButtonElement>(null)
@@ -54,24 +64,45 @@ export function ChatWidget({ whatsapp }: { whatsapp?: string | null }) {
   // keep the conversation while the client moves between pages (this tab only)
   useEffect(() => { try { const s = JSON.parse(sessionStorage.getItem(KEY) || 'null'); if (s?.msgs) setMsgs(s.msgs) } catch {} }, [])
   useEffect(() => { try { sessionStorage.setItem(KEY, JSON.stringify({ msgs: msgs.slice(-60) })) } catch {} }, [msgs])
-  useEffect(() => { list.current?.scrollTo({ top: list.current.scrollHeight, behavior: 'smooth' }) }, [msgs, busy, booking])
+  useEffect(() => { list.current?.scrollTo({ top: list.current.scrollHeight, behavior: 'smooth' }) }, [msgs, busy, booking, hearing, note])
   useEffect(() => { if (open) setTimeout(() => input.current?.focus(), 50) }, [open])
   useEffect(() => {
     if (!open) return
-    const esc = (e: KeyboardEvent) => { if (e.key === 'Escape') { setOpen(false); fab.current?.focus() } }
+    const esc = (e: KeyboardEvent) => { if (e.key === 'Escape') shutRef.current() }
     window.addEventListener('keydown', esc)
     return () => window.removeEventListener('keydown', esc)
   }, [open])
 
-  const send = async (q: string) => {
+  const shut = () => { voice.stop(false); voice.quiet(); setOpen(false); fab.current?.focus() }
+  useEffect(() => { shutRef.current = shut })
+  const talk = async () => {
+    setNote('')
+    try {
+      await voice.start(async (file, seconds) => {
+        setHearing(true)
+        const form = new FormData()
+        form.set('audio', file, 'voice')
+        form.set('seconds', String(Math.round(seconds)))
+        const r = await fetch('/api/consultations/hear', { method: 'POST', body: form }).catch(() => null)
+        const j = r?.ok ? await r.json().catch(() => null) : null
+        setHearing(false)
+        if (!j) return setNote(x.voice.off)
+        if (!j.text) return setNote(x.voice.empty)
+        send(j.text, true)
+      })
+    } catch { setNote(x.voice.denied) }
+  }
+
+  const send = async (q: string, spoken = false) => {
     const content = q.trim()
     if (!content || busy) return
     const next: Msg[] = [...msgs, { role: 'user', content }]
-    setMsgs(next); setText(''); setBusy(true); setBooking(false)
+    setMsgs(next); setText(''); setBusy(true); setBooking(false); setNote('')
+    if (!spoken) voice.quiet()
     try {
       const r = await fetch('/api/consultations/chat', {
         method: 'POST', headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ lang, page: `${kind}: ${document.title}`, messages: next.map(({ role, content }) => ({ role, content })) }),
+        body: JSON.stringify({ lang, voice: spoken, page: `${kind}: ${document.title}`, messages: next.map(({ role, content }) => ({ role, content })) }),
       })
       if (!r.ok || !r.body) throw new Error()
       // the answer arrives piece by piece (one JSON per line), so the client reads it while it is written
@@ -79,7 +110,7 @@ export function ChatWidget({ whatsapp }: { whatsapp?: string | null }) {
       const dec = new TextDecoder()
       let buf = ''
       let shown = ''
-      let j: { answer: string; cards?: Card[]; action?: string } | null = null
+      let j: { answer: string; cards?: Card[]; action?: string; lang?: string; say?: string } | null = null
       for (;;) {
         const { value, done } = await reader.read()
         if (done) break
@@ -98,7 +129,8 @@ export function ChatWidget({ whatsapp }: { whatsapp?: string | null }) {
         }
       }
       if (!j) throw new Error()
-      setMsgs([...next, { role: 'assistant', content: j.answer, cards: j.cards, action: j.action }])
+      setMsgs([...next, { role: 'assistant', content: j.answer, cards: j.cards, action: j.action, lang: j.lang, say: j.say }])
+      if (j.say) voice.speak(j.answer, j.say)
       if (j.action === 'book') setBooking(true)
     } catch {
       setMsgs([...next, { role: 'assistant', content: x.error }])
@@ -107,7 +139,7 @@ export function ChatWidget({ whatsapp }: { whatsapp?: string | null }) {
 
   return (
     <>
-      <button ref={fab} type="button" className={`cw-fab${open ? ' on' : ''}`} aria-expanded={open} aria-controls="cw-panel" onClick={() => setOpen(!open)} aria-label={x.open}>
+      <button ref={fab} type="button" className={`cw-fab${open ? ' on' : ''}`} aria-expanded={open} aria-controls="cw-panel" onClick={() => (open ? shut() : setOpen(true))} aria-label={x.open}>
         {open ? <Close size={24} /> : <Spark size={29} />}
       </button>
       {open && (
@@ -115,13 +147,21 @@ export function ChatWidget({ whatsapp }: { whatsapp?: string | null }) {
           <header className="cw-head">
             <span className="cw-ava"><Spark size={22} /></span>
             <div className="cw-who"><b>{x.title}</b><small>{x.sub}</small></div>
-            <button type="button" className="cw-x" onClick={() => { setOpen(false); fab.current?.focus() }} aria-label={x.close}><Close size={20} /></button>
+            <button type="button" className="cw-x" onClick={shut} aria-label={x.close}><Close size={20} /></button>
           </header>
           <div className="cw-list" ref={list} aria-live="polite">
             <div className="cw-msg bot">{x.hello}</div>
             {msgs.map((m, i) => (
               <div key={i} className={`cw-msg ${m.role === 'user' ? 'me' : 'bot'}`}>
-                <p>{m.content}</p>
+                <p dir="auto">{m.content}</p>
+                {m.say && (
+                  <button type="button" className={`cw-say${voice.playing === m.say ? ' on' : ''}`} onClick={() => (voice.playing === m.say ? voice.quiet() : voice.speak(m.content, m.say!))} aria-label={voice.playing === m.say ? x.voice.pause : x.voice.play}>
+                    {voice.playing === m.say
+                      ? <svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="2.5" /></svg>
+                      : <svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor" aria-hidden="true"><path d="M8 5.2v13.6a.8.8 0 0 0 1.2.7l10.6-6.8a.8.8 0 0 0 0-1.4L9.2 4.5a.8.8 0 0 0-1.2.7Z" /></svg>}
+                    <span className="cw-wave" aria-hidden="true"><i /><i /><i /><i /><i /><i /><i /></span>
+                  </button>
+                )}
                 {m.cards && m.cards.length > 0 && (
                   <div className="cw-cards">
                     {m.cards.map((c) => (
@@ -142,16 +182,26 @@ export function ChatWidget({ whatsapp }: { whatsapp?: string | null }) {
               </div>
             ))}
             {busy && msgs[msgs.length - 1]?.role !== 'assistant' && <div className="cw-msg bot cw-typing" aria-label={x.thinking}><span /><span /><span /></div>}
-            {booking && <div className="cw-book"><BookingForm compact chat={msgs.map(({ role, content }) => ({ role, content }))} /></div>}
+            {hearing && <div className="cw-msg me cw-soft">{x.voice.reading}</div>}
+            {note && <div className="cw-msg bot" role="status">{note}</div>}
+            {booking && <div className="cw-book"><BookingForm compact language={[...msgs].reverse().find((m) => m.lang)?.lang || lang} chat={msgs.map(({ role, content }) => ({ role, content }))} /></div>}
           </div>
-          <form className="cw-input" onSubmit={(e) => { e.preventDefault(); send(text) }}>
-            <textarea ref={input} rows={1} value={text} maxLength={1000} placeholder={x.placeholder} aria-label={x.placeholder}
-              onChange={(e) => setText(e.target.value)}
-              onKeyDown={(e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); send(text) } }} />
-            <button type="submit" className="cw-send" disabled={busy || !text.trim()} aria-label={x.send}>
-              <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M12 19V5.5M5.8 11.5 12 5.3l6.2 6.2" /></svg>
-            </button>
-          </form>
+          {voice.recording ? (
+            <div className="cw-input cw-rec">
+              <button type="button" className="cw-x" onClick={() => voice.stop(false)} aria-label={x.voice.cancel}><Close size={20} /></button>
+              <div className="cw-live" role="status"><i /><b>{x.voice.listening}</b><time dir="ltr">{`0:${String(Math.min(voice.seconds, 59)).padStart(2, '0')}`}</time></div>
+              <button type="button" className="cw-send" onClick={() => voice.stop(true)} aria-label={x.voice.stop} autoFocus><Up /></button>
+            </div>
+          ) : (
+            <form className="cw-input" onSubmit={(e) => { e.preventDefault(); send(text) }}>
+              <textarea ref={input} rows={1} value={text} maxLength={1000} dir={text ? 'auto' : undefined} placeholder={x.placeholder} aria-label={x.placeholder}
+                onChange={(e) => setText(e.target.value)}
+                onKeyDown={(e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); send(text) } }} />
+              {voice.ready && !text.trim()
+                ? <button type="button" className="cw-send cw-mic" disabled={busy || hearing} onClick={talk} aria-label={x.voice.start} title={x.voice.start}><Mic size={22} /></button>
+                : <button type="submit" className="cw-send" disabled={busy || !text.trim()} aria-label={x.send}><Up /></button>}
+            </form>
+          )}
         </section>
       )}
     </>
