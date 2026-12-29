@@ -2082,3 +2082,43 @@ body:has(.mobile-nav.open) :is(.wa-float, .cw-fab, .pf-privacy, .pf-sticky) { di
 .field .fsel-find input.fsel-in:not([type=checkbox]):not([type=radio]), .field .fsel-find input.fsel-in:not([type=checkbox]):not([type=radio]):focus { min-height: 26px; font-size: 15px; font-weight: 500; }
 .field .fsel-find > .dd-chev { inset-inline-end: 0; }
 @media (max-width: 760px) { .field .fsel-find input.fsel-in:not([type=checkbox]):not([type=radio]), .field .fsel-find input.fsel-in:not([type=checkbox]):not([type=radio]):focus { font-size: 16px; } }
+
+/* ---------- Tables, everywhere on the site: light lines between columns, text in the middle of its column (Ahmed 2026-12-30) ---------- */
+.table th, .table td, .pf-ctable th, .pf-ctable td { text-align: center; vertical-align: middle; }
+html[dir="rtl"] :is(.table, .pf-ctable) :is(th, td):not(:first-child) { border-right: 1px solid var(--line); }
+html[dir="ltr"] :is(.table, .pf-ctable) :is(th, td):not(:first-child) { border-left: 1px solid var(--line); }
+.mk-tr { gap: 0; padding: 0; align-items: stretch; }
+.mk-tr > span, .mk-cmp-row > span { display: flex; align-items: center; justify-content: center; text-align: center; min-width: 0; overflow-wrap: anywhere; }
+.mk-tr > span { padding: 13px 8px; }
+.mk-cmp-row { align-items: stretch; }
+html[dir="rtl"] :is(.mk-tr, .mk-cmp-row) > span:not(:first-child) { border-right: 1px solid rgba(255,255,255,.09); }
+html[dir="ltr"] :is(.mk-tr, .mk-cmp-row) > span:not(:first-child) { border-left: 1px solid rgba(255,255,255,.09); }
+.mk-tr > span:only-child { grid-column: 1 / -1; }
+.mk-tr .mk-bar { justify-content: center; width: 100%; }
+/* up / down figures: bright enough to read on navy */
+.mk .up { color: #34D399 !important; }
+.mk .down { color: #FF8A4C !important; }
+
+/* Arabic: figures start under their title, like the rest of the card */
+html[dir="rtl"] .mk-tile > :is(b, .mk-chg)[dir="ltr"] { text-align: right; }
+
+/* market page on phones: the two compare fields side by side; the three small cards in one row */
+@media (max-width: 640px) {
+  .mk-cmp { margin-top: 0; }
+  .mk-cmp-head { gap: 8px; }
+  .mk-cmp-head h2 { font-size: 20px; }
+  .mk-seg.small a { padding: 0 11px; font-size: 13px; min-height: 36px; white-space: nowrap; }
+  .mk-cmp-form { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 8px; }
+  .mk-cmp-form .btn { grid-column: 1 / -1; }
+  .mk-tiles.mk-trio { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+  .mk-trio .mk-tile:not(.big) { padding: 12px 9px; border-radius: 16px; gap: 6px; grid-template-rows: auto auto 18px 1fr; justify-items: center; text-align: center; }
+  .mk-trio .mk-tile:not(.big) > span:first-child { font-size: 12px; white-space: nowrap; }
+  .mk-trio .mk-tile:not(.big) > b { font-size: 17px; letter-spacing: 0; white-space: nowrap; }
+  html .mk-trio .mk-tile:not(.big) > :is(b, .mk-chg) { text-align: center; }
+  .mk-trio .mk-tile:not(.big) .mk-chg, .mk-trio .mk-tile:not(.big) small { font-size: 12px; }
+  .mk-trio .mk-tile:not(.big) .mc { margin-top: 0; align-self: end; }
+  .mk-trio .mk-tile:not(.big) .mc-axis { font-size: 9px; }
+  .mk-trio .mk-tile:not(.big) .mc-cbars { grid-row: 3 / 5; width: 100%; margin-top: 4px; gap: 10px; align-content: space-evenly; }
+  .mk-trio .mk-tile:not(.big) .mc-cbars > div { grid-template-columns: 1fr auto; gap: 4px; font-size: 11px; text-align: start; }
+  .mk-trio .mk-tile:not(.big) .mc-cbars i { grid-row: 2; grid-column: 1 / -1; height: 5px; }
+}
