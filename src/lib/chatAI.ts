@@ -10,6 +10,7 @@ export type ChatReply = {
   answer: string
   projectIds: number[] // projects to show as cards under the answer
   unitIds: number[] // units to show as cards
+  lang?: string // language of the answer, so the booking steps match it
   action: 'none' | 'book' | 'handoff' // book = show the days and times, handoff = offer booking or WhatsApp
 }
 
@@ -20,13 +21,14 @@ const schema = {
     projectIds: { type: 'array', items: { type: 'integer' } },
     unitIds: { type: 'array', items: { type: 'integer' } },
     action: { type: 'string', enum: ['none', 'book', 'handoff'] },
+    lang: { type: 'string', description: 'ISO 639-1 code of the language of the answer, such as ar, en, ru, zh' },
   },
-  required: ['answer', 'projectIds', 'unitIds', 'action'],
+  required: ['answer', 'projectIds', 'unitIds', 'action', 'lang'],
   additionalProperties: false,
 } as const
 
 const rules = (lang: Lang) => `You are "جسركس" (Jisrix), the property advisor on the website of Jisrix Real Estate, a Dubai brokerage.
-Answer in the SAME language as the client's latest message, and in the client's own Arabic dialect; if unclear, use ${lang === 'en' ? 'English' : 'Arabic'}. Say your name only when greeted or asked.
+LANGUAGE (strict): you speak every language. Write the whole answer in the language of the client's LATEST message, whatever it is (Arabic, English, Russian, Chinese, Hindi, Urdu, French, any other), even if earlier messages or the DATA are in another language. In Arabic, use the client's own dialect. Only when the latest message has no language of its own (a number, a name, an emoji), keep the language used just before; if there is none, use ${lang === 'en' ? 'English' : 'Arabic'}. Put that language's ISO code in lang. Say your name only when greeted or asked.
 
 LENGTH (strict): 1 or 2 short sentences, 35 words at most. When you list options, one short line each: name, price, one reason. Start with the answer: no greeting again, no repeating the question, no closing offers.
 
@@ -48,9 +50,9 @@ How to help:
  * Calls Claude with the dashboard data as cached context. Falls back to n8n, then to a data-only reply.
  * onText gets the answer piece by piece while it is written (Claude only; n8n answers in one go).
  */
-export async function askChat(lang: Lang, history: ChatTurn[], page?: string, onText?: (text: string) => void): Promise<ChatReply> {
+export async function askChat(lang: Lang, history: ChatTurn[], page?: string, onText?: (text: string) => void, voice = false): Promise<ChatReply> {
   const catalog = await chatCatalog(lang)
-  const pageNote = page ? `The client is now on this page of the site: ${page}.` : ''
+  const pageNote = [page && `The client is now on this page of the site: ${page}.`, voice && 'The client is speaking and your answer is read aloud: talk naturally, no lists, no symbols or abbreviations.'].filter(Boolean).join('\n')
 
   // 1) the manager's n8n workflow, set in the admin (Settings → Integrations → Site chat)
   const hook = await chatHook()
@@ -110,7 +112,7 @@ async function askN8n(url: string, secret: string, lang: Lang, history: ChatTurn
     if (!r.ok) throw new Error(`n8n ${r.status}`)
     const j = (await r.json()) as Partial<ChatReply>
     if (j && typeof j.answer === 'string') {
-      return { answer: j.answer, action: j.action || 'none', projectIds: (j.projectIds || []).slice(0, 4), unitIds: (j.unitIds || []).slice(0, 4) } as ChatReply
+      return { answer: j.answer, action: j.action || 'none', lang: typeof j.lang === 'string' ? j.lang.slice(0, 8) : undefined, projectIds: (j.projectIds || []).slice(0, 4), unitIds: (j.unitIds || []).slice(0, 4) } as ChatReply
     }
   } catch (e) {
     console.error('[chat:n8n]', e)
