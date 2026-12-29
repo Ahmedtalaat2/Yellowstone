@@ -82,6 +82,13 @@ function build(event: string, d: Record<string, unknown>, staff: string): Mail[]
     const unsub = d.unsubscribe ? `<p style="margin:18px 0 0;font-size:12px"><a href="${esc(d.unsubscribe)}" style="color:#8A95A6">${en ? 'Unsubscribe' : 'إلغاء الاشتراك'}</a></p>` : ''
     return [{ to: String(d.email), subject: title, text: `${title}\n${line}`, html: wrap(String(d.lang), title, `<p style="margin:0">${line}</p>${unsub}`) }]
   }
+  if (event.startsWith('booking.') && event !== 'booking.reminder' && typeof d.email === 'string') {
+    const when = new Intl.DateTimeFormat(en ? 'en-GB' : 'ar-AE', { timeZone: 'Asia/Dubai', weekday: 'long', day: 'numeric', month: 'long', hour: 'numeric', minute: '2-digit' }).format(new Date(String(d.startsAt)))
+    const title = event === 'booking.cancelled' ? (en ? 'Your consultation is cancelled' : 'تم إلغاء استشارتك') : event === 'booking.moved' ? (en ? 'Your consultation has a new time' : 'تم تغيير ميعاد استشارتك') : en ? 'Your consultation is booked' : 'تم حجز استشارتك'
+    const line = event === 'booking.cancelled' ? '' : en ? `${when} (Dubai time), 30 minutes.` : `${when} بتوقيت دبي، لمدة نصف ساعة.`
+    const link = d.manage && event !== 'booking.cancelled' ? `<p style="margin:18px 0 0"><a href="${esc(d.manage)}" style="background:#FF5E14;color:#fff;text-decoration:none;padding:11px 20px;border-radius:10px;display:inline-block">${en ? 'Change or cancel' : 'تغيير الميعاد أو الإلغاء'}</a></p>` : ''
+    return [{ to: d.email, subject: title, text: [title, line, event === 'booking.cancelled' ? '' : d.manage].filter(Boolean).join('\n'), html: wrap(String(d.lang), title, `<p style="margin:0">${esc(line)}</p>${link}`) }]
+  }
   // anything else: a short notice with the details
   const to = Array.isArray(d.to) ? (d.to as { email?: string }[]).map((x) => x.email).filter(Boolean).join(',') : typeof d.email === 'string' && event.startsWith('booking.') ? d.email : staff
   const rows = Object.entries(d).filter(([k, v]) => !['to', 'lang'].includes(k) && v != null && v !== '' && typeof v !== 'object').map(([k, v]) => `<tr><td style="color:#8A95A6;padding:3px 10px 3px 0">${esc(k)}</td><td>${esc(v)}</td></tr>`).join('')

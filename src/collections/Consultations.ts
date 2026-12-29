@@ -1,34 +1,32 @@
-import type { CollectionConfig, PayloadRequest } from 'payload'
+import type { CollectionConfig, Payload, PayloadRequest } from 'payload'
 import { adminOnly, canSection, hiddenUnless, staffReq } from '../access'
 import { allow, clientIp, tooMany } from '../lib/security'
 import { fromN8n, notifyN8n, siteUrl } from '../lib/notify'
 import { newToken } from '../lib/memberAuth'
 import { askChat, type ChatTurn } from '../lib/chatAI'
 import { mediaUrl } from '../lib/fmt'
+import { endOf, freeSlots, openSlots, SLOT_MIN } from '../lib/officeHours'
+import { calendarBusy, later, syncChanged, syncCreated, transcript, type ChatLine } from '../lib/bookingSync'
 
 type Any = Record<string, any>
 const noStore = { 'Cache-Control': 'no-store' }
 const body = async (req: PayloadRequest): Promise<Any> => { try { return ((await req.json?.()) || {}) as Any } catch { return {} } }
 const me = (req: PayloadRequest) => (req.user && (req.user as Any).collection === 'members' ? (req.user as Any) : null)
-const DUBAI = 4 * 3600e3 // UTC+4, no daylight saving
-const SLOT_MIN = 30
-
-/** Office hours in Dubai time (same as the footer): Mon-Fri 10:00-19:00, Sat-Sun 10:00-13:00. */
-function openSlots(days = 10) {
-  const out: string[] = []
-  const now = Date.now()
-  for (let d = 0; d <= days; d++) {
-    const local = new Date(now + DUBAI + d * 86400e3)
-    const y = local.getUTCFullYear(), m = local.getUTCMonth(), day = local.getUTCDate()
-    const wd = local.getUTCDay() // 0 Sun .. 6 Sat
-    const end = wd === 0 || wd === 6 ? 13 : 19
-    for (let h = 10; h < end; h++) for (const mi of [0, 30]) {
-      const t = Date.UTC(y, m, day, h, mi) - DUBAI
-      if (t > now + 2 * 3600e3) out.push(new Date(t).toISOString())
-    }
-  }
-  return out
+/** Free = in office hours, not booked on the site, and not busy in Google Calendar. */
+async function freeTimes(payload: Payload, { fresh = false, except }: { fresh?: boolean; except?: number } = {}) {
+  const all = openSlots()
+  if (!all.length) return []
+  const from = new Date(Date.parse(all[0]) - 3 * 3600e3).toISOString()
+  const [taken, calendar] = await Promise.all([
+    payload.find({ collection: 'consultations', where: { and: [{ status: { equals: 'upcoming' } }, { startsAt: { greater_than_equal: from } }] }, limit: 1000, depth: 0, overrideAccess: true, select: { startsAt: true, minutes: true } as never }),
+    calendarBusy(payload, all[0], endOf(all[all.length - 1]), fresh),
+  ])
+  const mine = (taken.docs as Any[]).filter((c) => c.id !== except).map((c) => ({ start: new Date(c.startsAt).toISOString(), end: endOf(c.startsAt, c.minutes || SLOT_MIN) }))
+  return freeSlots(all, [...mine, ...calendar])
 }
+/** The client's chat, as sent by the page with the booking. */
+const chatLines = (v: unknown): ChatLine[] =>
+  (Array.isArray(v) ? v : []).filter((m: Any) => (m?.role === 'user' || m?.role === 'assistant') && typeof m.content === 'string' && m.content.trim()).slice(-60).map((m: Any) => ({ role: m.role, content: m.content.trim().slice(0, 1500) }))
 const lite = (d: Any, kind: 'project' | 'property') => ({ id: d.id, kind, title: d.title, slug: d.slug, img: mediaUrl(d.heroImage, 'card') || '', price: kind === 'project' ? d.startingPrice ?? null : d.price ?? null, purpose: d.purpose })
 const publicBooking = (c: Any) => ({ id: c.id, name: c.name, startsAt: c.startsAt, minutes: c.minutes, mode: c.mode, status: c.status, project: c.project && typeof c.project === 'object' ? { title: c.project.title, slug: c.project.slug } : null, property: c.property && typeof c.property === 'object' ? { title: c.property.title, slug: c.property.slug } : null })
 
@@ -53,6 +51,21 @@ export const Consultations: CollectionConfig = {
   },
   access: { create: canSection('clients'), read: canSection('clients', 'leads_all'), update: canSection('clients'), delete: adminOnly },
   timestamps: true,
+  hooks: {
+    afterChange: [
+      // what the team adds, moves or cancels in the dashboard reaches Google Calendar and Notion too
+      async ({ doc, previousDoc, operation, req }) => {
+        if (!staffReq(req) || doc.status === undefined) return doc
+        const moved = previousDoc && new Date(previousDoc.startsAt).getTime() !== new Date(doc.startsAt).getTime()
+        const cancelled = doc.status === 'cancelled' && previousDoc?.status !== 'cancelled'
+        // after the save is committed, so the update that stores the event id finds the booking
+        if (operation === 'create') setTimeout(() => later(req.payload, req.payload.findByID({ collection: 'consultations', id: doc.id, depth: 1, overrideAccess: true }).then((c) => syncCreated(req.payload, c))), 1500)
+        else if (cancelled) later(req.payload, syncChanged(req.payload, 'cancelled', doc))
+        else if (moved) later(req.payload, syncChanged(req.payload, 'moved', doc))
+        return doc
+      },
+    ],
+  },
   fields: [
     {
       type: 'row',
@@ -78,7 +91,7 @@ export const Consultations: CollectionConfig = {
       ],
     },
     { name: 'topic', type: 'textarea', label: { ar: 'عايز يتكلم في إيه', en: 'Topic' } },
-    { name: 'chatSummary', type: 'textarea', label: { ar: 'ملخص كلامه مع المساعد الذكي', en: 'Chat summary' }, admin: { readOnly: true, condition: (d) => Boolean(d?.chatSummary) } },
+    { name: 'chatSummary', type: 'textarea', label: { ar: 'بريف الشات', en: 'Chat brief' }, admin: { readOnly: true, condition: (d) => Boolean(d?.chatSummary) } },
     { name: 'status', type: 'select', defaultValue: 'upcoming', index: true, options: bookingStatusOptions, label: { ar: 'الحالة', en: 'Status' }, admin: { position: 'sidebar' } },
     { name: 'advisor', type: 'relationship', relationTo: 'users', label: { ar: 'المستشار', en: 'Advisor' }, admin: { position: 'sidebar' } },
     { name: 'source', type: 'select', defaultValue: 'site', options: [{ label: { ar: 'فورم الموقع', en: 'Site form' }, value: 'site' }, { label: { ar: 'المساعد الذكي', en: 'Chat' }, value: 'chat' }, { label: { ar: 'الفريق', en: 'Staff' }, value: 'staff' }], label: { ar: 'المصدر', en: 'Source' }, admin: { position: 'sidebar' } },
@@ -126,18 +139,16 @@ export const Consultations: CollectionConfig = {
       },
     },
     {
-      // GET /api/consultations/slots → free 30-minute slots for the next 10 days (Dubai office hours)
+      // GET /api/consultations/slots → free 30-minute slots for the next two weeks
       path: '/slots',
       method: 'get',
       handler: async (req) => {
-        const all = openSlots()
-        const taken = await req.payload.find({ collection: 'consultations', where: { and: [{ status: { equals: 'upcoming' } }, { startsAt: { greater_than_equal: all[0] || new Date().toISOString() } }] }, limit: 1000, depth: 0, overrideAccess: true, select: { startsAt: true } as never })
-        const busy = new Set((taken.docs as Any[]).map((c) => new Date(c.startsAt).toISOString()))
-        return Response.json({ slots: all.filter((s) => !busy.has(s)) }, { headers: noStore })
+        if (!allow('slots', clientIp(req), 60, 10 * 60e3)) return tooMany()
+        return Response.json({ slots: await freeTimes(req.payload) }, { headers: noStore })
       },
     },
     {
-      // POST /api/consultations/book { name, phone, email, startsAt, mode, project, property, topic, chatSummary, lang }
+      // POST /api/consultations/book { name, phone, email, startsAt, mode, project, property, topic, chat: [{role, content}], lang }
       path: '/book',
       method: 'post',
       handler: async (req) => {
@@ -148,22 +159,22 @@ export const Consultations: CollectionConfig = {
         const phone = String(b.phone || '').replace(/[^\d+ ]/g, '').trim().slice(0, 20)
         const email = String(b.email || '').trim().slice(0, 120)
         const startsAt = new Date(String(b.startsAt || ''))
-        if (name.length < 2 || phone.replace(/\D/g, '').length < 7) return Response.json({ error: 'fields' }, { status: 400 })
+        if (name.length < 2 || phone.replace(/\D/g, '').length < 7 || !/^[^\s@<>"]+@[^\s@<>"]+\.[a-z]{2,}$/i.test(email)) return Response.json({ error: 'fields' }, { status: 400 })
         const iso = isNaN(startsAt.getTime()) ? '' : startsAt.toISOString()
-        if (!iso || !openSlots().includes(iso)) return Response.json({ error: 'slot' }, { status: 409 })
-        const clash = await req.payload.find({ collection: 'consultations', where: { and: [{ startsAt: { equals: iso } }, { status: { equals: 'upcoming' } }] }, limit: 1, depth: 0, overrideAccess: true })
-        if (clash.docs.length) return Response.json({ error: 'slot' }, { status: 409 })
+        if (!iso || !(await freeTimes(req.payload, { fresh: true })).includes(iso)) return Response.json({ error: 'slot' }, { status: 409 })
         const id = (v: unknown) => (Number.isInteger(Number(v)) && Number(v) > 0 ? Number(v) : undefined)
         const mode = ['call', 'video', 'office', 'viewing'].includes(b.mode) ? b.mode : 'call'
         const topic = String(b.topic || '').slice(0, 1000)
-        const chatSummary = String(b.chatSummary || '').slice(0, 4000)
+        const chat = chatLines(b.chat)
+        const chatSummary = chat.length ? transcript(chat) : ''
         const member = me(req)
         const lead = await req.payload.create({ collection: 'leads', overrideAccess: true, data: { name, phone, email: email || undefined, project: id(b.project), property: id(b.property), message: [topic, chatSummary && `— ${chatSummary}`].filter(Boolean).join('\n'), source: chatSummary ? 'chat' : 'booking', status: 'new' } as never })
         const token = newToken()
         const c = await req.payload.create({ collection: 'consultations', overrideAccess: true, depth: 1, data: { name, phone, email: email || undefined, startsAt: iso, minutes: SLOT_MIN, mode, project: id(b.project), property: id(b.property), topic, chatSummary, source: chatSummary ? 'chat' : 'site', member: member?.id, lead: lead.id, manageToken: token, status: 'upcoming' } as never })
         if (member && !member.lead) await req.payload.update({ collection: 'members', id: member.id, data: { lead: lead.id, phone: member.phone || phone } as never, overrideAccess: true }).catch(() => {})
         const manage = siteUrl(`${lang === 'en' ? '/en' : ''}/booking/${token}`)
-        await notifyN8n(req.payload, 'booking.created', { ...publicBooking(c as Any), phone, email, topic, chatSummary, lang, manage, admin: siteUrl(`/admin/collections/consultations/${c.id}`) })
+        later(req.payload, notifyN8n(req.payload, 'booking.created', { ...publicBooking(c as Any), phone, email, topic, lang, manage }))
+        later(req.payload, syncCreated(req.payload, c as Any, chat))
         return Response.json({ ok: true, booking: publicBooking(c as Any), manage }, { headers: noStore })
       },
     },
@@ -194,13 +205,12 @@ export const Consultations: CollectionConfig = {
         else {
           const d = new Date(String(b.startsAt || ''))
           const iso = isNaN(d.getTime()) ? '' : d.toISOString()
-          if (!iso || !openSlots().includes(iso)) return Response.json({ error: 'slot' }, { status: 409 })
-          const clash = await req.payload.find({ collection: 'consultations', where: { and: [{ startsAt: { equals: iso } }, { status: { equals: 'upcoming' } }, { id: { not_equals: c.id } }] }, limit: 1, depth: 0, overrideAccess: true })
-          if (clash.docs.length) return Response.json({ error: 'slot' }, { status: 409 })
+          if (!iso || !(await freeTimes(req.payload, { fresh: true, except: c.id })).includes(iso)) return Response.json({ error: 'slot' }, { status: 409 })
           data = { startsAt: iso, reminderSentAt: null }
         }
         const u = await req.payload.update({ collection: 'consultations', id: c.id, data: data as never, overrideAccess: true, depth: 1 })
-        await notifyN8n(req.payload, b.cancel ? 'booking.cancelled' : 'booking.moved', { ...publicBooking(u as Any), calendarEventId: c.calendarEventId || null, phone: c.phone, email: c.email })
+        later(req.payload, notifyN8n(req.payload, b.cancel ? 'booking.cancelled' : 'booking.moved', { ...publicBooking(u as Any), phone: c.phone, email: c.email, lang: b.lang === 'en' ? 'en' : 'ar', manage: siteUrl(`${b.lang === 'en' ? '/en' : ''}/booking/${t}`) }))
+        later(req.payload, syncChanged(req.payload, b.cancel ? 'cancelled' : 'moved', u as Any))
         return Response.json({ ok: true, booking: publicBooking(u as Any) }, { headers: noStore })
       },
     },

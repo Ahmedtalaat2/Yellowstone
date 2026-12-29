@@ -145,7 +145,7 @@ await payload.updateGlobal({ slug: 'site-settings', locale: en, data: {
   heroTitle: 'Your UAE investment', heroHighlight: 'starts here',
   heroSubtitle: 'The latest projects from top developers, with easy payment plans and official details.',
   address: 'Demo Tower, Floor 10, Office 1001, Business Bay, Dubai',
-  hours: 'Mon - Fri 10 AM - 7 PM · Sat and Sun 10 AM - 1 PM',
+  hours: 'Mon - Sat 9 AM - 5 PM · Sunday off',
 } as never })
 
 for (const [slug, [name, desc]] of Object.entries(areas)) {
