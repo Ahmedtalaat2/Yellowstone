@@ -10,7 +10,7 @@ import { useVoice } from './useVoice'
 import { useMember } from './MemberProvider'
 
 type Card = { id: number; kind: 'project' | 'property'; title: string; slug: string; img: string; price: number | null; purpose?: string }
-type Msg = { role: 'user' | 'assistant'; content: string; cards?: Card[]; action?: string; lang?: string; say?: string }
+type Msg = { role: 'user' | 'assistant'; content: string; cards?: Card[]; action?: string; lang?: string; say?: string; at?: number }
 const KEY = 'jx-chat'
 
 /** Which kind of page the client is on, sent as context. */
@@ -59,6 +59,7 @@ export function ChatWidget({ whatsapp }: { whatsapp?: string | null }) {
   const voice = useVoice()
   const client = useMember().member?.name?.trim() || '' // signed-in client; everyone else sees the company
   const shutRef = useRef(() => {})
+  const panel = useRef<HTMLElement>(null)
   const list = useRef<HTMLDivElement>(null)
   const input = useRef<HTMLTextAreaElement>(null)
   const fab = useRef<HTMLButtonElement>(null)
@@ -66,8 +67,47 @@ export function ChatWidget({ whatsapp }: { whatsapp?: string | null }) {
   // keep the conversation while the client moves between pages (this tab only)
   useEffect(() => { try { const s = JSON.parse(sessionStorage.getItem(KEY) || 'null'); if (s?.msgs) setMsgs(s.msgs) } catch {} }, [])
   useEffect(() => { try { sessionStorage.setItem(KEY, JSON.stringify({ msgs: msgs.slice(-60) })) } catch {} }, [msgs])
-  useEffect(() => { list.current?.scrollTo({ top: list.current.scrollHeight, behavior: 'smooth' }) }, [msgs, busy, booking, hearing, note])
-  useEffect(() => { if (open) setTimeout(() => input.current?.focus(), 50) }, [open])
+  /** Down to the newest message; an answer taller than the screen is shown from its first line. */
+  const toLatest = (behavior: ScrollBehavior) => {
+    const el = list.current
+    if (!el) return
+    const last = el.lastElementChild
+    const start = last?.classList.contains('bot') ? el.scrollTop + last.getBoundingClientRect().top - el.getBoundingClientRect().top - 10 : Infinity
+    el.scrollTo({ top: Math.min(start, el.scrollHeight - el.clientHeight), behavior })
+  }
+  useEffect(() => { toLatest('smooth') }, [msgs, busy, booking, hearing, note, open])
+  // the days load a moment after the booking card opens: bring the whole card into view then
+  useEffect(() => {
+    const card = booking && list.current?.querySelector('.cw-book')
+    if (!card) return
+    const ro = new ResizeObserver(() => { if (card.clientHeight > 180) { toLatest('smooth'); ro.disconnect() } })
+    ro.observe(card)
+    return () => ro.disconnect()
+  }, [booking])
+  // on a phone the keyboard waits until the client taps the box, so the messages are seen first
+  useEffect(() => { if (open && !matchMedia('(pointer: coarse)').matches) setTimeout(() => input.current?.focus(), 50) }, [open])
+  // phones: the keyboard covers the page without resizing it, so the card follows the part that is really visible
+  useEffect(() => {
+    const vv = window.visualViewport
+    if (!open || !vv) return
+    let last = 0
+    const fit = () => {
+      const el = panel.current
+      if (!el || vv.scale > 1.01) return
+      el.style.setProperty('--vv-h', `${Math.round(vv.height)}px`)
+      el.style.setProperty('--vv-t', `${Math.round(vv.offsetTop)}px`)
+      el.toggleAttribute('data-typing', vv.height < window.screen.height * 0.66)
+      if (Math.round(vv.height) === last) return
+      last = Math.round(vv.height)
+      const field = document.activeElement
+      if (field && field !== input.current && list.current?.contains(field)) field.scrollIntoView({ block: 'center' })
+      else toLatest('auto')
+    }
+    fit()
+    vv.addEventListener('resize', fit)
+    vv.addEventListener('scroll', fit)
+    return () => { vv.removeEventListener('resize', fit); vv.removeEventListener('scroll', fit) }
+  }, [open])
   useEffect(() => {
     if (!open) return
     const esc = (e: KeyboardEvent) => { if (e.key === 'Escape') shutRef.current() }
@@ -98,7 +138,7 @@ export function ChatWidget({ whatsapp }: { whatsapp?: string | null }) {
   const send = async (q: string, spoken = false) => {
     const content = q.trim()
     if (!content || busy) return
-    const next: Msg[] = [...msgs, { role: 'user', content }]
+    const next: Msg[] = [...msgs, { role: 'user', content, at: Date.now() }]
     setMsgs(next); setText(''); setBusy(true); setBooking(false); setNote('')
     if (!spoken) voice.quiet()
     try {
@@ -131,21 +171,23 @@ export function ChatWidget({ whatsapp }: { whatsapp?: string | null }) {
         }
       }
       if (!j) throw new Error()
-      setMsgs([...next, { role: 'assistant', content: j.answer, cards: j.cards, action: j.action, lang: j.lang, say: j.say }])
+      setMsgs([...next, { role: 'assistant', content: j.answer, cards: j.cards, action: j.action, lang: j.lang, say: j.say, at: Date.now() }])
       if (j.say) voice.speak(j.answer, j.say)
-      if (j.action === 'book') setBooking(true)
+      if (j.action === 'book') { setBooking(true); if (matchMedia('(pointer: coarse)').matches) input.current?.blur() } // the keyboard makes room for the days
     } catch {
       setMsgs([...next, { role: 'assistant', content: x.error }])
     } finally { setBusy(false) }
   }
 
+  const clock = new Intl.DateTimeFormat(lang === 'en' ? 'en-GB' : 'ar-AE', { hour: 'numeric', minute: '2-digit' })
   return (
     <>
       <button ref={fab} type="button" className={`cw-fab${open ? ' on' : ''}`} aria-expanded={open} aria-controls="cw-panel" onClick={() => (open ? shut() : setOpen(true))} aria-label={x.open}>
         {open ? <Close size={24} /> : <Spark size={29} />}
       </button>
+      {open && <div className="cw-back" onClick={shut} aria-hidden="true" />}
       {open && (
-        <section id="cw-panel" className="cw" role="dialog" aria-label={x.title}>
+        <section ref={panel} id="cw-panel" className="cw" role="dialog" aria-label={x.title}>
           <header className="cw-head">
             {client
               ? <span className="cw-ava cw-ini" aria-hidden="true">{[...client][0].toUpperCase()}</span>
@@ -177,6 +219,7 @@ export function ChatWidget({ whatsapp }: { whatsapp?: string | null }) {
                     ))}
                   </div>
                 )}
+                {m.at && <time className="cw-at" dateTime={new Date(m.at).toISOString()}>{clock.format(m.at)}</time>}
                 {m.action === 'handoff' && (
                   <div className="cw-acts">
                     <button type="button" className="cw-act" onClick={() => setBooking(true)}>{x.book}</button>
@@ -203,7 +246,7 @@ export function ChatWidget({ whatsapp }: { whatsapp?: string | null }) {
                 onKeyDown={(e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); send(text) } }} />
               {voice.ready && !text.trim()
                 ? <button type="button" className="cw-send cw-mic" disabled={busy || hearing} onClick={talk} aria-label={x.voice.start} title={x.voice.start}><Mic size={22} /></button>
-                : <button type="submit" className="cw-send" disabled={busy || !text.trim()} aria-label={x.send}><Up /></button>}
+                : <button type="submit" className="cw-send" onPointerDown={(e) => e.preventDefault()} onMouseDown={(e) => e.preventDefault()} disabled={busy || !text.trim()} aria-label={x.send}><Up /></button>}
             </form>
           )}
         </section>
