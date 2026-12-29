@@ -2065,3 +2065,10 @@ body:has(.mobile-nav.open) :is(.wa-float, .cw-fab, .pf-privacy, .pf-sticky) { di
 }
 @keyframes cw-fade { from { opacity: 0; } }
 @media (prefers-reduced-motion: reduce) { .cw-back { animation: none; } }
+
+/* phone menu: the same navy glass as the payment plan card (was solid orange). The bar and the menu are one sheet of glass */
+@media (max-width: 1100px) {
+  .header.scrolled:has(.mobile-nav.open), .header.transparent.scrolled:has(.mobile-nav.open) { background: linear-gradient(165deg, rgba(24,50,94,.86), rgba(7,35,75,.9) 60%, rgba(18,44,84,.86)); -webkit-backdrop-filter: blur(24px) saturate(130%); backdrop-filter: blur(24px) saturate(130%); }
+  .mobile-nav.open { background: none; }
+  .mobile-nav .mobile-group-t { opacity: 1; color: #C9D5E6; }
+}
