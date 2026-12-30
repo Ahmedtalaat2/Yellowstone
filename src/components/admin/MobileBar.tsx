@@ -60,7 +60,7 @@ export function MobileBar({ children }: { children?: React.ReactNode }) {
     { href: '/admin/collections/posts/create', label: T('مقال جديد'), icon: faNewspaper, show: has(u, 'posts') },
     { href: '/admin/collections/properties/create', label: T('وحدة جديدة'), icon: faHouseChimney, show: canProjects },
     { href: '/admin/collections/areas/create', label: T('منطقة جديدة'), icon: faMapLocationDot, show: has(u, 'catalog') },
-    { href: '/admin/collections/brokers/create', label: T('وسيط جديد'), icon: faUserTie, show: has(u, 'settings') },
+    { href: '/admin/collections/brokers/create', label: T('عضو فريق جديد'), icon: faUserTie, show: has(u, 'settings') },
   ].filter((a) => a.show)
 
   return (

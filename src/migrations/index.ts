@@ -18,6 +18,7 @@ import * as migration_20261226_180000_drop_dld_brokers from './20261226_180000_d
 import * as migration_20261226_182157_brokers from './20261226_182157_brokers';
 import * as migration_20261229_190000_office_hours from './20261229_190000_office_hours';
 import * as migration_20261230_034640_chat_memory from './20261230_034640_chat_memory';
+import * as migration_20261230_191615_team_cards from './20261230_191615_team_cards';
 
 export const migrations = [
   {
@@ -118,6 +119,11 @@ export const migrations = [
   {
     up: migration_20261230_034640_chat_memory.up,
     down: migration_20261230_034640_chat_memory.down,
-    name: '20261230_034640_chat_memory'
+    name: '20261230_034640_chat_memory',
+  },
+  {
+    up: migration_20261230_191615_team_cards.up,
+    down: migration_20261230_191615_team_cards.down,
+    name: '20261230_191615_team_cards'
   },
 ];

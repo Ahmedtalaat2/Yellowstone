@@ -1,11 +1,12 @@
 import { onlyTranslated } from '@/lib/payload'
 import Link from 'next/link'
-import { getPayloadClient, getSettings } from '@/lib/payload'
+import { companyBrokers, getPayloadClient, getSettings } from '@/lib/payload'
 import { Shell } from '@/components/site/Shell'
 import { Skyline } from '@/components/site/Skyline'
 import { SearchBar } from '@/components/site/SearchBar'
 import { PropertyCard } from '@/components/site/PropertyCard'
 import { ProjectCard } from '@/components/site/ProjectCard'
+import { TeamCard } from '@/components/site/TeamCard'
 import { PostCard } from '@/components/site/PostCard'
 import { LeadForm } from '@/components/site/LeadForm'
 import { mediaUrl } from '@/lib/format'
@@ -19,7 +20,7 @@ export default async function Home({ params }: { params: Promise<{ lang: string 
   const L = (x: string) => lp(lang, x)
   const payload = await getPayloadClient()
   const s = await getSettings(lang)
-  const [featured, areas, posts, projCount, devCount, areaCount, units, devs] = await Promise.all([
+  const [featured, areas, posts, projCount, devCount, areaCount, units, devs, people] = await Promise.all([
     payload.find({ collection: 'projects', overrideAccess: false, where: { featured: { equals: true } }, limit: 8, depth: 1, sort: ['sortOrder', '-createdAt'], locale: lang }),
     payload.find({ collection: 'areas', limit: 5, depth: 1, sort: '-featured', locale: lang }),
     payload.find({ collection: 'posts', overrideAccess: false, limit: 6, depth: 1, sort: '-publishedAt', locale: lang }),
@@ -28,7 +29,9 @@ export default async function Home({ params }: { params: Promise<{ lang: string 
     payload.count({ collection: 'areas' }),
     payload.find({ collection: 'properties', overrideAccess: false, limit: 4, depth: 1, sort: ['-featured', '-createdAt'], locale: lang }),
     payload.find({ collection: 'developers', limit: 40, depth: 1, sort: 'name', locale: lang }),
+    companyBrokers(lang),
   ])
+  const team = people.filter((m) => m.photo) // the home page shows faces only
   // featured projects first, then the newest ones fill the rest of the row
   let projects = featured.docs
   if (projects.length < 8) {
@@ -156,6 +159,18 @@ export default async function Home({ params }: { params: Promise<{ lang: string 
           </div>
         </div>
       </section>
+
+      {team.length > 0 && (
+        <section className="section">
+          <div className="container">
+            <div className="section-head">
+              <div><h2 className="h2">{t(lang).about.team}</h2><p className="section-sub">{t(lang).about.teamSub}</p></div>
+              {people.length > 4 && <Link href={L('/about#team')} className="more">{t(lang).about.teamAll}</Link>}
+            </div>
+            <div className="team">{team.slice(0, 4).map((m) => <TeamCard key={m.id} m={m} lang={lang} />)}</div>
+          </div>
+        </section>
+      )}
 
       {onlyTranslated(lang, posts.docs).length > 0 && (
         <section className="section">

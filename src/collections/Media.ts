@@ -20,6 +20,7 @@ export const Media: CollectionConfig = {
     imageSizes: [
       { name: 'card', width: 800, height: 600, position: 'centre', formatOptions: { format: 'webp', options: { quality: 80 } } },
       { name: 'hero', width: 1920, withoutEnlargement: true, formatOptions: { format: 'webp', options: { quality: 82 } } }, // smaller photos still get a compressed copy
+      { name: 'portrait', width: 640, height: 800, position: 'top', formatOptions: { format: 'webp', options: { quality: 82 } } }, // people
       { name: 'thumb', width: 300, height: 220, position: 'centre', formatOptions: { format: 'webp', options: { quality: 75 } } },
     ],
     adminThumbnail: 'thumb',
