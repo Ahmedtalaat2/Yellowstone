@@ -172,7 +172,7 @@ export const Consultations: CollectionConfig = {
         const file = form?.get('audio')
         if (!file || typeof file === 'string' || !audioExt(file.type) || file.size < 200 || file.size > MAX_AUDIO) return Response.json({ error: 'bad request' }, { status: 400 })
         if (!(await voiceOpen(req.payload))) return Response.json({ error: 'cap' }, { status: 503 })
-        const text = await hear(req.payload, file, Math.min(65, Number(form?.get('seconds')) || 5))
+        const text = await hear(req.payload, file, Math.min(65, Number(form?.get('seconds')) || 5), String(form?.get('lang')))
         return text === null ? Response.json({ error: 'voice' }, { status: 502 }) : Response.json({ text }, { headers: noStore })
       },
     },

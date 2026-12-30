@@ -64,12 +64,12 @@ const ar = {
   },
   chat: {
     open: 'اسأل مستشار جسركس الذكي', title: 'مستشار جسركس', company: 'جسركس العقارية', hi: (n: string) => `أهلاً ${n}`, sub: 'يجيب من بيانات مشاريعنا والأرقام الرسمية فقط',
-    placeholder: 'اكتب سؤالك…', send: 'إرسال', close: 'إغلاق', thinking: 'يكتب…', wa: 'واتساب', book: 'احجز استشارة',
+    placeholder: 'اكتب سؤالك…', send: 'إرسال', close: 'إغلاق', thinking: 'يكتب…', typing: 'يكتب الآن', wa: 'واتساب', book: 'احجز استشارة',
     hello: 'يا هلا! أنا مستشار جسركس الذكي. احكِ لي، بيت تسكنه أم استثمار؟ ونختار معاً ما يناسبك.',
     error: 'تعذّر الاتصال. حاول مرة أخرى.',
     login: 'دخول', loginTitle: 'ادخل ببريدك الإلكتروني', loginSub: 'نرسل لك كوداً لمرة واحدة، ثم تجد محادثاتك واقتراحاتك على أي جهاز.',
     clear: 'مسح المحادثة', clearSure: 'هل تمسح المحادثة وكل ما نتذكره منها؟', clearYes: 'مسح', clearNo: 'رجوع',
-    voice: { start: 'تحدّث بصوتك', stop: 'إرسال التسجيل', cancel: 'إلغاء التسجيل', listening: 'أسمعك…', reading: 'أفهم رسالتك…', play: 'تشغيل الصوت', pause: 'إيقاف الصوت', denied: 'اسمح للموقع باستخدام الميكروفون من إعدادات المتصفح، ثم حاول مرة أخرى.', empty: 'لم أسمعك جيداً. حاول مرة أخرى أو اكتب سؤالك.', off: 'الصوت غير متاح الآن. اكتب سؤالك وسأجيبك.' },
+    voice: { start: 'تحدّث بصوتك', stop: 'إرسال التسجيل', cancel: 'إلغاء التسجيل', listening: 'أسمعك…', replying: 'يسجّل الآن…', note: 'رسالة صوتية', sending: 'جارٍ الإرسال', retry: 'لم تُرسل، أعد المحاولة', seek: 'موضع التشغيل', speed: 'سرعة التشغيل', play: 'تشغيل', pause: 'إيقاف مؤقت', denied: 'اسمح للموقع باستخدام الميكروفون من إعدادات المتصفح، ثم حاول مرة أخرى.', empty: 'لم أسمعك جيداً. حاول مرة أخرى أو اكتب سؤالك.', off: 'الصوت غير متاح الآن. اكتب سؤالك وسأجيبك.' },
   },
   book: {
     title: 'احجز استشارة مجانية', sub: 'اختر الموعد المناسب وسيتصل بك أحد مستشارينا.', name: 'الاسم', phone: 'رقم الموبايل (واتساب)', email: 'البريد الإلكتروني',
@@ -146,12 +146,12 @@ const en: typeof ar = {
   },
   chat: {
     open: 'Ask the Jisrix smart advisor', title: 'Jisrix advisor', company: 'Jisrix Real Estate', hi: (n: string) => `Hi ${n}`, sub: 'Answers only from our project data and official figures',
-    placeholder: 'Type your question…', send: 'Send', close: 'Close', thinking: 'Typing…', wa: 'WhatsApp', book: 'Book a consultation',
+    placeholder: 'Type your question…', send: 'Send', close: 'Close', thinking: 'Typing…', typing: 'typing', wa: 'WhatsApp', book: 'Book a consultation',
     hello: "Hi! I'm Jisrix's smart advisor. Tell me, a home to live in or an investment? We'll find what suits you together.",
     error: 'Could not connect. Please try again.',
     login: 'Sign in', loginTitle: 'Sign in with your e-mail', loginSub: 'We send you a one-time code, then your chats and suggestions follow you on any device.',
     clear: 'Erase chat', clearSure: 'Erase this chat and everything we remember from it?', clearYes: 'Erase', clearNo: 'Back',
-    voice: { start: 'Speak', stop: 'Send recording', cancel: 'Cancel recording', listening: 'Listening…', reading: 'Understanding…', play: 'Play voice', pause: 'Stop voice', denied: 'Allow the microphone for this site in your browser settings, then try again.', empty: 'I did not hear you well. Try again or type your question.', off: 'Voice is not available right now. Type your question and I will answer.' },
+    voice: { start: 'Speak', stop: 'Send recording', cancel: 'Cancel recording', listening: 'Listening…', replying: 'recording…', note: 'Voice message', sending: 'Sending', retry: 'Not sent, try again', seek: 'Playback position', speed: 'Playback speed', play: 'Play', pause: 'Pause', denied: 'Allow the microphone for this site in your browser settings, then try again.', empty: 'I did not hear you well. Try again or type your question.', off: 'Voice is not available right now. Type your question and I will answer.' },
   },
   book: {
     title: 'Book a free consultation', sub: 'Pick a time and one of our consultants will contact you.', name: 'Name', phone: 'Mobile (WhatsApp)', email: 'Email',
