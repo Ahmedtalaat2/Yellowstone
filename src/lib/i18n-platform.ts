@@ -65,7 +65,7 @@ const ar = {
   chat: {
     open: 'اسأل مستشار جسركس الذكي', title: 'مستشار جسركس', company: 'جسركس العقارية', hi: (n: string) => `أهلاً ${n}`, sub: 'يجيب من بيانات مشاريعنا والأرقام الرسمية فقط',
     placeholder: 'اكتب سؤالك…', send: 'إرسال', close: 'إغلاق', thinking: 'يكتب…', wa: 'واتساب', book: 'احجز استشارة',
-    hello: 'أهلاً! أنا مستشار جسركس. أخبرني عن ميزانيتك والمنطقة التي تفضّلها، وسأقترح عليك ما يناسبك من مشاريعنا.',
+    hello: 'يا هلا! أنا مستشار جسركس الذكي. احكِ لي، بيت تسكنه أم استثمار؟ ونختار معاً ما يناسبك.',
     error: 'تعذّر الاتصال. حاول مرة أخرى.',
     login: 'دخول', loginTitle: 'ادخل ببريدك الإلكتروني', loginSub: 'نرسل لك كوداً لمرة واحدة، ثم تجد محادثاتك واقتراحاتك على أي جهاز.',
     clear: 'مسح المحادثة', clearSure: 'هل تمسح المحادثة وكل ما نتذكره منها؟', clearYes: 'مسح', clearNo: 'رجوع',
@@ -147,7 +147,7 @@ const en: typeof ar = {
   chat: {
     open: 'Ask the Jisrix smart advisor', title: 'Jisrix advisor', company: 'Jisrix Real Estate', hi: (n: string) => `Hi ${n}`, sub: 'Answers only from our project data and official figures',
     placeholder: 'Type your question…', send: 'Send', close: 'Close', thinking: 'Typing…', wa: 'WhatsApp', book: 'Book a consultation',
-    hello: "Hi! I'm the Jisrix advisor. Tell me your budget and the area you like, and I'll suggest what fits from our projects.",
+    hello: "Hi! I'm Jisrix's smart advisor. Tell me, a home to live in or an investment? We'll find what suits you together.",
     error: 'Could not connect. Please try again.',
     login: 'Sign in', loginTitle: 'Sign in with your e-mail', loginSub: 'We send you a one-time code, then your chats and suggestions follow you on any device.',
     clear: 'Erase chat', clearSure: 'Erase this chat and everything we remember from it?', clearYes: 'Erase', clearNo: 'Back',

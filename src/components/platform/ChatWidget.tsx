@@ -13,7 +13,7 @@ import { useMember } from './MemberProvider'
 
 type Card = { id: number; kind: 'project' | 'property'; title: string; slug: string; img: string; price: number | null; purpose?: string }
 type Mine = { startsAt: string; manage?: string } // the client's own booking
-type Msg = { bookings?: Mine[]; role: 'user' | 'assistant'; content: string; cards?: Card[]; action?: string; lang?: string; say?: string; at?: number }
+type Msg = { bookings?: Mine[]; role: 'user' | 'assistant'; content: string; cards?: Card[]; action?: string; lang?: string; say?: string; speech?: string; at?: number }
 const KEY = 'jx-chat-2'
 const KEEP = 180 * 864e5 // a guest's chat stays this long in their browser
 const AWAY = 6 * 3600e3 // after this long, opening the chat again brings a welcome with suggestions
@@ -239,12 +239,12 @@ export function ChatWidget({ whatsapp }: { whatsapp?: string | null }) {
             shown += ev.t
             put([...next, { role: 'assistant', content: shown }])
           } else if (ev.done) {
-            const j = ev.done as { answer: string; bookings?: Mine[]; cards?: Card[]; action?: string; lang?: string; say?: string }
+            const j = ev.done as { answer: string; bookings?: Mine[]; cards?: Card[]; action?: string; lang?: string; say?: string; speech?: string }
             answered = true
-            put([...next, { role: 'assistant', content: j.answer, cards: j.cards, bookings: j.bookings, action: j.action, lang: j.lang, say: j.say, at: Date.now() }])
+            put([...next, { role: 'assistant', content: j.answer, cards: j.cards, bookings: j.bookings, action: j.action, lang: j.lang, say: j.say, speech: j.speech, at: Date.now() }])
             if (mine !== round.current) continue
             setBusy(false)
-            if (j.say) voice.speak(j.answer, j.say)
+            if (j.say) voice.speak(j.speech || j.answer, j.say)
             if (j.action === 'book') { setBooking(true); if (matchMedia('(pointer: coarse)').matches) input.current?.blur() } // the keyboard makes room for the days
           } else if (typeof ev.memory === 'string' && mine === round.current) setMemory(ev.memory) // comes a moment after the answer
         }
@@ -280,7 +280,7 @@ export function ChatWidget({ whatsapp }: { whatsapp?: string | null }) {
               <div key={i} className={`cw-msg ${m.role === 'user' ? 'me' : 'bot'}`}>
                 <p dir="auto">{m.content}</p>
                 {m.say && (
-                  <button type="button" className={`cw-say${voice.playing === m.say ? ' on' : ''}`} onClick={() => (voice.playing === m.say ? voice.quiet() : voice.speak(m.content, m.say!))} aria-label={voice.playing === m.say ? x.voice.pause : x.voice.play}>
+                  <button type="button" className={`cw-say${voice.playing === m.say ? ' on' : ''}`} onClick={() => (voice.playing === m.say ? voice.quiet() : voice.speak(m.speech || m.content, m.say!))} aria-label={voice.playing === m.say ? x.voice.pause : x.voice.play}>
                     {voice.playing === m.say
                       ? <svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="2.5" /></svg>
                       : <svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor" aria-hidden="true"><path d="M8 5.2v13.6a.8.8 0 0 0 1.2.7l10.6-6.8a.8.8 0 0 0 0-1.4L9.2 4.5a.8.8 0 0 0-1.2.7Z" /></svg>}
