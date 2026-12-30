@@ -5,12 +5,14 @@ import { usePublicPath } from '../site/usePublicPath'
 import { tp2 } from '@/lib/i18n-platform'
 import { lp } from '@/lib/i18n'
 import { formatPrice, waLink } from '@/lib/fmt'
-import { BookingForm } from './BookingForm'
+import { BookingForm, fmtWhen } from './BookingForm'
+import { bookUi, uiDir, uiLang } from '@/lib/i18n-chat'
 import { useVoice } from './useVoice'
 import { useMember } from './MemberProvider'
 
 type Card = { id: number; kind: 'project' | 'property'; title: string; slug: string; img: string; price: number | null; purpose?: string }
-type Msg = { role: 'user' | 'assistant'; content: string; cards?: Card[]; action?: string; lang?: string; say?: string; at?: number }
+type Mine = { startsAt: string; manage?: string } // the client's own booking
+type Msg = { bookings?: Mine[]; role: 'user' | 'assistant'; content: string; cards?: Card[]; action?: string; lang?: string; say?: string; at?: number }
 const KEY = 'jx-chat'
 
 /** Which kind of page the client is on, sent as context. */
@@ -152,7 +154,7 @@ export function ChatWidget({ whatsapp }: { whatsapp?: string | null }) {
       const dec = new TextDecoder()
       let buf = ''
       let shown = ''
-      let j: { answer: string; cards?: Card[]; action?: string; lang?: string; say?: string } | null = null
+      let j: { answer: string; bookings?: Mine[]; cards?: Card[]; action?: string; lang?: string; say?: string } | null = null
       for (;;) {
         const { value, done } = await reader.read()
         if (done) break
@@ -171,7 +173,7 @@ export function ChatWidget({ whatsapp }: { whatsapp?: string | null }) {
         }
       }
       if (!j) throw new Error()
-      setMsgs([...next, { role: 'assistant', content: j.answer, cards: j.cards, action: j.action, lang: j.lang, say: j.say, at: Date.now() }])
+      setMsgs([...next, { role: 'assistant', content: j.answer, cards: j.cards, bookings: j.bookings, action: j.action, lang: j.lang, say: j.say, at: Date.now() }])
       if (j.say) voice.speak(j.answer, j.say)
       if (j.action === 'book') { setBooking(true); if (matchMedia('(pointer: coarse)').matches) input.current?.blur() } // the keyboard makes room for the days
     } catch {
@@ -219,6 +221,12 @@ export function ChatWidget({ whatsapp }: { whatsapp?: string | null }) {
                     ))}
                   </div>
                 )}
+                {m.bookings?.map((b) => (
+                  <div key={b.startsAt} className="cw-mine" dir={uiDir(uiLang(m.lang || lang))}>
+                    <b>{fmtWhen(b.startsAt, uiLang(m.lang || lang))}</b>
+                    {b.manage && <a href={b.manage}>{bookUi(m.lang || lang).manage}</a>}
+                  </div>
+                ))}
                 {m.at && <time className="cw-at" dateTime={new Date(m.at).toISOString()}>{clock.format(m.at)}</time>}
                 {m.action === 'handoff' && (
                   <div className="cw-acts">
@@ -231,7 +239,7 @@ export function ChatWidget({ whatsapp }: { whatsapp?: string | null }) {
             {busy && msgs[msgs.length - 1]?.role !== 'assistant' && <div className="cw-msg bot cw-typing" aria-label={x.thinking}><span /><span /><span /></div>}
             {hearing && <div className="cw-msg me cw-soft">{x.voice.reading}</div>}
             {note && <div className="cw-msg bot" role="status">{note}</div>}
-            {booking && <div className="cw-book"><BookingForm compact language={[...msgs].reverse().find((m) => m.lang)?.lang || lang} chat={msgs.map(({ role, content }) => ({ role, content }))} /></div>}
+            {booking && <div className="cw-book"><BookingForm compact again={msgs.some((m) => m.bookings?.length)} language={[...msgs].reverse().find((m) => m.lang)?.lang || lang} chat={msgs.map(({ role, content }) => ({ role, content }))} /></div>}
           </div>
           {voice.recording ? (
             <div className="cw-input cw-rec">

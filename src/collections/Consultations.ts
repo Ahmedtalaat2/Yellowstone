@@ -7,6 +7,8 @@ import { askChat, type ChatTurn } from '../lib/chatAI'
 import { mediaUrl } from '../lib/fmt'
 import { endOf, freeSlots, openSlots, SLOT_MIN } from '../lib/officeHours'
 import { answerSigned, audioExt, hear, MAX_AUDIO, say, signAnswer, voiceOpen } from '../lib/voice'
+import { clientBookings, mayLookUp, upcomingOf } from '../lib/myBooking'
+import { latinDigits } from '../lib/contact'
 import { calendarBusy, later, syncChanged, syncCreated, transcript, type ChatLine } from '../lib/bookingSync'
 
 type Any = Record<string, any>
@@ -126,9 +128,10 @@ export const Consultations: CollectionConfig = {
           async start(ctrl) {
             const send = (o: unknown) => ctrl.enqueue(enc.encode(`${JSON.stringify(o)}\n`))
             try {
-              const reply = await askChat(lang, history, page, (t) => send({ t }), b.voice === true)
+              const { note, mine } = await clientBookings(req.payload, { member: me(req), history, ip: clientIp(req), lang })
+              const reply = await askChat(lang, history, page, (t) => send({ t }), b.voice === true, note)
               const [projects, units] = await Promise.all([find('projects', reply.projectIds), find('properties', reply.unitIds)])
-              send({ done: { ...reply, ...(b.voice === true ? { say: signAnswer(reply.answer) } : {}), cards: [...projects.map((p) => lite(p as Any, 'project')), ...units.map((u) => lite(u as Any, 'property'))] } })
+              send({ done: { ...reply, ...(reply.action === 'mine' && mine.length ? { bookings: mine } : {}), ...(b.voice === true ? { say: signAnswer(reply.answer) } : {}), cards: [...projects.map((p) => lite(p as Any, 'project')), ...units.map((u) => lite(u as Any, 'property'))] } })
             } catch (e) {
               console.error('[chat]', e)
               send({ error: true })
@@ -178,7 +181,18 @@ export const Consultations: CollectionConfig = {
       },
     },
     {
-      // POST /api/consultations/book { name, phone, email, startsAt, mode, project, property, topic, chat: [{role, content}], lang }
+      // POST /api/consultations/check { phone, email } → { existing: [startsAt] }: is there already an upcoming consultation under them?
+      path: '/check',
+      method: 'post',
+      handler: async (req) => {
+        const b = await body(req)
+        const who = { phone: String(b.phone || '').slice(0, 40), email: String(b.email || '').slice(0, 120) }
+        if (!mayLookUp(clientIp(req), who)) return tooMany()
+        return Response.json({ existing: (await upcomingOf(req.payload, { ...who, member: me(req) })).map((m) => m.startsAt) }, { headers: noStore })
+      },
+    },
+    {
+      // POST /api/consultations/book { name, phone, email, startsAt, mode, project, property, topic, chat: [{role, content}], lang, again: true when the client knows about an earlier one and wants another }
       path: '/book',
       method: 'post',
       handler: async (req) => {
@@ -186,12 +200,14 @@ export const Consultations: CollectionConfig = {
         const b = await body(req)
         const lang = b.lang === 'en' ? 'en' : 'ar'
         const name = String(b.name || '').trim().slice(0, 80)
-        const phone = String(b.phone || '').replace(/[^\d+ ]/g, '').trim().slice(0, 20)
+        const phone = latinDigits(String(b.phone || '')).replace(/[^\d+ ]/g, '').trim().slice(0, 20)
         const email = String(b.email || '').trim().slice(0, 120)
         const startsAt = new Date(String(b.startsAt || ''))
         if (name.length < 2 || phone.replace(/\D/g, '').length < 7 || !/^[^\s@<>"]+@[^\s@<>"]+\.[a-z]{2,}$/i.test(email)) return Response.json({ error: 'fields' }, { status: 400 })
         const iso = isNaN(startsAt.getTime()) ? '' : startsAt.toISOString()
         if (!iso || !(await freeTimes(req.payload, { fresh: true })).includes(iso)) return Response.json({ error: 'slot' }, { status: 409 })
+        const existing = b.again === true ? [] : await upcomingOf(req.payload, { phone, email, member: me(req) })
+        if (existing.length) return Response.json({ error: 'exists', existing: existing.map((m) => m.startsAt) }, { status: 409, headers: noStore })
         const id = (v: unknown) => (Number.isInteger(Number(v)) && Number(v) > 0 ? Number(v) : undefined)
         const mode = ['call', 'video', 'office', 'viewing'].includes(b.mode) ? b.mode : 'call'
         const topic = String(b.topic || '').slice(0, 1000)
