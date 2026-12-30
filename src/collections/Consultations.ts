@@ -8,6 +8,7 @@ import { mediaUrl } from '../lib/fmt'
 import { endOf, freeSlots, openSlots, SLOT_MIN } from '../lib/officeHours'
 import { answerSigned, audioExt, hear, MAX_AUDIO, say, signAnswer, voiceOpen } from '../lib/voice'
 import { clientBookings, mayLookUp, upcomingOf } from '../lib/myBooking'
+import { addToLog, cleanMemory, clientNote, remember, saveMemory } from '../lib/chatMemory'
 import { latinDigits } from '../lib/contact'
 import { calendarBusy, later, syncChanged, syncCreated, transcript, type ChatLine } from '../lib/bookingSync'
 
@@ -107,7 +108,7 @@ export const Consultations: CollectionConfig = {
   ],
   endpoints: [
     {
-      // POST /api/consultations/chat { messages: [{role, content}], page, lang } → the smart assistant's answer + cards
+      // POST /api/consultations/chat { messages: [{role, content}], page, lang, memory (guests: kept in their browser), back: days away when they return } → the smart assistant's answer + cards
       path: '/chat',
       method: 'post',
       handler: async (req) => {
@@ -118,8 +119,12 @@ export const Consultations: CollectionConfig = {
           .filter((m: Any) => (m?.role === 'user' || m?.role === 'assistant') && typeof m.content === 'string' && m.content.trim())
           .slice(-12)
           .map((m: Any) => ({ role: m.role, content: String(m.content).slice(0, 1200) }))
+        const away = Number(b.back) >= 0 && b.back !== undefined && b.back !== null ? Math.min(365, Math.floor(Number(b.back))) || 1 : 0
+        if (away) history.push({ role: 'user', content: '👋' })
         if (!history.length || history[history.length - 1].role !== 'user') return Response.json({ error: 'bad request' }, { status: 400 })
         while (history[0]?.role !== 'user') history.shift()
+        const member = me(req)
+        const memory = cleanMemory(member ? member.chatMemory : b.memory)
         const page = typeof b.page === 'string' ? b.page.slice(0, 200) : undefined
         const find = async (col: 'projects' | 'properties', ids: number[]) => (ids.length ? (await req.payload.find({ collection: col, where: { id: { in: ids } }, depth: 1, locale: lang, overrideAccess: false, limit: 4 })).docs : [])
         // one JSON object per line: {"t": "..."} pieces of the answer while it is written, then {"done": {...reply, cards}}
@@ -128,15 +133,29 @@ export const Consultations: CollectionConfig = {
           async start(ctrl) {
             const send = (o: unknown) => ctrl.enqueue(enc.encode(`${JSON.stringify(o)}\n`))
             try {
-              const { note, mine } = await clientBookings(req.payload, { member: me(req), history, ip: clientIp(req), lang })
-              const reply = await askChat(lang, history, page, (t) => send({ t }), b.voice === true, note)
+              const [{ note, mine }, known] = await Promise.all([
+                clientBookings(req.payload, { member, history, ip: clientIp(req), lang }),
+                clientNote(req.payload, { member, memory, lang, away }),
+              ])
+              const reply = await askChat(lang, history, page, (t) => send({ t }), b.voice === true, [note, known.note].filter(Boolean).join('\n\n'), known.focus)
               const [projects, units] = await Promise.all([find('projects', reply.projectIds), find('properties', reply.unitIds)])
               send({ done: { ...reply, ...(reply.action === 'mine' && mine.length ? { bookings: mine } : {}), ...(b.voice === true ? { say: signAnswer(reply.answer) } : {}), cards: [...projects.map((p) => lite(p as Any, 'project')), ...units.map((u) => lite(u as Any, 'property'))] } })
+              // the client has the answer; now save the chat and refresh what we know about them
+              const said = history[history.length - 1].content, at = Date.now()
+              const answer = { role: 'assistant' as const, content: reply.answer, at, lang: reply.lang, p: projects.map((p) => Number(p.id)), u: units.map((u) => Number(u.id)) }
+              if (member) await addToLog(req.payload, member.id, [...(away ? [] : [{ role: 'user' as const, content: said, at }]), answer])
+              if (!away && !reply.failed) {
+                const fresh = await remember(memory, history.slice(-3))
+                if (fresh !== memory) {
+                  if (member) await saveMemory(req.payload, member.id, fresh)
+                  try { send({ memory: fresh }) } catch {} // the page may be closed by now
+                }
+              }
             } catch (e) {
               console.error('[chat]', e)
-              send({ error: true })
+              try { send({ error: true }) } catch {}
             }
-            ctrl.close()
+            try { ctrl.close() } catch {}
           },
         })
         return new Response(stream, { headers: { ...noStore, 'Content-Type': 'application/x-ndjson; charset=utf-8', 'X-Accel-Buffering': 'no' } })

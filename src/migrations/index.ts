@@ -17,6 +17,7 @@ import * as migration_20261226_175400_mail_status from './20261226_175400_mail_s
 import * as migration_20261226_180000_drop_dld_brokers from './20261226_180000_drop_dld_brokers';
 import * as migration_20261226_182157_brokers from './20261226_182157_brokers';
 import * as migration_20261229_190000_office_hours from './20261229_190000_office_hours';
+import * as migration_20261230_034640_chat_memory from './20261230_034640_chat_memory';
 
 export const migrations = [
   {
@@ -107,11 +108,16 @@ export const migrations = [
   {
     up: migration_20261226_182157_brokers.up,
     down: migration_20261226_182157_brokers.down,
-    name: '20261226_182157_brokers'
+    name: '20261226_182157_brokers',
   },
   {
     up: migration_20261229_190000_office_hours.up,
     down: migration_20261229_190000_office_hours.down,
-    name: '20261229_190000_office_hours'
+    name: '20261229_190000_office_hours',
+  },
+  {
+    up: migration_20261230_034640_chat_memory.up,
+    down: migration_20261230_034640_chat_memory.down,
+    name: '20261230_034640_chat_memory'
   },
 ];

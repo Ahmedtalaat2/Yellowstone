@@ -32,6 +32,7 @@ import { ActiveCell as ActiveCell_4457618b2dbb464ab7314d91e3b11cb4 } from '../..
 import { EstateTabs as EstateTabs_0464586c96a9deaff5f909e239d1e2c3 } from '../../../components/admin/EstateTabs'
 import { ClientsTabs as ClientsTabs_6537ee87d08378247e41b6e5f2bfb847 } from '../../../components/admin/ClientsTabs'
 import { MemberInterests as MemberInterests_1cddc8bf8dadc527237621cec5d7e13c } from '../../../components/admin/MemberInterests'
+import { MemberChat as MemberChat_2d5f9d4e327e7249f21af143d66aaaa1 } from '../../../components/admin/MemberChat'
 import { PasswordMaker as PasswordMaker_ff23ba5467a374b285cd50a408b82d7b } from '../../../components/admin/PasswordMaker'
 import { PermissionChips as PermissionChips_309b6adc8670ca7e7a658a2cf565d2a3 } from '../../../components/admin/PermissionChips'
 import { StaffManager as StaffManager_968586199fcdb3f1d9156ed9228ed289 } from '../../../components/admin/StaffManager'
@@ -91,6 +92,7 @@ export const importMap = {
   "/components/admin/EstateTabs#EstateTabs": EstateTabs_0464586c96a9deaff5f909e239d1e2c3,
   "/components/admin/ClientsTabs#ClientsTabs": ClientsTabs_6537ee87d08378247e41b6e5f2bfb847,
   "/components/admin/MemberInterests#MemberInterests": MemberInterests_1cddc8bf8dadc527237621cec5d7e13c,
+  "/components/admin/MemberChat#MemberChat": MemberChat_2d5f9d4e327e7249f21af143d66aaaa1,
   "/components/admin/PasswordMaker#PasswordMaker": PasswordMaker_ff23ba5467a374b285cd50a408b82d7b,
   "/components/admin/PermissionChips#PermissionChips": PermissionChips_309b6adc8670ca7e7a658a2cf565d2a3,
   "/components/admin/StaffManager#StaffManager": StaffManager_968586199fcdb3f1d9156ed9228ed289,

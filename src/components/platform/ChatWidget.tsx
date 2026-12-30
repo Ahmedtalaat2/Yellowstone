@@ -8,12 +8,15 @@ import { formatPrice, waLink } from '@/lib/fmt'
 import { BookingForm, fmtWhen } from './BookingForm'
 import { bookUi, uiDir, uiLang } from '@/lib/i18n-chat'
 import { useVoice } from './useVoice'
+import { contactIn } from '@/lib/contact'
 import { useMember } from './MemberProvider'
 
 type Card = { id: number; kind: 'project' | 'property'; title: string; slug: string; img: string; price: number | null; purpose?: string }
 type Mine = { startsAt: string; manage?: string } // the client's own booking
 type Msg = { bookings?: Mine[]; role: 'user' | 'assistant'; content: string; cards?: Card[]; action?: string; lang?: string; say?: string; at?: number }
-const KEY = 'jx-chat'
+const KEY = 'jx-chat-2'
+const KEEP = 180 * 864e5 // a guest's chat stays this long in their browser
+const AWAY = 6 * 3600e3 // after this long, opening the chat again brings a welcome with suggestions
 
 /** Which kind of page the client is on, sent as context. */
 function pageKind(path: string) {
@@ -44,6 +47,7 @@ const Close = ({ size }: { size: number }) => (
 const Mic = ({ size }: { size: number }) => (
   <svg viewBox="0 0 24 24" width={size} height={size} fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3" /><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3" /></svg>
 )
+const Bin = () => <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M4.5 7h15M9.5 7V4.8h5V7M6.5 7l.8 12.2h9.4L17.5 7M10.2 10.8v5M13.8 10.8v5" /></svg>
 const Up = () => <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M12 19V5.5M5.8 11.5 12 5.3l6.2 6.2" /></svg>
 
 export function ChatWidget({ whatsapp }: { whatsapp?: string | null }) {
@@ -59,16 +63,75 @@ export function ChatWidget({ whatsapp }: { whatsapp?: string | null }) {
   const [hearing, setHearing] = useState(false) // turning the recording into text
   const [note, setNote] = useState('')
   const voice = useVoice()
-  const client = useMember().member?.name?.trim() || '' // signed-in client; everyone else sees the company
+  const { member, login } = useMember()
+  const client = member?.name?.trim() || '' // signed-in client; everyone else sees the company
   const shutRef = useRef(() => {})
   const panel = useRef<HTMLElement>(null)
   const list = useRef<HTMLDivElement>(null)
   const input = useRef<HTMLTextAreaElement>(null)
   const fab = useRef<HTMLButtonElement>(null)
 
-  // keep the conversation while the client moves between pages (this tab only)
-  useEffect(() => { try { const s = JSON.parse(sessionStorage.getItem(KEY) || 'null'); if (s?.msgs) setMsgs(s.msgs) } catch {} }, [])
-  useEffect(() => { try { sessionStorage.setItem(KEY, JSON.stringify({ msgs: msgs.slice(-60) })) } catch {} }, [msgs])
+  // the conversation stays in this browser; a signed-in client also has it in their account, on any device
+  const [memory, setMemory] = useState('') // a guest's note, sent back with each message (a member's is on the server)
+  const [syncing, setSyncing] = useState(false)
+  const [erase, setErase] = useState(false)
+  const owner = useRef(0) // whose chat is in this browser: a member id, or 0 for a guest
+  const synced = useRef<number | null>(null)
+  const round = useRef(0) // goes up when the chat is erased or changes hands, so a late answer is not added to it
+  useEffect(() => {
+    try {
+      const s = JSON.parse(localStorage.getItem(KEY) || 'null')
+      if (!s?.msgs?.length || Date.now() - (s.at || 0) > KEEP) return
+      owner.current = s.owner || 0
+      setMsgs(s.msgs)
+      setMemory(s.memory || '')
+    } catch {}
+  }, [])
+  useEffect(() => { try { if (msgs.length) localStorage.setItem(KEY, JSON.stringify({ owner: owner.current, msgs: msgs.slice(-60), memory, at: msgs[msgs.length - 1].at || Date.now() })) } catch {} }, [msgs, memory])
+  const wipe = () => {
+    round.current++
+    owner.current = member?.id || 0
+    setMsgs([]); setMemory(''); setBooking(false); setBusy(false); setNote('')
+    try { localStorage.removeItem(KEY) } catch {}
+  }
+  const eraseAll = async () => {
+    if (member) {
+      const r = await fetch('/api/members/chat', { method: 'POST', credentials: 'include', headers: { 'Content-Type': 'application/json' }, body: '{"clear":true}' }).catch(() => null)
+      if (!r?.ok) { setErase(false); return setNote(x.error) }
+    }
+    wipe(); setErase(false)
+  }
+  useEffect(() => {
+    if (member === undefined) return
+    const id = member?.id || 0
+    if (!id && owner.current) { wipe(); synced.current = null } // signed out: nothing stays for the next person on this device
+    if (!open || synced.current === id) return
+    synced.current = id
+    const sync = async () => {
+      const same = owner.current === id
+      let list = same || !owner.current ? msgs : []
+      let known = same || !owner.current ? memory : ''
+      if (id) {
+        round.current++
+        setSyncing(true)
+        const guest = !owner.current && list.length ? { add: list.map((m) => ({ role: m.role, content: m.content, at: m.at, lang: m.lang, p: m.cards?.filter((c) => c.kind === 'project').map((c) => c.id), u: m.cards?.filter((c) => c.kind === 'property').map((c) => c.id) })), memory: known } : {}
+        const r = await fetch('/api/members/chat', { method: 'POST', credentials: 'include', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ lang, ...guest }), signal: AbortSignal.timeout(8000) }).then((r) => (r.ok ? r.json() : null)).catch(() => null)
+        setSyncing(false)
+        if (r) {
+          // this browser already shows the same chat, with its buttons and voice: leave it
+          if (!(same && list.length && r.log.at(-1)?.content === list.at(-1)?.content)) list = r.log
+          known = r.memory
+          owner.current = id
+        } else synced.current = null
+        if (r || !same) { setMsgs(list); setMemory(known) }
+        if (!r) return
+      }
+      const last = list.at(-1)?.at
+      if (known && last && Date.now() - last > AWAY) run(list, { back: Math.floor((Date.now() - last) / 864e5) })
+    }
+    sync()
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- once per open chat and client, with the chat as it is then
+  }, [open, member])
   /** Down to the newest message; an answer taller than the screen is shown from its first line. */
   const toLatest = (behavior: ScrollBehavior) => {
     const el = list.current
@@ -77,7 +140,7 @@ export function ChatWidget({ whatsapp }: { whatsapp?: string | null }) {
     const start = last?.classList.contains('bot') ? el.scrollTop + last.getBoundingClientRect().top - el.getBoundingClientRect().top - 10 : Infinity
     el.scrollTo({ top: Math.min(start, el.scrollHeight - el.clientHeight), behavior })
   }
-  useEffect(() => { toLatest('smooth') }, [msgs, busy, booking, hearing, note, open])
+  useEffect(() => { toLatest('smooth') }, [msgs, busy, syncing, erase, booking, hearing, note, open])
   // the days load a moment after the booking card opens: bring the whole card into view then
   useEffect(() => {
     const card = booking && list.current?.querySelector('.cw-book')
@@ -137,16 +200,23 @@ export function ChatWidget({ whatsapp }: { whatsapp?: string | null }) {
     } catch { setNote(x.voice.denied) }
   }
 
-  const send = async (q: string, spoken = false) => {
+  const send = (q: string, spoken = false) => {
     const content = q.trim()
-    if (!content || busy) return
-    const next: Msg[] = [...msgs, { role: 'user', content, at: Date.now() }]
-    setMsgs(next); setText(''); setBusy(true); setBooking(false); setNote('')
+    if (!content || busy || syncing) return
+    setText(''); setBooking(false); setNote(''); setErase(false)
     if (!spoken) voice.quiet()
+    run([...msgs, { role: 'user', content, at: Date.now() }], { spoken })
+  }
+  /** Gets the next answer for this chat. back = the client returned after that many days: a welcome with fresh suggestions. */
+  const run = async (next: Msg[], { spoken = false, back }: { spoken?: boolean; back?: number } = {}) => {
+    const mine = round.current
+    const put = (m: Msg[]) => { if (mine === round.current) setMsgs(m) }
+    put(next); setBusy(true)
+    let answered = false
     try {
       const r = await fetch('/api/consultations/chat', {
-        method: 'POST', headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ lang, voice: spoken, page: `${kind}: ${document.title}`, messages: next.map(({ role, content }) => ({ role, content })) }),
+        method: 'POST', credentials: 'include', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ lang, voice: spoken, back, memory: member ? undefined : memory, page: `${kind}: ${document.title}`, messages: next.slice(-20).map(({ role, content }) => ({ role, content })) }),
       })
       if (!r.ok || !r.body) throw new Error()
       // the answer arrives piece by piece (one JSON per line), so the client reads it while it is written
@@ -154,7 +224,6 @@ export function ChatWidget({ whatsapp }: { whatsapp?: string | null }) {
       const dec = new TextDecoder()
       let buf = ''
       let shown = ''
-      let j: { answer: string; bookings?: Mine[]; cards?: Card[]; action?: string; lang?: string; say?: string } | null = null
       for (;;) {
         const { value, done } = await reader.read()
         if (done) break
@@ -168,18 +237,24 @@ export function ChatWidget({ whatsapp }: { whatsapp?: string | null }) {
           if (ev.error) throw new Error()
           if (typeof ev.t === 'string') {
             shown += ev.t
-            setMsgs([...next, { role: 'assistant', content: shown }])
-          } else if (ev.done) j = ev.done
+            put([...next, { role: 'assistant', content: shown }])
+          } else if (ev.done) {
+            const j = ev.done as { answer: string; bookings?: Mine[]; cards?: Card[]; action?: string; lang?: string; say?: string }
+            answered = true
+            put([...next, { role: 'assistant', content: j.answer, cards: j.cards, bookings: j.bookings, action: j.action, lang: j.lang, say: j.say, at: Date.now() }])
+            if (mine !== round.current) continue
+            setBusy(false)
+            if (j.say) voice.speak(j.answer, j.say)
+            if (j.action === 'book') { setBooking(true); if (matchMedia('(pointer: coarse)').matches) input.current?.blur() } // the keyboard makes room for the days
+          } else if (typeof ev.memory === 'string' && mine === round.current) setMemory(ev.memory) // comes a moment after the answer
         }
       }
-      if (!j) throw new Error()
-      setMsgs([...next, { role: 'assistant', content: j.answer, cards: j.cards, bookings: j.bookings, action: j.action, lang: j.lang, say: j.say, at: Date.now() }])
-      if (j.say) voice.speak(j.answer, j.say)
-      if (j.action === 'book') { setBooking(true); if (matchMedia('(pointer: coarse)').matches) input.current?.blur() } // the keyboard makes room for the days
+      if (!answered) throw new Error()
     } catch {
-      setMsgs([...next, { role: 'assistant', content: x.error }])
-    } finally { setBusy(false) }
+      if (!answered) put(back === undefined ? [...next, { role: 'assistant', content: x.error }] : next)
+    } finally { if (!answered && mine === round.current) setBusy(false) }
   }
+  const signIn = () => login({ title: x.loginTitle, sub: x.loginSub, email: [...msgs].reverse().map((m) => (m.role === 'user' ? contactIn(m.content)?.email : '')).find(Boolean) })
 
   const clock = new Intl.DateTimeFormat(lang === 'en' ? 'en-GB' : 'ar-AE', { hour: 'numeric', minute: '2-digit' })
   return (
@@ -195,6 +270,8 @@ export function ChatWidget({ whatsapp }: { whatsapp?: string | null }) {
               ? <span className="cw-ava cw-ini" aria-hidden="true">{[...client][0].toUpperCase()}</span>
               : <span className="cw-logo" aria-hidden="true"><b>JISRIX</b><i>REAL ESTATE</i></span>}
             <div className="cw-who"><b dir="auto">{client ? x.hi(client) : x.company}</b><small>{client ? x.title : x.sub}</small></div>
+            {member === null && <button type="button" className="cw-in" onClick={signIn}>{x.login}</button>}
+            {msgs.length > 0 && <button type="button" className="cw-x" onClick={() => setErase(!erase)} aria-label={x.clear} title={x.clear}><Bin /></button>}
             <button type="button" className="cw-x" onClick={shut} aria-label={x.close}><Close size={20} /></button>
           </header>
           <div className="cw-list" ref={list} aria-live="polite">
@@ -228,6 +305,7 @@ export function ChatWidget({ whatsapp }: { whatsapp?: string | null }) {
                   </div>
                 ))}
                 {m.at && <time className="cw-at" dateTime={new Date(m.at).toISOString()}>{clock.format(m.at)}</time>}
+                {m.action === 'login' && !member && <div className="cw-acts"><button type="button" className="cw-act" onClick={signIn}>{x.loginTitle}</button></div>}
                 {m.action === 'handoff' && (
                   <div className="cw-acts">
                     <button type="button" className="cw-act" onClick={() => setBooking(true)}>{x.book}</button>
@@ -236,8 +314,9 @@ export function ChatWidget({ whatsapp }: { whatsapp?: string | null }) {
                 )}
               </div>
             ))}
-            {busy && msgs[msgs.length - 1]?.role !== 'assistant' && <div className="cw-msg bot cw-typing" aria-label={x.thinking}><span /><span /><span /></div>}
+            {(syncing || (busy && !(msgs.at(-1)?.role === 'assistant' && !msgs.at(-1)?.at))) && <div className="cw-msg bot cw-typing" aria-label={x.thinking}><span /><span /><span /></div>}
             {hearing && <div className="cw-msg me cw-soft">{x.voice.reading}</div>}
+            {erase && <div className="cw-msg bot" role="alertdialog" aria-label={x.clearSure}><p>{x.clearSure}</p><div className="cw-acts"><button type="button" className="cw-act" onClick={eraseAll}>{x.clearYes}</button><button type="button" className="cw-act cw-plain" onClick={() => setErase(false)}>{x.clearNo}</button></div></div>}
             {note && <div className="cw-msg bot" role="status">{note}</div>}
             {booking && <div className="cw-book"><BookingForm compact again={msgs.some((m) => m.bookings?.length)} language={[...msgs].reverse().find((m) => m.lang)?.lang || lang} chat={msgs.map(({ role, content }) => ({ role, content }))} /></div>}
           </div>
@@ -253,8 +332,8 @@ export function ChatWidget({ whatsapp }: { whatsapp?: string | null }) {
                 onChange={(e) => setText(e.target.value)}
                 onKeyDown={(e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); send(text) } }} />
               {voice.ready && !text.trim()
-                ? <button type="button" className="cw-send cw-mic" disabled={busy || hearing} onClick={talk} aria-label={x.voice.start} title={x.voice.start}><Mic size={22} /></button>
-                : <button type="submit" className="cw-send" onPointerDown={(e) => e.preventDefault()} onMouseDown={(e) => e.preventDefault()} disabled={busy || !text.trim()} aria-label={x.send}><Up /></button>}
+                ? <button type="button" className="cw-send cw-mic" disabled={busy || syncing || hearing} onClick={talk} aria-label={x.voice.start} title={x.voice.start}><Mic size={22} /></button>
+                : <button type="submit" className="cw-send" onPointerDown={(e) => e.preventDefault()} onMouseDown={(e) => e.preventDefault()} disabled={busy || syncing || !text.trim()} aria-label={x.send}><Up /></button>}
             </form>
           )}
         </section>
