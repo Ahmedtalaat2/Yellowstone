@@ -493,7 +493,7 @@ input:not([type=checkbox]):not([type=radio]), textarea, .react-select .rs__contr
 .collection-list--projects .list-create-new-doc__create-new-button .btn__label::after { content: '+ إضافة مشروع'; }
 .collection-list--properties .list-create-new-doc__create-new-button .btn__label::after { content: '+ إضافة وحدة'; }
 .collection-list--areas .list-create-new-doc__create-new-button .btn__label::after { content: '+ إضافة منطقة'; }
-.collection-list--brokers .list-create-new-doc__create-new-button .btn__label::after { content: '+ إضافة وسيط'; }
+.collection-list--brokers .list-create-new-doc__create-new-button .btn__label::after { content: '+ إضافة عضو'; }
 .collection-list--developers .list-create-new-doc__create-new-button .btn__label::after { content: '+ إضافة مطوّر'; }
 .collection-list--leads .list-create-new-doc__create-new-button .btn__label::after { content: '+ إضافة عميل'; }
 @media (max-width: 768px) {

@@ -383,7 +383,6 @@ export interface Developer {
 export interface Media {
   id: number;
   alt?: string | null;
-  _objectKey?: string | null;
   updatedAt: string;
   createdAt: string;
   url?: string | null;
@@ -405,6 +404,14 @@ export interface Media {
       filename?: string | null;
     };
     hero?: {
+      url?: string | null;
+      width?: number | null;
+      height?: number | null;
+      mimeType?: string | null;
+      filesize?: number | null;
+      filename?: string | null;
+    };
+    portrait?: {
       url?: string | null;
       width?: number | null;
       height?: number | null;
@@ -641,10 +648,33 @@ export interface Broker {
   id: number;
   name: string;
   role?: string | null;
+  languages?:
+    | (
+        | 'ar'
+        | 'en'
+        | 'hi'
+        | 'ur'
+        | 'ru'
+        | 'fr'
+        | 'zh'
+        | 'fa'
+        | 'tr'
+        | 'de'
+        | 'es'
+        | 'it'
+        | 'pt'
+        | 'uk'
+        | 'tl'
+        | 'ml'
+        | 'bn'
+      )[]
+    | null;
+  sortOrder?: number | null;
   brn?: string | null;
   phone?: string | null;
   email?: string | null;
   active?: boolean | null;
+  bio?: string | null;
   photo?: (number | null) | Media;
   updatedAt: string;
   createdAt: string;
@@ -740,6 +770,17 @@ export interface Member {
     | number
     | boolean
     | null;
+  chatLog?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  chatMemory?: string | null;
+  chatAt?: string | null;
   visitorIds?:
     | {
         vid?: string | null;
@@ -1343,10 +1384,13 @@ export interface PostsSelect<T extends boolean = true> {
 export interface BrokersSelect<T extends boolean = true> {
   name?: T;
   role?: T;
+  languages?: T;
+  sortOrder?: T;
   brn?: T;
   phone?: T;
   email?: T;
   active?: T;
+  bio?: T;
   photo?: T;
   updatedAt?: T;
   createdAt?: T;
@@ -1495,6 +1539,9 @@ export interface MembersSelect<T extends boolean = true> {
   lang?: T;
   lastDigestAt?: T;
   interests?: T;
+  chatLog?: T;
+  chatMemory?: T;
+  chatAt?: T;
   visitorIds?:
     | T
     | {
@@ -1517,7 +1564,6 @@ export interface MembersSelect<T extends boolean = true> {
  */
 export interface MediaSelect<T extends boolean = true> {
   alt?: T;
-  _objectKey?: T;
   updatedAt?: T;
   createdAt?: T;
   url?: T;
@@ -1543,6 +1589,16 @@ export interface MediaSelect<T extends boolean = true> {
               filename?: T;
             };
         hero?:
+          | T
+          | {
+              url?: T;
+              width?: T;
+              height?: T;
+              mimeType?: T;
+              filesize?: T;
+              filename?: T;
+            };
+        portrait?:
           | T
           | {
               url?: T;

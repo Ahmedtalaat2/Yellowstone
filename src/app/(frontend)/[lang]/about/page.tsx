@@ -2,7 +2,8 @@ import type { Metadata } from 'next'
 import { companyBrokers, getSettings } from '@/lib/payload'
 import { Shell } from '@/components/site/Shell'
 import { IcWhatsApp } from '@/components/site/Icons'
-import { mediaUrl, waLink } from '@/lib/format'
+import { TeamCard } from '@/components/site/TeamCard'
+import { waLink } from '@/lib/format'
 import { asLang, lp, t } from '@/lib/i18n'
 
 type LP = Promise<{ lang: string }>
@@ -59,18 +60,10 @@ export default async function About({ params }: { params: LP }) {
         </section>
 
         {team.length > 0 && (
-          <section className="about-sec">
+          <section className="about-sec" id="team">
             <h2>{a.team}</h2>
             <div className="team">
-              {team.map((m) => {
-                const img = mediaUrl(m.photo as never, 'card')
-                return (
-                  <figure key={m.id}>
-                    {img ? <img src={img} alt={m.name} loading="lazy" /> : <span className="team-av">{m.name.trim().charAt(0)}</span>}
-                    <figcaption><b>{m.name}</b>{m.role && <small>{m.role}</small>}{m.brn && <small> · <bdi dir="ltr">BRN {m.brn}</bdi></small>}</figcaption>
-                  </figure>
-                )
-              })}
+              {team.map((m) => <TeamCard key={m.id} m={m} lang={lang} />)}
             </div>
           </section>
         )}

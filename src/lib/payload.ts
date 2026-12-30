@@ -41,6 +41,6 @@ export const onlyTranslated = <T extends { title?: string | null }>(lang: string
 
 /** The company's own brokers that are marked to show on the site. */
 export async function companyBrokers(lang: 'ar' | 'en') {
-  const r = await cachedFind({ collection: 'brokers', overrideAccess: false, where: { active: { equals: true } }, sort: 'createdAt', limit: 200, depth: 1, locale: lang })
+  const r = await cachedFind({ collection: 'brokers', overrideAccess: false, where: { active: { equals: true } }, sort: ['sortOrder', 'createdAt'], limit: 200, depth: 1, locale: lang })
   return r.docs.filter((b) => b.name)
 }
