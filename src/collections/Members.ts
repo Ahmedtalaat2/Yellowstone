@@ -4,6 +4,7 @@ import { allow, clientIp, tooMany } from '../lib/security'
 import { adminOnly, canSection, hiddenUnless, isStaff } from '../access'
 import { clearMemberCookie, hashCode, makeMemberToken, memberCookie, memberStrategy, newCode, newToken } from '../lib/memberAuth'
 import { computeInterests, interestScore, type Interests } from '../lib/interests'
+import { addToLog, cleanLog, cleanMemory, forgetChat, saveMemory, showLog, type LogLine } from '../lib/chatMemory'
 import { fromN8n, notifyN8n, siteUrl } from '../lib/notify'
 
 type Any = Record<string, any>
@@ -55,6 +56,7 @@ export const Members: CollectionConfig = {
       ],
     },
     { name: 'interestsView', type: 'ui', admin: { components: { Field: '/components/admin/MemberInterests#MemberInterests' } } },
+    { name: 'chatView', type: 'ui', admin: { components: { Field: '/components/admin/MemberChat#MemberChat' } } },
     { name: 'favProperties', type: 'relationship', relationTo: 'properties', hasMany: true, label: { ar: 'وحدات عمل لها ❤️', en: 'Favourite units' } },
     { name: 'favProjects', type: 'relationship', relationTo: 'projects', hasMany: true, label: { ar: 'مشاريع عمل لها ❤️', en: 'Favourite projects' } },
     { name: 'followAreas', type: 'relationship', relationTo: 'areas', hasMany: true, label: { ar: 'مناطق بيتابعها', en: 'Followed areas' } },
@@ -82,6 +84,9 @@ export const Members: CollectionConfig = {
     { name: 'blocked', type: 'checkbox', label: { ar: 'موقوف', en: 'Blocked' }, admin: { position: 'sidebar' } },
     // hidden internals
     { name: 'interests', type: 'json', admin: { hidden: true } },
+    { name: 'chatLog', type: 'json', admin: { hidden: true } }, // the last lines of their site chat
+    { name: 'chatMemory', type: 'textarea', admin: { hidden: true } }, // what the chat remembers about them
+    { name: 'chatAt', type: 'date', admin: { hidden: true } },
     { name: 'visitorIds', type: 'array', admin: { hidden: true }, fields: [{ name: 'vid', type: 'text' }] },
     { name: 'otpHash', type: 'text', admin: { hidden: true }, access: { read: () => false } },
     { name: 'otpExpires', type: 'date', admin: { hidden: true }, access: { read: () => false } },
@@ -263,6 +268,35 @@ export const Members: CollectionConfig = {
           await req.payload.update({ collection: 'members', id: m.id, data: { interests, score: interestScore(interests) } as never, overrideAccess: true })
         } catch {}
         return Response.json({ ok: true, member: publicMember(updated) }, { headers: noStore })
+      },
+    },
+    {
+      // POST /api/members/chat { lang } → the member's saved chat, on any device
+      //   { add: [lines], memory } → first joins what they wrote in this browser before signing in; { clear: true } → forgets everything
+      path: '/chat',
+      method: 'post',
+      handler: async (req) => {
+        const m = me(req)
+        if (!m) return Response.json({ error: 'login' }, { status: 401, headers: noStore })
+        if (!allow('chat-log', String(m.id), 60, 10 * 60e3)) return tooMany()
+        const b = await body(req)
+        if (b.clear === true) {
+          await forgetChat(req.payload, m.id)
+          return Response.json({ log: [], memory: '' }, { headers: noStore })
+        }
+        let log = (Array.isArray(m.chatLog) ? m.chatLog : []) as LogLine[]
+        let memory = String(m.chatMemory || '')
+        const add = cleanLog(b.add)
+        if (add.length) {
+          await addToLog(req.payload, m.id, add)
+          log = [...log, ...add]
+          const note = cleanMemory(b.memory)
+          if (note && !memory.includes(note)) {
+            memory = cleanMemory([note, memory].filter(Boolean).join(' · '))
+            await saveMemory(req.payload, m.id, memory)
+          }
+        }
+        return Response.json({ log: await showLog(req.payload, log.slice(-60), b.lang === 'en' ? 'en' : 'ar'), memory }, { headers: noStore })
       },
     },
     {

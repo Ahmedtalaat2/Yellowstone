@@ -9,11 +9,11 @@ import type { Member } from './MemberProvider'
  * Small sign-in window: e-mail → 6-digit code. Opens over the page and closes back to the same place,
  * so a ❤️ tapped before signing in is saved right after (no page change, no lost context).
  */
-export function LoginSheet({ title, sub, onClose, onDone }: { title?: string; sub?: string; onClose: () => void; onDone: (m: Member) => void }) {
+export function LoginSheet({ title, sub, email: known = '', onClose, onDone }: { title?: string; sub?: string; email?: string; onClose: () => void; onDone: (m: Member) => void }) {
   const lang = useLang()
   const x = tp2(lang).acct
   const [step, setStep] = useState<'email' | 'code'>('email')
-  const [email, setEmail] = useState('')
+  const [email, setEmail] = useState(known)
   const [code, setCode] = useState('')
   const [consent, setConsent] = useState(false)
   const [busy, setBusy] = useState(false)

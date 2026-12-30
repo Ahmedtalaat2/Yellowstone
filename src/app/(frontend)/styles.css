@@ -2131,3 +2131,26 @@ html[dir="rtl"] .mk-tile > :is(b, .mk-chg)[dir="ltr"] { text-align: right; }
 .bk-had p b { display: block; margin-top: 2px; font-size: 16px; color: #07234B; }
 .bk-had-acts { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
 .bk-had-acts .btn { min-height: 44px; padding: 8px 10px; font-size: 14px; justify-content: center; text-align: center; }
+
+/* chat: sign in with e-mail, erase */
+.cw-in { flex: none; min-height: 40px; padding: 0 14px; border: 1px solid rgba(7,35,75,.16); border-radius: 12px; background: rgba(255,255,255,.7); color: #07234B; font: inherit; font-size: 13.5px; font-weight: 600; cursor: pointer; }
+.cw-in:hover { background: #fff; }
+.cw-act.cw-plain { background: #EAF1FA; color: #07234B; }
+@media (max-width: 640px) {
+  .cw-head:has(.cw-in) small { display: none; }
+  .cw-head:has(.cw-in) .cw-who b { white-space: normal; line-height: 1.3; }
+}
+/* signed-in clients on phones: the account button is an icon, so the menu button always fits */
+.pf-acct-in svg { display: none; }
+.pf-acct-in b { font-weight: inherit; }
+@media (max-width: 480px) {
+  .header-cta { gap: 7px; }
+  .pf-acct-in { position: relative; width: 44px; padding: 0; justify-content: center; }
+  .pf-acct-in svg { display: block; }
+  .pf-acct-in b { display: none; }
+  .pf-acct-in > span[aria-hidden] { position: absolute; top: 1px; inset-inline-end: 5px; font-size: 9px; }
+}
+@media (max-width: 374px) {
+  .header-cta { gap: 5px; }
+  .header-cta .lang-btn:has(.flag) { width: 42px; padding: 0; gap: 0; justify-content: center; font-size: 0; }
+}

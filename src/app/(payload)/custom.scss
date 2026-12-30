@@ -1407,3 +1407,11 @@ body.ys-dev .ys-feat, body.ys-dev .ys-plist .danger, body.ys-dev .ys-units .dang
   .collection-list:has(.ys-ctabs) :is(.list-header__title-and-actions, .list-header__title-actions, .list-create-new-doc__create-new-button.btn) { width: 100%; }
 }
 .collection-list .search-bar__actions { display: none; }
+.ys-mc-note { margin: 0; flex: 1; font-size: 14px; line-height: 1.7; color: #07234B; }
+.ys-mc { border-top: 1px solid #F0EEE9; padding-top: 6px; }
+.ys-mc summary { cursor: pointer; min-height: 40px; display: flex; align-items: center; font-size: 13.5px; font-weight: 600; color: #07234B; }
+.ys-mc-list { display: grid; gap: 8px; max-height: 420px; overflow-y: auto; }
+.ys-mc-list > div { background: #F4F8FB; border-radius: 12px; padding: 8px 12px; }
+.ys-mc-list > .me { background: #FFF1EA; }
+.ys-mc-list small { color: #6B706E; font-size: 12px; }
+.ys-mc-list p { margin: 2px 0 0; font-size: 14px; line-height: 1.6; white-space: pre-wrap; }

@@ -55,32 +55,51 @@ type Mail = { to: string; subject: string; text: string; html: string }
 
 const esc = (v: unknown) => String(v ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c] as string)
 
-/** Simple branded mail body (inline styles: mail apps ignore style sheets). */
-function wrap(lang: string, title: string, body: string) {
-  const dir = lang === 'en' ? 'ltr' : 'rtl'
-  return `<div dir="${dir}" style="font-family:Tahoma,Arial,sans-serif;background:#F4F8FB;padding:28px 12px">
-<div style="max-width:520px;margin:0 auto;background:#fff;border-radius:16px;overflow:hidden;border:1px solid #e6eaf0">
-<div style="background:#07234B;color:#fff;padding:18px 24px;font-size:20px;font-weight:700;letter-spacing:.08em">JISRIX</div>
-<div style="padding:24px;color:#1A1A1A;font-size:15px;line-height:1.7"><h2 style="margin:0 0 12px;font-size:19px;color:#07234B">${title}</h2>${body}</div>
-</div></div>`
+/**
+ * The one look of every client mail: navy top with the wordmark, a white card, a quiet footer.
+ * Tables and inline styles only, no pictures: mail apps drop style sheets and hide images until the client allows them.
+ */
+function wrap(lang: string, title: string, body: string, preview = '') {
+  const en = lang === 'en', site = siteUrl(en ? '/en' : '/')
+  const font = en ? "'Segoe UI',Roboto,Helvetica,Arial,sans-serif" : "'Segoe UI',Tahoma,Arial,sans-serif"
+  const link = 'color:#5B6B82;text-decoration:underline'
+  return `<!doctype html><html lang="${en ? 'en' : 'ar'}" dir="${en ? 'ltr' : 'rtl'}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light"><title>${title}</title></head>
+<body style="margin:0;padding:0;background:#E9EFF7">
+<div style="display:none;max-height:0;overflow:hidden;opacity:0">${preview}</div>
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" bgcolor="#E9EFF7" style="background:#E9EFF7;font-family:${font}">
+<tr><td align="center" bgcolor="#07234B" style="background:#07234B;background-image:radial-gradient(ellipse 60% 95% at 78% 0%,#1D4C8F,rgba(29,76,143,0)),linear-gradient(#0B2E61,#07234B);padding:38px 16px 36px">
+<div style="color:#fff;font-size:27px;line-height:1;font-weight:700;letter-spacing:.24em;direction:ltr">JISRIX</div>
+<div style="color:#A9BCD8;font-size:10px;line-height:1;letter-spacing:.42em;margin-top:9px;direction:ltr">REAL ESTATE</div>
+</td></tr>
+<tr><td align="center" style="padding:0 14px;background-image:linear-gradient(#07234B 56px,#E9EFF7 56px)">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:480px;background:#fff;border-radius:20px;box-shadow:0 14px 40px rgba(7,35,75,.13)">
+<tr><td style="padding:36px 30px 32px;color:#3D4A5C;font-size:15px;line-height:1.65">
+<h1 style="margin:0 0 10px;font-size:23px;line-height:1.3;font-weight:700;color:#07234B">${title}</h1>${body}</td></tr></table>
+</td></tr>
+<tr><td align="center" style="padding:26px 20px 38px;color:#5B6B82;font-size:12px;line-height:1.8">
+${en ? 'Jisrix Real Estate, Dubai' : 'جسركس العقارية، دبي'}<br>
+<a href="${esc(site)}" style="${link}">${en ? 'Visit the website' : 'زيارة الموقع'}</a> &nbsp;·&nbsp; <a href="${esc(siteUrl(en ? '/en/privacy' : '/privacy'))}" style="${link}">${en ? 'Privacy policy' : 'سياسة الخصوصية'}</a>
+</td></tr></table></body></html>`
 }
 
 /** Turns an event into one or more mails. Staff events go to the sender mailbox itself. */
-function build(event: string, d: Record<string, unknown>, staff: string): Mail[] {
+export function build(event: string, d: Record<string, unknown>, staff: string): Mail[] {
   const en = d.lang === 'en'
   if (event === 'member.otp') {
-    const title = en ? 'Your sign-in code' : 'كود الدخول'
-    const line = en ? `Your code is valid for ${d.minutes || 10} minutes.` : `الكود صالح لمدة ${d.minutes || 10} دقايق.`
-    const code = esc(d.code)
-    return [{ to: String(d.email), subject: en ? `${code} is your Jisrix code` : `${code} كود الدخول إلى جسركس`,
-      text: `${title}: ${d.code}\n${line}`,
-      html: wrap(String(d.lang), title, `<div style="font-size:34px;font-weight:700;letter-spacing:.3em;color:#FF5E14;direction:ltr;text-align:center;margin:10px 0 16px">${code}</div><p style="margin:0;color:#656565">${line}</p>`) }]
+    // Ahmed: account mails are in English, tidy, like the big companies'
+    const code = esc(d.code), mins = Number(d.minutes) || 10
+    return [{ to: String(d.email), subject: `${code} is your Jisrix verification code`,
+      text: `Your Jisrix verification code: ${d.code}\n\nIt works for ${mins} minutes and can be used once.\nNever share this code. Jisrix will never ask you for it.\nIf you did not ask for it, you can ignore this e-mail.`,
+      html: wrap('en', 'Confirm your e-mail', `<p style="margin:0 0 22px">Enter this code on the Jisrix website to sign in as <b style="color:#07234B">${esc(d.email)}</b>.</p>
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr><td align="center" bgcolor="#F3F7FC" style="background:#F3F7FC;border:1px solid #DCE6F2;border-radius:14px;padding:22px 8px"><span style="font-family:'SF Mono',Consolas,Menlo,monospace;font-size:36px;line-height:1.1;font-weight:700;letter-spacing:.26em;margin-right:-.26em;color:#07234B">${code}</span></td></tr></table>
+<p style="margin:14px 0 0;text-align:center;font-size:13px;color:#5B6B82">Works for ${mins} minutes, one time only.</p>
+<p style="margin:26px 0 0;padding-top:20px;border-top:1px solid #E8EEF5;font-size:13px;color:#5B6B82"><b style="color:#07234B">Keep this code private.</b> Jisrix will never ask you for it by phone or message. If you did not ask for it, you can ignore this e-mail and nothing will change.</p>`, `Your code works for ${mins} minutes. Never share it.`) }]
   }
   if (event === 'member.welcome') {
-    const title = en ? 'Welcome to Jisrix' : 'أهلاً بك في جسركس'
-    const line = en ? 'Your account is ready. Save the projects you like and we will tell you when their prices change.' : 'حسابك جاهز. احفظ المشاريع اللي تعجبك، وهنبلغك لما أسعارها تتغيّر.'
-    const unsub = d.unsubscribe ? `<p style="margin:18px 0 0;font-size:12px"><a href="${esc(d.unsubscribe)}" style="color:#8A95A6">${en ? 'Unsubscribe' : 'إلغاء الاشتراك'}</a></p>` : ''
-    return [{ to: String(d.email), subject: title, text: `${title}\n${line}`, html: wrap(String(d.lang), title, `<p style="margin:0">${line}</p>${unsub}`) }]
+    const title = 'Welcome to Jisrix'
+    const line = 'Your account is ready. Save the projects you like and we will tell you when their prices change. The advisor on our website remembers what you are looking for, on any device.'
+    const unsub = d.unsubscribe ? `<p style="margin:24px 0 0;font-size:12px"><a href="${esc(d.unsubscribe)}" style="color:#5B6B82">Unsubscribe</a></p>` : ''
+    return [{ to: String(d.email), subject: title, text: `${title}\n${line}`, html: wrap('en', title, `<p style="margin:0">${line}</p><p style="margin:24px 0 0"><a href="${esc(siteUrl('/en/projects'))}" style="background:#FF5E14;color:#fff;text-decoration:none;font-weight:600;padding:13px 24px;border-radius:12px;display:inline-block">Browse projects</a></p>${unsub}`) }]
   }
   if (event.startsWith('booking.') && event !== 'booking.reminder' && typeof d.email === 'string') {
     const when = new Intl.DateTimeFormat(en ? 'en-GB' : 'ar-AE', { timeZone: 'Asia/Dubai', weekday: 'long', day: 'numeric', month: 'long', hour: 'numeric', minute: '2-digit' }).format(new Date(String(d.startsAt)))

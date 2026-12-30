@@ -7,7 +7,7 @@ type Ctx = {
   member: Member | null | undefined // undefined = still loading
   setMember: (m: Member | null) => void
   /** Opens the sign-in sheet; `then` runs right after a successful sign-in (e.g. save the ❤️ they tapped). */
-  login: (opts?: { title?: string; sub?: string; then?: (m: Member) => void | Promise<void> }) => void
+  login: (opts?: { title?: string; sub?: string; email?: string; then?: (m: Member) => void | Promise<void> }) => void
   toggleFav: (kind: 'property' | 'project', id: number, on: boolean) => Promise<void>
   follow: (kind: 'area' | 'developer', id: number, on: boolean) => Promise<void>
   logout: () => Promise<void>
@@ -17,7 +17,7 @@ export const useMember = () => useContext(C) as Ctx
 
 export function MemberProvider({ children }: { children: React.ReactNode }) {
   const [member, setMember] = useState<Member | null | undefined>(undefined)
-  const [sheet, setSheet] = useState<{ title?: string; sub?: string } | null>(null)
+  const [sheet, setSheet] = useState<{ title?: string; sub?: string; email?: string } | null>(null)
   const after = useRef<((m: Member) => void | Promise<void>) | null>(null)
 
   useEffect(() => {
@@ -39,7 +39,7 @@ export function MemberProvider({ children }: { children: React.ReactNode }) {
 
   const login: Ctx['login'] = useCallback((opts) => {
     after.current = opts?.then || null
-    setSheet({ title: opts?.title, sub: opts?.sub })
+    setSheet({ title: opts?.title, sub: opts?.sub, email: opts?.email })
   }, [])
 
   const logout = useCallback(async () => {
@@ -54,6 +54,7 @@ export function MemberProvider({ children }: { children: React.ReactNode }) {
         <LoginSheet
           title={sheet.title}
           sub={sheet.sub}
+          email={sheet.email}
           onClose={() => { setSheet(null); after.current = null }}
           onDone={async (m) => {
             setMember(m)
