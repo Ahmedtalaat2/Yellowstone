@@ -2122,3 +2122,12 @@ html[dir="rtl"] .mk-tile > :is(b, .mk-chg)[dir="ltr"] { text-align: right; }
   .mk-trio .mk-tile:not(.big) .mc-cbars > div { grid-template-columns: 1fr auto; gap: 4px; font-size: 11px; text-align: start; }
   .mk-trio .mk-tile:not(.big) .mc-cbars i { grid-row: 2; grid-column: 1 / -1; height: 5px; }
 }
+
+/* a consultation the client already has: in the chat answer, and before booking a second one */
+.cw-mine { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 4px 12px; margin: 8px 0 4px; padding: 10px 12px; border-radius: 13px; background: #EAF1FA; color: #07234B; font-size: 14px; line-height: 1.5; }
+.cw-mine a { display: inline-flex; align-items: center; min-height: 36px; color: #C2410C; font-weight: 600; font-size: 13.5px; }
+.bk-had { display: grid; gap: 14px; }
+.bk-had p { margin: 0; font-size: 14px; line-height: 1.6; color: #4B5B73; }
+.bk-had p b { display: block; margin-top: 2px; font-size: 16px; color: #07234B; }
+.bk-had-acts { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.bk-had-acts .btn { min-height: 44px; padding: 8px 10px; font-size: 14px; justify-content: center; text-align: center; }

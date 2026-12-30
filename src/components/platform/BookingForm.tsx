@@ -3,6 +3,7 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { useLang } from '../site/LangProvider'
 import { tp2 } from '@/lib/i18n-platform'
 import { bookUi, uiDir, uiLang, uiLocale } from '@/lib/i18n-chat'
+import { latinDigits } from '@/lib/contact'
 import { useMember } from './MemberProvider'
 
 const TZ = 'Asia/Dubai'
@@ -79,7 +80,7 @@ export function SlotPicker({ value, onChange }: { value: string; onChange: (iso:
 const STEPS = ['day', 'time', 'details', 'review'] as const
 
 /** Books in four small steps, one at a time: day → time → details → check and confirm. Used in the chat and on /book. */
-export function BookingForm({ project, property, chat, compact = false, language }: { project?: number; property?: number; chat?: { role: string; content: string }[]; compact?: boolean; language?: string }) {
+export function BookingForm({ project, property, chat, compact = false, language, again = false }: { project?: number; property?: number; chat?: { role: string; content: string }[]; compact?: boolean; language?: string; again?: boolean }) {
   const site = useLang()
   const lang = language ? uiLang(language) : site
   const x = bookUi(lang)
@@ -93,6 +94,9 @@ export function BookingForm({ project, property, chat, compact = false, language
   const [busy, setBusy] = useState(false)
   const [err, setErr] = useState('')
   const [done, setDone] = useState<{ when: string; manage: string } | null>(null)
+  const [had, setHad] = useState<string[]>([]) // consultations already booked under this phone or e-mail
+  const [sure, setSure] = useState(again) // the client knows and wants another one
+  const [kept, setKept] = useState(false)
   const slots = useSlots(round)
   const box = useRef<HTMLFormElement>(null)
   const moved = useRef(false)
@@ -105,20 +109,26 @@ export function BookingForm({ project, property, chat, compact = false, language
     else box.current?.querySelector<HTMLElement>('.bk-title')?.focus({ preventScroll: true })
   }, [step])
   const go = (n: number) => { moved.current = true; setErr(''); setStep(n) }
-  const set = (k: keyof typeof f) => (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => { setF({ ...f, [k]: e.target.value }); setErr('') }
+  const set = (k: keyof typeof f) => (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => { setF({ ...f, [k]: k === 'phone' ? latinDigits(e.target.value) : e.target.value }); setErr('') }
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault()
     if (step === 2) {
       if (f.name.trim().length < 2 || f.phone.replace(/\D/g, '').length < 7 || !/^[^\s@]+@[^\s@]+\.[a-z]{2,}$/i.test(f.email.trim())) return setErr(x.fields)
+      if (sure || busy) return go(3)
+      setBusy(true)
+      const c = await fetch('/api/consultations/check', { method: 'POST', credentials: 'include', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ phone: f.phone, email: f.email }) }).then((r) => (r.ok ? r.json() : null)).catch(() => null)
+      setBusy(false)
+      if (c?.existing?.length) return setHad(c.existing)
       return go(3)
     }
     if (step !== 3 || busy) return
     setBusy(true); setErr('')
-    const r = await fetch('/api/consultations/book', { method: 'POST', credentials: 'include', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ...f, startsAt: slot, project, property, chat, lang: lang === 'ar' ? 'ar' : 'en' }) }).catch(() => null)
+    const r = await fetch('/api/consultations/book', { method: 'POST', credentials: 'include', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ...f, startsAt: slot, project, property, chat, again: sure, lang: lang === 'ar' ? 'ar' : 'en' }) }).catch(() => null)
     const j = r ? await r.json().catch(() => ({})) : {}
     setBusy(false)
     if (r?.ok) return setDone({ when: fmtWhen(slot, lang), manage: j.manage })
+    if (j.error === 'exists') return setHad(j.existing || [])
     if (j.error === 'slot') { setSlot(''); setRound((n) => n + 1); go(1); return setErr(x.taken) }
     setErr(j.error === 'fields' ? x.fields : x.error)
   }
@@ -128,6 +138,17 @@ export function BookingForm({ project, property, chat, compact = false, language
       <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9.5" /><path d="m7.8 12.4 2.8 2.8 5.6-6" /></svg>
       <p>{done.when}<small>{x.done}</small></p>
       {done.manage && <a className="btn btn-outline" href={done.manage}>{x.manage}</a>}
+    </div>
+  )
+  if (had.length && !sure) return (
+    <div className="bk-had" role="status" dir={uiDir(lang)} lang={lang}>
+      <p>{x.have}{had.map((h) => <b key={h}>{fmtWhen(h, lang)}</b>)}</p>
+      {!kept && (
+        <div className="bk-had-acts">
+          <button type="button" className="btn btn-dark" onClick={() => setKept(true)}>{x.keep}</button>
+          <button type="button" className="btn btn-outline" onClick={() => { setSure(true); go(3) }}>{x.another}</button>
+        </div>
+      )}
     </div>
   )
   if (slots === null) return <Loading />
