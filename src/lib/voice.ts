@@ -27,12 +27,16 @@ const spent = async (payload: Payload) => (await payload.kv.get<{ usd: number }>
 export const voiceOpen = async (payload: Payload) => (await spent(payload)) < voiceCap()
 const charge = async (payload: Payload, usd: number) => { try { await payload.kv.set(monthKey(), { usd: (await spent(payload)) + usd }) } catch (err) { payload.logger.error({ err, msg: 'voice usage' }) } }
 
-export async function hear(payload: Payload, file: Blob, seconds: number): Promise<string | null> {
+/** Languages the listening model may be told to expect; any other code would make it refuse the recording. */
+const HEARD = new Set(['ar', 'en', 'fr', 'de', 'es', 'it', 'pt', 'ru', 'zh', 'hi', 'ur', 'fa', 'tr', 'ja', 'ko'])
+
+export async function hear(payload: Payload, file: Blob, seconds: number, lang = 'ar'): Promise<string | null> {
   const hook = await hookFor()
   const ext = audioExt(file.type)
   if (!hook || !ext) return null
   const form = new FormData()
   form.set('event', 'hear')
+  form.set('lang', HEARD.has(lang) ? lang : 'ar') // the language used so far: a hint, so a noisy recording is not taken for another language
   form.set('audio', new File([file], `voice.${ext}`, { type: file.type.split(';')[0] }))
   try {
     const r = await fetch(hook.url, { method: 'POST', headers: { 'x-webhook-secret': hook.secret }, body: form, signal: AbortSignal.timeout(30e3) })
