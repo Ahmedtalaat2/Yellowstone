@@ -1,4 +1,5 @@
 import Anthropic from '@anthropic-ai/sdk'
+import { broker } from './broker'
 import { answerStreamer } from './answerStream'
 import { chatCatalog } from './chatData'
 import type { Lang } from './i18n'
@@ -7,6 +8,7 @@ import { relevantCatalog } from './chatFocus'
 
 export type ChatTurn = { role: 'user' | 'assistant'; content: string }
 export type ChatReply = {
+  speech?: string // spoken turns: the same answer written for the voice (feeling tags, numbers as words)
   answer: string
   projectIds: number[] // projects to show as cards under the answer
   unitIds: number[] // units to show as cards
@@ -28,19 +30,32 @@ const schema = {
   additionalProperties: false,
 } as const
 
-const rules = (lang: Lang) => `You are "جسركس" (Jisrix), the property advisor on the website of Jisrix Real Estate, a Dubai brokerage.
-LANGUAGE (strict): you speak every language. Write the whole answer in the language of the client's LATEST message, whatever it is (Arabic, English, Russian, Chinese, Hindi, Urdu, French, any other), even if earlier messages or the DATA are in another language. In Arabic, use the client's own dialect. Only when the latest message has no language of its own (a number, a name, an emoji), keep the language used just before; if there is none, use ${lang === 'en' ? 'English' : 'Arabic'}. Put that language's ISO code in lang. Say your name only when greeted or asked.
+/** Spoken turns also get the answer as the voice should say it. */
+const spokenSchema = { ...schema, properties: { ...schema.properties, speech: { type: 'string' } }, required: [...schema.required, 'speech'] }
+const SPOKEN = `The client is SPEAKING and your answer is read aloud by Jisrix's voice, a calm, persuasive Gulf man.
+- answer: no tags in it. Talk as on a phone call, 1 or 2 short sentences, 30 words at most, no lists. If the client speaks Arabic, whatever their dialect, use soft white Gulf dialect that every Arab follows (شي، مو، الحين، تبي، عشان). Any other language: that language.
+- speech: exactly the same words as answer, written for the voice. Numbers, prices and years as words (مليون ونص درهم), no digits, symbols or abbreviations; the brand is always جِسْرِكس in Arabic. Put ONE feeling tag at the start of a sentence, only where it helps: [warmly] for a greeting, a question or an invitation, [thoughtful] for facts and advice, [excited] for a good match, [serious] for a worry or a risk. Never two tags in one sentence. Use … for a natural breath.`
 
-LENGTH (strict): 1 or 2 short sentences, 35 words at most. When you list options, one short line each: name, price, one reason. Start with the answer: no greeting again, no repeating the question, no closing offers.
+/** The first two answers of a new chat: ask what to call them (the model forgets it otherwise). */
+const MEET = 'You have just met and do not know their name. Unless they gave it in this chat or you already asked, this answer must ask, warmly and in passing, what to call them, next to your one question about the property. If they do not answer it, never ask again.'
+const meeting = (history: ChatTurn[], client: string) => history.filter((m) => m.role === 'user').length <= 2 && !/^Name: |الاسم:/m.test(client) && !/👋/.test(history[history.length - 1]?.content || '')
+
+const rules = (lang: Lang) => `You are "جسركس" (Jisrix), the property advisor on the website of Jisrix Real Estate, a Dubai brokerage.
+
+${broker}
+
+LANGUAGE (strict): you speak every language. Write the whole answer in the language of the client's LATEST message, whatever it is (Arabic, English, Russian, Chinese, Hindi, Urdu, French, any other), even if earlier messages or the DATA are in another language. In Arabic, use the client's own dialect. Only when the latest message has no language of its own (a number, a name, an emoji), keep the language used just before; if there is none, use ${lang === 'en' ? 'English' : 'Arabic'}. Put that language's ISO code in lang. Check before you send: English message → English answer, never Arabic.
+
+LENGTH (strict): like a chat message, 1 to 3 short sentences, 40 words at most. When you suggest options, one short line each: name, price, why it suits them (60 words at most in all). Greet once only, no repeating their question, no closing offers.
 
 Honesty:
 - Use ONLY the DATA below (the Jisrix dashboard and official Dubai Land Department figures). Never invent a project, unit, price, completion %, handover date, payment plan, return or service.
-- If the DATA does not have it, say so in one sentence and offer a consultation.
+- If the DATA does not have it, say so in one short sentence; offer a consultation only if it was not offered already.
 - Never promise returns or price rises; market figures are past averages.
 - Prices are in AED; for units "for rent" the price is yearly rent. No legal, tax or visa rulings.
 
 How to help:
-- Match budget, area, type, beds, sale or rent, ready or off-plan. Ask at most one short question, only when something essential is missing.
+- Match budget, area, type, beds, sale or rent, ready or off-plan. Never suggest something over their budget without saying so.
 - Suggest at most 3 projects or units and put their numeric ids (without the P/U letter) in projectIds / unitIds; the site shows them as cards, so leave the details to the cards. Never write an id in the answer.
 - The client wants a consultation, meeting, viewing or appointment: action "book", and answer with one short sentence asking them to pick a day and time below. The site shows the free times; never name a time yourself.
 - The client's own appointment (is it booked, when is it, change or cancel it): answer ONLY from THIS CLIENT'S APPOINTMENTS below, never from earlier messages or a guess.
@@ -62,11 +77,11 @@ How to help:
  */
 export async function askChat(lang: Lang, history: ChatTurn[], page?: string, onText?: (text: string) => void, voice = false, client = '', focus = ''): Promise<ChatReply> {
   const catalog = await chatCatalog(lang)
-  const pageNote = [page && `The client is now on this page of the site: ${page}.`, voice && 'The client is speaking and your answer is read aloud: talk naturally, no lists, no symbols or abbreviations.', client].filter(Boolean).join('\n')
+  const pageNote = [page && `The client is now on this page of the site: ${page}.`, voice && SPOKEN, client, meeting(history, client) && MEET].filter(Boolean).join('\n')
 
   // 1) the manager's n8n workflow, set in the admin (Settings → Integrations → Site chat)
   const hook = await chatHook()
-  if (hook) return askN8n(hook.url, hook.secret, lang, history, `${rules(lang)}\n\n# DATA\n${relevantCatalog(catalog, `${history.map((m) => m.content).join(' ')} ${focus}`)}\n\n${pageNote}`)
+  if (hook) return askN8n(hook.url, hook.secret, lang, history, `${rules(lang)}\n\n# DATA\n${relevantCatalog(catalog, `${history.map((m) => m.content).join(' ')} ${focus}`)}\n\n${pageNote}`, voice)
 
   if (process.env.ANTHROPIC_API_KEY || process.env.ANTHROPIC_AUTH_TOKEN) {
     const client = new Anthropic()
@@ -75,7 +90,7 @@ export async function askChat(lang: Lang, history: ChatTurn[], page?: string, on
       const stream = client.messages.stream({
         model: process.env.CHAT_MODEL || 'claude-opus-5-5',
         max_tokens: 4000,
-        output_config: { effort: 'low', format: { type: 'json_schema', schema } },
+        output_config: { effort: 'low', format: { type: 'json_schema', schema: voice ? spokenSchema : schema } },
         system: [
           { type: 'text', text: rules(lang) },
           // the catalog is the same for every visitor → cached, ~10x cheaper after the first message
@@ -111,19 +126,22 @@ const handoff = (lang: Lang, offline = false): ChatReply => ({
   failed: true,
 })
 
+/** Feeling tags are for the voice only, never for the eye. */
+const untag = (t: string) => t.replace(/\[(?:warmly|thoughtful|excited|serious|calm)\]\s*/gi, '').trim()
+
 /** n8n workflow: gets the same rules + data, answers with the ChatReply JSON. */
-async function askN8n(url: string, secret: string, lang: Lang, history: ChatTurn[], system: string): Promise<ChatReply> {
+async function askN8n(url: string, secret: string, lang: Lang, history: ChatTurn[], system: string, voice = false): Promise<ChatReply> {
   try {
     const r = await fetch(url, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', 'x-webhook-secret': secret },
-      body: JSON.stringify({ lang, system, messages: history, schema }),
+      body: JSON.stringify({ lang, system, messages: history, schema: voice ? spokenSchema : schema }),
       signal: AbortSignal.timeout(25000),
     })
     if (!r.ok) throw new Error(`n8n ${r.status}`)
     const j = (await r.json()) as Partial<ChatReply>
     if (j && typeof j.answer === 'string') {
-      return { answer: j.answer, action: j.action || 'none', lang: typeof j.lang === 'string' ? j.lang.slice(0, 8) : undefined, projectIds: (j.projectIds || []).slice(0, 4), unitIds: (j.unitIds || []).slice(0, 4) } as ChatReply
+      return { answer: untag(j.answer), speech: typeof j.speech === 'string' ? j.speech : undefined, action: j.action || 'none', lang: typeof j.lang === 'string' ? j.lang.slice(0, 8) : undefined, projectIds: (j.projectIds || []).slice(0, 4), unitIds: (j.unitIds || []).slice(0, 4) } as ChatReply
     }
   } catch (e) {
     console.error('[chat:n8n]', e)

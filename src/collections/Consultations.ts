@@ -139,7 +139,7 @@ export const Consultations: CollectionConfig = {
               ])
               const reply = await askChat(lang, history, page, (t) => send({ t }), b.voice === true, [note, known.note].filter(Boolean).join('\n\n'), known.focus)
               const [projects, units] = await Promise.all([find('projects', reply.projectIds), find('properties', reply.unitIds)])
-              send({ done: { ...reply, ...(reply.action === 'mine' && mine.length ? { bookings: mine } : {}), ...(b.voice === true ? { say: signAnswer(reply.answer) } : {}), cards: [...projects.map((p) => lite(p as Any, 'project')), ...units.map((u) => lite(u as Any, 'property'))] } })
+              send({ done: { ...reply, ...(reply.action === 'mine' && mine.length ? { bookings: mine } : {}), ...(b.voice === true ? { say: signAnswer(reply.speech || reply.answer) } : {}), cards: [...projects.map((p) => lite(p as Any, 'project')), ...units.map((u) => lite(u as Any, 'property'))] } })
               // the client has the answer; now save the chat and refresh what we know about them
               const said = history[history.length - 1].content, at = Date.now()
               const answer = { role: 'assistant' as const, content: reply.answer, at, lang: reply.lang, p: projects.map((p) => Number(p.id)), u: units.map((u) => Number(u.id)) }
