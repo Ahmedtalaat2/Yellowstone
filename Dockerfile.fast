@@ -1,4 +1,4 @@
 # Fast deploy: the app image is already built on GitHub (.github/workflows/build-image.yml).
 # In Coolify set "Dockerfile Location" to /Dockerfile.fast. The line below is updated
 # automatically after every build, so each deploy only downloads the new image (~1-2 min).
-FROM ghcr.io/ahmedtalaat2/yellowstone@sha256:f52e2ad0f44aeb0cb94c6ba3a7682ff5e9d092f876988956191056d6ca9f2937
+FROM ghcr.io/ahmedtalaat2/yellowstone@sha256:b9d398fd0f71350e3788acdd154155bc48d0ebc8ac4d06363c95806af2558f59
