@@ -1,7 +1,8 @@
 import { unstable_cache } from 'next/cache'
 import { getPayloadClient } from './payload'
 import { statusLabel, typeLabel } from './format'
-import { boardRows, loadStats } from './market'
+import { marketLines } from './chatMarket'
+import { RANKS } from './chatFocus'
 import type { Lang } from './i18n'
 
 type Any = Record<string, any>
@@ -16,12 +17,12 @@ const clean = (s?: string | null) => (s || '').replace(/\s+/g, ' ').trim()
 export async function buildCatalog(lang: Lang) {
   const payload = await getPayloadClient()
   const common = { depth: 1, locale: lang, overrideAccess: false, pagination: false } as const
-  const [projects, units, areas, devs, stats] = await Promise.all([
+  const [projects, units, areas, devs, market] = await Promise.all([
     payload.find({ collection: 'projects', ...common, limit: 500, where: { _status: { equals: 'published' } } }),
     payload.find({ collection: 'properties', ...common, limit: 800, where: { and: [{ _status: { equals: 'published' } }, { availability: { equals: 'available' } }] } }),
     payload.find({ collection: 'areas', ...common, limit: 300 }),
     payload.find({ collection: 'developers', ...common, limit: 300 }),
-    loadStats().catch(() => []),
+    marketLines(lang).catch(() => ({ head: [], areas: [] })),
   ])
   const en = lang === 'en'
   const P = (projects.docs as Any[]).map((p) =>
@@ -40,7 +41,7 @@ export async function buildCatalog(lang: Lang) {
   const U = (units.docs as Any[]).map((u) =>
     [
       `U${u.id}`, u.title, `slug=${u.slug}`, u.purpose === 'rent' ? (en ? 'for rent (yearly)' : 'للإيجار سنوي') : en ? 'for sale' : 'للبيع',
-      typeLabel(u.type, lang), u.bedrooms != null && (u.bedrooms === 0 ? 'studio' : `${u.bedrooms} beds`), u.size && `${num(u.size)} sqft`,
+      typeLabel(u.type, lang), u.bathrooms && `${u.bathrooms} baths`, u.bedrooms != null && (u.bedrooms === 0 ? 'studio' : `${u.bedrooms} beds`), u.size && `${num(u.size)} sqft`,
       u.price ? `AED ${num(u.price)}` : 'price on request', u.serviceCharge && `service charge AED ${num(u.serviceCharge)}/sqft`,
       name(u.project) && `project=P${(u.project as Any).id} ${name(u.project)}`, name(u.area) && `area=${name(u.area)}`,
       u.completion === 'offplan' ? 'off-plan' : 'ready', u.permitNumber && `permit ${u.permitNumber}`,
@@ -55,14 +56,9 @@ export async function buildCatalog(lang: Lang) {
   const D = (devs.docs as Any[]).map((d) =>
     [`D${d.id}`, d.name, `slug=${d.slug}`, d.foundedYear && `founded ${d.foundedYear}`, d.headquarters && `HQ ${d.headquarters}`, clean(d.shortDescription)].filter(Boolean).join(' | '),
   )
-  const sale = boardRows(stats as never, 'sale')
-  const rent = new Map(boardRows(stats as never, 'rent').map((r) => [r.areaKey, r]))
-  const M = sale.map((r) =>
-    [`${r.areaKey}`, `month ${r.month}`, r.avgSqft && `sale AED ${num(r.avgSqft)}/sqft`, r.yoy != null && `yearly ${r.yoy}%`, `${r.count} deals`, rent.get(r.areaKey)?.avgPrice && `avg yearly rent AED ${num(rent.get(r.areaKey)!.avgPrice)}`, r.yieldPct != null && `gross yield ${r.yieldPct}%`].filter(Boolean).join(' | '),
-  )
   return [
     '## PROJECTS', ...P, '', '## AVAILABLE UNITS', ...U, '', '## AREAS', ...A, '', '## DEVELOPERS', ...D,
-    '', '## OFFICIAL MARKET FIGURES (Dubai Land Department open data, monthly)', ...(M.length ? M : ['none yet']),
+    '', '## OFFICIAL MARKET FIGURES (Dubai Land Department open data, monthly)', ...(market.areas.length ? market.areas : ['none yet']), RANKS, ...market.head,
   ].join('\n')
 }
 

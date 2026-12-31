@@ -10,12 +10,14 @@ import { bookUi, uiDir, uiLang } from '@/lib/i18n-chat'
 import { useVoice } from './useVoice'
 import { VoiceNote, mmss } from './VoiceNote'
 import { clearVoices, measure, pruneVoices, readVoice, type Voice } from '@/lib/voiceStore'
+import { ChatTable } from './ChatTable'
+import type { ChatTable as ChatTableData } from '@/lib/chatMarket'
 import { contactIn } from '@/lib/contact'
 import { useMember } from './MemberProvider'
 
 type Card = { id: number; kind: 'project' | 'property'; title: string; slug: string; img: string; price: number | null; purpose?: string }
 type Mine = { startsAt: string; manage?: string } // the client's own booking
-type Msg = { bookings?: Mine[]; role: 'user' | 'assistant'; content: string; cards?: Card[]; action?: string; lang?: string; say?: string; speech?: string; at?: number; voice?: Voice; state?: 'sending' | 'failed' }
+type Msg = { table?: ChatTableData | null; t?: string[]; bookings?: Mine[]; role: 'user' | 'assistant'; content: string; cards?: Card[]; action?: string; lang?: string; say?: string; speech?: string; at?: number; voice?: Voice; state?: 'sending' | 'failed' }
 const KEY = 'jx-chat-2'
 const KEEP = 180 * 864e5 // a guest's chat stays this long in their browser
 const AWAY = 6 * 3600e3 // after this long, opening the chat again brings a welcome with suggestions
@@ -126,7 +128,7 @@ export function ChatWidget({ whatsapp }: { whatsapp?: string | null }) {
       if (id) {
         round.current++
         setSyncing(true)
-        const guest = !owner.current && list.length ? { add: lines(list).map((m) => ({ role: m.role, content: m.content, at: m.at, lang: m.lang, p: m.cards?.filter((c) => c.kind === 'project').map((c) => c.id), u: m.cards?.filter((c) => c.kind === 'property').map((c) => c.id) })), memory: known } : {}
+        const guest = !owner.current && list.length ? { add: lines(list).map((m) => ({ role: m.role, content: m.content, at: m.at, lang: m.lang, p: m.cards?.filter((c) => c.kind === 'project').map((c) => c.id), u: m.cards?.filter((c) => c.kind === 'property').map((c) => c.id), t: m.t })), memory: known } : {}
         const r = await fetch('/api/members/chat', { method: 'POST', credentials: 'include', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ lang, ...guest }), signal: AbortSignal.timeout(8000) }).then((r) => (r.ok ? r.json() : null)).catch(() => null)
         setSyncing(false)
         if (r) {
@@ -287,11 +289,11 @@ export function ChatWidget({ whatsapp }: { whatsapp?: string | null }) {
             shown += ev.t
             put([...next, { role: 'assistant', content: shown }])
           } else if (ev.done) {
-            const j = ev.done as { answer: string; bookings?: Mine[]; cards?: Card[]; action?: string; lang?: string; say?: string; speech?: string }
+            const j = ev.done as { answer: string; bookings?: Mine[]; table?: ChatTableData | null; cards?: Card[]; action?: string; lang?: string; say?: string; speech?: string }
             answered = true
             const sound = spoken && j.say ? await voice.fetchAnswer(j.speech || j.answer, j.say) : null // no voice: the answer shows as text
             const note = sound ? await measure(j.say!, sound) : undefined
-            put([...next, { voice: note, role: 'assistant', content: j.answer, cards: j.cards, bookings: j.bookings, action: j.action, lang: j.lang, say: j.say, speech: j.speech, at: Date.now() }])
+            put([...next, { voice: note, role: 'assistant', content: j.answer, table: j.table, t: j.table?.ids, cards: j.cards, bookings: j.bookings, action: j.action, lang: j.lang, say: j.say, speech: j.speech, at: Date.now() }])
             if (mine !== round.current) continue
             setBusy(false)
             if (note && openRef.current && !voice.isBusy()) voice.play(note.id)
@@ -334,6 +336,7 @@ export function ChatWidget({ whatsapp }: { whatsapp?: string | null }) {
                   ? <VoiceNote v={m.voice} state={m.state} active={voice.current === m.voice.id} playing={voice.current === m.voice.id && voice.playing} pos={voice.pos} rate={voice.rate} t={x.voice}
                       onPlay={() => listen(m)} onPause={voice.pause} onSeek={(s) => listen(m, s)} onRate={voice.faster} onRetry={() => retry(m)} />
                   : <p dir="auto">{m.content}</p>}
+                {m.table && <ChatTable table={m.table} rtl={uiDir(m.lang || lang) === 'rtl' && /[\u0600-\u06FF]/.test(m.table.foot)} />}
                 {m.cards && m.cards.length > 0 && (
                   <div className="cw-cards">
                     {m.cards.map((c) => (

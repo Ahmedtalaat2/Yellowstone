@@ -2192,3 +2192,19 @@ html[dir="rtl"] .mk-tile > :is(b, .mk-chg)[dir="ltr"] { text-align: right; }
   .tm-photo { flex: none; width: 104px; aspect-ratio: 4 / 5; border-radius: 13px; } .tm-photo span { font-size: 36px; }
   .tm-in { padding: 0; } .tm h3 { font-size: 16.5px; } .tm-bio { margin-top: 6px; font-size: 14px; line-height: 1.65; } .tm-langs { padding-top: 10px; margin: 0; }
 }
+
+/* market figures and comparisons inside the chat */
+.cw-msg:has(.cw-tb) { width: 100%; max-width: 100%; box-sizing: border-box; }
+.cw-tb { margin-top: 10px; overflow: hidden; border: 1px solid #DCE4EE; border-radius: 13px; background: #fff; white-space: normal; }
+.cw-tb table { width: 100%; border-collapse: collapse; table-layout: fixed; font-size: 13.5px; line-height: 1.45; }
+.cw-tb caption { padding: 10px 12px; background: #07234B; color: #fff; font-weight: 600; font-size: 14.5px; text-align: center; }
+.cw-tb :is(th, td) { padding: 9px 8px; text-align: center; vertical-align: middle; overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }
+.cw-tb :is(th, td) + :is(th, td) { border-inline-start: 1px solid #E6ECF3; }
+.cw-tb tr + tr > *, .cw-tb thead + tbody tr:first-child > * { border-top: 1px solid #E6ECF3; }
+.cw-tb thead :is(th, td) { background: #F0F4F9; color: #07234B; font-weight: 700; }
+.cw-tb tbody th { color: #4B5B73; font-weight: 500; } .cw-tb tbody td { color: #1A1A1A; font-weight: 600; }
+.cw-tb th a { color: #07234B; text-decoration: underline; text-underline-offset: 3px; text-decoration-color: #9FB0C8; }
+.cw-tb b { white-space: nowrap; } .cw-tb b.up { color: #157F3B; } .cw-tb b.down { color: #C2410C; }
+.cw-tb svg { display: inline-block; vertical-align: middle; max-width: 100%; }
+.cw-tb p { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px 12px; padding: 9px 12px; border-top: 1px solid #E6ECF3; font-size: 12px; line-height: 1.6; color: #5B6B82; }
+.cw-tb p a { color: #C2410C; font-weight: 600; }

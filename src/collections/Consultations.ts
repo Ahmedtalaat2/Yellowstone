@@ -1,4 +1,6 @@
 import type { CollectionConfig, Payload, PayloadRequest } from 'payload'
+import { foldSearch } from '../lib/fold'
+import { chatTable, cleanIds, tableLang } from '../lib/chatMarket'
 import { adminOnly, canSection, hiddenUnless, staffReq } from '../access'
 import { allow, clientIp, tooMany } from '../lib/security'
 import { fromN8n, notifyN8n, siteUrl } from '../lib/notify'
@@ -42,6 +44,8 @@ export const bookingStatusOptions = [
 ]
 
 /** الاستشارات: every booked appointment (from the site form, the chat, or added by staff). Synced to the calendar by n8n. */
+const COMPARES = /قارن|مقارن|الفرق بين|افضل من|احسن من|compar|difference| vs |better/
+
 export const Consultations: CollectionConfig = {
   slug: 'consultations',
   labels: { singular: { ar: 'استشارة', en: 'Consultation' }, plural: { ar: 'الاستشارات', en: 'Consultations' } },
@@ -138,11 +142,15 @@ export const Consultations: CollectionConfig = {
                 clientNote(req.payload, { member, memory, lang, away }),
               ])
               const reply = await askChat(lang, history, page, (t) => send({ t }), b.voice === true, [note, known.note].filter(Boolean).join('\n\n'), known.focus)
-              const [projects, units] = await Promise.all([find('projects', reply.projectIds), find('properties', reply.unitIds)])
-              send({ done: { ...reply, ...(reply.action === 'mine' && mine.length ? { bookings: mine } : {}), ...(b.voice === true ? { say: signAnswer(reply.speech || reply.answer) } : {}), cards: [...projects.map((p) => lite(p as Any, 'project')), ...units.map((u) => lite(u as Any, 'property'))] } })
+              let rows = cleanIds(reply.table)
+              // a comparison of our own listings that came back as cards: the table says more
+              if (!rows.length && COMPARES.test(foldSearch(history[history.length - 1].content))) rows = reply.projectIds.length > 1 ? reply.projectIds.map((i) => `P${i}`) : reply.unitIds.length > 1 ? reply.unitIds.map((i) => `U${i}`) : []
+              if (rows.length) { reply.projectIds = []; reply.unitIds = [] }
+              const [projects, units, table] = await Promise.all([find('projects', reply.projectIds), find('properties', reply.unitIds), chatTable(req.payload, rows, tableLang(reply.lang, lang))])
+              send({ done: { ...reply, table, ...(reply.action === 'mine' && mine.length ? { bookings: mine } : {}), ...(b.voice === true ? { say: signAnswer(reply.speech || reply.answer) } : {}), cards: [...projects.map((p) => lite(p as Any, 'project')), ...units.map((u) => lite(u as Any, 'property'))] } })
               // the client has the answer; now save the chat and refresh what we know about them
               const said = history[history.length - 1].content, at = Date.now()
-              const answer = { role: 'assistant' as const, content: reply.answer, at, lang: reply.lang, p: projects.map((p) => Number(p.id)), u: units.map((u) => Number(u.id)) }
+              const answer = { role: 'assistant' as const, content: reply.answer, at, lang: reply.lang, p: projects.map((p) => Number(p.id)), u: units.map((u) => Number(u.id)), ...(table ? { t: rows } : {}) }
               if (member) await addToLog(req.payload, member.id, [...(away ? [] : [{ role: 'user' as const, content: said, at }]), answer])
               if (!away && !reply.failed) {
                 const fresh = await remember(memory, history.slice(-3))
