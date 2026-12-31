@@ -1,7 +1,8 @@
 import { foldSearch } from './fold'
 
+export const RANKS = '### Whole market and rankings'
 const MARKET = '## OFFICIAL MARKET FIGURES'
-const ABOUT_MARKET = /سوق|سعر|اسعار|عائد|استثمار|ايجار|ارخص|اغل|ارتفع|صفق|متوسط|market|price|yield|invest|rent|roi|deals|average|cheap/
+const ABOUT_MARKET = /سوق|سعر|اسعار|عائد|استثمار|ايجار|ارخص|اغل|ارتفع|صفق|متوسط|market|price|yield|invest|rent|roi|deals|average|cheap|grow|compare|rank|statistic|figures|نمو|قارن|مقارن|احصا|تحليل|حلل|ترتيب|بيع|مبيع|افضل|احسن|اعل|best|top|compar|prix|precio|preis|statist|croissance|rendement/
 const deals = (l: string) => Number(/(\d+) deals/.exec(l)?.[1] || 0)
 
 /**
@@ -11,11 +12,14 @@ const deals = (l: string) => Number(/(\d+) deals/.exec(l)?.[1] || 0)
 export function relevantCatalog(catalog: string, talk: string) {
   const at = catalog.indexOf(MARKET)
   if (at < 0) return catalog
-  const [head, ...lines] = catalog.slice(at).split('\n')
-  if (lines.length <= 25) return catalog
-  const bare = (t: string) => foldSearch(t).split(' ').map((w) => w.replace(/^(و|ب|ل)?ال/, '')).filter((w) => w.length > 2 && w !== 'دبي' && w !== 'dubai')
+  const [body, ranks = ''] = catalog.slice(at).split(`\n${RANKS}\n`)
+  const [head, ...lines] = body.split('\n')
+  const hot = ABOUT_MARKET.test(foldSearch(talk)) || /[^\u0000-\u024f\u0600-\u06ff\u2000-\u2bff\ud800-\udfff\ufe0f]{4}/.test(talk) // other scripts: no word list, so send it
+  const tail = hot && ranks ? `\n${RANKS}\n${ranks}` : ''
+  if (lines.length <= 25) return `${catalog.slice(0, at)}${body}${tail}`
+  const bare = (t: string) => foldSearch(t).split(' ').map((w) => w.replace(/^(و|ب|ل)?ال/, '').replace(/^لل/, '').replace(/(?<=.{3})[اه]$/, '')).filter((w) => w.length > 2 && w !== 'دبي' && w !== 'dubai')
   const said = new Set(bare(talk))
-  const named = lines.filter((l) => bare(l.split(' | ')[0]).some((w) => said.has(w))).slice(0, 25)
-  const busiest = [...lines].sort((a, b) => deals(b) - deals(a)).slice(0, ABOUT_MARKET.test(foldSearch(talk)) ? 40 : 10)
-  return `${catalog.slice(0, at)}${head}\n${[...new Set([...named, ...busiest])].join('\n')}`
+  const named = lines.filter((l) => bare(l.split(' | ')[1] || '').some((w) => said.has(w))).slice(0, 25)
+  const busiest = [...lines].sort((a, b) => deals(b) - deals(a)).slice(0, hot ? 40 : 10)
+  return `${catalog.slice(0, at)}${head}\n${[...new Set([...named, ...busiest])].join('\n')}${tail}`
 }

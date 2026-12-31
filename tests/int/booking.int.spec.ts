@@ -22,8 +22,8 @@ describe('office hours', () => {
 })
 
 describe('relevantCatalog', () => {
-  const rows = Array.from({ length: 200 }, (_, i) => `منطقه رقم${i} | sale AED 1,000/sqft | ${i} deals`)
-  const cat = ['## PROJECTS', 'P1 | فيلا', '', '## OFFICIAL MARKET FIGURES (x)', 'ميدان وان | sale AED 1,852/sqft | 1 deals', ...rows].join('\n')
+  const rows = Array.from({ length: 200 }, (_, i) => `M:r${i} | منطقه رقم${i} | sale AED 1,000/sqft | ${i} deals`)
+  const cat = ['## PROJECTS', 'P1 | فيلا', '', '## OFFICIAL MARKET FIGURES (x)', 'M:meydan one | ميدان وان / Meydan One | sale AED 1,852/sqft | 1 deals', ...rows].join('\n')
   it('keeps projects and the area the client named, and cuts the rest', () => {
     const out = relevantCatalog(cat, 'عايز اعرف الأسعار في الميدان')
     expect(out).toContain('P1 | فيلا')

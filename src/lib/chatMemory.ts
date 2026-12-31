@@ -1,12 +1,13 @@
 import type { Payload } from 'payload'
 import { sql } from '@payloadcms/db-postgres'
+import { chatTable, cleanIds, tableLang } from './chatMarket'
 import { chatHook } from './chatHook'
 import { mediaUrl } from './fmt'
 import type { Interests } from './interests'
 
 type Any = Record<string, any>
-/** One saved line of a client's chat. p / u = projects and units shown as cards (ids only, so prices are never old). */
-export type LogLine = { role: 'user' | 'assistant'; content: string; at: number; lang?: string; p?: number[]; u?: number[] }
+/** One saved line of a client's chat. p / u = projects and units shown as cards, t = rows of the table (ids only, so prices are never old). */
+export type LogLine = { role: 'user' | 'assistant'; content: string; at: number; lang?: string; p?: number[]; u?: number[]; t?: string[] }
 export const MAX_LOG = 60
 const MAX_MEMORY = 700
 
@@ -19,10 +20,10 @@ export function cleanLog(v: unknown, now = Date.now()): LogLine[] {
     .filter((m: Any) => (m?.role === 'user' || m?.role === 'assistant') && typeof m.content === 'string' && m.content.trim())
     .slice(-MAX_LOG)
     .map((m: Any) => {
-      const p = numbers(m.p), u = numbers(m.u), at = Number(m.at)
+      const p = numbers(m.p), u = numbers(m.u), at = Number(m.at), t = m.role === 'assistant' ? cleanIds(m.t) : []
       return {
         role: m.role, content: m.content.trim().slice(0, 1200), at: at > 0 && at <= now ? at : now,
-        ...(typeof m.lang === 'string' ? { lang: m.lang.slice(0, 8) } : {}), ...(p.length ? { p } : {}), ...(u.length ? { u } : {}),
+        ...(typeof m.lang === 'string' ? { lang: m.lang.slice(0, 8) } : {}), ...(p.length ? { p } : {}), ...(u.length ? { u } : {}), ...(t.length ? { t } : {}),
       }
     })
 }
@@ -42,8 +43,9 @@ export async function showLog(payload: Payload, log: LogLine[], lang: 'ar' | 'en
   const load = async (collection: 'projects' | 'properties', ids: number[]) =>
     new Map<number, Any>(ids.length ? (await payload.find({ collection, where: { id: { in: [...new Set(ids)] } }, depth: 1, locale: lang, overrideAccess: false, limit: 200, pagination: false })).docs.map((d) => [d.id as number, d as Any]) : [])
   const [projects, units] = await Promise.all([load('projects', log.flatMap((l) => l.p || [])), load('properties', log.flatMap((l) => l.u || []))])
-  return log.map(({ p = [], u = [], ...l }) => ({
-    ...l,
+  const tables = await Promise.all(log.map((l) => (l.t?.length ? chatTable(payload, l.t, tableLang(l.lang, lang)) : null)))
+  return log.map(({ p = [], u = [], t, ...l }, i) => ({
+    ...l, ...(tables[i] ? { table: tables[i], t } : {}),
     cards: [...p.flatMap((id) => (projects.has(id) ? [card(projects.get(id)!, 'project')] : [])), ...u.flatMap((id) => (units.has(id) ? [card(units.get(id)!, 'property')] : []))],
   }))
 }
