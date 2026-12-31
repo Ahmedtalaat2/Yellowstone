@@ -4,6 +4,7 @@ import { useLang } from '../site/LangProvider'
 import { lp } from '@/lib/i18n'
 import { tp2 } from '@/lib/i18n-platform'
 import { formatPrice } from '@/lib/fmt'
+import { IcOut } from './AccountLink'
 import { useMember } from './MemberProvider'
 import { Change, fmtNum } from './MarketBits'
 import { AreaChart, monthLabel } from './MarketCharts'
@@ -80,7 +81,10 @@ export function AccountView({ unsubscribed }: { unsubscribed?: boolean }) {
           <h1 className="h2">{greet}</h1>
           <p>{T('ده ملخص كل اللي بتتابعه، وبيتحدّث لوحده كل ما يحصل جديد.', 'Everything you follow in one place, updated on its own.')}</p>
         </div>
-        <span className="acc-mail" dir="ltr">{member.email}</span>
+        <div className="acc-me">
+          <span className="acc-mail" dir="ltr">{member.email}</span>
+          <button type="button" className="acc-out" onClick={() => logout().then(() => (location.href = lp(lang, '/')))}><IcOut />{x.logout}</button>
+        </div>
       </header>
 
       {missing.length > 0 && (
@@ -263,7 +267,6 @@ export function AccountView({ unsubscribed }: { unsubscribed?: boolean }) {
       </section>
 
       <section className="pf-sec pf-danger">
-        <button type="button" className="btn btn-outline" onClick={() => logout().then(() => (location.href = lp(lang, '/')))}>{x.logout}</button>
         {sure ? (
           <span className="pf-sure">{x.delSure} <button type="button" className="danger" onClick={async () => { await fetch('/api/members/delete', { method: 'POST', credentials: 'include' }); setMember(null); location.href = lp(lang, '/') }}>{x.delYes}</button> <button type="button" onClick={() => setSure(false)}>{x.no}</button></span>
         ) : <button type="button" className="pf-link-danger" onClick={() => setSure(true)}>{x.del}</button>}
