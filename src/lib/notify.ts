@@ -59,7 +59,7 @@ const esc = (v: unknown) => String(v ?? '').replace(/[&<>"']/g, (c) => ({ '&': '
  * The one look of every client mail: navy top with the wordmark, a white card, a quiet footer.
  * Tables and inline styles only, no pictures: mail apps drop style sheets and hide images until the client allows them.
  */
-function wrap(lang: string, title: string, body: string, preview = '') {
+function wrap(lang: string, title: string, body: string, preview = '', links = true) {
   const en = lang === 'en', site = siteUrl(en ? '/en' : '/')
   const font = en ? "'Segoe UI',Roboto,Helvetica,Arial,sans-serif" : "'Segoe UI',Tahoma,Arial,sans-serif"
   const link = 'color:#5B6B82;text-decoration:underline'
@@ -77,8 +77,8 @@ function wrap(lang: string, title: string, body: string, preview = '') {
 <h1 style="margin:0 0 10px;font-size:23px;line-height:1.3;font-weight:700;color:#07234B">${title}</h1>${body}</td></tr></table>
 </td></tr>
 <tr><td align="center" style="padding:26px 20px 38px;color:#5B6B82;font-size:12px;line-height:1.8">
-${en ? 'Jisrix Real Estate, Dubai' : 'جسركس العقارية، دبي'}<br>
-<a href="${esc(site)}" style="${link}">${en ? 'Visit the website' : 'زيارة الموقع'}</a> &nbsp;·&nbsp; <a href="${esc(siteUrl(en ? '/en/privacy' : '/privacy'))}" style="${link}">${en ? 'Privacy policy' : 'سياسة الخصوصية'}</a>
+${en ? 'Jisrix Real Estate, Dubai' : 'جسركس العقارية، دبي'}${links ? `<br>
+<a href="${esc(site)}" style="${link}">${en ? 'Visit the website' : 'زيارة الموقع'}</a> &nbsp;·&nbsp; <a href="${esc(siteUrl(en ? '/en/privacy' : '/privacy'))}" style="${link}">${en ? 'Privacy policy' : 'سياسة الخصوصية'}</a>` : ''}
 </td></tr></table></body></html>`
 }
 
@@ -93,7 +93,7 @@ export function build(event: string, d: Record<string, unknown>, staff: string):
       html: wrap('en', 'Confirm your e-mail', `<p style="margin:0 0 22px">Enter this code on the Jisrix website to sign in as <b style="color:#07234B">${esc(d.email)}</b>.</p>
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr><td align="center" bgcolor="#F3F7FC" style="background:#F3F7FC;border:1px solid #DCE6F2;border-radius:14px;padding:22px 8px"><span style="font-family:'SF Mono',Consolas,Menlo,monospace;font-size:36px;line-height:1.1;font-weight:700;letter-spacing:.26em;margin-right:-.26em;color:#07234B">${code}</span></td></tr></table>
 <p style="margin:14px 0 0;text-align:center;font-size:13px;color:#5B6B82">Works for ${mins} minutes, one time only.</p>
-<p style="margin:26px 0 0;padding-top:20px;border-top:1px solid #E8EEF5;font-size:13px;color:#5B6B82"><b style="color:#07234B">Keep this code private.</b> Jisrix will never ask you for it by phone or message. If you did not ask for it, you can ignore this e-mail and nothing will change.</p>`, `Your code works for ${mins} minutes. Never share it.`) }]
+<p style="margin:26px 0 0;padding-top:20px;border-top:1px solid #E8EEF5;font-size:13px;color:#5B6B82"><b style="color:#07234B">Keep this code private.</b> Jisrix will never ask you for it by phone or message. If you did not ask for it, you can ignore this e-mail and nothing will change.</p>`, `Your code works for ${mins} minutes. Never share it.`, false) }] // no links: a code mail with a link looks like phishing to mail filters
   }
   if (event === 'member.welcome') {
     const title = 'Welcome to Jisrix'
