@@ -28,8 +28,8 @@ export default async function Blog({ searchParams, params }: { searchParams: Pro
   const res = await cachedFind({ collection: 'posts', overrideAccess: false, where: sp.cat ? { category: { equals: sp.cat } } : undefined, sort: '-publishedAt', limit: 12, page, depth: 1, locale: lang })
   return (
     <Shell lang={lang}>
-      <h1 className="sr-only">{b.metaTitle}</h1>
-      <div className="container" style={{ padding: '40px 0 90px' }}>
+      <div className="page-title"><div className="container"><h1>{b.title}</h1><p>{b.sub}</p></div></div>
+      <div className="container" style={{ padding: '20px 0 90px' }}>
         <div className="cats">
           <Link className={`chip${!sp.cat ? ' on' : ''}`} href={lp(lang, '/blog')}>{b.all}</Link>
           {postCategories.map((c) => <Link key={c.value} className={`chip${sp.cat === c.value ? ' on' : ''}`} href={lp(lang, `/blog?cat=${c.value}`)}>{c.label[lang]}</Link>)}

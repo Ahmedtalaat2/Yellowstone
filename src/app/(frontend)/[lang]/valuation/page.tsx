@@ -1,9 +1,8 @@
 import type { Metadata } from 'next'
-import Link from 'next/link'
 import { cachedFind } from '@/lib/payload'
 import { Shell } from '@/components/site/Shell'
 import { ValuationForm } from '@/components/platform/ValuationForm'
-import { asLang, lp, t } from '@/lib/i18n'
+import { asLang, lp } from '@/lib/i18n'
 
 export const revalidate = 300
 type LP = Promise<{ lang: string }>
@@ -29,12 +28,13 @@ export default async function ValuationPage({ params, searchParams }: { params: 
   const area0 = areas.some((a) => a.v === sp.area) ? String(sp.area) : ''
   return (
     <Shell lang={lang}>
-      <div className="container" style={{ padding: '28px 0 90px', maxWidth: 760 }}>
-        <div className="crumbs"><Link href={lp(lang, '/')}>{t(lang).nav.home}</Link> › <Link href={lp(lang, '/market')}>{t(lang).nav.market}</Link> › {ar ? 'بيتك يسوى كام' : 'Home value'}</div>
-        <h1 className="h2">{ar ? 'بيتك يسوى كام؟' : 'What is my home worth?'}</h1>
-        <p className="section-sub" style={{ marginBottom: 20 }}>{ar ? 'اختار المنطقة ونوع الوحدة ومساحتها، ونحسبلك السعر من الصفقات الرسمية المسجلة.' : 'Pick the area, type and size: we work it out from official registered deals.'}</p>
+      <div className="page-title"><div className="container">
+        <h1>{ar ? 'بيتك يسوى كام؟' : 'What is my home worth?'}</h1>
+        <p>{ar ? 'اختار المنطقة ونوع الوحدة ومساحتها، ونحسبلك السعر من الصفقات الرسمية المسجلة.' : 'Pick the area, type and size: we work it out from official registered deals.'}</p>
+      </div></div>
+      <div className="container" style={{ padding: '20px 0 90px' }}><div style={{ maxWidth: 760 }}>
         {areas.length ? <ValuationForm areas={areas} area0={area0} project0={area0 ? String(sp.project || '') : ''} /> : <div className="empty">{ar ? 'الأرقام هتظهر هنا قريب.' : 'Figures coming soon.'}</div>}
-      </div>
+      </div></div>
     </Shell>
   )
 }

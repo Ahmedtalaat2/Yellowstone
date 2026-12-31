@@ -56,8 +56,8 @@ export default async function PropertiesPage({ params, searchParams }: { params:
   const names = { areas: areas.docs as never as { id: number; name?: string }[], devs: devs.docs as never as { id: number; name?: string }[] }
   return (
     <Shell lang={lang}>
-      <h1 className="sr-only">{tp.metaTitle}</h1>
-      <div className="container" style={{ padding: '28px 0 80px' }}>
+      <div className="page-title"><div className="container"><h1>{tp.title}</h1><p>{tp.sub}</p></div></div>
+      <div className="container">
         <div className="listing">
         {/* Same filter card as the projects page. Only what a buyer/tenant really decides on (Ahmed 2026-12-20: keep it simple):
             sale or rent, type, area, beds, price. Developer / residential-commercial still work from links (?developer= etc.). */}

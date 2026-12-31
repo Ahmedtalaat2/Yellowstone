@@ -63,7 +63,7 @@ export default async function ProjectsPage({ searchParams, params }: { searchPar
 
   return (
     <Shell lang={lang}>
-      <h1 className="sr-only">{l.metaTitle}</h1>
+      <div className="page-title"><div className="container"><h1>{l.title}</h1></div></div>
       <div className="container listing">
         <div className="filters-wrap">
         <input type="checkbox" id="ft" className="ft-toggle" hidden />
