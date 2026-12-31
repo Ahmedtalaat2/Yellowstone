@@ -81,6 +81,20 @@ export const SiteSettings: GlobalConfig = {
                 { name: 'chatWebhookSecret', type: 'text', label: { ar: 'كلمة سر الشات', en: 'Chat secret' }, access: { read: ({ req }) => isAdmin(req.user as never), update: ({ req }) => isAdmin(req.user as never), create: ({ req }) => isAdmin(req.user as never) }, admin: { components: { Field: '/components/admin/SecretField#SecretField' } } },
               ],
             },
+            // Quick sign-in for site clients with Google / Apple (next to the e-mail code). Manager only; never sent to the site.
+            {
+              type: 'collapsible',
+              label: { ar: 'دخول العملاء بجوجل وأبل', en: 'Client sign-in with Google and Apple' },
+              admin: { initCollapsed: false },
+              fields: [
+                { name: 'googleClientId', type: 'text', label: 'Google Client ID', access: { read: ({ req }) => isAdmin(req.user as never), update: ({ req }) => isAdmin(req.user as never), create: ({ req }) => isAdmin(req.user as never) } },
+                { name: 'googleClientSecret', type: 'text', label: 'Google Client Secret', access: { read: ({ req }) => isAdmin(req.user as never), update: ({ req }) => isAdmin(req.user as never), create: ({ req }) => isAdmin(req.user as never) }, admin: { components: { Field: '/components/admin/SecretField#SecretField' } } },
+                { name: 'appleClientId', type: 'text', label: 'Apple Services ID', access: { read: ({ req }) => isAdmin(req.user as never), update: ({ req }) => isAdmin(req.user as never), create: ({ req }) => isAdmin(req.user as never) } },
+                { name: 'appleTeamId', type: 'text', label: 'Apple Team ID', access: { read: ({ req }) => isAdmin(req.user as never), update: ({ req }) => isAdmin(req.user as never), create: ({ req }) => isAdmin(req.user as never) } },
+                { name: 'appleKeyId', type: 'text', label: 'Apple Key ID', access: { read: ({ req }) => isAdmin(req.user as never), update: ({ req }) => isAdmin(req.user as never), create: ({ req }) => isAdmin(req.user as never) } },
+                { name: 'applePrivateKey', type: 'textarea', label: 'Apple Private Key (.p8)', access: { read: ({ req }) => isAdmin(req.user as never), update: ({ req }) => isAdmin(req.user as never), create: ({ req }) => isAdmin(req.user as never) } },
+              ],
+            },
             // Dubai Pulse (official Dubai Government open data): market figures update on their own once a week.
             // Only the manager can see or change these two; they are never sent to the public site.
             {

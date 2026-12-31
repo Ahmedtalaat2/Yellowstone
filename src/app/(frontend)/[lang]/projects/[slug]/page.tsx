@@ -15,6 +15,7 @@ import { tp2 } from '@/lib/i18n-platform'
 import { MapEmbed } from '@/components/platform/MapEmbed'
 import { WaButton } from '@/components/platform/WaButton'
 import { PriceSpark } from '@/components/platform/PriceSpark'
+import { ProjectDeals } from '@/components/platform/DealHistory'
 import { RecordRecent } from '@/components/platform/Recent'
 import { PropertyCard } from '@/components/site/PropertyCard'
 import { bedsLabel, featureLabel, formatPrice, mediaSrcSet, mediaUrl, sizeLabel, statusLabel, typeLabel, waLink, formatNumber } from '@/lib/format'
@@ -199,6 +200,8 @@ export default async function ProjectPage({ params }: { params: Params }) {
                 <div className="amen">{p.amenities.map((a) => <span key={a.id} className="tag">{a.name}</span>)}</div>
               </section>
             )}
+
+            <ProjectDeals projectId={p.id} lang={lang} />
 
             {(p.mapEmbedUrl || p.lat != null || !!p.nearby?.length) && (
               <section id="location" className="p-sec">

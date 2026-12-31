@@ -5,8 +5,8 @@ import { IcCheck, IcChevron } from './Icons'
 import type { FOpt } from './FormSelect'
 
 /** A dropdown the visitor can type in: the list narrows to the matching names. Submits like FormSelect (hidden input). */
-export function SearchSelect({ name, label, options, none, defaultValue = '', className = '', id }: {
-  name: string; label: string; options: FOpt[]; none: string; defaultValue?: string; className?: string; id?: string
+export function SearchSelect({ name, label, options, none, defaultValue = '', className = '', id, onChange }: {
+  name: string; label: string; options: FOpt[]; none: string; defaultValue?: string; className?: string; id?: string; onChange?: (v: string) => void
 }) {
   const uid = useId()
   const lid = `${uid}-list`
@@ -21,8 +21,8 @@ export function SearchSelect({ name, label, options, none, defaultValue = '', cl
 
   const show = () => { if (!open) { setOpen(true); setAt(-1) } }
   // leaving without a pick keeps the last choice; an emptied box clears it
-  const close = () => { if (typed !== null && !typed.trim()) setVal(''); setOpen(false); setTyped(null); setAt(-1) }
-  const pick = (v: string) => { setVal(v); setOpen(false); setTyped(null); setAt(-1) }
+  const close = () => { if (typed !== null && !typed.trim()) { setVal(''); onChange?.('') } setOpen(false); setTyped(null); setAt(-1) }
+  const pick = (v: string) => { setVal(v); onChange?.(v); setOpen(false); setTyped(null); setAt(-1) }
 
   useEffect(() => { if (open && at >= 0) list.current?.children[at]?.scrollIntoView({ block: 'nearest' }) }, [open, at])
 

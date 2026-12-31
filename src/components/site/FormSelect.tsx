@@ -8,8 +8,8 @@ export type FOpt = { v: string; l: string }
  * Glass dropdown for forms (replaces the phone's native select sheet).
  * Keeps a hidden input so the form submits exactly like a <select>.
  */
-export function FormSelect({ name, label, options, defaultValue = '', className = '', id }: {
-  name: string; label: string; options: FOpt[]; defaultValue?: string; className?: string; id?: string
+export function FormSelect({ name, label, options, defaultValue = '', className = '', id, onChange }: {
+  name: string; label: string; options: FOpt[]; defaultValue?: string; className?: string; id?: string; onChange?: (v: string) => void
 }) {
   const [open, setOpen] = useState(false)
   const [val, setVal] = useState(defaultValue)
@@ -27,7 +27,7 @@ export function FormSelect({ name, label, options, defaultValue = '', className 
     return () => { document.removeEventListener('mousedown', onDown); document.removeEventListener('touchstart', onDown); document.removeEventListener('keydown', onKey) }
   }, [open])
 
-  const pick = (v: string) => { setVal(v); setOpen(false) }
+  const pick = (v: string) => { setVal(v); setOpen(false); onChange?.(v) }
 
   return (
     <div ref={ref} className={`fsel dd${open ? ' open' : ''} ${className}`}>

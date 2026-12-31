@@ -86,6 +86,7 @@ export interface Config {
     'market-stock': MarketStock;
     'dev-requests': DevRequest;
     messages: Message;
+    'deal-history': DealHistory;
     'payload-kv': PayloadKv;
     'payload-jobs': PayloadJob;
     'payload-locked-documents': PayloadLockedDocument;
@@ -112,6 +113,7 @@ export interface Config {
     'market-stock': MarketStockSelect<false> | MarketStockSelect<true>;
     'dev-requests': DevRequestsSelect<false> | DevRequestsSelect<true>;
     messages: MessagesSelect<false> | MessagesSelect<true>;
+    'deal-history': DealHistorySelect<false> | DealHistorySelect<true>;
     'payload-kv': PayloadKvSelect<false> | PayloadKvSelect<true>;
     'payload-jobs': PayloadJobsSelect<false> | PayloadJobsSelect<true>;
     'payload-locked-documents': PayloadLockedDocumentsSelect<false> | PayloadLockedDocumentsSelect<true>;
@@ -956,6 +958,45 @@ export interface Message {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "deal-history".
+ */
+export interface DealHistory {
+  id: number;
+  key: string;
+  scope: 'area' | 'project';
+  kind: 'sale' | 'rent';
+  nameAr?: string | null;
+  nameEn?: string | null;
+  areaKey?: string | null;
+  areaNameAr?: string | null;
+  areaNameEn?: string | null;
+  area?: (number | null) | Area;
+  project?: (number | null) | Project;
+  months?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  deals?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  deals12?: number | null;
+  lastMonth?: string | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "payload-kv".
  */
 export interface PayloadKv {
@@ -1141,6 +1182,10 @@ export interface PayloadLockedDocument {
     | ({
         relationTo: 'messages';
         value: number | Message;
+      } | null)
+    | ({
+        relationTo: 'deal-history';
+        value: number | DealHistory;
       } | null);
   globalSlug?: string | null;
   user:
@@ -1769,6 +1814,28 @@ export interface MessagesSelect<T extends boolean = true> {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "deal-history_select".
+ */
+export interface DealHistorySelect<T extends boolean = true> {
+  key?: T;
+  scope?: T;
+  kind?: T;
+  nameAr?: T;
+  nameEn?: T;
+  areaKey?: T;
+  areaNameAr?: T;
+  areaNameEn?: T;
+  area?: T;
+  project?: T;
+  months?: T;
+  deals?: T;
+  deals12?: T;
+  lastMonth?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "payload-kv_select".
  */
 export interface PayloadKvSelect<T extends boolean = true> {
@@ -1870,6 +1937,12 @@ export interface SiteSetting {
   mailStatus?: string | null;
   chatWebhookUrl?: string | null;
   chatWebhookSecret?: string | null;
+  googleClientId?: string | null;
+  googleClientSecret?: string | null;
+  appleClientId?: string | null;
+  appleTeamId?: string | null;
+  appleKeyId?: string | null;
+  applePrivateKey?: string | null;
   dldApiKey?: string | null;
   dldApiSecret?: string | null;
   dldSyncStatus?: string | null;
@@ -1917,6 +1990,12 @@ export interface SiteSettingsSelect<T extends boolean = true> {
   mailStatus?: T;
   chatWebhookUrl?: T;
   chatWebhookSecret?: T;
+  googleClientId?: T;
+  googleClientSecret?: T;
+  appleClientId?: T;
+  appleTeamId?: T;
+  appleKeyId?: T;
+  applePrivateKey?: T;
   dldApiKey?: T;
   dldApiSecret?: T;
   dldSyncStatus?: T;
