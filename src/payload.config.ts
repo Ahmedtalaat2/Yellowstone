@@ -27,6 +27,7 @@ import { DldRecords } from './collections/DldRecords'
 import { MarketStock } from './collections/MarketStock'
 import { DevRequests } from './collections/DevRequests'
 import { Messages } from './collections/Messages'
+import { DealHistory } from './collections/DealHistory'
 import { PriceHistory } from './collections/PriceHistory'
 import { Members } from './collections/Members'
 import { Consultations } from './collections/Consultations'
@@ -92,7 +93,7 @@ export default buildConfig({
     // a client's status and owner come first
     ...[Leads, Consultations].map((c) => adminLayout(c, { first: true })),
     ...[Members, Media, Users].map((c) => adminLayout(c, { keep: true })),
-    PageViews, PriceHistory, MarketStats, DldRecords, MarketStock, DevRequests, Messages],
+    PageViews, PriceHistory, MarketStats, DldRecords, MarketStock, DevRequests, Messages, DealHistory],
   globals: [SiteSettings],
   editor: lexicalEditor(),
   secret: process.env.PAYLOAD_SECRET || '',

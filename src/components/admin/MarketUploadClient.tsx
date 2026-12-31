@@ -2,6 +2,7 @@
 import React, { useEffect, useState } from 'react'
 import { useT } from './useT'
 import { DldAggregator } from '../../lib/dldAggregate'
+import { DealAggregator, type HistoryRowIn } from '../../lib/dealHistory'
 import { CsvRecords, splitCsv } from '../../lib/csvRecords'
 import { detectDataset, listReader, StockCounter, type Dataset, type ListRow } from '../../lib/dldDatasets'
 
@@ -14,7 +15,7 @@ import { detectDataset, listReader, StockCounter, type Dataset, type ListRow } f
 
 type Status = { lang?: 'ar' | 'en'; file: string; read: number; used: number; kind?: string; months: string[]; areas: number; saved?: number; skipped?: number; error?: string }
 
-type Payload = { endpoint: string; batches: unknown[][]; extra: Record<string, unknown>; names: string[] }
+type Payload = { endpoint: string; batches: unknown[][]; extra: Record<string, unknown>; names: string[]; history?: HistoryRowIn[] }
 
 const KIND_LABEL: Record<string, string> = { sale: 'مبيعات', rent: 'إيجارات', valuation: 'تقييمات', project: 'مشاريع', developer: 'مطوّرين', land: 'أراضي', building: 'مباني', unit: 'وحدات' }
 
@@ -26,13 +27,14 @@ async function readFile(file: File, want: Dataset, onProgress: (s: Status) => vo
   let records = null as CsvRecords | null
   let set = null as Dataset | null
   let agg = null as DldAggregator | null
+  let deals = null as DealAggregator | null // sales / rents per project and area (سجل الصفقات)
   let list = null as ReturnType<typeof listReader> | null
   let stock = null as StockCounter | null
   const listed: ListRow[] = []
   let readN = 0
   const sample: string[][] = [] // sales / rents: first rows held back until the date order is known
   let decided = false
-  const decide = () => { if (!agg) return; agg.guessDateOrder(sample); decided = true; sample.splice(0).forEach((c) => agg!.add(c)) }
+  const decide = () => { if (!agg) return; agg.guessDateOrder(sample); decided = true; if (deals) deals.dayFirst = agg.dayFirst; sample.splice(0).forEach((c) => { agg!.add(c); deals?.add(c) }) }
   const line = (l: string) => {
     if (!set) {
       if (!l.trim()) return
@@ -41,7 +43,7 @@ async function readFile(file: File, want: Dataset, onProgress: (s: Status) => vo
       records = new CsvRecords(sep, heads.length)
       set = detectDataset(heads) || want
       st.kind = set
-      if (set === 'sale' || set === 'rent' || set === 'valuation') { agg = new DldAggregator('DLD'); if (!agg.setHeads(heads)) throw new Error('missing-columns') }
+      if (set === 'sale' || set === 'rent' || set === 'valuation') { agg = new DldAggregator('DLD'); if (!agg.setHeads(heads)) throw new Error('missing-columns'); if (set !== 'valuation') { deals = new DealAggregator(); if (!deals.setHeads(heads)) deals = null } }
       else if (set === 'broker') throw new Error('brokers')
       else if (set === 'project' || set === 'developer') { list = listReader(set, heads); if (!list.ok) throw new Error('missing-columns') }
       else { stock = new StockCounter(set, heads); if (!stock.ok) throw new Error('missing-columns') }
@@ -50,7 +52,7 @@ async function readFile(file: File, want: Dataset, onProgress: (s: Status) => vo
     const c = records!.push(l)
     if (!c) return
     readN++
-    if (agg) { if (!decided) { sample.push(c); if (sample.length >= 2000) decide() } else agg.add(c) }
+    if (agg) { if (!decided) { sample.push(c); if (sample.length >= 2000) decide() } else { agg.add(c); deals?.add(c) } }
     else if (list) { const r = list.read(c); if (r) listed.push(r) }
     else if (stock) stock.add(c)
   }
@@ -75,7 +77,7 @@ async function readFile(file: File, want: Dataset, onProgress: (s: Status) => vo
     st.used = agg.used
     st.months = [...new Set(rows.map((r) => r.month))].sort()
     st.areas = new Set(rows.map((r) => r.areaName.toLowerCase())).size
-    return { out: { endpoint: '/api/market-stats/import', batches: batch(rows, 4000), extra: {}, names: rows.map((r) => r.areaName) }, st }
+    return { out: { endpoint: '/api/market-stats/import', batches: batch(rows, 4000), extra: {}, names: rows.map((r) => r.areaName), history: deals?.rows() }, st }
   }
   if (stock) {
     const rows = stock.rows()
@@ -85,6 +87,8 @@ async function readFile(file: File, want: Dataset, onProgress: (s: Status) => vo
   st.used = listed.length
   return { out: { endpoint: '/api/dld-records/import', batches: batch(listed, 500), extra: { dataset: set }, names: listed.map((r) => r.name) }, st }
 }
+
+const batchOf = <T,>(a: T[], n: number) => Array.from({ length: Math.ceil(a.length / n) }, (_, i) => a.slice(i * n, i * n + n))
 
 const TABS = ['sale', 'rent', 'valuation', 'project', 'developer', 'land', 'building', 'unit'] as const
 type Tab = (typeof TABS)[number]
@@ -138,6 +142,11 @@ export function MarketUploadClient() {
           const d = await r.json().catch(() => ({}))
           if (!r.ok) throw new Error(d.error || `${T('الحفظ وقف قبل ما يكمل. ارفع الملف تاني.')} (${r.status})`)
           saved += d.saved || 0; skipped += d.skipped || 0
+        }
+        // the same file also fills the sales / rent history of each project and area
+        for (const rows of batchOf(out.history || [], 300)) {
+          const r = await fetch('/api/deal-history/import', { method: 'POST', credentials: 'include', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ rows }) })
+          if (!r.ok) throw new Error(`${T('الحفظ وقف قبل ما يكمل. ارفع الملف تاني.')} (${r.status})`)
         }
         setLog((l) => [...l.filter((x) => x.file !== f.name), { ...st, saved, skipped, tab: want }])
       } catch (e) {

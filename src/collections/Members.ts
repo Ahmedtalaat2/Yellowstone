@@ -6,6 +6,7 @@ import { clearMemberCookie, hashCode, makeMemberToken, memberCookie, memberStrat
 import { computeInterests, interestScore, type Interests } from '../lib/interests'
 import { addToLog, cleanLog, cleanMemory, forgetChat, saveMemory, showLog, type LogLine } from '../lib/chatMemory'
 import { fromN8n, notifyN8n, siteUrl } from '../lib/notify'
+import { authUrl, clearState, exchange, makeState, oauthKeys, providersOn, readState, safeBack, STATE_COOKIE, stateCookie, type Provider } from '../lib/oauth'
 
 type Any = Record<string, any>
 const EMAIL = /^[^\s@<>"]{1,64}@[^\s@<>"]{1,190}\.[a-z]{2,24}$/i
@@ -20,6 +21,65 @@ const publicMember = (m: Any) => ({
   phone: m.phone || '', followAreas: ids(m.followAreas), followDevs: ids(m.followDevs), notifSeenAt: m.notifSeenAt || null,
   favProperties: ids(m.favProperties), favProjects: ids(m.favProjects), savedSearches: (m.savedSearches || []).map((s: Any) => ({ id: s.id, label: s.label, query: s.query })),
 })
+
+
+/** After a good code (or Google / Apple): link this browser's earlier visits, score, welcome e-mail on the first sign-in. */
+async function finishSignIn(req: PayloadRequest, m: Any, o: { vid?: unknown; consent?: boolean; name?: string }) {
+  const email = String(m.email)
+  const b = { visitor: o.vid, consent: o.consent }
+  const vid = String(b.visitor || '').replace(/[^a-z0-9]/gi, '').slice(0, 32)
+  const vids = [...(m.visitorIds || []).map((v: Any) => v.vid)]
+  if (vid && !vids.includes(vid)) vids.push(vid)
+  const first = !m.lastSeen
+  const updated = await req.payload.update({
+    collection: 'members', id: m.id, overrideAccess: true, depth: 0,
+    data: { otpHash: null, otpExpires: null, otpTries: 0, lastSeen: new Date().toISOString(), visitorIds: vids.slice(-20).map((v) => ({ vid: v })), consentAt: m.consentAt || (b.consent ? new Date().toISOString() : null), unsubscribeToken: m.unsubscribeToken || newToken(), ...(o.name && !m.name ? { name: o.name } : {}) } as never,
+  })
+  // score from everything they looked at before signing up
+  try {
+    const interests = await computeInterests(req.payload, updated as never)
+    await req.payload.update({ collection: 'members', id: m.id, data: { interests, score: interestScore(interests) } as never, overrideAccess: true })
+  } catch (err) { req.payload.logger.error({ err, msg: 'interests failed' }) }
+  if (first) await notifyN8n(req.payload, 'member.welcome', { email, lang: m.lang || 'ar', name: m.name || o.name || '', unsubscribe: siteUrl(`/api/members/unsubscribe?t=${(updated as Any).unsubscribeToken || ''}`) })
+  return updated
+}
+
+const cookieOf = (req: PayloadRequest, name: string) => {
+  for (const part of (req.headers.get('cookie') || '').split(';')) { const [k, ...v] = part.trim().split('='); if (k === name) return decodeURIComponent(v.join('=')) }
+  return null
+}
+/** A small page that sets the cookies and goes back (a plain redirect after Apple's POST can drop the sign-in cookie). */
+const goBack = (to: string, cookies: string[]) => {
+  const href = to.replace(/[<>"']/g, '')
+  const h = new Headers({ 'Content-Type': 'text/html; charset=utf-8', ...noStore })
+  for (const c of cookies) h.append('Set-Cookie', c)
+  return new Response(`<!doctype html><meta charset="utf-8"><meta http-equiv="refresh" content="0;url=${href}"><script>location.replace(${JSON.stringify(href)})</script>`, { status: 200, headers: h })
+}
+
+/** Google / Apple send the visitor back here with a one-time code: find or make the member by e-mail and sign in. */
+async function oauthDone(req: PayloadRequest, p: Provider) {
+  const st = readState(cookieOf(req, STATE_COOKIE))
+  const back = st?.b || '/'
+  const fail = goBack(`${back}${back.includes('?') ? '&' : '?'}signin=failed`, [clearState()])
+  let params: URLSearchParams
+  if (p === 'apple') { try { params = new URLSearchParams(await req.text?.() || '') } catch { return fail } }
+  else params = new URL(req.url || '', 'http://x').searchParams
+  const code = params.get('code') || ''
+  if (!st || st.p !== p || !code || params.get('state') !== st.n) return fail
+  if (!allow('oauth-done', clientIp(req), 20, 15 * 60 * 1000)) return fail
+  const k = await oauthKeys(req.payload)
+  const who = await exchange(p, k, code).catch(() => null)
+  if (!who || !EMAIL.test(who.email)) return fail
+  let name = who.name
+  if (p === 'apple') { try { const u = JSON.parse(params.get('user') || '{}'); name = [u?.name?.firstName, u?.name?.lastName].filter(Boolean).join(' ').slice(0, 80) } catch {} }
+  const found = await req.payload.find({ collection: 'members', where: { email: { equals: who.email } }, limit: 1, depth: 0, overrideAccess: true, showHiddenFields: true })
+  let m = found.docs[0] as Any | undefined
+  if (m?.blocked) return fail
+  if (!m) m = (await req.payload.create({ collection: 'members', data: { email: who.email, lang: back.startsWith('/en') ? 'en' : 'ar', unsubscribeToken: newToken() } as never, overrideAccess: true })) as Any
+  // the sign-in window says that continuing with Google / Apple accepts the privacy policy
+  await finishSignIn(req, m, { vid: st.v, consent: true, name })
+  return goBack(back, [clearState(), memberCookie(makeMemberToken(m.id))])
+}
 
 /**
  * المسجلين: buyers who made an account on the site (e-mail + 6-digit code, no password).
@@ -136,23 +196,34 @@ export const Members: CollectionConfig = {
           await req.payload.update({ collection: 'members', id: m.id, data: { otpTries: (m.otpTries || 0) + 1 } as never, overrideAccess: true })
           return Response.json({ error: 'code' }, { status: 400 })
         }
-        const vid = String(b.visitor || '').replace(/[^a-z0-9]/gi, '').slice(0, 32)
-        const vids = [...(m.visitorIds || []).map((v: Any) => v.vid)]
-        if (vid && !vids.includes(vid)) vids.push(vid)
-        const first = !m.lastSeen
-        const updated = await req.payload.update({
-          collection: 'members', id: m.id, overrideAccess: true, depth: 0,
-          data: { otpHash: null, otpExpires: null, otpTries: 0, lastSeen: new Date().toISOString(), visitorIds: vids.slice(-20).map((v) => ({ vid: v })), consentAt: m.consentAt || (b.consent ? new Date().toISOString() : null), unsubscribeToken: m.unsubscribeToken || newToken() } as never,
-        })
-        // score from everything they looked at before signing up
-        try {
-          const interests = await computeInterests(req.payload, updated as never)
-          await req.payload.update({ collection: 'members', id: m.id, data: { interests, score: interestScore(interests) } as never, overrideAccess: true })
-        } catch (err) { req.payload.logger.error({ err, msg: 'interests failed' }) }
-        if (first) await notifyN8n(req.payload, 'member.welcome', { email, lang: m.lang || 'ar', name: m.name || '', unsubscribe: siteUrl(`/api/members/unsubscribe?t=${(updated as Any).unsubscribeToken || ''}`) })
+        const updated = await finishSignIn(req, m, { vid: b.visitor, consent: Boolean(b.consent) })
         return Response.json({ ok: true, member: publicMember(updated) }, { headers: { ...noStore, 'Set-Cookie': memberCookie(makeMemberToken(m.id)) } })
       },
     },
+    {
+      // GET /api/members/providers → which quick sign-in buttons to show (Google / Apple), from the keys in the admin
+      path: '/providers',
+      method: 'get',
+      handler: async (req) => Response.json(providersOn(await oauthKeys(req.payload)), { headers: { 'Cache-Control': 'public, max-age=120' } }),
+    },
+    {
+      // GET /api/members/oauth-start?p=google|apple&back=/path&vid=…&lang=ar → off to Google / Apple
+      path: '/oauth-start',
+      method: 'get',
+      handler: async (req) => {
+        const u = new URL(req.url || '', 'http://x')
+        const p = u.searchParams.get('p') === 'apple' ? 'apple' : 'google'
+        const back = safeBack(u.searchParams.get('back'))
+        if (!allow('oauth', clientIp(req), 20, 15 * 60 * 1000)) return tooMany()
+        const k = await oauthKeys(req.payload)
+        if (!providersOn(k)[p]) return new Response(null, { status: 302, headers: { Location: back } })
+        const st = makeState(p, back, String(u.searchParams.get('vid') || ''))
+        const lang = u.searchParams.get('lang') === 'en' ? 'en' : 'ar'
+        return new Response(null, { status: 302, headers: { ...noStore, Location: authUrl(p, k, st.nonce, lang), 'Set-Cookie': stateCookie(st.cookie) } })
+      },
+    },
+    { path: '/oauth/google', method: 'get', handler: (req) => oauthDone(req, 'google') },
+    { path: '/oauth/apple', method: 'post', handler: (req) => oauthDone(req, 'apple') },
     {
       path: '/logout',
       method: 'post',

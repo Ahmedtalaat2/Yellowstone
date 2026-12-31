@@ -16,6 +16,7 @@ import { projectPins } from '@/lib/pins'
 import { FollowButton } from '@/components/platform/FollowButton'
 import { CoverHero } from '@/components/platform/CoverHero'
 import { WaButton } from '@/components/platform/WaButton'
+import { AreaDeals } from '@/components/platform/DealHistory'
 import { asLang, lp, t, type Lang } from '@/lib/i18n'
 import { tp2 } from '@/lib/i18n-platform'
 import { formatPrice, mediaUrl, waLink } from '@/lib/format'
@@ -117,6 +118,7 @@ export default async function AreaPage({ params }: { params: Params }) {
             <p className="pf-source">{m.source}</p>
           </section>
         )}
+        <AreaDeals areaId={a.id} lang={lang} />
         <ProjectGroups projects={projects.docs} lang={lang} whatsapp={s.whatsapp} phone={s.phone}
           empty={<div className="empty"><b style={{ display: 'block', color: 'var(--ink)', fontSize: 18, marginBottom: 8 }}>{x.soon}</b>{x.soonSub}</div>} />
 

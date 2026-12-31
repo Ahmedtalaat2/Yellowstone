@@ -89,6 +89,7 @@ export default async function MarketPage({ params, searchParams }: { params: LP;
           <div className="mk-head-text">
             <h1>{x.title}</h1>
             <p>{x.sub}</p>
+            <p style={{ marginTop: 12 }}><Link className="btn btn-gold" href={lp(lang, '/valuation')}>{lang === 'en' ? 'What is my home worth?' : 'بيتك يسوى كام؟'}</Link></p>
           </div>
         </div>
         <div className="container">
