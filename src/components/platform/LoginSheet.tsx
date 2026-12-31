@@ -19,6 +19,8 @@ export function LoginSheet({ title, sub, email: known = '', onClose, onDone }: {
   const [busy, setBusy] = useState(false)
   const [err, setErr] = useState('')
   const [quick, setQuick] = useState<{ google: boolean; apple: boolean }>({ google: false, apple: false })
+  const [needTick, setNeedTick] = useState(false)
+  const bg = useRef<HTMLDivElement>(null)
   const box = useRef<HTMLDivElement>(null)
   const first = useRef<HTMLInputElement>(null)
 
@@ -31,6 +33,16 @@ export function LoginSheet({ title, sub, email: known = '', onClose, onDone }: {
     return () => { document.removeEventListener('keydown', onKey); document.body.style.overflow = ''; prev?.focus?.() }
   }, [onClose])
   useEffect(() => { if (step === 'code') first.current?.focus() }, [step])
+  // iPhone: the keyboard covers the page without resizing it, so the window follows the part that is really visible
+  useEffect(() => {
+    const vv = window.visualViewport
+    if (!vv) return
+    const fit = () => { const s = bg.current?.style; if (s) { s.top = `${vv.offsetTop}px`; s.height = `${vv.height}px` } }
+    fit()
+    vv.addEventListener('resize', fit)
+    vv.addEventListener('scroll', fit)
+    return () => { vv.removeEventListener('resize', fit); vv.removeEventListener('scroll', fit) }
+  }, [])
   // Google / Apple buttons only when their keys are filled in the admin
   useEffect(() => { fetch('/api/members/providers').then((r) => r.json()).then((d) => setQuick({ google: !!d.google, apple: !!d.apple })).catch(() => {}) }, [])
   const goQuick = (p: 'google' | 'apple') => {
@@ -44,13 +56,14 @@ export function LoginSheet({ title, sub, email: known = '', onClose, onDone }: {
     e?.preventDefault()
     setErr('')
     if (!/^[^\s@]+@[^\s@]+\.[a-z]{2,}$/i.test(email.trim())) return setErr(x.errEmail)
-    if (!consent) return setErr(x.errConsent)
+    // no code goes out without the tick: close the keyboard and point at the box, so nobody waits for a mail that was never sent
+    if (!consent) { first.current?.blur(); setNeedTick(true); return setErr(x.errConsent) }
     setBusy(true)
     try {
       const r = await fetch('/api/members/otp', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ email: email.trim(), lang }) })
       if (r.status === 429) setErr(x.errMany)
       else if (r.status === 502) setErr(x.errMail)
-      else if (!r.ok) setErr(x.errEmail)
+      else if (!r.ok) setErr(r.status === 400 ? x.errEmail : x.errMail)
       else { setStep('code'); setCode('') }
     } catch { setErr(x.errNet) }
     setBusy(false)
@@ -72,7 +85,7 @@ export function LoginSheet({ title, sub, email: known = '', onClose, onDone }: {
   }
 
   return (
-    <div className="pf-sheet-bg" onMouseDown={(e) => { if (e.target === e.currentTarget) onClose() }}>
+    <div className="pf-sheet-bg" ref={bg} onMouseDown={(e) => { if (e.target === e.currentTarget) onClose() }}>
       <div className="pf-sheet" role="dialog" aria-modal="true" aria-labelledby="pf-sheet-t" ref={box}>
         <button type="button" className="pf-sheet-x" onClick={onClose} aria-label={x.close}>×</button>
         <h2 id="pf-sheet-t">{title || (quick.google || quick.apple ? (lang === 'en' ? 'Sign in' : 'سجّل دخولك') : x.title)}</h2>
@@ -100,7 +113,7 @@ export function LoginSheet({ title, sub, email: known = '', onClose, onDone }: {
             <label className="pf-field"><span>{x.email}</span>
               <input ref={first} type="email" inputMode="email" autoComplete="email" dir="ltr" value={email} onChange={(e) => setEmail(e.target.value)} required />
             </label>
-            <label className="pf-check"><input type="checkbox" checked={consent} onChange={(e) => setConsent(e.target.checked)} /> <span>{x.consent} · <a href={lp(lang, '/privacy')} target="_blank">{x.privacy}</a></span></label>
+            <label className={`pf-check${needTick ? ' need' : ''}`}><input type="checkbox" checked={consent} aria-invalid={needTick} onChange={(e) => { setConsent(e.target.checked); setNeedTick(false); setErr('') }} /> <span>{x.consent} · <a href={lp(lang, '/privacy')} target="_blank">{x.privacy}</a></span></label>
             {err && <p className="pf-err" role="alert">{err}</p>}
             <button className="btn btn-dark btn-block" type="submit" disabled={busy}>{busy ? '…' : x.send}</button>
           </form>
