@@ -2168,6 +2168,7 @@ html[dir="rtl"] .mk-tile > :is(b, .mk-chg)[dir="ltr"] { text-align: right; }
   .header-cta :is(.pf-acct, .pf-acct-ph) { display: none; }
   .header-cta :is(.lang-btn, .menu-btn) { width: 44px; height: 44px; padding: 0; gap: 0; justify-content: center; border-radius: 12px; }
   .header-cta .lang-btn .flag { width: 24px; height: 16px; }
+  .header-cta .lang-btn .lb-long { display: none; }
 }
 
 /* the team */
@@ -2223,15 +2224,40 @@ html[dir="rtl"] .mk-tile > :is(b, .mk-chg)[dir="ltr"] { text-align: right; }
 .pf-more { margin-top: 10px; }
 .pf-more summary { cursor: pointer; color: #FF5E14; font-weight: 600; padding: 8px 0; }
 
-/* sign-in window: Google / Apple buttons above the e-mail code */
-.pf-quick { display: flex; flex-direction: column; gap: 10px; margin: 14px 0 14px; }
-.pf-quick-btn { display: flex; align-items: center; justify-content: center; gap: 10px; min-height: 50px; width: 100%; border: 1px solid var(--line); border-radius: 12px; background: #fff; color: #1A1A1A; font: inherit; font-size: 15px; font-weight: 600; cursor: pointer; }
-.pf-quick-btn:hover { border-color: #07234B; }
-.pf-quick-btn.apple { background: #000; color: #fff; border-color: #000; }
-.pf-sheet .pf-quick-note { font-size: 12.5px; margin: 0; text-align: center; line-height: 1.6; }
-.pf-quick-note a { color: var(--ys-orange, #FF5E14); }
-.pf-or { display: flex; align-items: center; gap: 10px; color: #8A8A8A; font-size: 13px; margin: 8px 0 0; }
+/* sign-in window (Ahmed 2027-01-01): logo and title centred, Google and Apple always side by side, e-mail under them; on wide screens a soft blue panel beside it */
+.pf-login { padding: 0; max-width: 440px; max-height: 100%; overflow-y: auto; outline: 0; }
+.pf-login-art { display: none; }
+.pf-login-in { position: relative; padding: 36px 28px 26px; }
+.pf-login-logo { display: flex; flex-direction: column; align-items: center; gap: 4px; margin-bottom: 18px; line-height: 1; font-family: var(--font-logo), system-ui, sans-serif; }
+.pf-login-logo b { font-size: 26px; font-weight: 700; letter-spacing: 4px; margin-right: -4px; color: #07234B; }
+.pf-login-logo span { font-size: 9px; font-weight: 600; letter-spacing: 4px; margin-right: -4px; color: #656565; }
+.pf-login h2 { text-align: center; font-size: 24px; line-height: 1.4; margin: 0; }
+.pf-login .muted { text-align: center; margin: 8px 0 0; }
+.pf-login form { gap: 14px; }
+.pf-login h2 + form, .pf-login .muted + form { margin-top: 22px; }
+.pf-login .pf-field { gap: 8px; font-size: 14px; font-weight: 600; color: #1A1A1A; }
+.pf-login .pf-field input { font-weight: 400; }
+.pf-login .pf-field input::placeholder { color: #767676; }
+.pf-quick { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 22px; direction: ltr; }
+.pf-quick-btn { display: flex; align-items: center; justify-content: center; gap: 10px; min-height: 50px; min-width: 0; border: 1px solid transparent; border-radius: 12px; background: #F0F3F8; color: #1A1A1A; font: inherit; font-size: 15px; font-weight: 600; cursor: pointer; transition: background .15s, border-color .15s; }
+.pf-quick-btn:hover { background: #E6EBF3; }
+.pf-quick-btn:focus-visible { outline: 0; border-color: #07234B; }
+.pf-quick-btn svg { flex: none; }
+.pf-quick-off { margin: 12px 0 0; text-align: center; font-size: 13.5px; line-height: 1.6; color: #656565; }
+.pf-or { display: flex; align-items: center; gap: 12px; color: #767676; font-size: 13px; margin: 20px 0 14px; }
 .pf-or::before, .pf-or::after { content: ''; flex: 1; height: 1px; background: var(--line); }
+.pf-login-note { margin: 2px 0 0; text-align: center; font-size: 13px; line-height: 1.6; color: #656565; }
+.pf-login-note a { color: #07234B; font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
+@media (max-width: 640px) { .pf-login { max-width: none; padding: 0; } .pf-login-in { padding: 30px 20px calc(22px + env(safe-area-inset-bottom)); } }
+@media (min-width: 900px) {
+  .pf-login { max-width: 920px; display: grid; grid-template-columns: 1fr 1.15fr; padding: 12px; border-radius: 24px; }
+  .pf-login-in { padding: 44px 56px 36px; }
+  .pf-login-art { display: block; position: relative; overflow: hidden; min-height: 500px; border-radius: 16px; background: linear-gradient(170deg, #F4F8FB 0%, #DCE7F6 60%, #C9DAF1 100%); }
+  .pf-login-art i { position: absolute; border-radius: 50%; }
+  .pf-login-art i:nth-child(1) { width: 130%; aspect-ratio: 1; left: -62%; top: 20%; background: linear-gradient(120deg, #07234B, #2F66B5 70%, #7FA9E3); }
+  .pf-login-art i:nth-child(2) { width: 120%; aspect-ratio: 1; left: 30%; top: -34%; background: linear-gradient(200deg, rgba(255,255,255,.95), rgba(160,193,236,.55)); }
+  .pf-login-art i:nth-child(3) { width: 90%; aspect-ratio: 1; left: 22%; top: 58%; background: linear-gradient(150deg, rgba(74,131,209,.85), rgba(201,218,241,.5)); }
+}
 
 /* the account page's card: e-mail and sign out side by side */
 .acc-me { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
