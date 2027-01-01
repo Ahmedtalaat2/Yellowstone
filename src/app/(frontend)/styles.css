@@ -2315,3 +2315,4 @@ html[dir="rtl"] .ci .ci-line { text-align: right; }
   .why-team-head p { font-size: 15px; }
   .reel { --card: 170px; --gap: 14; height: calc(var(--card) * 1.18 + 84px); }
 }
+.reel-cap small { white-space: normal; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; }
