@@ -53,7 +53,6 @@ export function MemberProvider({ children }: { children: React.ReactNode }) {
       {sheet && (
         <LoginSheet
           title={sheet.title}
-          sub={sheet.sub}
           email={sheet.email}
           onClose={() => { setSheet(null); after.current = null }}
           onDone={async (m) => {
