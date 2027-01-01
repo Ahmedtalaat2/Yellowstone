@@ -1,3 +1,4 @@
+import { addTeam } from './content-sync/team'
 import { rebrand } from './content-sync/rebrand'
 import { sqliteAdapter } from '@payloadcms/db-sqlite'
 import { postgresAdapter } from '@payloadcms/db-postgres'
@@ -137,6 +138,7 @@ export default buildConfig({
     }
     const root = path.resolve(process.cwd(), process.env.CONTENT_DIR || 'content')
     if (!fs.existsSync(root)) return
+    await addTeam(payload, root)
     const { totalDocs } = await payload.count({ collection: 'projects', overrideAccess: true })
     if (totalDocs > 0) return
     payload.logger.info('Empty database: loading content/ …')
