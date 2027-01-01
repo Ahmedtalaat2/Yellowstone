@@ -89,7 +89,8 @@ export function LoginSheet({ title, sub, email: known = '', onClose, onDone }: {
       <div className="pf-sheet" role="dialog" aria-modal="true" aria-labelledby="pf-sheet-t" ref={box}>
         <button type="button" className="pf-sheet-x" onClick={onClose} aria-label={x.close}>×</button>
         <h2 id="pf-sheet-t">{title || (quick.google || quick.apple ? (lang === 'en' ? 'Sign in' : 'سجّل دخولك') : x.title)}</h2>
-        <p className="muted">{step === 'email' ? sub || (quick.google || quick.apple ? (lang === 'en' ? 'One tap with Google or Apple, or a 6-digit code to your e-mail.' : 'بضغطة واحدة بجوجل أو أبل، أو بكود من 6 أرقام على إيميلك.') : x.sub) : x.codeSent(email.trim())}</p>
+        {/* Ahmed: no line above the Google button, the title and the buttons say enough */}
+        {step === 'code' ? <p className="muted">{x.codeSent(email.trim())}</p> : !(quick.google || quick.apple) && <p className="muted">{sub || x.sub}</p>}
         {step === 'email' && (quick.google || quick.apple) && (
           <div className="pf-quick">
             {quick.google && (

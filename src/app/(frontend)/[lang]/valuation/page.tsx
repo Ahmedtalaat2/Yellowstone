@@ -4,7 +4,8 @@ import { Shell } from '@/components/site/Shell'
 import { ValuationForm } from '@/components/platform/ValuationForm'
 import { asLang, lp } from '@/lib/i18n'
 
-export const revalidate = 300
+// reads ?area= from the address: must be made on each visit, or it fails (DYNAMIC_SERVER_USAGE)
+export const dynamic = 'force-dynamic'
 type LP = Promise<{ lang: string }>
 type SP = Promise<Record<string, string | undefined>>
 type Row = { key: string; nameAr?: string | null; nameEn?: string | null }

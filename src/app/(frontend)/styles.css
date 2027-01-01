@@ -1171,7 +1171,7 @@ section.glass-lead .glass-in .l { flex: 0 1 560px; }
 .pf-sheet .muted { margin: 0 0 16px; }
 .pf-sheet form { display: grid; gap: 12px; }
 .pf-sheet .pf-field input { width: 100%; }
-.pf-sheet-x { position: absolute; top: 10px; inset-inline-end: 10px; width: 44px; height: 44px; border: 0; background: transparent; font-size: 26px; line-height: 1; cursor: pointer; color: #656565; border-radius: 50%; }
+.pf-sheet-x { position: absolute; top: 16px; inset-inline-end: 12px; width: 44px; height: 44px; border: 0; background: transparent; font-size: 26px; line-height: 1; cursor: pointer; color: #656565; border-radius: 50%; }
 .pf-sheet-x:hover { background: #F0F3F8; }
 .pf-check { display: flex; gap: 10px; align-items: flex-start; font-size: 13px; color: #656565; line-height: 1.6; }
 .pf-check input { width: 20px; height: 20px; margin-top: 2px; flex: none; accent-color: var(--ys-orange, #FF5E14); }
@@ -2224,12 +2224,13 @@ html[dir="rtl"] .mk-tile > :is(b, .mk-chg)[dir="ltr"] { text-align: right; }
 .pf-more summary { cursor: pointer; color: #FF5E14; font-weight: 600; padding: 8px 0; }
 
 /* sign-in window: Google / Apple buttons above the e-mail code */
-.pf-quick { display: flex; flex-direction: column; gap: 10px; margin: 4px 0 6px; }
+.pf-quick { display: flex; flex-direction: column; gap: 10px; margin: 14px 0 14px; }
 .pf-quick-btn { display: flex; align-items: center; justify-content: center; gap: 10px; min-height: 50px; width: 100%; border: 1px solid var(--line); border-radius: 12px; background: #fff; color: #1A1A1A; font: inherit; font-size: 15px; font-weight: 600; cursor: pointer; }
 .pf-quick-btn:hover { border-color: #07234B; }
 .pf-quick-btn.apple { background: #000; color: #fff; border-color: #000; }
-.pf-quick-note { font-size: 12px; margin: 0; text-align: center; }
-.pf-or { display: flex; align-items: center; gap: 10px; color: #8A8A8A; font-size: 13px; margin: 6px 0 2px; }
+.pf-sheet .pf-quick-note { font-size: 12.5px; margin: 0; text-align: center; line-height: 1.6; }
+.pf-quick-note a { color: var(--ys-orange, #FF5E14); }
+.pf-or { display: flex; align-items: center; gap: 10px; color: #8A8A8A; font-size: 13px; margin: 8px 0 0; }
 .pf-or::before, .pf-or::after { content: ''; flex: 1; height: 1px; background: var(--line); }
 
 /* the account page's card: e-mail and sign out side by side */
@@ -2242,3 +2243,24 @@ html[dir="rtl"] :is(.acc-out, .mobile-acct button) svg { transform: scaleX(-1); 
 .btn { max-width: 100%; }
 @media (max-width: 760px) { .btn-wa { white-space: normal; text-align: center; } .btn-wa svg { flex: none; } }
 html, body { overflow-x: clip; }
+
+/* project page units table: fits a phone screen with nothing cut at the edge (2027-01-01) */
+@media (max-width: 760px) {
+  .units-table { font-size: 12.5px; }
+  .units-table th, .units-table td { padding: 10px 5px; white-space: normal !important; }
+  .units-table th { font-size: 12px; }
+  .units-table .more { white-space: normal; font-size: 12.5px; line-height: 1.5; }
+}
+
+/* ROI calculator fields: the number never touches the «درهم» mark (2027-01-01) */
+.roi-in { gap: 8px; }
+html[dir="rtl"] .roi-in input { text-align: right; }
+
+/* contact page: each phone number on its own line, never two numbers run together */
+.ci .ci-line { display: block; }
+html[dir="rtl"] .ci .ci-line { text-align: right; }
+/* figure cards (area / developer / market): on phones an odd last card takes the full row, no lonely half card */
+@media (max-width: 760px) {
+  .pf-stats { grid-template-columns: 1fr 1fr; }
+  .pf-stats > div:last-child:nth-child(odd) { grid-column: 1 / -1; }
+}
