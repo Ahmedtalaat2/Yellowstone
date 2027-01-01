@@ -2224,9 +2224,19 @@ html[dir="rtl"] .mk-tile > :is(b, .mk-chg)[dir="ltr"] { text-align: right; }
 .pf-more { margin-top: 10px; }
 .pf-more summary { cursor: pointer; color: #FF5E14; font-weight: 600; padding: 8px 0; }
 
-/* sign-in window (Ahmed 2027-01-01): logo and title centred, Google and Apple always side by side, e-mail under them; on wide screens a soft blue panel beside it */
+/* sign-in window (Ahmed 2027-01-01): logo and title centred, Google and Apple always side by side, e-mail under them; frosted glass over the blurred page, square corners on phones */
 .pf-login { padding: 0; max-width: 440px; max-height: 100%; overflow-y: auto; outline: 0; }
-.pf-login-art { display: none; }
+.pf-login-bg { background: rgba(7,35,75,.38); backdrop-filter: blur(14px) saturate(130%); animation: pf-login-in .25s ease-out; }
+.pf-login { background: rgba(255,255,255,.8); border: 1px solid rgba(255,255,255,.65); backdrop-filter: blur(28px) saturate(160%); box-shadow: 0 30px 80px rgba(7,35,75,.35); }
+@keyframes pf-login-in { from { opacity: 0; } }
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) { .pf-login { background: #fff; } }
+.pf-login .muted, .pf-login .pf-check, .pf-login .pf-login-note, .pf-login .pf-or, .pf-login .pf-quick-off { color: #3F4A5A; }
+.pf-login .pf-or::before, .pf-login .pf-or::after { background: rgba(7,35,75,.18); }
+.pf-login .pf-quick-btn { background: rgba(255,255,255,.75); border-color: rgba(7,35,75,.12); }
+.pf-login .pf-quick-btn:hover { background: #fff; border-color: rgba(7,35,75,.35); }
+.pf-login .pf-check.need { color: #B42318; }
+.pf-login .pf-sheet-x { color: #3F4A5A; }
+.pf-login .pf-sheet-links button { color: #C2410C; }
 .pf-login-in { position: relative; padding: 36px 28px 26px; }
 .pf-login-logo { display: flex; flex-direction: column; align-items: center; gap: 4px; margin-bottom: 18px; line-height: 1; font-family: var(--font-logo), system-ui, sans-serif; }
 .pf-login-logo b { font-size: 26px; font-weight: 700; letter-spacing: 4px; margin-right: -4px; color: #07234B; }
@@ -2248,16 +2258,8 @@ html[dir="rtl"] .mk-tile > :is(b, .mk-chg)[dir="ltr"] { text-align: right; }
 .pf-or::before, .pf-or::after { content: ''; flex: 1; height: 1px; background: var(--line); }
 .pf-login-note { margin: 2px 0 0; text-align: center; font-size: 13px; line-height: 1.6; color: #656565; }
 .pf-login-note a { color: #07234B; font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
-@media (max-width: 640px) { .pf-login { max-width: none; padding: 0; } .pf-login-in { padding: 30px 20px calc(22px + env(safe-area-inset-bottom)); } }
-@media (min-width: 900px) {
-  .pf-login { max-width: 920px; display: grid; grid-template-columns: 1fr 1.15fr; padding: 12px; border-radius: 24px; }
-  .pf-login-in { padding: 44px 56px 36px; }
-  .pf-login-art { display: block; position: relative; overflow: hidden; min-height: 500px; border-radius: 16px; background: linear-gradient(170deg, #F4F8FB 0%, #DCE7F6 60%, #C9DAF1 100%); }
-  .pf-login-art i { position: absolute; border-radius: 50%; }
-  .pf-login-art i:nth-child(1) { width: 130%; aspect-ratio: 1; left: -62%; top: 20%; background: linear-gradient(120deg, #07234B, #2F66B5 70%, #7FA9E3); }
-  .pf-login-art i:nth-child(2) { width: 120%; aspect-ratio: 1; left: 30%; top: -34%; background: linear-gradient(200deg, rgba(255,255,255,.95), rgba(160,193,236,.55)); }
-  .pf-login-art i:nth-child(3) { width: 90%; aspect-ratio: 1; left: 22%; top: 58%; background: linear-gradient(150deg, rgba(74,131,209,.85), rgba(201,218,241,.5)); }
-}
+@media (max-width: 640px) { .pf-login { max-width: none; padding: 0; border-radius: 0; border-width: 1px 0 0; } .pf-login-in { padding: 30px 20px calc(22px + env(safe-area-inset-bottom)); } }
+@media (min-width: 641px) { .pf-login { max-width: 460px; border-radius: 22px; } .pf-login-in { padding: 42px 40px 32px; } }
 
 /* the account page's card: e-mail and sign out side by side */
 .acc-me { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
@@ -2289,4 +2291,27 @@ html[dir="rtl"] .ci .ci-line { text-align: right; }
 @media (max-width: 760px) {
   .pf-stats { grid-template-columns: 1fr 1fr; }
   .pf-stats > div:last-child:nth-child(odd) { grid-column: 1 / -1; }
+}
+
+/* the team inside "why Jisrix": a slow endless arc of faces, grey until they pass the middle (Ahmed 2027-01-01) */
+.why-team { margin-top: 64px; }
+.why-team-head { text-align: center; }
+.why-team-head h3 { margin: 0; font-size: 32px; font-weight: 700; line-height: 1.35; color: #1A1A1A; }
+.why-team-head p { margin: 6px 0 0; font-size: 16px; line-height: 1.7; color: #656565; }
+.reel { --card: 210px; --gap: 22; position: relative; direction: ltr; height: calc(var(--card) * 1.18 + 104px); margin-top: 14px; overflow: hidden; touch-action: pan-y; user-select: none; -webkit-user-select: none; cursor: grab; }
+.reel:active { cursor: grabbing; }
+.reel-card { position: absolute; top: 24px; left: 0; width: var(--card); aspect-ratio: 1 / 1.18; overflow: hidden; border-radius: 18px; background: #DFE6EF; transform: translateX(calc(var(--i) * (var(--card) + 22px))); box-shadow: 0 0 0 1px rgba(7,35,75,.08); transition: box-shadow .6s; will-change: transform; -webkit-touch-callout: none; }
+.reel-card img { width: 100%; height: 100%; object-fit: cover; object-position: top; display: block; filter: grayscale(1); transition: filter .6s, transform .6s; }
+.reel-card.on { z-index: 1; box-shadow: 0 22px 44px rgba(7,35,75,.24); }
+.reel-card.on img { filter: none; transform: scale(1.05); }
+.reel-card:focus-visible { outline: 3px solid var(--ys-orange); outline-offset: 2px; }
+.reel-cap { position: absolute; inset: auto 8px 8px; padding: 9px 12px; border-radius: 12px; border: 1px solid rgba(255,255,255,.28); background: rgba(7,35,75,.5); backdrop-filter: blur(10px); color: #fff; text-align: start; }
+.reel-cap b, .reel-cap small { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.reel-cap b { font-size: 15px; font-weight: 600; line-height: 1.5; }
+.reel-cap small { font-size: 13px; line-height: 1.5; color: rgba(255,255,255,.88); }
+@media (max-width: 760px) {
+  .why-team { margin-top: 44px; }
+  .why-team-head h3 { font-size: 25px; }
+  .why-team-head p { font-size: 15px; }
+  .reel { --card: 170px; --gap: 14; height: calc(var(--card) * 1.18 + 84px); }
 }
