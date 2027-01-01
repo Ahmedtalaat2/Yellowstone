@@ -6,7 +6,8 @@ import { Skyline } from '@/components/site/Skyline'
 import { SearchBar } from '@/components/site/SearchBar'
 import { PropertyCard } from '@/components/site/PropertyCard'
 import { ProjectCard } from '@/components/site/ProjectCard'
-import { TeamCard } from '@/components/site/TeamCard'
+import { portrait } from '@/components/site/TeamCard'
+import { TeamReel } from '@/components/site/TeamReel'
 import { PostCard } from '@/components/site/PostCard'
 import { LeadForm } from '@/components/site/LeadForm'
 import { mediaUrl } from '@/lib/format'
@@ -158,19 +159,16 @@ export default async function Home({ params }: { params: Promise<{ lang: string 
             ))}
           </div>
         </div>
-      </section>
-
-      {team.length > 0 && (
-        <section className="section">
-          <div className="container">
-            <div className="section-head">
-              <div><h2 className="h2">{t(lang).about.team}</h2><p className="section-sub">{t(lang).about.teamSub}</p></div>
-              {people.length > 4 && <Link href={L('/about#team')} className="more">{t(lang).about.teamAll}</Link>}
+        {team.length > 0 && (
+          <div className="why-team">
+            <div className="container why-team-head">
+              <h3>{t(lang).about.team}</h3>
+              <p>{t(lang).about.teamSub}</p>
             </div>
-            <div className="team">{team.slice(0, 4).map((m) => <TeamCard key={m.id} m={m} lang={lang} />)}</div>
+            <TeamReel people={team.map((m) => ({ id: m.id, name: m.name, role: m.role || '', img: portrait(m.photo) }))} href={L('/about#team')} rtl={lang !== 'en'} label={t(lang).about.team} />
           </div>
-        </section>
-      )}
+        )}
+      </section>
 
       {onlyTranslated(lang, posts.docs).length > 0 && (
         <section className="section">

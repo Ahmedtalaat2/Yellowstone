@@ -96,9 +96,8 @@ export function LoginSheet({ title, email: known = '', onClose, onDone }: { titl
   }
 
   return (
-    <div className="pf-sheet-bg" ref={bg} onMouseDown={(e) => { if (e.target === e.currentTarget) onClose() }}>
+    <div className="pf-sheet-bg pf-login-bg" ref={bg} onMouseDown={(e) => { if (e.target === e.currentTarget) onClose() }}>
       <div className="pf-sheet pf-login" role="dialog" aria-modal="true" aria-labelledby="pf-sheet-t" ref={box} tabIndex={-1}>
-        <div className="pf-login-art" aria-hidden="true"><i /><i /><i /></div>
         <div className="pf-login-in">
         <button type="button" className="pf-sheet-x" onClick={onClose} aria-label={x.close}>×</button>
         <div className="pf-login-logo" aria-hidden="true" dir="ltr"><b>JISRIX</b><span>REAL ESTATE</span></div>

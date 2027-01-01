@@ -4,7 +4,7 @@ import { t, type Lang } from '@/lib/i18n'
 import type { Broker, Media } from '@/payload-types'
 
 /** The photo cut for people; older uploads have no such copy, so the uncropped one stands in. */
-const portrait = (m: Broker['photo']) => {
+export const portrait = (m: Broker['photo']) => {
   const p = m && typeof m === 'object' ? (m as Media) : null
   return p ? p.sizes?.portrait?.url || mediaUrl(p, 'hero') || p.url || '' : ''
 }
