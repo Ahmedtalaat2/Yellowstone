@@ -169,7 +169,7 @@ export default async function ProjectPage({ params }: { params: Params }) {
               <section id="units" className="p-sec">
                 <h2>{tp.unitsTitle}</h2>
                 <div style={{ overflowX: 'auto' }}>
-                  <table className="table">
+                  <table className="table units-table">
                     <thead><tr>{tp.th.map((h) => <th key={h}>{h}</th>)}<th /></tr></thead>
                     <tbody>
                       {p.units.map((u) => (
