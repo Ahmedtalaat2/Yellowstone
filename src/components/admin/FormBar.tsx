@@ -1,5 +1,5 @@
 'use client'
-import React, { useRef } from 'react'
+import React, { useEffect, useRef } from 'react'
 import { useDocumentInfo, useFormFields } from '@payloadcms/ui'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import { faCheck, faClockRotateLeft } from '@fortawesome/free-solid-svg-icons'
@@ -33,6 +33,23 @@ export function FormBar() {
   const need = NEEDS[slug] || []
   const box = useRef<HTMLDivElement>(null)
   const missing = useFormFields(([f]) => need.filter(([k]) => empty(f[k]?.value)).map(([k]) => k).join(','))
+  useEffect(() => {
+    const root = box.current?.closest<HTMLElement>('.collection-edit, .global-edit')
+    const bar = box.current?.closest<HTMLElement>('.doc-controls')
+    if (!root || !bar) return
+    // the tabs stay in view right under this bar, however tall it is
+    const size = new ResizeObserver(() => root.style.setProperty('--ys-bar-h', `${bar.offsetHeight}px`))
+    size.observe(bar)
+    // another tab opens from its start, not from the middle of the page
+    const onTab = (e: MouseEvent) => {
+      const tabs = (e.target as Element).closest?.('.tabs-field__tab-button')?.closest<HTMLElement>('.tabs-field')
+      if (!tabs || tabs.parentElement?.closest('.tabs-field')) return
+      const up = tabs.getBoundingClientRect().top - bar.getBoundingClientRect().bottom
+      if (up < 0) requestAnimationFrame(() => tabs.scrollIntoView({ block: 'start' }))
+    }
+    root.addEventListener('click', onTab)
+    return () => { size.disconnect(); root.removeEventListener('click', onTab) }
+  }, [slug, id])
   if (!need.length) return null
   const left = need.filter(([k]) => missing.split(',').includes(k))
   const pct = Math.round(((need.length - left.length) / need.length) * 100)
