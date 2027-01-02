@@ -1554,9 +1554,11 @@ body.ys-dev .ys-feat, body.ys-dev .ys-plist .danger, body.ys-dev .ys-units .dang
 
 /* ── Sidebar on computers fills the screen with no scroll: logo, cards, language and account all scale with the screen height (2027-01-02) ── */
 @media (min-width: 769px) {
-  .nav { --nv-h: clamp(20px, 5.6vh, 54px); --nv-gap: clamp(3px, .9vh, 10px); height: 100vh; height: 100dvh; }
+  .nav { --nv-h: clamp(20px, 5.4vh, 78px); --nv-gap: clamp(3px, .9vh, 13px); height: 100vh; height: 100dvh; }
   .nav .nav__scroll { padding-top: 1.6vh; padding-bottom: 1.6vh !important; overflow-y: auto; }
-  .nav .ys-nav-brand { flex: none; margin: 0; padding: .6vh 6px 1.8vh !important; font-size: clamp(8px, 1.75vh, 15px); }
+  /* the free height goes above and below the logo, not between the cards */
+  .nav .ys-nav-brand { flex: 1000 0 auto; max-height: 20vh; display: flex !important; align-items: center; justify-content: center; margin: 0; padding: 0 6px 1.6vh !important; font-size: clamp(8px, 1.75vh, 15px); }
+  .nav .nav__wrap { flex: 1 0 auto; }
   .nav .nav__link { flex: none; height: var(--nv-h); min-height: 0; margin-bottom: var(--nv-gap); }
   .nav .nav__link-label { font-size: clamp(11.5px, 2.1vh, 15px); line-height: 1.4; }
   .nav .nav__link:has(.nav__link-indicator), .nav .nav__link.is-active { margin-inline-end: calc(var(--nv-h) + 6px); }
