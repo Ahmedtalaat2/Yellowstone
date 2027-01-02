@@ -85,9 +85,24 @@ export default async function PropertyPage({ params }: { params: Params }) {
   const handover = project?.handover || null
   // rental return: rent suggested from the area's official gross yield, costs = service charge
   let areaYield: number | null = null
-  if (!isRent && p.price && areaId) {
-    try { areaYield = boardRows(await loadStats({ area: { equals: areaId } }), 'sale').find((r) => r.areaId === areaId)?.yieldPct ?? null } catch {}
+  // price per sqft vs. the area's official average (same kind: sale or rent), only when ticked in the admin
+  const psf = p.price && p.size ? Math.round(p.price / p.size) : 0
+  let areaPsf: number | null = null
+  if (areaId && ((!isRent && p.price) || (p.showAreaCompare && psf))) {
+    try {
+      const st = await loadStats({ area: { equals: areaId } })
+      if (!isRent) areaYield = boardRows(st, 'sale').find((r) => r.areaId === areaId)?.yieldPct ?? null
+      if (p.showAreaCompare && psf) areaPsf = boardRows(st, isRent ? 'rent' : 'sale').find((r) => r.areaId === areaId)?.avgSqft ?? null
+    } catch {}
   }
+  const vsArea = areaPsf && psf ? Math.round(((psf - areaPsf) / areaPsf) * 100) : null
+  // rough monthly payment: 20% down, 25 years, 5% a year (ready units for sale only)
+  const monthly = p.showMonthly && !isRent && p.completion !== 'offplan' && p.price ? (() => { const L0 = p.price * 0.8, r = 0.05 / 12, n = 300; return Math.round((L0 * r) / (1 - Math.pow(1 + r, -n))) })() : 0
+  // floor plan, amenities, nearby: the unit's own, else its project's
+  const plans = p.floorPlan && mediaUrl(p.floorPlan, 'card') ? [{ id: 'u', image: p.floorPlan, label: null as string | null | undefined }] : (project?.floorPlans ?? []).filter((f) => mediaUrl(f.image, 'card'))
+  const amen = p.amenities?.length ? p.amenities : project?.amenities ?? []
+  const near = p.nearby?.length ? p.nearby : project?.nearby ?? []
+  const avail = isRent && p.availableFrom ? dateAr(p.availableFrom, lang) : ''
   const rentGuess = p.price ? Math.round((p.price * (areaYield || 6)) / 100 / 1000) * 1000 : 0
   const costGuess = p.serviceCharge && p.size ? Math.round(p.serviceCharge * p.size) : p.price ? Math.round(p.price * 0.01) : 0
   const ar = lang !== 'en'
@@ -137,9 +152,11 @@ export default async function PropertyPage({ params }: { params: Params }) {
               {beds && <div><small>{tp.beds}</small><b>{beds}</b></div>}
               {p.bathrooms ? <div><small>{tp.baths}</small><b>{p.bathrooms}</b></div> : null}
               {p.size ? <div><small>{tp.size}</small><b>{formatNumber(p.size)} {u.sqft}</b></div> : null}
+              {p.showPsf && psf ? <div><small>{isRent ? (ar ? 'سعر القدم سنوياً' : 'Yearly rent per sqft') : ar ? 'سعر القدم' : 'Price per sqft'}</small><b>{formatNumber(psf)} {u.aed}</b></div> : null}
               {p.serviceCharge ? <div><small>{x.service}</small><b>{p.serviceCharge} {x.perSqft}</b></div> : null}
               {isRent && p.cheques ? <div><small>{x.cheques}</small><b>{p.cheques}</b></div> : null}
-              {isRent && p.furnished ? <div><small>{x.furnished}</small><b>✓</b></div> : null}
+              {p.furnished ? <div><small>{x.furnished}</small><b>✓</b></div> : null}
+              {avail ? <div><small>{ar ? 'متاحة من' : 'Available from'}</small><b>{avail}</b></div> : null}
             </div>
 
             {(plan.length > 0 || handover) && (
@@ -189,6 +206,20 @@ export default async function PropertyPage({ params }: { params: Params }) {
               </section>
             )}
 
+            {plans.length > 0 && (
+              <section className="p-sec">
+                <h2>{ar ? 'مخطط الوحدة' : 'Floor plan'}</h2>
+                <div className="plans">{plans.map((f, i) => <figure key={f.id || i}><a href={mediaUrl(f.image, 'hero')} target="_blank" rel="noopener"><img src={mediaUrl(f.image, 'card')} alt={f.label || (ar ? 'مخطط الوحدة' : 'Floor plan')} loading="lazy" /></a>{f.label && <figcaption>{f.label}</figcaption>}</figure>)}</div>
+              </section>
+            )}
+
+            {amen.length > 0 && (
+              <section className="p-sec">
+                <h2>{ar ? 'المرافق' : 'Amenities'}</h2>
+                <div className="amen">{amen.map((a, i) => <span key={a.id || i} className="tag">{a.name}</span>)}</div>
+              </section>
+            )}
+
             {video && <section className="p-sec"><h2>{tp.video}</h2><div className="video"><iframe src={video} title={p.title} allowFullScreen loading="lazy" /></div></section>}
 
             {(p.address || p.lat != null) && (
@@ -198,12 +229,28 @@ export default async function PropertyPage({ params }: { params: Params }) {
                 <MapEmbed lat={p.lat} lng={p.lng} title={p.title} />
               </section>
             )}
+
+            {near.length > 0 && (
+              <section className="p-sec">
+                <h2>{ar ? 'أماكن قريبة' : 'Nearby'}</h2>
+                <div className="amen">{near.map((n, i) => <span key={n.id || i} className="tag">{n.place}{n.minutes ? ` · ${n.minutes} ${u.minutes}` : ''}</span>)}</div>
+              </section>
+            )}
           </div>
 
           <aside className="side">
             <div className="box">
               <small className="muted">{p.purpose === 'rent' ? `${c.price} (${tp.yearly})` : c.price}</small>
               <div className="price">{price}</div>
+              {monthly > 0 && <div className="u-monthly">{ar ? 'قسط تقريبي' : 'Approx.'} <b>{formatPrice(monthly, lang)}</b> {ar ? 'في الشهر' : 'a month'}<small>{ar ? 'مقدم 20% · 25 سنة · فايدة 5%' : '20% down · 25 years · 5% rate'}</small></div>}
+              {vsArea != null && (
+                <div className={`u-vsarea ${vsArea <= 0 ? 'low' : 'high'}`}>
+                  {vsArea === 0
+                    ? (ar ? `سعر القدم زي متوسط ${area?.name}` : `Price per sqft matches the ${area?.name} average`)
+                    : ar ? `سعر القدم ${vsArea < 0 ? 'أقل' : 'أعلى'} من متوسط ${area?.name} بـ ${Math.abs(vsArea)}%` : `Price per sqft is ${Math.abs(vsArea)}% ${vsArea < 0 ? 'below' : 'above'} the ${area?.name} average`}
+                  <small>{ar ? `متوسط المنطقة ${formatNumber(areaPsf || 0)} درهم للقدم · دائرة الأراضي` : `Area average AED ${formatNumber(areaPsf || 0)}/sqft · DLD`}</small>
+                </div>
+              )}
               {dld > 0 && (
                 <dl className="pf-cost">
                   <dt>{x.total}</dt>

@@ -71,6 +71,14 @@ export const Properties: CollectionConfig = {
             {
               type: 'row',
               fields: [
+                { name: 'showMonthly', type: 'checkbox', defaultValue: false, admin: { condition: (d) => d?.purpose !== 'rent' }, label: { ar: 'إظهار القسط الشهري', en: 'Show monthly payment' } },
+                { name: 'showPsf', type: 'checkbox', defaultValue: false, label: { ar: 'إظهار سعر القدم', en: 'Show price per sqft' } },
+                { name: 'showAreaCompare', type: 'checkbox', defaultValue: false, label: { ar: 'إظهار المقارنة بمتوسط المنطقة', en: 'Show area average comparison' } },
+              ],
+            },
+            {
+              type: 'row',
+              fields: [
                 { name: 'area', type: 'relationship', relationTo: 'areas', label: { ar: 'المنطقة', en: 'Area' } },
                 { name: 'project', type: 'relationship', relationTo: 'projects', filterOptions: ({ req }) => (devOf(req.user) ? { developer: { equals: devOf(req.user) } } : true), label: { ar: 'تابع لمشروع (اختياري)', en: 'Project (optional)' } },
                 { name: 'developer', type: 'relationship', relationTo: 'developers', filterOptions: ({ req }) => (devOf(req.user) ? { id: { equals: devOf(req.user) } } : true), label: { ar: 'المطوّر', en: 'Developer' } },
@@ -83,9 +91,10 @@ export const Properties: CollectionConfig = {
               admin: { condition: (d) => d?.purpose === 'rent' },
               fields: [
                 { name: 'cheques', type: 'number', min: 1, max: 12, label: { ar: 'عدد الشيكات', en: 'Cheques' } },
-                { name: 'furnished', type: 'checkbox', label: { ar: 'مفروشة', en: 'Furnished' } },
+                { name: 'availableFrom', type: 'date', label: { ar: 'متاحة من', en: 'Available from' }, admin: { date: { pickerAppearance: 'dayOnly', displayFormat: 'd/M/yyyy' } } },
               ],
             },
+            { name: 'furnished', type: 'checkbox', label: { ar: 'مفروشة', en: 'Furnished' } },
             {
               type: 'collapsible',
               label: { ar: 'تفاصيل تجارية', en: 'Commercial details' },
@@ -121,6 +130,7 @@ export const Properties: CollectionConfig = {
               fields: [{ name: 'image', type: 'upload', relationTo: 'media', required: true }],
             },
             { name: 'videoUrl', type: 'text', label: { ar: 'لينك فيديو (يوتيوب / فيميو)', en: 'Video URL' } },
+            { name: 'floorPlan', type: 'upload', relationTo: 'media', label: { ar: 'مخطط الوحدة', en: 'Floor plan' } },
           ],
         },
         {
@@ -132,12 +142,30 @@ export const Properties: CollectionConfig = {
               labels: { singular: { ar: 'ميزة', en: 'Feature' }, plural: { ar: 'مميزات', en: 'Features' } },
               fields: [{ name: 'name', type: 'text', localized: true, required: true, label: { ar: 'الميزة', en: 'Feature' }, admin: { placeholder: 'مثلاً: بلكونة كبيرة' } }],
             },
+            {
+              name: 'amenities', type: 'array', label: { ar: 'المرافق', en: 'Amenities' },
+              labels: { singular: { ar: 'مرفق', en: 'Amenity' }, plural: { ar: 'مرافق', en: 'Amenities' } },
+              fields: [{ name: 'name', type: 'text', localized: true, required: true, label: { ar: 'المرفق', en: 'Amenity' }, admin: { placeholder: 'مثلاً: حمام سباحة' } }],
+            },
           ],
         },
         {
           label: { ar: 'الموقع', en: 'Location' },
           fields: [
             { name: 'address', type: 'text', localized: true, label: { ar: 'العنوان', en: 'Address' } },
+            {
+              name: 'nearby', type: 'array', label: { ar: 'أماكن قريبة', en: 'Nearby' },
+              labels: { singular: { ar: 'مكان', en: 'Place' }, plural: { ar: 'أماكن', en: 'Places' } },
+              fields: [
+                {
+                  type: 'row',
+                  fields: [
+                    { name: 'place', type: 'text', localized: true, required: true, label: { ar: 'المكان', en: 'Place' } },
+                    { name: 'minutes', type: 'number', min: 0, label: { ar: 'دقايق بالعربية', en: 'Minutes by car' } },
+                  ],
+                },
+              ],
+            },
           ],
         },
         { label: 'SEO', fields: [seoFields] },
