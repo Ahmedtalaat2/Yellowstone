@@ -1,7 +1,7 @@
 import { refreshSite } from '../hooks/refreshSite'
 import type { CollectionConfig } from 'payload'
 import { adminOnly, devOf, hiddenUnlessDev, listingRead, listingWrite } from '../access'
-import { seoFields, slugField } from '../lib/slug'
+import { seoFieldsEn, slugField } from '../lib/slug'
 import { categoryOptions, mapsLinkField, permitField, pinFields, propertyTypeOptions } from './Projects'
 import { listingAfterChange, listingBeforeChange } from '../lib/listingRules'
 import { devListingAfterChange } from '../lib/devRequests'
@@ -22,10 +22,16 @@ export const availabilityOptions = [
   { label: { ar: 'تم التأجير', en: 'Rented' }, value: 'rented' },
 ]
 
+const en = englishSync('properties', { title: 'titleEn', summary: 'summaryEn', description: 'descriptionEn', address: 'addressEn', allowedUse: 'allowedUseEn', 'seo.metaTitle': 'seo.metaTitleEn', 'seo.metaDescription': 'seo.metaDescriptionEn' }, [
+  { name: 'features', fields: { name: 'nameEn' } },
+  { name: 'amenities', fields: { name: 'nameEn' } },
+  { name: 'nearby', fields: { place: 'placeEn' } },
+])
+
 /** Single units (an apartment, a villa...) — separate from whole projects, optionally linked to one. */
 export const Properties: CollectionConfig = {
   slug: 'properties',
-  hooks: { ...refreshSite, beforeChange: [listingBeforeChange('property')], afterChange: [...refreshSite.afterChange, listingAfterChange('property'), devListingAfterChange('property'), englishSync('properties', { title: 'titleEn', summary: 'summaryEn', description: 'descriptionEn', address: 'addressEn' }, [{ name: 'features', text: 'name', en: 'nameEn' }, { name: 'amenities', text: 'name', en: 'nameEn' }, { name: 'nearby', text: 'place', en: 'placeEn' }])] },
+  hooks: { ...refreshSite, beforeChange: [listingBeforeChange('property'), en.beforeChange], afterChange: [...refreshSite.afterChange, listingAfterChange('property'), devListingAfterChange('property'), en.afterChange] },
   labels: { singular: { ar: 'وحدة', en: 'Unit' }, plural: { ar: 'الوحدات', en: 'Units' } },
   admin: {
     hidden: hiddenUnlessDev('projects'),
@@ -113,7 +119,8 @@ export const Properties: CollectionConfig = {
                   type: 'row',
                   fields: [
                     { name: 'zone', type: 'select', label: { ar: 'فري زون أو مين لاند', en: 'Free zone / mainland' }, options: [{ label: { ar: 'فري زون', en: 'Free zone' }, value: 'freezone' }, { label: { ar: 'مين لاند', en: 'Mainland' }, value: 'mainland' }] },
-                    { name: 'allowedUse', type: 'text', localized: true, label: { ar: 'النشاط المسموح', en: 'Allowed activity' }, admin: { placeholder: 'مثلاً: تخزين، مطاعم، مكاتب' } },
+                    { name: 'allowedUse', type: 'text', localized: true, label: { ar: 'النشاط المسموح بالعربي', en: 'Allowed activity (Arabic)' }, admin: { placeholder: 'مثلاً: تخزين، مطاعم، مكاتب' } },
+                    { name: 'allowedUseEn', type: 'text', label: { ar: 'النشاط المسموح بالإنجليزي', en: 'Allowed activity (English)' }, admin: { className: 'ys-ltr', placeholder: 'e.g. Storage, restaurants, offices' } },
                   ],
                 },
                 {
@@ -160,7 +167,7 @@ export const Properties: CollectionConfig = {
             {
               name: 'gallery', type: 'array', label: { ar: 'معرض الصور', en: 'Gallery' },
               labels: { singular: { ar: 'صورة', en: 'Image' }, plural: { ar: 'صور', en: 'Images' } },
-              fields: [{ name: 'image', type: 'upload', relationTo: 'media', required: true }],
+              fields: [{ name: 'image', type: 'upload', relationTo: 'media', required: true, label: { ar: 'الصورة', en: 'Image' } }],
             },
             { name: 'floorPlan', type: 'upload', relationTo: 'media', label: { ar: 'مخطط الوحدة', en: 'Floor plan' } },
             { name: 'videoUrl', type: 'text', label: { ar: 'لينك فيديو (يوتيوب / فيميو)', en: 'Video URL' }, admin: { className: 'ys-wide' } },
@@ -207,7 +214,7 @@ export const Properties: CollectionConfig = {
             },
           ],
         },
-        { label: 'SEO', fields: [{ ...slugField('title'), admin: {} } as any, seoFields] },
+        { label: 'SEO', fields: [{ ...slugField('title'), admin: {} } as any, seoFieldsEn] },
       ],
     },
   ],

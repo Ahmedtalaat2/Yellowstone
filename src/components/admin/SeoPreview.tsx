@@ -2,7 +2,7 @@
 import React from 'react'
 import { useDocumentInfo, useFormFields } from '@payloadcms/ui'
 
-const sectionFor: Record<string, string> = { projects: 'projects', posts: 'blog', areas: 'areas', developers: 'developers' }
+const sectionFor: Record<string, string> = { projects: 'projects', properties: 'properties', posts: 'blog', areas: 'areas', developers: 'developers' }
 
 const cut = (s: string, n: number) => (s.length > n ? s.slice(0, n - 1).trimEnd() + '…' : s)
 
@@ -11,10 +11,10 @@ export function SeoPreview() {
   const { collectionSlug } = useDocumentInfo()
   const path = collectionSlug ? sectionFor[collectionSlug] : ''
   const { title, metaTitle, metaDesc, summary, slug } = useFormFields(([f]) => ({
-    title: (f.title?.value as string) || '',
+    title: (f.title?.value as string) || (f.name?.value as string) || '',
     metaTitle: (f['seo.metaTitle']?.value as string) || '',
     metaDesc: (f['seo.metaDescription']?.value as string) || '',
-    summary: (f.summary?.value as string) || (f.excerpt?.value as string) || '',
+    summary: (f.summary?.value as string) || (f.excerpt?.value as string) || (f.shortDescription?.value as string) || '',
     slug: (f.slug?.value as string) || '',
   }))
   const t = metaTitle || (title ? `${title} | Jisrix Real Estate` : 'عنوان الصفحة')

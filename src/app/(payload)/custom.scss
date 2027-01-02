@@ -1429,7 +1429,9 @@ body.ys-dev .ys-feat, body.ys-dev .ys-plist .danger, body.ys-dev .ys-units .dang
 .ys-pairs .array-field__row .collapsible__content { padding: 12px 16px 14px !important; }
 .ys-pairs .array-field__row { margin-bottom: 8px !important; }
 .document-fields .ys-three .array-field__row .render-fields { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) 140px; }
-@media (max-width: 768px) { .document-fields .ys-three .array-field__row .render-fields { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } }
+@media (max-width: 768px) { .document-fields .ys-three .array-field__row .render-fields { grid-template-columns: minmax(0, 1fr); } }
 .ys-lang-card.ys-en .field-label { direction: ltr; text-align: left !important; justify-content: flex-start !important; margin-inline-start: 0 !important; margin-left: 0 !important; margin-right: auto !important; }
 .ys-lang-card.ys-en :is(.field-type, .rich-text-lexical, .rich-text-lexical *) { direction: ltr; text-align: left; }
-.ys-ltr input { direction: ltr; text-align: left; }
+.ys-ltr :is(input, textarea) { direction: ltr; text-align: left; }
+.document-fields .ys-four .array-field__row .render-fields { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+@media (max-width: 768px) { .document-fields .ys-four .array-field__row .render-fields { grid-template-columns: repeat(2, minmax(0, 1fr)); } }

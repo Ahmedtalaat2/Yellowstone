@@ -32,6 +32,21 @@ export const slugField = (fallback = 'title'): Field => ({
   hooks: { beforeValidate: [formatSlug(fallback)] },
 })
 
+/** the SEO part with English inputs beside the Arabic ones (collections that use englishSync) */
+export const seoFieldsEn: Field = {
+  name: 'seo',
+  type: 'group',
+  label: { ar: 'إعدادات SEO', en: 'SEO' },
+  fields: [
+    { name: 'serpPreview', type: 'ui', admin: { components: { Field: '/components/admin/SeoPreview#SeoPreview' } } },
+    { name: 'metaTitle', type: 'text', localized: true, label: { ar: 'عنوان جوجل بالعربي (60 حرف)', en: 'Meta title (Arabic)' }, maxLength: 70 },
+    { name: 'metaTitleEn', type: 'text', label: { ar: 'عنوان جوجل بالإنجليزي (60 حرف)', en: 'Meta title (English)' }, maxLength: 70, admin: { className: 'ys-ltr' } },
+    { name: 'metaDescription', type: 'textarea', localized: true, label: { ar: 'وصف جوجل بالعربي (155 حرف)', en: 'Meta description (Arabic)' }, maxLength: 170 },
+    { name: 'metaDescriptionEn', type: 'textarea', label: { ar: 'وصف جوجل بالإنجليزي (155 حرف)', en: 'Meta description (English)' }, maxLength: 170, admin: { className: 'ys-ltr' } },
+    { name: 'ogImage', type: 'upload', relationTo: 'media', label: { ar: 'صورة المشاركة', en: 'Share image' } },
+  ],
+}
+
 export const seoFields: Field = {
   name: 'seo',
   type: 'group',
