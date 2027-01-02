@@ -78,10 +78,11 @@ export default async function AreaPage({ params }: { params: Params }) {
   const wa = waLink(s.whatsapp, tp2(lang).wa.area(a.name))
   // cover: the area photo from the admin, else a project photo in the area, else the site photo
   const img = mediaUrl(a.image, 'hero') || projects.docs.map((p) => mediaUrl(p.heroImage, 'hero')).find(Boolean) || mediaUrl(s.heroImage, 'hero') || ''
+  const imgS = mediaUrl(a.image, 'card') || projects.docs.map((p) => mediaUrl(p.heroImage, 'card')).find(Boolean) || mediaUrl(s.heroImage, 'card') || ''
 
   return (
     <Shell lang={lang}>
-      <CoverHero img={img}>
+      <CoverHero img={img} imgSmall={imgS}>
         <div className="crumbs" style={{ paddingTop: 0, marginBottom: 10 }}><Link href={lp(lang, '/areas')}>{x.title}</Link> › {a.name}</div>
         <h1>{x.in(a.name)}</h1>
         {a.shortDescription ? <p>{a.shortDescription}</p> : <p>{x.count(projects.totalDocs)}</p>}

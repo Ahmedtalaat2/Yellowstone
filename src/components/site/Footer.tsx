@@ -11,7 +11,7 @@ export function Footer({ s, lang = 'ar' }: { s: SiteSetting; lang?: Lang }) {
   const L = (p: string) => lp(lang, p)
   const year = new Date().getFullYear()
   return (
-    <footer className="footer glass-foot" style={mediaUrl(s.heroImage, 'hero') ? ({ '--why-img': `url(${mediaUrl(s.heroImage, 'hero')})` } as React.CSSProperties) : undefined}>
+    <footer className="footer glass-foot" style={mediaUrl(s.heroImage, 'thumb') ? ({ '--why-img': `url(${mediaUrl(s.heroImage, 'thumb')})` } as React.CSSProperties) : undefined}>
       <div className="container">
         <div className="footer-grid">
           <div>

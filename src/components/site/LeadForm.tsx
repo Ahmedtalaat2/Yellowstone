@@ -2,11 +2,12 @@
 import { useState } from 'react'
 import { FormSelect } from './FormSelect'
 import { useT } from './LangProvider'
+import { latinDigits } from '@/lib/contact'
 
 type Variant = 'viewing' | 'recommendations' | 'contact' | 'brochure'
 
 export function LeadForm({ variant = 'contact', projectId, propertyId, brochureUrl }: { variant?: Variant; projectId?: number; propertyId?: number; brochureUrl?: string }) {
-  const [state, setState] = useState<'idle' | 'sending' | 'ok' | 'err'>('idle')
+  const [state, setState] = useState<'idle' | 'sending' | 'ok' | 'err' | 'phone'>('idle')
   const f = useT().form
   const copy = { viewing: f.viewing, recommendations: f.recommendations, contact: f.contact, brochure: f.brochure }
 
@@ -14,11 +15,13 @@ export function LeadForm({ variant = 'contact', projectId, propertyId, brochureU
     e.preventDefault()
     const fd = new FormData(e.currentTarget)
     if (fd.get('website')) return // honeypot
+    const phone = latinDigits(String(fd.get('phone') || '')).trim()
+    if (phone.replace(/\D/g, '').length < 7) { setState('phone'); e.currentTarget.querySelector<HTMLInputElement>('[name=phone]')?.focus(); return }
     setState('sending')
     const qs = new URLSearchParams(window.location.search)
     const body = {
       name: fd.get('name'),
-      phone: fd.get('phone'),
+      phone,
       email: fd.get('email') || undefined,
       budget: fd.get('budget') || undefined,
       preferredArea: fd.get('preferredArea') || undefined,
@@ -69,6 +72,7 @@ export function LeadForm({ variant = 'contact', projectId, propertyId, brochureU
       <button className={`btn btn-block ${variant === 'brochure' ? 'btn-gold' : 'btn-dark'} full`} disabled={state === 'sending'}>
         {state === 'sending' ? f.sending : copy[variant].btn}
       </button>
+      {state === 'phone' && <p className="form-err full" role="alert">{f.badPhone}</p>}
       {state === 'err' && <p className="form-err full">{f.err}</p>}
     </form>
   )

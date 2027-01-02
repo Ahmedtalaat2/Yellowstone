@@ -38,7 +38,7 @@ export async function generateMetadata({ params, searchParams }: { params: LP; s
   const f = clean(await searchParams)
   // only the main pages are indexed (purpose / type alone); every other filter mix is shareable but not indexed
   const main = Object.keys(f).every((k) => k === 'purpose' || k === 'type')
-  return { title: tp.metaTitle, description: tp.metaDesc, alternates: { canonical: lp(lang, `/properties${main ? qs(f) : ''}`) }, robots: main ? undefined : { index: false, follow: true } }
+  return { title: tp.metaTitle, description: tp.metaDesc, alternates: { canonical: lp(lang, `/properties${main ? qs(f) : ''}`), languages: { ar: `/properties${main ? qs(f) : ''}`, en: `/en/properties${main ? qs(f) : ''}` } }, robots: main ? undefined : { index: false, follow: true } }
 }
 
 export default async function PropertiesPage({ params, searchParams }: { params: LP; searchParams: SP }) {
@@ -162,7 +162,7 @@ async function Results({ lang, f, sortKey, sort, names }: { lang: Lang; f: F; so
       </div>
 
       {res.docs.length ? (
-        <div className="grid">{res.docs.map((p) => <PropertyCard key={p.id} p={p} whatsapp={s.whatsapp} phone={s.phone} lang={lang} />)}</div>
+        <div className="grid">{res.docs.map((p, i) => <PropertyCard key={p.id} first={!i} p={p} whatsapp={s.whatsapp} phone={s.phone} lang={lang} />)}</div>
       ) : (
         <div className="empty">
           <p style={{ fontSize: 18, color: '#111', marginBottom: 6 }}>{x.empty}</p>

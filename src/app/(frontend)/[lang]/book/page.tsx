@@ -13,7 +13,7 @@ type SP = Promise<Record<string, string | undefined>>
 export async function generateMetadata({ params }: { params: LP }): Promise<Metadata> {
   const lang = asLang((await params).lang)
   const x = tp2(lang).book
-  return { title: x.title, description: x.sub, alternates: { canonical: lp(lang, '/book') } }
+  return { title: x.title, description: x.sub, alternates: { canonical: lp(lang, '/book'), languages: { ar: '/book', en: '/en/book' } } }
 }
 
 const num = (v?: string) => (v && /^\d+$/.test(v) ? Number(v) : undefined)

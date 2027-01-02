@@ -23,7 +23,7 @@ export async function generateMetadata({ params, searchParams }: { params: LP; s
   const x = tp2(lang).map
   const sp = await searchParams
   const filtered = Boolean(sp.developer || sp.area || sp.status)
-  return { title: x.title, description: x.sub, alternates: { canonical: lp(lang, '/map') }, robots: filtered ? { index: false, follow: true } : undefined }
+  return { title: x.title, description: x.sub, alternates: { canonical: lp(lang, '/map'), languages: { ar: '/map', en: '/en/map' } }, robots: filtered ? { index: false, follow: true } : undefined }
 }
 
 const num = (v?: string) => (v && /^\d+$/.test(v) ? Number(v) : undefined)

@@ -80,7 +80,7 @@ export function Header({ transparent = false, lang = 'ar' }: { whatsapp?: string
           )}
         </nav>
         <div className="header-cta">
-          <a href={switchPath(path, other)} className="lang-btn" hrefLang={other} lang={other} aria-label={n.switchLabel}>{other === 'en' ? <FlagUK /> : <FlagUAE />}<span className="lb-long">{n.switchTo}</span></a>
+          <a href={switchPath(path, other)} onClick={(e) => { e.currentTarget.href = switchPath(path, other) + window.location.search }} className="lang-btn" hrefLang={other} lang={other} aria-label={n.switchLabel}>{other === 'en' ? <FlagUK /> : <FlagUAE />}<span className="lb-long">{n.switchTo}</span></a>
           <NotifBell />
           <AccountLink />
           <button className="menu-btn" aria-label={n.menu} aria-expanded={open} onClick={() => setOpen(!open)}>

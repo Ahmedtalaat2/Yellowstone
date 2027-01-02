@@ -73,11 +73,12 @@ export default async function DevPage({ params }: { params: Params }) {
   const logo = mediaUrl(d.logo, 'thumb')
   // cover: the developer photo from the admin, else one of their project photos, else the site photo
   const cover = mediaUrl((d as { cover?: unknown }).cover as never, 'hero') || all.docs.map((p) => mediaUrl(p.heroImage, 'hero')).find(Boolean) || mediaUrl(s.heroImage, 'hero') || ''
+  const coverS = mediaUrl((d as { cover?: unknown }).cover as never, 'card') || all.docs.map((p) => mediaUrl(p.heroImage, 'card')).find(Boolean) || mediaUrl(s.heroImage, 'card') || ''
   const wa = waLink(s.whatsapp, tp2(lang).wa.dev(d.name))
 
   return (
     <Shell lang={lang}>
-      <CoverHero img={cover}>
+      <CoverHero img={cover} imgSmall={coverS}>
         <div className="crumbs" style={{ paddingTop: 0, marginBottom: 10 }}><Link href={lp(lang, '/developers')}>{t(lang).nav.developers}</Link> › {d.name}</div>
         <div className="pf-dev-head">
           {logo && <img src={logo} alt={d.name} className="pf-dev-logo" />}

@@ -1,3 +1,4 @@
+import { EagerImg } from './EagerImg'
 import Link from 'next/link'
 import type { Property } from '@/payload-types'
 import { formatNumber, formatPrice, mediaUrl, typeLabel, waLink } from '@/lib/format'
@@ -8,7 +9,7 @@ import { WaButton } from '../platform/WaButton'
 import { CompareButton } from '../platform/CompareButton'
 import { MemberHeart } from '../platform/MemberHeart'
 
-export function PropertyCard({ p, whatsapp, phone, lang = 'ar' }: { p: Property; whatsapp?: string | null; phone?: string | null; lang?: Lang }) {
+export function PropertyCard({ p, whatsapp, phone, lang = 'ar', first }: { p: Property; whatsapp?: string | null; phone?: string | null; lang?: Lang; first?: boolean }) {
   const tp = t(lang).prop
   const u = t(lang).units
   const c = t(lang).card
@@ -20,7 +21,7 @@ export function PropertyCard({ p, whatsapp, phone, lang = 'ar' }: { p: Property;
   return (
     <article className={`card${taken ? ' is-taken' : ''}`} data-purpose={p.purpose || ''}>
       <Link href={href} className="card-media">
-        {img && <img src={img} alt={p.title} loading="lazy" decoding="async" />}
+        {img && (first ? <EagerImg src={img} alt={p.title} /> : <img src={img} alt={p.title} loading="lazy" decoding="async" />)}
         <span className={`badge${p.purpose === 'sale' ? ' gold' : ''}`}>{p.purpose === 'rent' ? tp.rent : tp.sale}</span>
         <MemberHeart id={p.id} title={p.title} className="on-card" />
         {taken && <span className="badge count">{tp.avail[p.availability as string]}</span>}

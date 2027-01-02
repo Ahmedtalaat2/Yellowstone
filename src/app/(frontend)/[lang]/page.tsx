@@ -1,3 +1,4 @@
+import { EagerImg } from '@/components/site/EagerImg'
 import { onlyTranslated } from '@/lib/payload'
 import Link from 'next/link'
 import { companyBrokers, getPayloadClient, getSettings } from '@/lib/payload'
@@ -49,7 +50,7 @@ export default async function Home({ params }: { params: Promise<{ lang: string 
         {heroVideo ? (
           <video className="hero-video" src={heroVideo} poster={heroImage || undefined} autoPlay muted loop playsInline />
         ) : heroImage ? (
-          <div className="hero-photo"><img src={heroImage} alt={h.heroAlt} fetchPriority="high" /></div>
+          <div className="hero-photo"><EagerImg src={heroImage} alt={h.heroAlt} /></div>
         ) : (
           <div className="hero-skyline"><Skyline /></div>
         )}

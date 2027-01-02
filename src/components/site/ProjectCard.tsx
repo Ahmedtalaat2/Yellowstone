@@ -1,3 +1,4 @@
+import { EagerImg } from './EagerImg'
 import Link from 'next/link'
 import type { Project } from '@/payload-types'
 import { tp2 } from '@/lib/i18n-platform'
@@ -7,7 +8,7 @@ import { IcBed, IcImages, IcKey, IcHome, IcPhone, IcPin, IcWhatsApp } from './Ic
 import { FavButton } from './FavButton'
 import { lp, t, type Lang } from '@/lib/i18n'
 
-export function ProjectCard({ p, whatsapp, phone, variant, lang = 'ar' }: { p: Project; whatsapp?: string | null; phone?: string | null; variant?: 'overlay'; lang?: Lang }) {
+export function ProjectCard({ p, whatsapp, phone, variant, lang = 'ar', first }: { p: Project; whatsapp?: string | null; phone?: string | null; variant?: 'overlay'; lang?: Lang; first?: boolean }) {
   const c = t(lang).card
   const href = lp(lang, `/projects/${p.slug}`)
   const dev = typeof p.developer === 'object' ? p.developer : null
@@ -45,7 +46,7 @@ export function ProjectCard({ p, whatsapp, phone, variant, lang = 'ar' }: { p: P
   return (
     <article className="card" data-status={p.status || ''} data-types={(p.propertyTypes ?? []).join(' ')} data-price={p.startingPrice ?? ''} data-bmin={p.bedroomsMin ?? ''} data-bmax={p.bedroomsMax ?? ''} data-q={[p.title, area?.name, dev?.name, area?.slug, dev?.slug].filter(Boolean).join(' ')}>
       <Link href={href} className="card-media">
-        {img && <img src={img} alt={p.title} loading="lazy" decoding="async" />}
+        {img && (first ? <EagerImg src={img} alt={p.title} /> : <img src={img} alt={p.title} loading="lazy" decoding="async" />)}
         <span className={`badge${p.status === 'offplan' ? ' gold' : ''}`}>{statusLabel(p.status, lang)}</span>
         <span className="badge count"><IcImages style={{ width: 13, height: 13, verticalAlign: -2 }} /> {count}</span>
       </Link>

@@ -12,7 +12,7 @@ type LP = Promise<{ lang: string }>
 export async function generateMetadata({ params }: { params: LP }): Promise<Metadata> {
   const lang = asLang((await params).lang)
   const c = t(lang).contact
-  return { title: c.title, description: c.metaDesc, alternates: { canonical: lp(lang, '/contact') } }
+  return { title: c.title, description: c.metaDesc, alternates: { canonical: lp(lang, '/contact'), languages: { ar: '/contact', en: '/en/contact' } } }
 }
 
 export default async function Contact({ params }: { params: LP }) {

@@ -1,3 +1,4 @@
+import { EagerImg } from '@/components/site/EagerImg'
 import type { Metadata } from 'next'
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
@@ -140,12 +141,12 @@ export default async function PropertyPage({ params }: { params: Params }) {
         {imgs.length > 0 && (
           <div className="gallery">
             {imgs.slice(0, 5).map((src, i) => (
-              <a key={i} href={src} target="_blank" rel="noopener"><img src={src} srcSet={mediaSrcSet(gal[i])} sizes={i ? '(max-width: 760px) 50vw, 25vw' : '(max-width: 760px) 100vw, 50vw'} alt={`${p.title} ${i + 1}`} loading={i ? 'lazy' : 'eager'} fetchPriority={i ? undefined : 'high'} decoding={i ? 'async' : undefined} /></a>
+              <a key={i} href={src} target="_blank" rel="noopener">{i ? <img src={src} srcSet={mediaSrcSet(gal[i])} sizes={i ? '(max-width: 760px) 50vw, 25vw' : '(max-width: 760px) 100vw, 50vw'} alt={`${p.title} ${i + 1}`} loading="lazy" decoding="async" /> : <EagerImg src={src} srcSet={mediaSrcSet(gal[i])} sizes={i ? '(max-width: 760px) 50vw, 25vw' : '(max-width: 760px) 100vw, 50vw'} alt={`${p.title} ${i + 1}`} />}</a>
             ))}
           </div>
         )}
 
-        <div className="p-body" style={imgs[0] ? ({ '--p-img': `url(${imgs[0]})` } as React.CSSProperties) : undefined}>
+        <div className="p-body" style={imgs[0] ? ({ '--p-img': `url(${mediaUrl(gal[0], 'card')})` } as React.CSSProperties) : undefined}>
           <div>
             <div className="facts">
               <div><small>{p.purpose === 'rent' ? `${c.price} (${tp.yearly})` : c.price}</small><b>{price}</b></div>
