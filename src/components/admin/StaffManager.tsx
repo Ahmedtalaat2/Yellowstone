@@ -14,8 +14,12 @@ const PERMS: { v: string; l: string }[] = [
   { v: 'posts', l: 'المقالات' },
   { v: 'catalog', l: 'المناطق والمطوّرين' },
   { v: 'media', l: 'الصور والملفات' },
+  { v: 'clients', l: 'العملاء' },
   { v: 'settings', l: 'إعدادات الموقع' },
 ]
+/** «العملاء» is one button for the whole section: leads, members and consultations. */
+const GIVES: Record<string, string[]> = { clients: ['clients', 'leads_all'] }
+const gives = (v: string) => GIVES[v] || [v]
 const LABELS: Record<string, string> = { leads_all: 'كل الليدز', leads_own: 'الليدز المسندة ليه بس' }
 const permLabel = (v: string, T: (s: string) => string) => T(PERMS.find((p) => p.v === v)?.l || LABELS[v] || v)
 
@@ -232,7 +236,7 @@ export function StaffManager() {
                   ) : dev ? (
                     <span style={{ color: MUTED, fontSize: 13 }}>{T('شركة التطوير:')} {devs.find((d) => String(d.id) === devId(s.developer))?.name || '—'} · {T('كل تعديل بيستنى موافقتكم')}</span>
                   ) : (s.permissions || []).length ? (
-                    (s.permissions || []).map((p) => (
+                    (s.permissions || []).filter((p) => p !== 'leads_all' || !s.permissions?.includes('clients')).map((p) => (
                       <span key={p} style={{ fontSize: 13, padding: '4px 12px', borderRadius: 999, border: `1px solid ${LINE}` }}>{permLabel(p, T)}</span>
                     ))
                   ) : (
@@ -323,14 +327,14 @@ export function StaffManager() {
                 <label style={label}>{T('يقدر يضيف ويعدّل في')}</label>
                 <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
                   {PERMS.map((p) => {
-                    const on = draft.permissions.includes(p.v)
+                    const on = gives(p.v).every((x) => draft.permissions.includes(x))
                     return (
                       <button
                         key={p.v}
                         type="button"
                         aria-pressed={on}
                         onClick={() =>
-                          setDraft({ ...draft, permissions: on ? draft.permissions.filter((x) => x !== p.v) : [...draft.permissions, p.v] })
+                          setDraft({ ...draft, permissions: on ? draft.permissions.filter((x) => !gives(p.v).includes(x)) : [...new Set([...draft.permissions, ...gives(p.v)])] })
                         }
                         style={{ padding: '7px 14px', borderRadius: 999, border: `1px solid ${on ? INK : LINE}`, background: on ? INK : '#fff', color: on ? '#fff' : INK, fontSize: 14, cursor: 'pointer', fontFamily: 'inherit' }}
                       >
