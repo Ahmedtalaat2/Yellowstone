@@ -1,9 +1,9 @@
-import { EagerImg } from './EagerImg'
+import { CardPhotos } from './CardPhotos'
 import Link from 'next/link'
 import type { Project } from '@/payload-types'
 import { tp2 } from '@/lib/i18n-platform'
 import { WaButton } from '../platform/WaButton'
-import { bedsLabel, formatPrice, mediaSrcSet, mediaUrl, statusLabel, typeLabel, waLink } from '@/lib/format'
+import { bedsLabel, formatPrice, mediaSrcSet, cardSrcSet, mediaUrl, statusLabel, typeLabel, waLink } from '@/lib/format'
 import { IcBed, IcImages, IcKey, IcHome, IcPhone, IcPin, IcWhatsApp } from './Icons'
 import { FavButton } from './FavButton'
 import { lp, t, type Lang } from '@/lib/i18n'
@@ -14,6 +14,7 @@ export function ProjectCard({ p, whatsapp, phone, variant, lang = 'ar', first }:
   const dev = typeof p.developer === 'object' ? p.developer : null
   const area = typeof p.area === 'object' ? p.area : null
   const img = mediaUrl(p.heroImage, 'card')
+  const photos = [p.heroImage, ...(p.gallery ?? []).map((g) => g.image)].filter((m) => mediaUrl(m, 'card')).slice(0, 6).map((m) => ({ src: mediaUrl(m, 'card'), srcSet: cardSrcSet(m) }))
   const count = (p.gallery?.length ?? 0) + 1
   const types = (p.propertyTypes ?? []).map((x) => typeLabel(x, lang)).filter(Boolean).join(' · ')
   const beds = bedsLabel(p.bedroomsMin, p.bedroomsMax, lang)
@@ -44,12 +45,12 @@ export function ProjectCard({ p, whatsapp, phone, variant, lang = 'ar', first }:
     )
   }
   return (
-    <article className="card" data-status={p.status || ''} data-types={(p.propertyTypes ?? []).join(' ')} data-price={p.startingPrice ?? ''} data-bmin={p.bedroomsMin ?? ''} data-bmax={p.bedroomsMax ?? ''} data-q={[p.title, area?.name, dev?.name, area?.slug, dev?.slug].filter(Boolean).join(' ')}>
-      <Link href={href} className="card-media">
-        {img && (first ? <EagerImg src={img} alt={p.title} /> : <img src={img} alt={p.title} loading="lazy" decoding="async" />)}
+    <article data-pin={`p${p.id}`} className="card" data-status={p.status || ''} data-types={(p.propertyTypes ?? []).join(' ')} data-price={p.startingPrice ?? ''} data-bmin={p.bedroomsMin ?? ''} data-bmax={p.bedroomsMax ?? ''} data-q={[p.title, area?.name, dev?.name, area?.slug, dev?.slug].filter(Boolean).join(' ')}>
+      <div className="card-media">
+        <CardPhotos photos={photos} href={href} title={p.title} first={first} />
         <span className={`badge${p.status === 'offplan' ? ' gold' : ''}`}>{statusLabel(p.status, lang)}</span>
         <span className="badge count"><IcImages style={{ width: 13, height: 13, verticalAlign: -2 }} /> {count}</span>
-      </Link>
+      </div>
       <div className="card-body">
         {dev && <div className="card-dev">{dev.name}</div>}
         <h3><Link href={href}>{p.title}</Link></h3>

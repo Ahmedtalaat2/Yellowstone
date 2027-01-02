@@ -1,4 +1,4 @@
-import { EagerImg } from '@/components/site/EagerImg'
+import { Gallery } from '@/components/site/Gallery'
 import { safeJson } from '@/lib/security'
 import type { Metadata } from 'next'
 import Link from 'next/link'
@@ -101,6 +101,7 @@ export default async function ProjectPage({ params }: { params: Params }) {
   return (
     <Shell lang={lang}>
       <div className="container">
+        <div className="p-top">
         <div className="crumbs"><Link href={L('/')}>{t(lang).nav.home}</Link> › <Link href={L('/projects')}>{t(lang).nav.projects}</Link>{area && <> › <Link href={L(`/areas/${area.slug}`)}>{area.name}</Link></>} › {p.title}</div>
         <div className="p-head">
           <div>
@@ -120,10 +121,7 @@ export default async function ProjectPage({ params }: { params: Params }) {
           <WaButton href={wa} kind="project" id={p.id} className="btn btn-wa"><IcWhatsApp /> {tp.askWa}</WaButton>
           <RecordRecent item={{ kind: 'project', slug: p.slug || '', title: p.title, img: mediaUrl(p.heroImage, 'card'), price: p.startingPrice ?? null, purpose: 'sale' }} />
         </div>
-        <div className="gallery">
-          {imgs.slice(0, 5).map((src, i) => (
-            <a key={i} href={src} target="_blank" rel="noopener">{i ? <img src={src} srcSet={mediaSrcSet(gal[i])} sizes={i ? '(max-width: 760px) 50vw, 25vw' : '(max-width: 760px) 100vw, 50vw'} alt={tp.photo(p.title, i + 1)} loading="lazy" decoding="async" /> : <EagerImg src={src} srcSet={mediaSrcSet(gal[i])} sizes={i ? '(max-width: 760px) 50vw, 25vw' : '(max-width: 760px) 100vw, 50vw'} alt={tp.photo(p.title, i + 1)} />}</a>
-          ))}
+        {gal.length > 0 && <Gallery photos={gal.map((m, i) => ({ src: mediaUrl(m, 'hero'), srcSet: mediaSrcSet(m), alt: tp.photo(p.title, i + 1) }))} />}
         </div>
 
         <div className="p-body" style={imgs[0] ? ({ '--p-img': `url(${mediaUrl(gal[0], 'card')})` } as React.CSSProperties) : undefined}>
@@ -191,7 +189,7 @@ export default async function ProjectPage({ params }: { params: Params }) {
             {!!p.floorPlans?.length && (
               <section id="plans" className="p-sec">
                 <h2>{tp.plans}</h2>
-                <div className="plans">{p.floorPlans.map((f) => <figure key={f.id}><img src={mediaUrl(f.image, 'card')} alt={f.label || tp.plan} loading="lazy" />{f.label && <figcaption>{f.label}</figcaption>}</figure>)}</div>
+                <Gallery plans photos={p.floorPlans.filter((f) => mediaUrl(f.image, 'hero')).map((f) => ({ src: mediaUrl(f.image, 'hero'), card: mediaUrl(f.image, 'card'), alt: f.label || tp.plan, label: f.label }))} />
               </section>
             )}
 
@@ -220,7 +218,7 @@ export default async function ProjectPage({ params }: { params: Params }) {
               <div className="price">{p.startingPrice ? formatPrice(p.startingPrice, lang) : c.onRequest}</div>
               {plan.length > 0 && <small className="muted">{tp.planShort} <span className="ltr">{plan.map((x) => x.percent).join('/')}</span></small>}
               <hr />
-              <b style={{ display: 'block', marginBottom: 12 }}>{tp.bookTitle}</b>
+              <b id="book" style={{ display: 'block', marginBottom: 12 }}>{tp.bookTitle}</b>
               <LeadForm variant="viewing" projectId={p.id} />
               <WaButton href={wa} kind="project" id={p.id} className="btn btn-wa btn-block"><IcWhatsApp /> {tp.waBtn}</WaButton>
               {history.docs.length > 1 && <div style={{ marginTop: 16 }}><PriceSpark points={history.docs.map((h) => ({ date: h.date, price: h.price }))} label={x2.dev.prices} /></div>}
@@ -250,6 +248,11 @@ export default async function ProjectPage({ params }: { params: Params }) {
         )}
       </div>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: safeJson(jsonLd) }} />
+      <div className="pf-sticky" role="region" aria-label={x2.unit.book}>
+        <WaButton href={wa} kind="project" id={p.id} className="btn btn-wa"><IcWhatsApp /> {x2.unit.wa}</WaButton>
+        {s.phone && <a className="btn btn-dark" href={`tel:${s.phone.replace(/\s/g, '')}`}>{x2.unit.call}</a>}
+        <a className="btn btn-outline" href="#book">{x2.unit.book}</a>
+      </div>
     </Shell>
   )
 }

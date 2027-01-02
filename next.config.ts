@@ -29,6 +29,7 @@ const nextConfig: NextConfig = {
   // Self-contained server build for Docker (Coolify); the GitHub Pages build keeps the normal output.
   output: process.env.NEXT_STANDALONE ? 'standalone' : undefined,
   images: {
+    minimumCacheTTL: 60 * 60 * 24 * 30, // photos never change under the same name
     localPatterns: [
       {
         pathname: '/api/media/file/**',
