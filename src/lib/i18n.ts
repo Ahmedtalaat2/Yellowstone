@@ -64,7 +64,7 @@ const ar = {
     heroTitle: 'استثمارك في الإمارات', heroHi: 'يبدأ من هنا', heroAlt: 'أفق دبي وبرج خليفة وقت الغروب',
     featured: 'مشاريع مختارة', featuredSub: 'أبرز المشاريع في دبي، اخترناها لك بعناية.', unitsSub: 'وحدات جاهزة للبيع والإيجار، محدّثة باستمرار.', byAreaSub: 'اعرف كل منطقة: مشاريعها وأسعارها وخدماتها.', fromBlogSub: 'أخبار السوق ونصايح تساعدك تقرر صح.', allProjects: 'جميع المشاريع', empty: 'لا توجد مشاريع منشورة بعد. أضف أول مشروع من لوحة التحكم.',
     byArea: 'تصفّح حسب المنطقة', allAreas: 'جميع المناطق', discover: 'اكتشف المشاريع',
-    whyTitle: 'لماذا جسركس العقارية؟', whyTag: 'عقارك يستحق قرارًا مدروسًا، وشريكًا يعرف سوق الإمارات',
+    whyTitle: 'لماذا نحن؟', visionTitle: 'رؤيتنا', vision: 'أن يكون كل قرار عقاري في الإمارات واضحًا ومطمئنًا.', visionSub: 'معلومة صحيحة، وسعر مفهوم، ومستشار يبقى معك حتى تستلم المفتاح.', visionMore: 'تعرّف على جسركس', whyTag: 'عقارك يستحق قرارًا مدروسًا، وشريكًا يعرف سوق الإمارات',
     why: [
       ['فهم حقيقي للسوق', 'نساعدك على فهم المناطق والأسعار والفرص العقارية في الإمارات العربية المتحدة، ونقدّم لك معلومات واضحة تساعدك على المقارنة واتخاذ قرار مدروس.'],
       ['حلول عقارية متكاملة', 'من شراء العقارات وبيعها إلى التأجير وإدارة الأملاك، نوفّر لك خدمات عقارية تغطي احتياجاتك في مكان واحد.'],
@@ -200,7 +200,7 @@ const en: Dict = {
     heroTitle: 'Your UAE investment', heroHi: 'starts here', heroAlt: 'Dubai skyline and Burj Khalifa at sunset',
     featured: 'Featured projects', featuredSub: 'Standout Dubai projects, picked with care.', unitsSub: 'Units for sale and rent, kept up to date.', byAreaSub: 'Know each area: its projects, prices and services.', fromBlogSub: 'Market news and tips to help you decide.', allProjects: 'All projects', empty: 'No projects yet. Add the first one from the dashboard.',
     byArea: 'Browse by area', allAreas: 'All areas', discover: 'See projects',
-    whyTitle: 'Why Jisrix?', whyTag: 'Your property deserves a smart choice and a partner who knows the UAE market',
+    whyTitle: 'Why us?', visionTitle: 'Our vision', vision: 'To make every property decision in the UAE clear and worry-free.', visionSub: 'Accurate information, a price you understand, and an advisor who stays with you until you get the key.', visionMore: 'About Jisrix', whyTag: 'Your property deserves a smart choice and a partner who knows the UAE market',
     why: [
       ['We know the market', 'We help you understand areas, prices and good deals in the UAE, with clear facts so you can compare and choose with confidence.'],
       ['Everything in one place', 'Buying, selling, renting or managing a property. We cover all of it for you in one place.'],

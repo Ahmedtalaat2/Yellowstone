@@ -138,26 +138,24 @@ export default async function Home({ params }: { params: Promise<{ lang: string 
         </section>
       )}
 
-      <section className="section why glass-why" style={heroImage ? ({ '--why-img': `url(${heroImage})` } as React.CSSProperties) : undefined}>
-        <div className="container why-in">
-          <div className="why-head">
-            <h2 className="h2">{h.whyTitle}</h2>
-            <p className="why-tag">{h.whyTag}</p>
-            {lang === 'en' ? (
-              <p className="why-lead">
-                Whether you want a <b>home</b> that fits your life, a <b>property to invest in</b>, or to <b>sell or rent</b> the right way, we are with you at every step. We bring <b>real market knowledge</b> and <b>personal follow-up</b>, so you can decide <b>with confidence</b>.
-              </p>
-            ) : (
-              <p className="why-lead">
-                سواء كنت تبحث عن <b>منــزل</b> يناسب حياتك أو <b>عقــار للاستثمــار</b>، أو تريد <b>البيــع والتأجيــر</b> بأفضل طريقة، نرافقك في كل خطوة <b>بفهم الســوق</b> <b>والمتابعــة الشخصيــة</b> لتتخذ قرارك <b>بثقــة</b>.
-              </p>
-            )}
-            {s.reraNumber && <div className="btn btn-gold" style={{ marginTop: 24 }}>{h.rera} <span className="ltr">{s.reraNumber}</span></div>}
+      <section className="section wv">
+        <div className="container wv-in">
+          <div className="wv-why">
+            <h2>{h.whyTitle}</h2>
+            <p className="wv-lead">{h.whyTag}</p>
+            <ul>
+              {h.why.map(([title, text]) => <li key={title}><h3>{title}</h3><p>{text}</p></li>)}
+            </ul>
+            {s.reraNumber && <p className="wv-rera">{h.rera} <b className="ltr">{s.reraNumber}</b></p>}
           </div>
-          <div className="why-items why-4">
-            {h.why.map(([title, text], i) => (
-              <div key={i} className="why-item"><span className="why-n">0{i + 1}</span><b>{title}</b><p>{text}</p></div>
-            ))}
+          <div className="wv-vision">
+            {heroImage && <img src={heroImage} alt="" loading="lazy" decoding="async" />}
+            <div className="wv-text">
+              <h2>{h.visionTitle}</h2>
+              <p className="wv-big">{h.vision}</p>
+              <p>{h.visionSub}</p>
+              <Link href={L('/about')} className="wv-btn">{h.visionMore}</Link>
+            </div>
           </div>
         </div>
       </section>
