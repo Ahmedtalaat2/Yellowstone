@@ -88,8 +88,8 @@ export async function devListingGuard(kind: 'project' | 'property', data: Doc, o
 /** After a developer saves a project / unit draft: open (or refresh) the request. */
 export const devListingAfterChange =
   (kind: 'project' | 'property'): CollectionAfterChangeHook =>
-  async ({ doc, operation, req }) => {
-    if (!isDev(req.user)) return doc
+  async ({ doc, operation, req, context }) => {
+    if (context?.enSync || !isDev(req.user)) return doc
     await recordDevRequest(req, { kind, action: operation === 'create' ? 'create' : 'update', targetId: doc.id, title: titleOf(doc.title) })
     return doc
   }

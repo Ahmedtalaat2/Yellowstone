@@ -490,7 +490,6 @@ export interface Area {
  */
 export interface Property {
   id: number;
-  title: string;
   purpose: 'sale' | 'rent';
   completion: 'ready' | 'offplan';
   type:
@@ -506,43 +505,31 @@ export interface Property {
     | 'factory'
     | 'land';
   category?: ('residential' | 'commercial') | null;
+  area?: (number | null) | Area;
+  project?: (number | null) | Project;
+  developer?: (number | null) | Developer;
+  availability?: ('available' | 'reserved' | 'sold' | 'rented') | null;
+  permitNumber?: string | null;
+  refNo?: string | null;
+  featured?: boolean | null;
   price?: number | null;
   size?: number | null;
   bedrooms?: number | null;
   bathrooms?: number | null;
   serviceCharge?: number | null;
-  showMonthly?: boolean | null;
-  showPsf?: boolean | null;
-  showAreaCompare?: boolean | null;
-  area?: (number | null) | Area;
-  project?: (number | null) | Project;
-  developer?: (number | null) | Developer;
-  permitNumber?: string | null;
-  mapsLink?: string | null;
-  lat?: number | null;
-  lng?: number | null;
   cheques?: number | null;
   availableFrom?: string | null;
   furnished?: boolean | null;
-  slug?: string | null;
-  availability?: ('available' | 'reserved' | 'sold' | 'rented') | null;
-  refNo?: string | null;
-  featured?: boolean | null;
+  showMonthly?: boolean | null;
+  showPsf?: boolean | null;
+  showAreaCompare?: boolean | null;
   zone?: ('freezone' | 'mainland') | null;
   allowedUse?: string | null;
   powerKw?: number | null;
   ceilingHeight?: number | null;
   loadingBays?: number | null;
+  title: string;
   summary?: string | null;
-  heroImage: number | Media;
-  gallery?:
-    | {
-        image: number | Media;
-        id?: string | null;
-      }[]
-    | null;
-  videoUrl?: string | null;
-  floorPlan?: (number | null) | Media;
   description?: {
     root: {
       type: string;
@@ -558,26 +545,60 @@ export interface Property {
     };
     [k: string]: unknown;
   } | null;
+  titleEn?: string | null;
+  summaryEn?: string | null;
+  descriptionEn?: {
+    root: {
+      type: string;
+      children: {
+        type: any;
+        version: number;
+        [k: string]: unknown;
+      }[];
+      direction: ('ltr' | 'rtl') | null;
+      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+      indent: number;
+      version: number;
+    };
+    [k: string]: unknown;
+  } | null;
+  heroImage: number | Media;
+  gallery?:
+    | {
+        image: number | Media;
+        id?: string | null;
+      }[]
+    | null;
+  floorPlan?: (number | null) | Media;
+  videoUrl?: string | null;
   features?:
     | {
         name: string;
+        nameEn?: string | null;
         id?: string | null;
       }[]
     | null;
   amenities?:
     | {
         name: string;
+        nameEn?: string | null;
         id?: string | null;
       }[]
     | null;
+  mapsLink?: string | null;
+  lat?: number | null;
+  lng?: number | null;
   address?: string | null;
+  addressEn?: string | null;
   nearby?:
     | {
         place: string;
+        placeEn?: string | null;
         minutes?: number | null;
         id?: string | null;
       }[]
     | null;
+  slug?: string | null;
   seo?: {
     metaTitle?: string | null;
     metaDescription?: string | null;
@@ -1359,39 +1380,39 @@ export interface ProjectsSelect<T extends boolean = true> {
  * via the `definition` "properties_select".
  */
 export interface PropertiesSelect<T extends boolean = true> {
-  title?: T;
   purpose?: T;
   completion?: T;
   type?: T;
   category?: T;
+  area?: T;
+  project?: T;
+  developer?: T;
+  availability?: T;
+  permitNumber?: T;
+  refNo?: T;
+  featured?: T;
   price?: T;
   size?: T;
   bedrooms?: T;
   bathrooms?: T;
   serviceCharge?: T;
-  showMonthly?: T;
-  showPsf?: T;
-  showAreaCompare?: T;
-  area?: T;
-  project?: T;
-  developer?: T;
-  permitNumber?: T;
-  mapsLink?: T;
-  lat?: T;
-  lng?: T;
   cheques?: T;
   availableFrom?: T;
   furnished?: T;
-  slug?: T;
-  availability?: T;
-  refNo?: T;
-  featured?: T;
+  showMonthly?: T;
+  showPsf?: T;
+  showAreaCompare?: T;
   zone?: T;
   allowedUse?: T;
   powerKw?: T;
   ceilingHeight?: T;
   loadingBays?: T;
+  title?: T;
   summary?: T;
+  description?: T;
+  titleEn?: T;
+  summaryEn?: T;
+  descriptionEn?: T;
   heroImage?: T;
   gallery?:
     | T
@@ -1399,29 +1420,36 @@ export interface PropertiesSelect<T extends boolean = true> {
         image?: T;
         id?: T;
       };
-  videoUrl?: T;
   floorPlan?: T;
-  description?: T;
+  videoUrl?: T;
   features?:
     | T
     | {
         name?: T;
+        nameEn?: T;
         id?: T;
       };
   amenities?:
     | T
     | {
         name?: T;
+        nameEn?: T;
         id?: T;
       };
+  mapsLink?: T;
+  lat?: T;
+  lng?: T;
   address?: T;
+  addressEn?: T;
   nearby?:
     | T
     | {
         place?: T;
+        placeEn?: T;
         minutes?: T;
         id?: T;
       };
+  slug?: T;
   seo?:
     | T
     | {
