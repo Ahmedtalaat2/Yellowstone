@@ -91,7 +91,7 @@ export function UnitsList() {
       try { await patch(d, { availability }); ok++ } catch {}
     }
     setPicked(new Set())
-    setMsg({ ok: ok === docs.length, text: `${T('اتغيّر')} ${ok} ${T('من')} ${docs.length}` })
+    setMsg({ ok: ok === docs.length, text: `${T('اتغيّر')} ${ok} / ${docs.length}` })
     await load()
   }
 
@@ -99,13 +99,17 @@ export function UnitsList() {
     setBusy(p.id)
     setMsg(null)
     try {
-      const r = await fetch(`/api/properties/${p.id}?depth=0&draft=true&locale=${lang}`, { credentials: 'include' })
+      const r = await fetch(`/api/properties/${p.id}?depth=0&draft=true&locale=ar`, { credentials: 'include' })
       const src = await r.json()
       const { id, createdAt, updatedAt, slug, refNo, _status, likes, ...rest } = src
       for (const k of ['area', 'project', 'developer', 'heroImage']) if (rest[k]) rest[k] = idOf(rest[k])
+      // list rows (photos, features, amenities, nearby) get new ids: the old ones belong to the first unit and the save is refused
+      for (const [k, v] of Object.entries(rest)) if (Array.isArray(v)) rest[k] = v.map((row: Any) => { if (!row || typeof row !== 'object') return row; const { id: _old, ...r } = row; return r })
       if (Array.isArray(rest.gallery)) rest.gallery = rest.gallery.map((g: Any) => ({ image: idOf(g.image) }))
-      rest.title = `${src.title || ''} (${T('نسخة')})`
-      const c = await fetch(`/api/properties?draft=true&locale=${lang}`, {
+      // the Arabic form holds everything, the English inputs included
+      rest.title = `${src.title || ''} (نسخة)`
+      if (rest.titleEn) rest.titleEn = `${rest.titleEn} (copy)`
+      const c = await fetch('/api/properties?draft=true&locale=ar', {
         method: 'POST',
         credentials: 'include',
         headers: { 'Content-Type': 'application/json' },

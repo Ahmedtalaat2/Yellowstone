@@ -1,4 +1,4 @@
-import type { Field, FieldHook } from 'payload'
+import type { CollectionSlug, Field, FieldHook, Where } from 'payload'
 
 export const toSlug = (v: string) =>
   v
@@ -12,12 +12,20 @@ export const toSlug = (v: string) =>
 
 const formatSlug =
   (fallback: string): FieldHook =>
-  ({ value, data }) => {
+  async ({ value, data, collection, originalDoc, req }) => {
     if (typeof value === 'string' && value.length) return toSlug(value)
     const src = data?.[fallback]
-    if (typeof src === 'string') return toSlug(src)
-    if (src && typeof src === 'object') return toSlug(src.en || src.ar || '')
-    return value
+    const made = typeof src === 'string' ? toSlug(src) : src && typeof src === 'object' ? toSlug(src.en || src.ar || '') : ''
+    if (!made) return value
+    // a link the site writes by itself never clashes with another page: name, name-2, name-3…
+    let slug = made
+    for (let n = 2; collection && n < 100; n++) {
+      const where: Where = { slug: { equals: slug }, ...(originalDoc?.id ? { id: { not_equals: originalDoc.id } } : {}) }
+      const { totalDocs } = await req.payload.count({ collection: collection.slug as CollectionSlug, where, overrideAccess: true, req })
+      if (!totalDocs) break
+      slug = `${made}-${n}`
+    }
+    return slug
   }
 
 export const slugField = (fallback = 'title'): Field => ({

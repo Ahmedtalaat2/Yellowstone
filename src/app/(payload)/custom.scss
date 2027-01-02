@@ -1578,3 +1578,8 @@ body.ys-dev .ys-feat, body.ys-dev .ys-plist .danger, body.ys-dev .ys-units .dang
   .template-default:not(.template-default--nav-open) .nav .nav__link { width: var(--nv-h) !important; height: var(--nv-h); min-height: 0; margin-bottom: var(--nv-gap); align-self: center; }
   .template-default:not(.template-default--nav-open) .nav .ys-me { height: auto; border-radius: 22px; }
 }
+
+/* our dropdown lists open above side panels too (add a user: the company list was hidden behind the panel) */
+.ys-sel-menu { z-index: 100010 !important; }
+/* page menu: the forms hold both languages, so "duplicate selected locales" only confuses */
+#action-duplicate-locales { display: none !important; }

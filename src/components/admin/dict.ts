@@ -6,6 +6,18 @@
 export type Lang = 'ar' | 'en'
 
 const EN: Record<string, string> = {
+  'ده ملف': 'This file is',
+  'ارفعه في تبويب': 'upload it in the tab',
+  'الموجود': 'What is here',
+  'اعمل كلمة سر': 'Make a password',
+  'انسخها وابعتها للموظف': 'copy it and send it to them',
+  '8 حروف على الأقل، حروف وأرقام.': 'At least 8 characters, letters and numbers.',
+  'المسجلين والاستشارات': 'Members & bookings',
+  'الحذف والمستخدمين للمدير بس.': 'Only a manager can delete or manage users.',
+  'معاينة جوجل': 'Google preview',
+  'عنوان الصفحة': 'Page title',
+  'الوصف اللي هيظهر تحت العنوان في نتائج جوجل.': 'The text shown under the title in Google results.',
+  'الوصف': 'Description',
   // nav + chrome
   'الرئيسية': 'Home',
   'الإحصائيات والتقارير': 'Analytics',

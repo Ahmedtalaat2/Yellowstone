@@ -3,7 +3,7 @@ import type { CollectionConfig } from 'payload'
 import { adminOnly, devOf, hiddenUnlessDev, listingRead, listingWrite } from '../access'
 import { seoFieldsEn, slugField } from '../lib/slug'
 import { categoryOptions, mapsLinkField, permitField, pinFields, propertyTypeOptions } from './Projects'
-import { listingAfterChange, listingBeforeChange } from '../lib/listingRules'
+import { copyName, listingAfterChange, listingBeforeChange } from '../lib/listingRules'
 import { devListingAfterChange } from '../lib/devRequests'
 import { englishSync } from '../lib/enSync'
 import { seoAuto, seoAutoField } from '../lib/seoAuto'
@@ -89,8 +89,8 @@ export const Properties: CollectionConfig = {
             {
               type: 'row',
               fields: [
-                { name: 'title', type: 'text', required: true, localized: true, label: { ar: 'اسم الوحدة', en: 'Title (Arabic)' } },
-                { name: 'titleEn', type: 'text', label: 'Title (English)', admin: { className: 'ys-ltr' } },
+                { name: 'title', type: 'text', required: true, localized: true, label: { ar: 'اسم الوحدة', en: 'Title (Arabic)' }, hooks: { beforeDuplicate: [copyName('نسخة')] } },
+                { name: 'titleEn', type: 'text', label: 'Title (English)', admin: { className: 'ys-ltr' }, hooks: { beforeDuplicate: [copyName('copy')] } },
               ],
             },
             { name: 'devDelete', type: 'ui', admin: { components: { Field: '/components/admin/DevDeleteRequest#DevDeleteRequest' } } },

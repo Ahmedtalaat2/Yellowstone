@@ -77,8 +77,8 @@ export default buildConfig({
     fallbackLanguage: 'ar',
     // the login box asks for the username (an e-mail still works there too)
     translations: {
-      ar: { authentication: { emailOrUsername: 'اسم المستخدم' }, general: { untitled: 'بدون اسم', save: 'حفظ' }, version: { publishChanges: 'نشر', publish: 'نشر', saveDraft: 'حفظ مسودة' } },
-      en: { authentication: { emailOrUsername: 'Username' }, general: { untitled: 'No name' }, version: { publishChanges: 'Publish', saveDraft: 'Save draft' } },
+      ar: { authentication: { emailOrUsername: 'اسم المستخدم' }, general: { untitled: 'بدون اسم', save: 'حفظ', noLabel: '—' }, version: { publishChanges: 'نشر', publish: 'نشر', saveDraft: 'حفظ مسودة' } },
+      en: { authentication: { emailOrUsername: 'Username' }, general: { untitled: 'No name', noLabel: '—' }, version: { publishChanges: 'Publish', saveDraft: 'Save draft' } },
     },
   },
   localization: {

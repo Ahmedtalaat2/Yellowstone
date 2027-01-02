@@ -4,7 +4,7 @@ import type { CollectionConfig } from 'payload'
 import { propertyTypeOptions } from '../lib/options'
 import { adminOnly, canSection, devOf, hiddenUnlessDev, listingRead, listingWrite } from '../access'
 import { seoFieldsEn, slugField } from '../lib/slug'
-import { listingAfterChange, listingBeforeChange } from '../lib/listingRules'
+import { copyName, listingAfterChange, listingBeforeChange } from '../lib/listingRules'
 import { devListingAfterChange } from '../lib/devRequests'
 import { englishSync } from '../lib/enSync'
 import { seoAuto, seoAutoField } from '../lib/seoAuto'
@@ -142,8 +142,8 @@ export const Projects: CollectionConfig = {
             {
               type: 'row',
               fields: [
-                { name: 'title', type: 'text', required: true, localized: true, label: { ar: 'اسم المشروع', en: 'Project name (Arabic)' } },
-                { name: 'titleEn', type: 'text', label: 'Project name (English)', admin: { className: 'ys-ltr' } },
+                { name: 'title', type: 'text', required: true, localized: true, label: { ar: 'اسم المشروع', en: 'Project name (Arabic)' }, hooks: { beforeDuplicate: [copyName('نسخة')] } },
+                { name: 'titleEn', type: 'text', label: 'Project name (English)', admin: { className: 'ys-ltr' }, hooks: { beforeDuplicate: [copyName('copy')] } },
                 { name: 'developer', type: 'relationship', relationTo: 'developers', filterOptions: ({ req }) => (devOf(req.user) ? { id: { equals: devOf(req.user) } } : true), label: { ar: 'المطوّر', en: 'Developer' } },
                 { name: 'area', type: 'relationship', relationTo: 'areas', label: { ar: 'المنطقة', en: 'Area' } },
               ],

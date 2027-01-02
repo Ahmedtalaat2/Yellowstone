@@ -33,8 +33,16 @@ export const listingBeforeChange =
     if (human && title && (operation === 'create' || title !== titleOf(originalDoc?.title))) {
       const where: Doc = { title: { equals: title } }
       if (originalDoc?.id) where.id = { not_equals: originalDoc.id }
-      const dup = await req.payload.find({ collection, where, limit: 1, depth: 0, draft: true, overrideAccess: true, req, select: { title: true } as any })
-      if (dup.docs.length) {
+      const taken = async () => (await req.payload.find({ collection, where, limit: 1, depth: 0, draft: true, overrideAccess: true, req, select: { title: true } as any })).docs.length > 0
+      let dup = await taken()
+      // copying the same listing again: "(نسخة)" becomes "(نسخة 2)", "(نسخة 3)"…
+      const copy = operation === 'create' && typeof data?.title === 'string' ? title.match(/^(.*\(نسخة)(?: \d+)?\)$/) : null
+      for (let n = 2; dup && copy && n < 100; n++) {
+        data.title = `${copy[1]} ${n})`
+        where.title = { equals: data.title }
+        dup = await taken()
+      }
+      if (dup) {
         throw new APIError(kind === 'project' ? `فيه مشروع متضاف قبل كده بنفس الاسم «${title}».` : `فيه وحدة متضافة قبل كده بنفس الاسم «${title}».`, 400, null, true)
       }
     }
@@ -107,3 +115,9 @@ export const listingAfterChange =
     }
     return doc
   }
+
+/** «استنساخ» in the page menu: the copy gets its own name, since two listings may not share one. */
+export const copyName =
+  (word: string) =>
+  ({ value }: { value?: unknown }) =>
+    typeof value === 'string' && value.trim() ? `${value} (${word})` : value
