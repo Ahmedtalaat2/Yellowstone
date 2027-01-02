@@ -343,7 +343,7 @@ export function ChatWidget({ whatsapp }: { whatsapp?: string | null }) {
                       <a key={`${c.kind}${c.id}`} className="cw-card" href={lp(lang, `/${c.kind === 'project' ? 'projects' : 'properties'}/${c.slug}`)}>
                         {c.img ? <img src={c.img} alt="" loading="lazy" /> : <span className="ph" />}
                         <b>{c.title}</b>
-                        {c.price ? <small dir="ltr">{formatPrice(c.price, lang)}</small> : null}
+                        {c.price ? <small dir="auto">{formatPrice(c.price, lang)}</small> : null}
                       </a>
                     ))}
                   </div>

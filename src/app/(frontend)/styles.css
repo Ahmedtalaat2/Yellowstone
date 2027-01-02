@@ -2430,3 +2430,19 @@ body:has(.mobile-nav.open) .split-btn { display: none; }
   .p-top:has(.gallery > :only-child) > .pf-sold { grid-column: 1 / -1; grid-row: 2; margin: 20px 0 0; }
 }
 @media (min-width: 761px) { .p-top { padding-top: 36px; } .p-head { padding-top: 0; } }
+
+/* ── Chat: nothing may be wider than the chat window; long words wrap, unit cards slide inside their own message (Ahmed 2027-01-02) ── */
+.cw-list { display: flex; flex-direction: column; min-width: 0; overflow-x: hidden; }
+.cw-list > * { flex: none; min-width: 0; }
+.cw-list > .bot { align-self: flex-start; } .cw-list > .me { align-self: flex-end; }
+.cw-msg { box-sizing: border-box; overflow-wrap: anywhere; }
+.cw-msg:has(.cw-cards, .cw-tb) { width: 100%; max-width: 100%; }
+.cw-msg:has(.cw-cards) .cw-vn { width: 100%; }
+.cw-cards { margin: 10px -4px 0; padding: 0 4px 8px; gap: 10px; scroll-snap-type: x proximity; overscroll-behavior-x: contain; scrollbar-width: thin; scrollbar-color: #B9C6D8 transparent; }
+.cw-card { flex: 0 0 158px; grid-template-rows: auto 1fr auto; gap: 6px; padding-bottom: 10px; scroll-snap-align: start; scroll-margin-inline: 4px; }
+.cw-card:only-child { flex: 1 1 100%; } .cw-card:only-child :is(img, .ph) { aspect-ratio: 2 / 1; }
+.cw-card b { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; padding: 0 10px; line-height: 1.5; }
+.cw-card small { padding: 0 10px; font-size: 13px; text-align: start; }
+.cw-head small:not(.cw-now) { text-wrap: balance; }
+/* very narrow phones: the logo already carries the name, so the sign-in button gets the room */
+@media (max-width: 360px) { .cw-head:has(.cw-in):has(.cw-logo) .cw-who b { display: none; } }
