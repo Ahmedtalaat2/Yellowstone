@@ -11,7 +11,7 @@ const titleOf = (v: unknown) => (typeof v === 'string' ? v : v && typeof v === '
 const idOf = (v: unknown) => (v && typeof v === 'object' ? (v as Doc).id : v)
 
 /** What a developer account may change on its own company profile. */
-export const devProfileFields = ['name', 'logo', 'shortDescription', 'foundedYear', 'headquarters', 'dldNumber', 'description'] as const
+export const devProfileFields = ['name', 'logo', 'shortDescription', 'foundedYear', 'headquarters', 'dldNumber', 'description', 'nameEn', 'shortDescriptionEn', 'headquartersEn', 'descriptionEn'] as const
 
 /**
  * One open request per item: a second save of the same item updates the open request
@@ -98,8 +98,8 @@ export const devListingAfterChange =
  * Developer profile: a developer account's edits are not saved on the profile.
  * They go into a request, and the profile changes only after approval.
  */
-export const developerBeforeChange: CollectionBeforeChangeHook = async ({ data, originalDoc, operation, req }) => {
-  if (!isDev(req.user)) return data
+export const developerBeforeChange: CollectionBeforeChangeHook = async ({ data, originalDoc, operation, req, context }) => {
+  if (context?.enSync || !isDev(req.user)) return data
   const devId = devOf(req.user)
   if (operation !== 'update' || !originalDoc || Number(originalDoc.id) !== devId) throw new APIError('تقدر تعدّل بيانات شركتك بس.', 403, null, true)
   const changes: Doc = {}
