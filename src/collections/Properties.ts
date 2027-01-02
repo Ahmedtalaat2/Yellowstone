@@ -53,7 +53,6 @@ export const Properties: CollectionConfig = {
     read: listingRead,
   },
   fields: [
-    kit('PublishBar'),
     kit('UnitAuto'),
     {
       type: 'tabs',
@@ -61,16 +60,17 @@ export const Properties: CollectionConfig = {
         {
           label: { ar: 'البيانات', en: 'Details' },
           fields: [
-            quick({ name: 'purpose', type: 'select', required: true, defaultValue: 'sale', options: purposeOptions, label: { ar: 'بيع أو إيجار', en: 'Purpose' } }, 'ChoiceChips'),
-            quick({ name: 'completion', type: 'select', required: true, defaultValue: 'ready', options: completionOptions, label: { ar: 'جاهز أو على الخارطة', en: 'Completion' } }, 'ChoiceChips'),
-            quick({ name: 'type', type: 'select', required: true, defaultValue: 'apartment', options: propertyTypeOptions, label: { ar: 'نوع الوحدة', en: 'Type' } }, 'ChoiceChips'),
-            quick({ name: 'bedrooms', type: 'number', min: 0, label: { ar: 'غرف النوم', en: 'Bedrooms' }, admin: { condition: (d: any) => hasRooms(d) && d?.type !== 'studio' } }, 'CountChips', { from: 0 }),
-            quick({ name: 'bathrooms', type: 'number', min: 0, label: { ar: 'الحمامات', en: 'Bathrooms' }, admin: { condition: (d: any) => d?.type !== 'land' } }, 'CountChips'),
+            quick({ name: 'purpose', type: 'select', required: true, defaultValue: 'sale', options: purposeOptions, label: { ar: 'بيع أو إيجار', en: 'Purpose' } }, 'PickField'),
+            quick({ name: 'completion', type: 'select', required: true, defaultValue: 'ready', options: completionOptions, label: { ar: 'جاهز أو على الخارطة', en: 'Completion' } }, 'PickField'),
+            quick({ name: 'type', type: 'select', required: true, defaultValue: 'apartment', options: propertyTypeOptions, label: { ar: 'نوع الوحدة', en: 'Type' } }, 'PickField'),
+            { name: 'size', type: 'number', min: 0, label: { ar: 'المساحة (قدم²)', en: 'Size (sqft)' } },
+            quick({ name: 'bedrooms', type: 'number', min: 0, label: { ar: 'غرف النوم', en: 'Bedrooms' }, admin: { condition: (d: any) => hasRooms(d) && d?.type !== 'studio' } }, 'CountField', { studio: true }),
+            quick({ name: 'bathrooms', type: 'number', min: 0, label: { ar: 'الحمامات', en: 'Bathrooms' }, admin: { condition: (d: any) => d?.type !== 'land' } }, 'CountField'),
             {
               type: 'row',
               fields: [
                 { name: 'price', type: 'number', min: 0, label: { ar: 'السعر (درهم)', en: 'Price (AED)' }, admin: priceHint },
-                { name: 'size', type: 'number', min: 0, label: { ar: 'المساحة (قدم²)', en: 'Size (sqft)' } },
+                permitField as any,
                 { name: 'project', type: 'relationship', relationTo: 'projects', filterOptions: ({ req }) => (devOf(req.user) ? { developer: { equals: devOf(req.user) } } : true), label: { ar: 'المشروع (لو فيه)', en: 'Project (if any)' } },
                 { name: 'area', type: 'relationship', relationTo: 'areas', label: { ar: 'المنطقة', en: 'Area' } },
               ],
@@ -83,7 +83,7 @@ export const Properties: CollectionConfig = {
                 { name: 'availableFrom', type: 'date', label: { ar: 'متاحة من', en: 'Available from' }, admin: { date: { pickerAppearance: 'dayOnly', displayFormat: 'd/M/yyyy' } } },
               ],
             },
-            { type: 'row', fields: [permitField as any, mapsLinkField as any] },
+            { ...(mapsLinkField as any), admin: { className: 'ys-wide' } },
             ...(pinFields as any),
             {
               type: 'row',

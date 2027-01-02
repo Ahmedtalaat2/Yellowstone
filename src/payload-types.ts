@@ -572,15 +572,15 @@ export interface Property {
     | 'warehouse'
     | 'factory'
     | 'land';
+  size?: number | null;
   bedrooms?: number | null;
   bathrooms?: number | null;
   price?: number | null;
-  size?: number | null;
+  permitNumber?: string | null;
   project?: (number | null) | Project;
   area?: (number | null) | Area;
   cheques?: number | null;
   availableFrom?: string | null;
-  permitNumber?: string | null;
   mapsLink?: string | null;
   lat?: number | null;
   lng?: number | null;
@@ -1467,15 +1467,15 @@ export interface PropertiesSelect<T extends boolean = true> {
   purpose?: T;
   completion?: T;
   type?: T;
+  size?: T;
   bedrooms?: T;
   bathrooms?: T;
   price?: T;
-  size?: T;
+  permitNumber?: T;
   project?: T;
   area?: T;
   cheques?: T;
   availableFrom?: T;
-  permitNumber?: T;
   mapsLink?: T;
   lat?: T;
   lng?: T;
