@@ -2316,3 +2316,11 @@ html[dir="rtl"] .ci .ci-line { text-align: right; }
   .reel { --card: 170px; --gap: 14; height: calc(var(--card) * 1.18 + 84px); }
 }
 .reel-cap small { white-space: normal; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; }
+
+/* unit page: monthly payment + price vs. area average (2027-01-02) */
+.u-monthly { margin: 6px 0 10px; color: #656565; font-size: 14px; }
+.u-monthly b { color: #07234B; font-size: 16px; }
+.u-monthly small, .u-vsarea small { display: block; font-size: 12px; color: #8a8a8a; margin-top: 2px; }
+.u-vsarea { margin: 0 0 12px; padding: 10px 12px; border-radius: 12px; background: #F4F8FB; border: 1px solid #E3E8EF; font-size: 14px; color: #1A1A1A; }
+.u-vsarea.low { border-inline-start: 3px solid #1E9E5A; }
+.u-vsarea.high { border-inline-start: 3px solid #07234B; }

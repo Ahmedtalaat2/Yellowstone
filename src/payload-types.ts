@@ -511,6 +511,9 @@ export interface Property {
   bedrooms?: number | null;
   bathrooms?: number | null;
   serviceCharge?: number | null;
+  showMonthly?: boolean | null;
+  showPsf?: boolean | null;
+  showAreaCompare?: boolean | null;
   area?: (number | null) | Area;
   project?: (number | null) | Project;
   developer?: (number | null) | Developer;
@@ -519,6 +522,7 @@ export interface Property {
   lat?: number | null;
   lng?: number | null;
   cheques?: number | null;
+  availableFrom?: string | null;
   furnished?: boolean | null;
   slug?: string | null;
   availability?: ('available' | 'reserved' | 'sold' | 'rented') | null;
@@ -538,6 +542,7 @@ export interface Property {
       }[]
     | null;
   videoUrl?: string | null;
+  floorPlan?: (number | null) | Media;
   description?: {
     root: {
       type: string;
@@ -559,7 +564,20 @@ export interface Property {
         id?: string | null;
       }[]
     | null;
+  amenities?:
+    | {
+        name: string;
+        id?: string | null;
+      }[]
+    | null;
   address?: string | null;
+  nearby?:
+    | {
+        place: string;
+        minutes?: number | null;
+        id?: string | null;
+      }[]
+    | null;
   seo?: {
     metaTitle?: string | null;
     metaDescription?: string | null;
@@ -1351,6 +1369,9 @@ export interface PropertiesSelect<T extends boolean = true> {
   bedrooms?: T;
   bathrooms?: T;
   serviceCharge?: T;
+  showMonthly?: T;
+  showPsf?: T;
+  showAreaCompare?: T;
   area?: T;
   project?: T;
   developer?: T;
@@ -1359,6 +1380,7 @@ export interface PropertiesSelect<T extends boolean = true> {
   lat?: T;
   lng?: T;
   cheques?: T;
+  availableFrom?: T;
   furnished?: T;
   slug?: T;
   availability?: T;
@@ -1378,6 +1400,7 @@ export interface PropertiesSelect<T extends boolean = true> {
         id?: T;
       };
   videoUrl?: T;
+  floorPlan?: T;
   description?: T;
   features?:
     | T
@@ -1385,7 +1408,20 @@ export interface PropertiesSelect<T extends boolean = true> {
         name?: T;
         id?: T;
       };
+  amenities?:
+    | T
+    | {
+        name?: T;
+        id?: T;
+      };
   address?: T;
+  nearby?:
+    | T
+    | {
+        place?: T;
+        minutes?: T;
+        id?: T;
+      };
   seo?:
     | T
     | {
