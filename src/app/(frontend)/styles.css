@@ -2417,3 +2417,19 @@ body:has(.mobile-nav.open) .split-btn { display: none; }
   .wv-vision { border-radius: 20px; }
 }
 
+
+/* ── Photos smaller and balanced on computers and tablets (Ahmed 2027-01-02): the group is 380px high; a single photo sits beside the title instead of filling the page ── */
+@media (min-width: 761px) {
+  .gallery { grid-template-rows: 185px 185px; }
+  .gallery:has(> :nth-child(2):last-child) { grid-template-rows: 360px; }
+  .gallery:has(> :only-child) { grid-template-rows: 360px; }
+  .gallery > :only-child { grid-row: auto; }
+}
+@media (min-width: 901px) {
+  .p-top:has(.gallery > :only-child) { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 46%); column-gap: 48px; align-items: center; }
+  .p-top:has(.gallery > :only-child) > * { grid-column: 1; }
+  .p-top:has(.gallery > :only-child) > .crumbs { grid-column: 1 / -1; margin-bottom: 14px; }
+  .p-top:has(.gallery > :only-child) > .gallery-box { grid-column: 2; grid-row: 2; }
+  .p-top:has(.gallery > :only-child) > .p-head { flex-direction: column; align-items: flex-start; flex-wrap: nowrap; gap: 24px; padding: 0; }
+  .p-top:has(.gallery > :only-child) > .pf-sold { grid-column: 1 / -1; grid-row: 3; margin: 20px 0 0; }
+}
