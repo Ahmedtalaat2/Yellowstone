@@ -1,4 +1,4 @@
-import { EagerImg } from '@/components/site/EagerImg'
+import { Gallery } from '@/components/site/Gallery'
 import type { Metadata } from 'next'
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
@@ -111,6 +111,7 @@ export default async function PropertyPage({ params }: { params: Params }) {
   return (
     <Shell lang={lang}>
       <div className="container">
+        <div className="p-top">
         <div className="crumbs"><Link href={L('/')}>{t(lang).nav.home}</Link> › <Link href={L('/properties')}>{tp.nav}</Link> › {p.title}</div>
         <div className="p-head">
           <div>
@@ -139,12 +140,9 @@ export default async function PropertyPage({ params }: { params: Params }) {
           <div className="pf-sold" role="status"><b>{p.availability === 'rented' ? x.rented : x.sold}</b> {x.soldSub}</div>
         )}
         {imgs.length > 0 && (
-          <div className="gallery">
-            {imgs.slice(0, 5).map((src, i) => (
-              <a key={i} href={src} target="_blank" rel="noopener">{i ? <img src={src} srcSet={mediaSrcSet(gal[i])} sizes={i ? '(max-width: 760px) 50vw, 25vw' : '(max-width: 760px) 100vw, 50vw'} alt={`${p.title} ${i + 1}`} loading="lazy" decoding="async" /> : <EagerImg src={src} srcSet={mediaSrcSet(gal[i])} sizes={i ? '(max-width: 760px) 50vw, 25vw' : '(max-width: 760px) 100vw, 50vw'} alt={`${p.title} ${i + 1}`} />}</a>
-            ))}
-          </div>
+          <Gallery photos={gal.map((m, i) => ({ src: mediaUrl(m, 'hero'), srcSet: mediaSrcSet(m), alt: `${p.title} ${i + 1}` }))} />
         )}
+        </div>
 
         <div className="p-body" style={imgs[0] ? ({ '--p-img': `url(${mediaUrl(gal[0], 'card')})` } as React.CSSProperties) : undefined}>
           <div>
@@ -210,7 +208,7 @@ export default async function PropertyPage({ params }: { params: Params }) {
             {plans.length > 0 && (
               <section className="p-sec">
                 <h2>{ar ? 'مخطط الوحدة' : 'Floor plan'}</h2>
-                <div className="plans">{plans.map((f, i) => <figure key={f.id || i}><a href={mediaUrl(f.image, 'hero')} target="_blank" rel="noopener"><img src={mediaUrl(f.image, 'card')} alt={f.label || (ar ? 'مخطط الوحدة' : 'Floor plan')} loading="lazy" /></a>{f.label && <figcaption>{f.label}</figcaption>}</figure>)}</div>
+                <Gallery plans photos={plans.filter((f) => mediaUrl(f.image, 'hero')).map((f) => ({ src: mediaUrl(f.image, 'hero'), card: mediaUrl(f.image, 'card'), alt: f.label || (ar ? 'مخطط الوحدة' : 'Floor plan'), label: f.label }))} />
               </section>
             )}
 

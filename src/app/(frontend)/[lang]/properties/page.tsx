@@ -10,6 +10,8 @@ import { tp2 } from '@/lib/i18n-platform'
 import { propertyTypeOptions } from '@/collections/Projects'
 import { SaveSearch } from '@/components/platform/SaveSearch'
 import { KEYS, clean, whereOf, type Key, type F } from '@/lib/unitFilters'
+import { SplitMap } from '@/components/site/SplitMap'
+import { unitPins } from '@/lib/pins'
 import { CardsSkeleton } from '@/components/site/Skeleton'
 import { FormSelect } from '@/components/site/FormSelect'
 import { SearchSelect } from '@/components/site/SearchSelect'
@@ -64,7 +66,7 @@ export default async function PropertiesPage({ params, searchParams }: { params:
         <div className="filters-wrap">
         <input type="checkbox" id="ft" className="ft-toggle" hidden />
         <label htmlFor="ft" className="ft-btn"><FontAwesomeIcon icon={faSliders} /> {l.filter}</label>
-        <form className="filters" method="get" action={lp(lang, '/properties')} aria-label={x.title}>
+        <form key={qs(f)} className="filters" method="get" action={lp(lang, '/properties')} aria-label={x.title}>
           <h3>{l.filter}</h3>
           <div className="check-list seg">
             {[['', x.any], ['sale', x.sale], ['rent', x.rent]].map(([v, lab]) => (
@@ -78,16 +80,18 @@ export default async function PropertiesPage({ params, searchParams }: { params:
             <SearchSelect none={NO_MATCH[lang === 'en' ? 'en' : 'ar']} id="fa" name="area" label={l.area} defaultValue={f.area || ''} options={[{ v: '', l: l.allAreas }, ...names.areas.map((a) => ({ v: String(a.id), l: a.name || '' }))]} />
           </div>
           <div className="field"><label htmlFor="fb">{l.beds}</label>
-            <FormSelect id="fb" name="beds" label={l.beds} defaultValue={f.beds || ''} options={[{ v: '', l: l.anyBeds }, { v: '0', l: x.studio }, { v: '1', l: '1' }, { v: '2', l: '2' }, { v: '3', l: '3' }, { v: '4', l: '+4' }]} />
+            <FormSelect id="fb" name="beds" label={l.beds} defaultValue={Number(f.beds) > 4 ? '4' : f.beds || ''} options={[{ v: '', l: l.anyBeds }, { v: '0', l: x.studio }, { v: '1', l: '1' }, { v: '2', l: '2' }, { v: '3', l: '3' }, { v: '4', l: '+4' }]} />
           </div>
-          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8 }}>
+          <div className="f-two">
             <div className="field"><label htmlFor="fmin">{l.min}</label><input id="fmin" name="min" type="number" inputMode="numeric" min={0} step={50000} defaultValue={f.min} /></div>
             <div className="field"><label htmlFor="fmax">{l.max}</label><input id="fmax" name="max" type="number" inputMode="numeric" min={0} step={50000} defaultValue={f.max} /></div>
           </div>
+          {f.q && <input type="hidden" name="q" value={f.q} />}
+          {f.completion && <input type="hidden" name="completion" value={f.completion} />}
           {f.developer && <input type="hidden" name="developer" value={f.developer} />}
           {f.category && <input type="hidden" name="category" value={f.category} />}
           <button className="btn btn-dark btn-block" type="submit">{l.show}</button>
-          <Link href={lp(lang, '/properties')} className="muted" style={{ textAlign: 'center', fontSize: 14 }}>{l.clear}</Link>
+          <Link href={lp(lang, '/properties')} className="muted f-clear">{l.clear}</Link>
         </form>
         </div>
         <div>
@@ -107,43 +111,40 @@ type Names = { areas: { id: number; name?: string }[]; devs: { id: number; name?
 async function Results({ lang, f, sortKey, sort, names }: { lang: Lang; f: F; sortKey?: string; sort: string; names: Names }) {
   const tp = t(lang).prop
   const x = tp2(lang).filters
-  const [s, res] = await Promise.all([
+  const sl = tp2(lang).split
+  const [s, res, pins] = await Promise.all([
     getSettings(lang),
     cachedFind({ collection: 'properties', overrideAccess: false, where: whereOf(f), sort: ['-featured', sort], limit: 60, depth: 1, locale: lang }),
+    unitPins(lang, whereOf(f)),
   ])
   const nameOf = (list: { id: number; name?: string }[], id?: string) => list.find((d) => String(d.id) === id)?.name || ''
   const label = (k: Key): string => {
     const v = f[k] || ''
     switch (k) {
+      case 'q': return `“${v}”`
+      case 'completion': return v === 'offplan' ? tp.offplan : tp.ready
       case 'purpose': return v === 'rent' ? x.rent : x.sale
       case 'category': return v === 'commercial' ? x.commercial : x.residential
       case 'type': return propertyTypeOptions.find((o) => o.value === v)?.label[lang] || v
       case 'area': return nameOf(names.areas, v)
       case 'developer': return nameOf(names.devs, v)
-      case 'beds': return v === '0' ? x.studio : `${v}${v === '4' ? '+' : ''} ${t(lang).prop.beds}`
+      case 'beds': return v === '0' ? x.studio : `${v}${Number(v) >= 4 ? '+' : ''} ${t(lang).prop.beds}`
       case 'min': return `${x.min}: ${Number(v).toLocaleString('en-US')}`
       case 'max': return `${x.max}: ${Number(v).toLocaleString('en-US')}`
     }
   }
   const applied = KEYS.filter((k) => f[k])
 
-  // nothing found: tell which single filter to drop to get results (Baymard: never a dead end)
-  let tryDrop: { k: Key; n: number } | null = null
-  if (!res.docs.length && applied.length) {
-    const counts = await Promise.all(applied.map(async (k) => {
-      const g = { ...f }
-      delete g[k]
-      const r = await cachedFind({ collection: 'properties', overrideAccess: false, where: whereOf(g), limit: 1, depth: 0, select: { title: true } as never })
-      return { k, n: r.totalDocs }
-    }))
-    tryDrop = counts.filter((c) => c.n > 0).sort((a, b) => b.n - a.n)[0] || null
-  }
+  // nothing found: show the closest ones, the results with one filter less
+  const less = (k: Key) => { const g = { ...f }; delete g[k]; return g }
+  const near = res.docs.length || !applied.length ? null : (await Promise.all(applied.map(async (k) => ({ k, r: await cachedFind({ collection: 'properties', overrideAccess: false, where: whereOf(less(k)), sort: ['-featured', sort], limit: 3, depth: 1, locale: lang }) })))).filter((c) => c.r.totalDocs).sort((a, b) => a.r.totalDocs - b.r.totalDocs)[0] || null
+  const cards = (docs: typeof res.docs) => <div className="grid">{docs.map((p, i) => <PropertyCard key={p.id} first={!i} p={p} whatsapp={s.whatsapp} phone={s.phone} lang={lang} />)}</div>
 
   return (
     <>
       <div className="list-top">
         <span className="muted" aria-live="polite">{x.results(res.totalDocs)}</span>
-        <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+        <div className="sorts">
           {(['', 'low', 'high'] as const).map((k) => (
             <Link key={k || 'new'} className={`chip${(sortKey || '') === k ? ' on' : ''}`} href={lp(lang, `/properties${qs(f, k ? { sort: k } : {})}`)}>{x.sorts[k || 'new']}</Link>
           ))}
@@ -162,13 +163,16 @@ async function Results({ lang, f, sortKey, sort, names }: { lang: Lang; f: F; so
       </div>
 
       {res.docs.length ? (
-        <div className="grid">{res.docs.map((p, i) => <PropertyCard key={p.id} first={!i} p={p} whatsapp={s.whatsapp} phone={s.phone} lang={lang} />)}</div>
+        <SplitMap pins={pins} openLabel={tp2(lang).map.open} mapLabel={sl.map} listLabel={sl.list}>{cards(res.docs)}</SplitMap>
+      ) : near ? (
+        <>
+          <div className="near"><p>{x.empty}</p><Link href={lp(lang, `/properties${qs(less(near.k), sortKey ? { sort: sortKey } : {})}`)}>{sl.near(label(near.k))}</Link></div>
+          {cards(near.r.docs)}
+        </>
       ) : (
         <div className="empty">
           <p style={{ fontSize: 18, color: '#111', marginBottom: 6 }}>{x.empty}</p>
-          {tryDrop ? (
-            <p><Link className="btn btn-dark" href={lp(lang, `/properties${qs(Object.fromEntries(Object.entries(f).filter(([k]) => k !== tryDrop!.k)))}`)}>{x.emptyTry(tryDrop.n, label(tryDrop.k))}</Link></p>
-          ) : <p>{tp.noneSub}</p>}
+          <p>{tp.noneSub}</p>
           <p className="muted" style={{ marginTop: 10 }}>{x.emptyAsk}</p>
         </div>
       )}

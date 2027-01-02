@@ -31,6 +31,10 @@ const ar = {
     sorts: { new: 'الأحدث', low: 'الأرخص', high: 'الأغلى' } as Record<string, string>,
     empty: 'لا توجد وحدات بهذه الفلاتر.', emptyTry: (n: number, f: string) => `عند إزالة «${f}» ستظهر ${n} وحدة.`, emptyAsk: 'أو اسأل المساعد الذكي ليبحث لك.',
   },
+  split: {
+    title: 'نتائج البحث', map: 'الخريطة', list: 'القائمة', projects: 'المشاريع', units: 'الوحدات', all: (n: number) => `عرض الكل (${n})`,
+    count: (p: number, u: number) => `${p} مشروع · ${u} وحدة`, near: (f: string) => `أقرب البدائل من دون «${f}»`,
+  },
   compare: {
     title: 'مقارنة الوحدات', empty: 'لم تضف وحدات للمقارنة بعد. اضغط «قارن» على أي وحدة (حتى 3).', remove: 'إزالة', bar: (n: number) => `${n} في المقارنة`, go: 'قارن الآن',
     rows: { price: 'السعر', size: 'المساحة', ppsf: 'سعر القدم', beds: 'الغرف', area: 'المنطقة', developer: 'المطوّر', status: 'الحالة', handover: 'التسليم', service: 'رسوم الخدمة' } as Record<string, string>,
@@ -112,6 +116,10 @@ const en: typeof ar = {
     beds: 'Beds', studio: 'Studio', min: 'Min price', max: 'Max price', apply: 'Show results', sort: 'Sort',
     sorts: { new: 'Newest', low: 'Lowest price', high: 'Highest price' },
     empty: 'No units match these filters.', emptyTry: (n: number, f: string) => `Remove “${f}” to see ${n} units.`, emptyAsk: 'Or ask the assistant to search for you.',
+  },
+  split: {
+    title: 'Search results', map: 'Map', list: 'List', projects: 'Projects', units: 'Units', all: (n: number) => `View all (${n})`,
+    count: (p: number, u: number) => `${p} project${p === 1 ? '' : 's'} · ${u} unit${u === 1 ? '' : 's'}`, near: (f: string) => `Closest options without “${f}”`,
   },
   compare: {
     title: 'Compare units', empty: 'No units to compare yet. Tap “Compare” on any unit (up to 3).', remove: 'Remove', bar: (n: number) => `${n} in compare`, go: 'Compare now',

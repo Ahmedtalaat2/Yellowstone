@@ -1,15 +1,14 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
-import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
-import { faSliders } from '@fortawesome/free-solid-svg-icons'
-import type { Where } from 'payload'
-import { FormSelect } from '@/components/site/FormSelect'
-import { SearchSelect } from '@/components/site/SearchSelect'
-import { NO_MATCH } from '@/lib/fold'
 import { cachedFind, getSettings } from '@/lib/payload'
 import { Shell } from '@/components/site/Shell'
 import { ProjectCard } from '@/components/site/ProjectCard'
-import { propertyTypeOptions } from '@/collections/Projects'
+import { ProjectFilters } from '@/components/site/ProjectFilters'
+import { AppliedChips, chipLabel, type PNames } from '@/components/site/AppliedChips'
+import { SplitMap } from '@/components/site/SplitMap'
+import { PKEYS, cleanProjects, query, whereProjects, without } from '@/lib/projectFilters'
+import { projectPins } from '@/lib/pins'
+import { tp2 } from '@/lib/i18n-platform'
 import { asLang, lp, t } from '@/lib/i18n'
 
 // reads the visitor's filters/login on each visit (kept explicit so the GitHub build without a database marks it the same)
@@ -29,93 +28,68 @@ const PER = 12
 export default async function ProjectsPage({ searchParams, params }: { searchParams: SP; params: LP }) {
   const lang = asLang((await params).lang)
   const l = t(lang).list
+  const sl = tp2(lang).split
   const sp = await searchParams
   const s = await getSettings(lang)
+  const f = cleanProjects(sp)
+  const sortKey = sp.sort === 'price-asc' || sp.sort === 'price-desc' ? sp.sort : ''
+  const sort = sortKey === 'price-asc' ? 'startingPrice' : sortKey === 'price-desc' ? '-startingPrice' : ['-featured', 'sortOrder', '-createdAt']
+  const page = Math.max(1, Math.floor(Number(sp.page)) || 1)
+  const find = (g: typeof f, limit: number, pg = 1) => cachedFind({ collection: 'projects', overrideAccess: false, where: whereProjects(g), sort, limit, page: pg, depth: 1, locale: lang })
 
-  const and: Where[] = []
-  if (sp.q) {
-    const q = sp.q.trim()
-    and.push({ or: [{ title: { like: q } }, { summary: { like: q } }, { 'area.name': { like: q } }, { 'developer.name': { like: q } }] })
-  }
-  if (sp.status) and.push({ status: { equals: sp.status } })
-  if (sp.type) and.push({ propertyTypes: { in: [sp.type] } })
-  if (sp.feature) and.push({ features: { in: [sp.feature] } })
-  if (sp.area) and.push({ 'area.slug': { equals: sp.area } })
-  if (sp.developer) and.push({ 'developer.slug': { equals: sp.developer } })
-  if (sp.max) and.push({ startingPrice: { less_than_equal: Number(sp.max) } })
-  if (sp.min) and.push({ startingPrice: { greater_than_equal: Number(sp.min) } })
-  if (sp.beds) {
-    const b = Number(sp.beds)
-    and.push(b >= 5 ? { bedroomsMax: { greater_than_equal: 5 } } : { and: [{ bedroomsMin: { less_than_equal: b } }, { bedroomsMax: { greater_than_equal: b } }] })
-  }
-  const sort = sp.sort === 'price-asc' ? 'startingPrice' : sp.sort === 'price-desc' ? '-startingPrice' : ['-featured', 'sortOrder', '-createdAt']
-  const page = Math.max(1, Number(sp.page) || 1)
-
-  const [res, areas] = await Promise.all([
-    cachedFind({ collection: 'projects', overrideAccess: false, where: and.length ? { and } : undefined, sort, limit: PER, page, depth: 1, locale: lang }),
+  const [res, pins, areas, devs] = await Promise.all([
+    find(f, PER, page),
+    projectPins(lang, whereProjects(f)),
     cachedFind({ collection: 'areas', limit: 100, sort: 'name', locale: lang, depth: 0 }),
+    f.developer ? cachedFind({ collection: 'developers', limit: 300, locale: lang, depth: 0, select: { name: true, slug: true } as never }) : null,
   ])
+  const names: PNames = { areas: areas.docs, devs: (devs?.docs ?? []) as never }
+  const keep: Record<string, string> = sortKey ? { sort: sortKey } : {}
 
-  const qs = (extra: Record<string, string>) => {
-    const p = new URLSearchParams(Object.entries({ ...sp, ...extra }).filter(([, v]) => v) as [string, string][])
-    return lp(lang, `/projects?${p}`)
+  // nothing found: show the closest ones, the results with one filter less
+  let near: { label: string; href: string; res: typeof res } | null = null
+  const on = PKEYS.filter((k) => f[k])
+  if (!res.totalDocs && on.length) {
+    const tries = await Promise.all(on.map(async (k) => ({ k, r: await find(without(f, k), 3) })))
+    const best = tries.filter((x) => x.r.totalDocs).sort((a, b) => a.r.totalDocs - b.r.totalDocs)[0]
+    if (best) near = { label: chipLabel(f, best.k, lang, names), href: lp(lang, `/projects${query(without(f, best.k), keep)}`), res: best.r }
   }
+  const cards = (docs: typeof res.docs) => <div className="grid">{docs.map((p, i) => <ProjectCard key={p.id} first={!i} p={p} whatsapp={s.whatsapp} phone={s.phone} lang={lang} />)}</div>
 
   return (
     <Shell lang={lang}>
       <div className="page-title"><div className="container"><h1>{l.title}</h1></div></div>
       <div className="container listing">
-        <div className="filters-wrap">
-        <input type="checkbox" id="ft" className="ft-toggle" hidden />
-        <label htmlFor="ft" className="ft-btn"><FontAwesomeIcon icon={faSliders} /> {l.filter}</label>
-        <form className="filters" action={lp(lang, '/projects')} method="get">
-          <h3>{l.filter}</h3>
-          <div className="field"><label htmlFor="fq">{l.search}</label><input id="fq" name="q" defaultValue={sp.q} placeholder={l.searchPh} /></div>
-          <div className="field"><label htmlFor="fs">{l.status}</label>
-            <FormSelect id="fs" name="status" label={l.status} defaultValue={sp.status || ''} options={[{ v: '', l: t(lang).search.all }, { v: 'offplan', l: t(lang).search.offplan }, { v: 'ready', l: t(lang).nav.ready }, { v: 'rent', l: t(lang).search.rent }]} />
-          </div>
-          <div className="field"><label htmlFor="fty">{l.type}</label>
-            <FormSelect id="fty" name="type" label={l.type} defaultValue={sp.type || ''} options={[{ v: '', l: t(lang).search.all }, ...propertyTypeOptions.map((o) => ({ v: o.value, l: o.label[lang] }))]} />
-          </div>
-          <div className="field"><label htmlFor="fa">{l.area}</label>
-            <SearchSelect none={NO_MATCH[lang === 'en' ? 'en' : 'ar']} id="fa" name="area" label={l.area} defaultValue={sp.area || ''} options={[{ v: '', l: l.allAreas }, ...areas.docs.map((a) => ({ v: a.slug || '', l: a.name }))]} />
-          </div>
-          {sp.developer && <input type="hidden" name="developer" value={sp.developer} />}
-          <div className="field"><label htmlFor="fb">{l.beds}</label>
-            <FormSelect id="fb" name="beds" label={l.beds} defaultValue={sp.beds || ''} options={[{ v: '', l: l.anyBeds }, { v: '0', l: t(lang).search.studio }, ...['1', '2', '3', '4'].map((n) => ({ v: n, l: n })), { v: '5', l: '+5' }]} />
-          </div>
-          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8 }}>
-            <div className="field"><label htmlFor="fmin">{l.min}</label><input id="fmin" name="min" type="number" defaultValue={sp.min} /></div>
-            <div className="field"><label htmlFor="fmax">{l.max}</label><input id="fmax" name="max" type="number" defaultValue={sp.max} /></div>
-          </div>
-          {sp.feature && <input type="hidden" name="feature" value={sp.feature} />}
-          <button className="btn btn-dark btn-block">{l.show}</button>
-          <Link href={lp(lang, '/projects')} className="muted" style={{ textAlign: 'center', fontSize: 14 }}>{l.clear}</Link>
-        </form>
-        </div>
+        <ProjectFilters key={query(f)} lang={lang} f={f} path="/projects" areas={areas.docs} />
         <div>
           <div className="list-top">
-            <span className="muted">{l.showing(res.docs.length, res.totalDocs)}</span>
-            <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
-              <Link className={`chip${!sp.sort ? ' on' : ''}`} href={qs({ sort: '', page: '' })}>{l.newest}</Link>
-              <Link className={`chip${sp.sort === 'price-asc' ? ' on' : ''}`} href={qs({ sort: 'price-asc', page: '' })}>{l.low}</Link>
-              <Link className={`chip${sp.sort === 'price-desc' ? ' on' : ''}`} href={qs({ sort: 'price-desc', page: '' })}>{l.high}</Link>
+            <span className="muted" aria-live="polite">{l.showing(res.docs.length, res.totalDocs)}</span>
+            <div className="sorts">
+              {([['', l.newest], ['price-asc', l.low], ['price-desc', l.high]] as const).map(([k, n]) => <Link key={k || 'new'} className={`chip${sortKey === k ? ' on' : ''}`} href={lp(lang, `/projects${query(f, k ? { sort: k } : {})}`)}>{n}</Link>)}
             </div>
+            <AppliedChips lang={lang} f={f} path="/projects" names={names} keep={keep} />
           </div>
           {res.docs.length ? (
-            <div className="grid">{res.docs.map((p, i) => <ProjectCard key={p.id} first={!i} p={p} whatsapp={s.whatsapp} phone={s.phone} lang={lang} />)}</div>
+            <SplitMap pins={pins} openLabel={tp2(lang).map.open} mapLabel={sl.map} listLabel={sl.list}>
+              {cards(res.docs)}
+              {res.totalPages > 1 && (
+                <nav className="pager" aria-label={l.pages}>
+                  {Array.from({ length: res.totalPages }, (_, i) => i + 1).map((n) => (
+                    <Link key={n} href={lp(lang, `/projects${query(f, { ...keep, page: String(n) })}`)} className={n === page ? 'on' : ''}>{n}</Link>
+                  ))}
+                </nav>
+              )}
+            </SplitMap>
+          ) : near ? (
+            <>
+              <div className="near"><p>{l.none}</p><Link href={near.href}>{sl.near(near.label)}</Link></div>
+              {cards(near.res.docs)}
+            </>
           ) : (
             <div className="empty">
               <p style={{ fontSize: 18, color: '#111', marginBottom: 6 }}>{l.none}</p>
               <p>{l.noneSub}</p>
             </div>
-          )}
-          {res.totalPages > 1 && (
-            <nav className="pager" aria-label={l.pages}>
-              {Array.from({ length: res.totalPages }, (_, i) => i + 1).map((n) => (
-                <Link key={n} href={qs({ page: String(n) })} className={n === page ? 'on' : ''}>{n}</Link>
-              ))}
-            </nav>
           )}
         </div>
       </div>

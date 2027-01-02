@@ -31,7 +31,7 @@ export function SearchBar({ areas }: { areas: { slug: string; name: string }[] }
     const p = new URLSearchParams()
     for (const [k, v] of fd.entries()) if (typeof v === 'string' && v.trim()) p.set(k, v.trim())
     if (status) p.set('status', status)
-    router.push(lp(lang, `/projects${p.size ? `?${p}` : ''}`))
+    router.push(lp(lang, `/search${p.size ? `?${p}` : ''}`))
   }
 
   return (
