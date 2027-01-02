@@ -112,7 +112,6 @@ export default async function PropertyPage({ params }: { params: Params }) {
     <Shell lang={lang}>
       <div className="container">
         <div className="p-top">
-        <div className="crumbs"><Link href={L('/')}>{t(lang).nav.home}</Link> › <Link href={L('/properties')}>{tp.nav}</Link> › {p.title}</div>
         <div className="p-head">
           <div>
             <h1>{p.title}</h1>
