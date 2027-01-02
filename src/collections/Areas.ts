@@ -5,7 +5,7 @@ import { seoFieldsEn, slugField } from '../lib/slug'
 import { mapsLinkField, pinFields } from './Projects'
 import { coordsFromLink } from '../lib/geo'
 import { englishSync } from '../lib/enSync'
-import { arCard, enCard, enText } from '../lib/langCards'
+import { arCard, enCard, enText, more, quick } from '../lib/langCards'
 
 export const serviceKindOptions = [
   { label: { ar: 'مدرسة', en: 'School' }, value: 'school' },
@@ -48,11 +48,13 @@ export const Areas: CollectionConfig = {
       type: 'tabs',
       tabs: [
         {
-          label: { ar: 'الأساسيات', en: 'Basics' },
+          label: { ar: 'البيانات', en: 'Details' },
           fields: [
             {
               type: 'row',
               fields: [
+                { name: 'name', type: 'text', required: true, localized: true, label: { ar: 'اسم المنطقة', en: 'Name (Arabic)' } },
+                { name: 'nameEn', type: 'text', label: 'Name (English)', admin: { className: 'ys-ltr' } },
                 {
                   name: 'emirate',
                   type: 'select',
@@ -71,37 +73,20 @@ export const Areas: CollectionConfig = {
             },
             { ...(mapsLinkField as any), label: { ar: 'لينك المنطقة على الخريطة', en: 'Google Maps link' }, admin: { className: 'ys-wide' } },
             ...(pinFields as any),
-            { name: 'featured', type: 'checkbox', label: { ar: 'تظهر في الرئيسية', en: 'Show on home' } },
             { name: 'image', type: 'upload', relationTo: 'media', label: { ar: 'صورة الغلاف', en: 'Cover image' } },
-          ],
-        },
-        {
-          label: { ar: 'الاسم والوصف', en: 'Name & description' },
-          fields: [
-            arCard([
-              { name: 'name', type: 'text', required: true, localized: true, label: { ar: 'اسم المنطقة', en: 'Name (Arabic)' } },
-              { name: 'shortDescription', type: 'textarea', localized: true, maxLength: 300, label: { ar: 'وصف مختصر', en: 'Short description (Arabic)' } },
-              { name: 'description', type: 'richText', localized: true, label: { ar: 'دليل المنطقة', en: 'Area guide (Arabic)' } },
-            ]),
-            enCard([
-              { name: 'nameEn', type: 'text', label: 'Name' },
-              { name: 'shortDescriptionEn', type: 'textarea', maxLength: 300, label: 'Short description' },
-              { name: 'descriptionEn', type: 'richText', label: 'Area guide' },
-            ]),
-          ],
-        },
-        {
-          label: { ar: 'المميزات والخدمات', en: 'Highlights & services' },
-          fields: [
-            {
+            { name: 'shortDescription', type: 'textarea', localized: true, maxLength: 300, label: { ar: 'وصف مختصر', en: 'Short description (Arabic)' } },
+            { name: 'shortDescriptionEn', type: 'textarea', maxLength: 300, label: 'Short description (English)', admin: { className: 'ys-ltr' } },
+            quick({
               name: 'features', type: 'array', label: { ar: 'المميزات', en: 'Highlights' },
               labels: { singular: { ar: 'ميزة', en: 'Highlight' }, plural: { ar: 'مميزات', en: 'Highlights' } },
-              admin: { className: 'ys-pairs' },
-              fields: [{ type: 'row', fields: [
-                { name: 'name', type: 'text', localized: true, required: true, label: { ar: 'بالعربي', en: 'Arabic' }, admin: { placeholder: 'مثلاً: مدارس دولية قريبة' } },
-                enText('nameEn', 'e.g. International schools nearby'),
-              ] }],
-            },
+              fields: [{ name: 'name', type: 'text', localized: true, required: true, label: { ar: 'بالعربي', en: 'Arabic' } }, enText('nameEn')],
+            }, 'TagList', { preset: 'areaFeatures' }),
+            { name: 'featured', type: 'checkbox', label: { ar: 'تظهر في الرئيسية', en: 'Show on home' } },
+          ],
+        },
+        {
+          label: { ar: 'تفاصيل أكتر', en: 'More details' },
+          fields: [
             {
               name: 'services', type: 'array', label: { ar: 'الخدمات القريبة', en: 'Nearby services' },
               labels: { singular: { ar: 'خدمة', en: 'Service' }, plural: { ar: 'خدمات', en: 'Services' } },
@@ -118,9 +103,13 @@ export const Areas: CollectionConfig = {
                 },
               ],
             },
+            more({ ar: 'دليل المنطقة', en: 'Area guide' }, [
+              arCard([{ name: 'description', type: 'richText', localized: true, label: { ar: 'دليل المنطقة', en: 'Area guide (Arabic)' } }]),
+              enCard([{ name: 'descriptionEn', type: 'richText', label: 'Area guide' }]),
+            ]),
+            more('SEO', [{ ...slugField('name'), admin: {} } as any, seoFieldsEn]),
           ],
         },
-        { label: 'SEO', fields: [{ ...slugField('name'), admin: {} } as any, seoFieldsEn] },
       ],
     },
   ],

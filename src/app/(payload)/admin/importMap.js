@@ -1,5 +1,13 @@
+import { PublishBar as PublishBar_a37c125a9d8d82247cd08c4c98764551 } from '../../../components/admin/FormKit'
 import { AiNotice as AiNotice_f116c5fa18b2a8641f6310ccdeb43796 } from '../../../components/admin/AiNotice'
+import { ChoiceChips as ChoiceChips_a37c125a9d8d82247cd08c4c98764551 } from '../../../components/admin/FormKit'
+import { HandoverField as HandoverField_a37c125a9d8d82247cd08c4c98764551 } from '../../../components/admin/FormKit'
+import { CountChips as CountChips_a37c125a9d8d82247cd08c4c98764551 } from '../../../components/admin/FormKit'
+import { PriceHint as PriceHint_a37c125a9d8d82247cd08c4c98764551 } from '../../../components/admin/FormKit'
+import { PlanQuick as PlanQuick_a37c125a9d8d82247cd08c4c98764551 } from '../../../components/admin/FormKit'
 import { DevDeleteRequest as DevDeleteRequest_b367de4b480cc0c15b45232ef6801173 } from '../../../components/admin/DevDeleteRequest'
+import { PhotoBoard as PhotoBoard_a37c125a9d8d82247cd08c4c98764551 } from '../../../components/admin/FormKit'
+import { TagList as TagList_a37c125a9d8d82247cd08c4c98764551 } from '../../../components/admin/FormKit'
 import { RscEntryLexicalCell as RscEntryLexicalCell_44fe37237e0ebf4470c9990d8cb7b07e } from '@payloadcms/richtext-lexical/rsc'
 import { RscEntryLexicalField as RscEntryLexicalField_44fe37237e0ebf4470c9990d8cb7b07e } from '@payloadcms/richtext-lexical/rsc'
 import { LexicalDiffComponent as LexicalDiffComponent_44fe37237e0ebf4470c9990d8cb7b07e } from '@payloadcms/richtext-lexical/rsc'
@@ -23,13 +31,15 @@ import { StrikethroughFeatureClient as StrikethroughFeatureClient_e70f5e05f09f93
 import { UnderlineFeatureClient as UnderlineFeatureClient_e70f5e05f09f93e00b997edb1ef0c864 } from '@payloadcms/richtext-lexical/client'
 import { BoldFeatureClient as BoldFeatureClient_e70f5e05f09f93e00b997edb1ef0c864 } from '@payloadcms/richtext-lexical/client'
 import { ItalicFeatureClient as ItalicFeatureClient_e70f5e05f09f93e00b997edb1ef0c864 } from '@payloadcms/richtext-lexical/client'
+import { NearbyQuick as NearbyQuick_a37c125a9d8d82247cd08c4c98764551 } from '../../../components/admin/FormKit'
 import { SeoPreview as SeoPreview_752ed51552c58b98feed87d2595b772d } from '../../../components/admin/SeoPreview'
 import { DocName as DocName_fe28eabf1be4a8dd2efc1495a125b3bd } from '../../../components/admin/DocName'
 import { ProjectsList as ProjectsList_12815c95e990f8b7581474f368129137 } from '../../../components/admin/ProjectsList'
+import { UnitAuto as UnitAuto_a37c125a9d8d82247cd08c4c98764551 } from '../../../components/admin/FormKit'
 import { UnitsList as UnitsList_4d76b2215b09fa5852dbdec1f1b21983 } from '../../../components/admin/UnitsList'
+import { EstateTabs as EstateTabs_0464586c96a9deaff5f909e239d1e2c3 } from '../../../components/admin/EstateTabs'
 import { PlainCell as PlainCell_4457618b2dbb464ab7314d91e3b11cb4 } from '../../../components/admin/BrokerCells'
 import { ActiveCell as ActiveCell_4457618b2dbb464ab7314d91e3b11cb4 } from '../../../components/admin/BrokerCells'
-import { EstateTabs as EstateTabs_0464586c96a9deaff5f909e239d1e2c3 } from '../../../components/admin/EstateTabs'
 import { ClientsTabs as ClientsTabs_6537ee87d08378247e41b6e5f2bfb847 } from '../../../components/admin/ClientsTabs'
 import { MemberInterests as MemberInterests_1cddc8bf8dadc527237621cec5d7e13c } from '../../../components/admin/MemberInterests'
 import { MemberChat as MemberChat_2d5f9d4e327e7249f21af143d66aaaa1 } from '../../../components/admin/MemberChat'
@@ -58,8 +68,16 @@ import { S3ClientUploadHandler as S3ClientUploadHandler_f97aa6c64367fa259c5bc056
 
 /** @type import('payload').ImportMap */
 export const importMap = {
+  "/components/admin/FormKit#PublishBar": PublishBar_a37c125a9d8d82247cd08c4c98764551,
   "/components/admin/AiNotice#AiNotice": AiNotice_f116c5fa18b2a8641f6310ccdeb43796,
+  "/components/admin/FormKit#ChoiceChips": ChoiceChips_a37c125a9d8d82247cd08c4c98764551,
+  "/components/admin/FormKit#HandoverField": HandoverField_a37c125a9d8d82247cd08c4c98764551,
+  "/components/admin/FormKit#CountChips": CountChips_a37c125a9d8d82247cd08c4c98764551,
+  "/components/admin/FormKit#PriceHint": PriceHint_a37c125a9d8d82247cd08c4c98764551,
+  "/components/admin/FormKit#PlanQuick": PlanQuick_a37c125a9d8d82247cd08c4c98764551,
   "/components/admin/DevDeleteRequest#DevDeleteRequest": DevDeleteRequest_b367de4b480cc0c15b45232ef6801173,
+  "/components/admin/FormKit#PhotoBoard": PhotoBoard_a37c125a9d8d82247cd08c4c98764551,
+  "/components/admin/FormKit#TagList": TagList_a37c125a9d8d82247cd08c4c98764551,
   "@payloadcms/richtext-lexical/rsc#RscEntryLexicalCell": RscEntryLexicalCell_44fe37237e0ebf4470c9990d8cb7b07e,
   "@payloadcms/richtext-lexical/rsc#RscEntryLexicalField": RscEntryLexicalField_44fe37237e0ebf4470c9990d8cb7b07e,
   "@payloadcms/richtext-lexical/rsc#LexicalDiffComponent": LexicalDiffComponent_44fe37237e0ebf4470c9990d8cb7b07e,
@@ -83,13 +101,15 @@ export const importMap = {
   "@payloadcms/richtext-lexical/client#UnderlineFeatureClient": UnderlineFeatureClient_e70f5e05f09f93e00b997edb1ef0c864,
   "@payloadcms/richtext-lexical/client#BoldFeatureClient": BoldFeatureClient_e70f5e05f09f93e00b997edb1ef0c864,
   "@payloadcms/richtext-lexical/client#ItalicFeatureClient": ItalicFeatureClient_e70f5e05f09f93e00b997edb1ef0c864,
+  "/components/admin/FormKit#NearbyQuick": NearbyQuick_a37c125a9d8d82247cd08c4c98764551,
   "/components/admin/SeoPreview#SeoPreview": SeoPreview_752ed51552c58b98feed87d2595b772d,
   "/components/admin/DocName#DocName": DocName_fe28eabf1be4a8dd2efc1495a125b3bd,
   "/components/admin/ProjectsList#ProjectsList": ProjectsList_12815c95e990f8b7581474f368129137,
+  "/components/admin/FormKit#UnitAuto": UnitAuto_a37c125a9d8d82247cd08c4c98764551,
   "/components/admin/UnitsList#UnitsList": UnitsList_4d76b2215b09fa5852dbdec1f1b21983,
+  "/components/admin/EstateTabs#EstateTabs": EstateTabs_0464586c96a9deaff5f909e239d1e2c3,
   "/components/admin/BrokerCells#PlainCell": PlainCell_4457618b2dbb464ab7314d91e3b11cb4,
   "/components/admin/BrokerCells#ActiveCell": ActiveCell_4457618b2dbb464ab7314d91e3b11cb4,
-  "/components/admin/EstateTabs#EstateTabs": EstateTabs_0464586c96a9deaff5f909e239d1e2c3,
   "/components/admin/ClientsTabs#ClientsTabs": ClientsTabs_6537ee87d08378247e41b6e5f2bfb847,
   "/components/admin/MemberInterests#MemberInterests": MemberInterests_1cddc8bf8dadc527237621cec5d7e13c,
   "/components/admin/MemberChat#MemberChat": MemberChat_2d5f9d4e327e7249f21af143d66aaaa1,
