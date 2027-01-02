@@ -23,6 +23,6 @@ export function adminLayout(c: CollectionConfig, { first = false, keep = false }
   return {
     ...c,
     fields,
-    admin: { ...c.admin, components: { ...comps, edit: { ...comps?.edit, beforeDocumentControls: [...(comps?.edit?.beforeDocumentControls || []), DOC_NAME] } } },
+    admin: { ...c.admin, disableCopyToLocale: true, components: { ...comps, edit: { ...comps?.edit, beforeDocumentControls: [...(comps?.edit?.beforeDocumentControls || []), DOC_NAME] } } },
   }
 }

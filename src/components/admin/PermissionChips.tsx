@@ -1,6 +1,7 @@
 'use client'
 import { useField, useFormFields } from '@payloadcms/ui'
 import React from 'react'
+import { useT } from './useT'
 
 const OPTIONS: { v: string; l: string }[] = [
   { v: 'projects', l: 'المشاريع' },
@@ -10,6 +11,7 @@ const OPTIONS: { v: string; l: string }[] = [
   { v: 'media', l: 'الصور والملفات' },
   { v: 'leads_all', l: 'كل الليدز' },
   { v: 'leads_own', l: 'الليدز المسندة ليه بس' },
+  { v: 'clients', l: 'المسجلين والاستشارات' },
   { v: 'settings', l: 'إعدادات الموقع' },
 ]
 
@@ -17,6 +19,7 @@ const OPTIONS: { v: string; l: string }[] = [
 export function PermissionChips({ path }: { path?: string }) {
   const { value, setValue } = useField<string[]>({ path: path || 'permissions' })
   const role = useFormFields(([f]) => f?.role?.value)
+  const { T } = useT()
   if (role === 'admin') return null
   const on = new Set(value || [])
   const toggle = (v: string) => {
@@ -27,7 +30,7 @@ export function PermissionChips({ path }: { path?: string }) {
   }
   return (
     <div className="field-type" style={{ marginBottom: 24 }}>
-      <label className="field-label" style={{ display: 'block', marginBottom: 10 }}>يقدر يضيف ويعدّل في</label>
+      <label className="field-label" style={{ display: 'block', marginBottom: 10 }}>{T('يقدر يضيف ويعدّل في')}</label>
       <div style={{ display: 'flex', flexWrap: 'wrap', gap: 10 }}>
         {OPTIONS.map((o) => {
           const active = on.has(o.v)
@@ -47,12 +50,12 @@ export function PermissionChips({ path }: { path?: string }) {
                 cursor: 'pointer',
               }}
             >
-              {o.l}
+              {T(o.l)}
             </button>
           )
         })}
       </div>
-      <p style={{ color: 'var(--theme-elevation-500)', marginTop: 10, fontSize: 13 }}>الحذف والمستخدمين للمدير بس.</p>
+      <p style={{ color: 'var(--theme-elevation-500)', marginTop: 10, fontSize: 13 }}>{T('الحذف والمستخدمين للمدير بس.')}</p>
     </div>
   )
 }

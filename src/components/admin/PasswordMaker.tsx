@@ -1,6 +1,7 @@
 'use client'
 import { useField, useFormFields } from '@payloadcms/ui'
 import React, { useState } from 'react'
+import { useT } from './useT'
 
 const chars = 'abcdefghjkmnpqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ23456789'
 const make = () => {
@@ -15,6 +16,7 @@ export function PasswordMaker() {
   const { setValue: setConfirm } = useField<string>({ path: 'confirm-password' })
   const id = useFormFields(([f]) => f?.id?.value)
   const [pw, setShown] = useState('')
+  const { T } = useT()
   if (id) return null // only on "add employee"; existing accounts use "تغيير كلمة المرور"
   return (
     <div style={{ margin: '0 0 24px', display: 'flex', gap: 12, alignItems: 'center', flexWrap: 'wrap' }}>
@@ -29,14 +31,14 @@ export function PasswordMaker() {
           setShown(p)
         }}
       >
-        اعمل كلمة سر
+        {T('اعمل كلمة سر')}
       </button>
       {pw ? (
         <span>
-          كلمة السر: <b style={{ direction: 'ltr', display: 'inline-block', userSelect: 'all', fontFamily: 'monospace', fontSize: 15 }}>{pw}</b> · انسخها وابعتها للموظف
+          {T('كلمة السر')}: <b style={{ direction: 'ltr', display: 'inline-block', userSelect: 'all', fontFamily: 'monospace', fontSize: 15 }}>{pw}</b> · {T('انسخها وابعتها للموظف')}
         </span>
       ) : (
-        <span style={{ color: 'var(--theme-elevation-500)' }}>8 حروف على الأقل، حروف وأرقام.</span>
+        <span style={{ color: 'var(--theme-elevation-500)' }}>{T('8 حروف على الأقل، حروف وأرقام.')}</span>
       )}
     </div>
   )

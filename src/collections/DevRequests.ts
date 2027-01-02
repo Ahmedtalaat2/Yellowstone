@@ -9,7 +9,7 @@ type U = { id?: number; role?: string | null; permissions?: string[] | null } | 
 /** Who approves developer requests: the manager and staff with the projects section. */
 export const canReview = (u: unknown) => has(u as U, 'projects')
 
-const SKIP = new Set(['id', 'createdAt', 'updatedAt', '_status', 'aiFilled', 'aiReviewed', 'lat', 'lng', 'likes', 'slug', 'meta', 'sortOrder', 'featured', 'rating', 'devDelete', 'aiNotice', 'developer'])
+const SKIP = new Set(['id', 'createdAt', 'updatedAt', '_status', 'aiFilled', 'aiReviewed', 'lat', 'lng', 'likes', 'slug', 'meta', 'sortOrder', 'featured', 'rating', 'devDelete', 'aiNotice', 'developer', 'seoAuto'])
 
 const label = (l: unknown, k: string) => (typeof l === 'string' ? l : l && typeof l === 'object' ? (l as Doc).ar || (l as Doc).en || k : k)
 
@@ -66,6 +66,10 @@ async function diff(req: PayloadRequest, r: Doc) {
     // never published yet: nothing live to compare with
     if ((current as Doc)._status !== 'published' && r.action === 'create') before = {}
   }
+  // SEO texts the site wrote by itself are not the developer's request; only typed ones are shown
+  const typed = (d: Doc): Doc => (d.seo ? { ...d, seo: Object.fromEntries(Object.entries(d.seo as Doc).filter(([k, v]) => v !== d.seoAuto?.[k])) } : d)
+  before = typed(before)
+  after = typed(after)
   const keys = [...new Set([...Object.keys(before), ...Object.keys(after)])].filter((k) => !SKIP.has(k))
   const rows = keys
     .map((k) => ({ field: labels[k] || k, before: show(before[k]), after: show(after[k]) }))
