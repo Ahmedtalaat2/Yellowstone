@@ -5,13 +5,14 @@ import { developerBeforeChange } from '../lib/devRequests'
 import type { Where } from 'payload'
 import { seoFieldsEn, slugField } from '../lib/slug'
 import { englishSync } from '../lib/enSync'
+import { seoAuto, seoAutoField } from '../lib/seoAuto'
 import { arCard, enCard, more } from '../lib/langCards'
 
 const en = englishSync('developers', { name: 'nameEn', headquarters: 'headquartersEn', shortDescription: 'shortDescriptionEn', description: 'descriptionEn', 'seo.metaTitle': 'seo.metaTitleEn', 'seo.metaDescription': 'seo.metaDescriptionEn' }, [], 'name')
 
 export const Developers: CollectionConfig = {
   slug: 'developers',
-  hooks: { ...refreshSite, beforeChange: [developerBeforeChange, en.beforeChange], afterChange: [...refreshSite.afterChange, en.afterChange] },
+  hooks: { ...refreshSite, beforeChange: [developerBeforeChange, seoAuto('developer'), en.beforeChange], afterChange: [...refreshSite.afterChange, en.afterChange] },
   labels: { singular: { ar: 'مطوّر', en: 'Developer' }, plural: { ar: 'المطوّرين', en: 'Developers' } },
   admin: { hidden: hiddenUnlessDev('catalog'), components: { beforeList: ['/components/admin/EstateTabs#EstateTabs'] }, useAsTitle: 'name', defaultColumns: ['name', 'updatedAt'], group: { ar: 'المحتوى', en: 'Content' } },
   access: {
@@ -58,7 +59,7 @@ export const Developers: CollectionConfig = {
                 { name: 'descriptionEn', type: 'richText', label: 'About' },
               ]),
             ]),
-            more('SEO', [{ ...slugField('name'), admin: {} } as any, seoFieldsEn]),
+            more('SEO', [{ ...slugField('name'), admin: {} } as any, seoFieldsEn, seoAutoField]),
           ],
         },
       ],

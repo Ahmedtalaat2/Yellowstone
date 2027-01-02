@@ -23,6 +23,7 @@ import * as migration_20261231_194530_deal_history_oauth from './20261231_194530
 import * as migration_20270102_061822_unit_page_fields from './20270102_061822_unit_page_fields';
 import * as migration_20270102_064732_unit_form_en from './20270102_064732_unit_form_en';
 import * as migration_20270102_123528_forms_en from './20270102_123528_forms_en';
+import * as migration_20270102_133709_seo_auto from './20270102_133709_seo_auto';
 
 export const migrations = [
   {
@@ -148,6 +149,11 @@ export const migrations = [
   {
     up: migration_20270102_123528_forms_en.up,
     down: migration_20270102_123528_forms_en.down,
-    name: '20270102_123528_forms_en'
+    name: '20270102_123528_forms_en',
+  },
+  {
+    up: migration_20270102_133709_seo_auto.up,
+    down: migration_20270102_133709_seo_auto.down,
+    name: '20270102_133709_seo_auto'
   },
 ];
