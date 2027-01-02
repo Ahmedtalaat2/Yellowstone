@@ -7,6 +7,7 @@ import { seoFieldsEn, slugField } from '../lib/slug'
 import { listingAfterChange, listingBeforeChange } from '../lib/listingRules'
 import { devListingAfterChange } from '../lib/devRequests'
 import { englishSync } from '../lib/enSync'
+import { seoAuto, seoAutoField } from '../lib/seoAuto'
 import { arCard, enCard, enText, kit, more, priceHint, quick } from '../lib/langCards'
 
 export { propertyTypeOptions }
@@ -60,7 +61,7 @@ const en = englishSync('projects', { title: 'titleEn', summary: 'summaryEn', des
 
 export const Projects: CollectionConfig = {
   slug: 'projects',
-  hooks: { ...refreshSite, beforeChange: [listingBeforeChange('project'), en.beforeChange], afterChange: [...refreshSite.afterChange, listingAfterChange('project'), devListingAfterChange('project'), en.afterChange] },
+  hooks: { ...refreshSite, beforeChange: [listingBeforeChange('project'), seoAuto('project'), en.beforeChange], afterChange: [...refreshSite.afterChange, listingAfterChange('project'), devListingAfterChange('project'), en.afterChange] },
   labels: { singular: { ar: 'مشروع', en: 'Project' }, plural: { ar: 'المشاريع', en: 'Projects' } },
   admin: {
     hidden: hiddenUnlessDev('projects'),
@@ -293,7 +294,7 @@ export const Projects: CollectionConfig = {
               ] },
               { name: 'features', type: 'select', hasMany: true, options: featureOptions, label: { ar: 'مميزات للفلترة', en: 'Filter features' }, admin: { className: 'ys-wide' } },
             ]),
-            more('SEO', [{ ...slugField('title'), admin: {} } as any, seoFieldsEn]),
+            more('SEO', [{ ...slugField('title'), admin: {} } as any, seoFieldsEn, seoAutoField]),
           ],
         },
       ],

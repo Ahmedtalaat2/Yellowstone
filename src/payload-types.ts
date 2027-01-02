@@ -363,6 +363,15 @@ export interface Project {
     metaDescriptionEn?: string | null;
     ogImage?: (number | null) | Media;
   };
+  seoAuto?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
   updatedAt: string;
   createdAt: string;
   _status?: ('draft' | 'published') | null;
@@ -422,6 +431,15 @@ export interface Developer {
     metaDescriptionEn?: string | null;
     ogImage?: (number | null) | Media;
   };
+  seoAuto?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
   updatedAt: string;
   createdAt: string;
 }
@@ -549,6 +567,15 @@ export interface Area {
     metaDescriptionEn?: string | null;
     ogImage?: (number | null) | Media;
   };
+  seoAuto?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
   updatedAt: string;
   createdAt: string;
 }
@@ -675,6 +702,15 @@ export interface Property {
     metaDescriptionEn?: string | null;
     ogImage?: (number | null) | Media;
   };
+  seoAuto?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
   updatedAt: string;
   createdAt: string;
   _status?: ('draft' | 'published') | null;
@@ -1455,6 +1491,7 @@ export interface ProjectsSelect<T extends boolean = true> {
         metaDescriptionEn?: T;
         ogImage?: T;
       };
+  seoAuto?: T;
   updatedAt?: T;
   createdAt?: T;
   _status?: T;
@@ -1544,6 +1581,7 @@ export interface PropertiesSelect<T extends boolean = true> {
         metaDescriptionEn?: T;
         ogImage?: T;
       };
+  seoAuto?: T;
   updatedAt?: T;
   createdAt?: T;
   _status?: T;
@@ -1635,6 +1673,7 @@ export interface AreasSelect<T extends boolean = true> {
         metaDescriptionEn?: T;
         ogImage?: T;
       };
+  seoAuto?: T;
   updatedAt?: T;
   createdAt?: T;
 }
@@ -1666,6 +1705,7 @@ export interface DevelopersSelect<T extends boolean = true> {
         metaDescriptionEn?: T;
         ogImage?: T;
       };
+  seoAuto?: T;
   updatedAt?: T;
   createdAt?: T;
 }

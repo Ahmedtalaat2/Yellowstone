@@ -6,6 +6,7 @@ import { categoryOptions, mapsLinkField, permitField, pinFields, propertyTypeOpt
 import { listingAfterChange, listingBeforeChange } from '../lib/listingRules'
 import { devListingAfterChange } from '../lib/devRequests'
 import { englishSync } from '../lib/enSync'
+import { seoAuto, seoAutoField } from '../lib/seoAuto'
 import { arCard, enCard, enText, kit, more, priceHint, quick } from '../lib/langCards'
 import { commercialTypes } from '../lib/formPresets'
 
@@ -35,7 +36,7 @@ const en = englishSync('properties', { title: 'titleEn', summary: 'summaryEn', d
 /** Single units (an apartment, a villa...) — separate from whole projects, optionally linked to one. */
 export const Properties: CollectionConfig = {
   slug: 'properties',
-  hooks: { ...refreshSite, beforeChange: [listingBeforeChange('property'), en.beforeChange], afterChange: [...refreshSite.afterChange, listingAfterChange('property'), devListingAfterChange('property'), en.afterChange] },
+  hooks: { ...refreshSite, beforeChange: [listingBeforeChange('property'), seoAuto('property'), en.beforeChange], afterChange: [...refreshSite.afterChange, listingAfterChange('property'), devListingAfterChange('property'), en.afterChange] },
   labels: { singular: { ar: 'وحدة', en: 'Unit' }, plural: { ar: 'الوحدات', en: 'Units' } },
   admin: {
     hidden: hiddenUnlessDev('projects'),
@@ -178,7 +179,7 @@ export const Properties: CollectionConfig = {
               { name: 'floorPlan', type: 'upload', relationTo: 'media', label: { ar: 'مخطط الوحدة', en: 'Floor plan' } },
               { name: 'videoUrl', type: 'text', label: { ar: 'لينك فيديو (يوتيوب / فيميو)', en: 'Video URL' }, admin: { className: 'ys-wide' } },
             ]),
-            more('SEO', [{ ...slugField('title'), admin: {} } as any, seoFieldsEn]),
+            more('SEO', [{ ...slugField('title'), admin: {} } as any, seoFieldsEn, seoAutoField]),
           ],
         },
       ],

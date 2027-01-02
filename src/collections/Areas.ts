@@ -5,6 +5,7 @@ import { seoFieldsEn, slugField } from '../lib/slug'
 import { mapsLinkField, pinFields } from './Projects'
 import { coordsFromLink } from '../lib/geo'
 import { englishSync } from '../lib/enSync'
+import { seoAuto, seoAutoField } from '../lib/seoAuto'
 import { arCard, enCard, enText, more, quick } from '../lib/langCards'
 
 export const serviceKindOptions = [
@@ -36,6 +37,7 @@ export const Areas: CollectionConfig = {
         }
         return data
       },
+      seoAuto('area'),
       en.beforeChange,
     ],
     afterChange: [...refreshSite.afterChange, en.afterChange],
@@ -107,7 +109,7 @@ export const Areas: CollectionConfig = {
               arCard([{ name: 'description', type: 'richText', localized: true, label: { ar: 'دليل المنطقة', en: 'Area guide (Arabic)' } }]),
               enCard([{ name: 'descriptionEn', type: 'richText', label: 'Area guide' }]),
             ]),
-            more('SEO', [{ ...slugField('name'), admin: {} } as any, seoFieldsEn]),
+            more('SEO', [{ ...slugField('name'), admin: {} } as any, seoFieldsEn, seoAutoField]),
           ],
         },
       ],
