@@ -82,6 +82,12 @@ export const Users: CollectionConfig = {
     },
   ],
   hooks: {
+    // a conversation belongs to its employee or developer: it goes with the account (the database refuses the delete otherwise)
+    beforeDelete: [
+      async ({ id, req }) => {
+        await req.payload.delete({ collection: 'messages', where: { thread: { equals: id } }, overrideAccess: true, req })
+      },
+    ],
     beforeLogin: [
       ({ user }) => {
         if (user?.active === false) throw new Error('الحساب ده متوقف. كلّم المدير.')
