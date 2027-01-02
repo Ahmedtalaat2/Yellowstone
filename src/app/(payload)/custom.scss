@@ -1543,3 +1543,11 @@ body.ys-dev .ys-feat, body.ys-dev .ys-plist .danger, body.ys-dev .ys-units .dang
   .doc-controls:has(.ys-bar) .doc-controls__controls-wrapper { align-items: flex-start; }
   .doc-controls:has(.ys-bar) .doc-controls__controls { padding: 0 !important; margin: 0 !important; }
 }
+
+/* the tabs stay in view under the completeness bar (Ahmed, 2027-01-02) */
+.document-fields__fields > .tabs-field > .tabs-field__tabs-wrap { position: sticky; top: calc(var(--ys-bar-h, 0px) - 1px); z-index: 15; margin: 0 0 14px; padding-block: 6px 10px; background: var(--ys-page); overflow: visible; }
+.document-fields__fields > .tabs-field > .tabs-field__tabs-wrap .tabs-field__tabs { box-sizing: border-box; max-width: 100%; }
+.document-fields__fields > .tabs-field > .tabs-field__tabs-wrap .tabs-field__tabs::before, .document-fields__fields > .tabs-field > .tabs-field__tabs-wrap .tabs-field__tabs::after { display: none; }
+.document-fields__fields > .tabs-field { margin-top: 0 !important; scroll-margin-top: calc(var(--ys-bar-h, 0px) - 1px); }
+.document-fields__fields:has(> .tabs-field) { padding-top: 0; }
+.document-fields__fields .field-type { scroll-margin-top: calc(var(--ys-bar-h, 0px) + 76px); }
