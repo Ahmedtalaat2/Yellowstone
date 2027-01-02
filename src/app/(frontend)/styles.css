@@ -2294,28 +2294,32 @@ html[dir="rtl"] .ci .ci-line { text-align: right; }
 }
 
 /* the team inside "why Jisrix": a slow endless arc of faces, grey until they pass the middle (Ahmed 2027-01-01) */
-.why-team { margin-top: 64px; }
-.why-team-head { text-align: center; }
-.why-team-head h3 { margin: 0; font-size: 32px; font-weight: 700; line-height: 1.35; color: #1A1A1A; }
-.why-team-head p { margin: 6px 0 0; font-size: 16px; line-height: 1.7; color: #656565; }
-.reel { --card: 210px; --gap: 22; position: relative; direction: ltr; height: calc(var(--card) * 1.18 + 104px); margin-top: 14px; overflow: hidden; touch-action: pan-y; --fade: clamp(36px, 14vw, 220px); mask-image: linear-gradient(90deg, transparent, #000 var(--fade), #000 calc(100% - var(--fade)), transparent); user-select: none; -webkit-user-select: none; cursor: grab; }
+.crew { background: var(--ys-navy); color: #fff; }
+.crew-in { display: grid; grid-template-columns: minmax(0, 1.75fr) minmax(0, 1fr); gap: 48px; align-items: center; }
+.crew-text { order: 2; }
+.crew-text h2 { margin: 0; font-size: clamp(30px, 3.6vw, 50px); font-weight: 700; line-height: 1.25; color: #fff; text-wrap: balance; }
+.crew-text p { margin: 16px 0 26px; font-size: 17px; line-height: 1.8; color: rgba(255,255,255,.76); }
+.crew-btn { display: inline-flex; align-items: center; min-height: 46px; padding: 0 26px; border-radius: 999px; background: #fff; color: var(--ys-navy); font-size: 15px; font-weight: 600; transition: background .25s, color .25s; }
+.crew-btn:hover { background: var(--ys-orange); color: #fff; }
+.crew-btn:focus-visible { outline: 3px solid var(--ys-orange); outline-offset: 3px; }
+.reel { --card: 220px; --gap: 26; --fade: clamp(40px, 9vw, 120px); position: relative; direction: ltr; height: calc(var(--card) * 1.2 + 92px); overflow: hidden; touch-action: pan-y; mask-image: linear-gradient(90deg, transparent, #000 var(--fade), #000 calc(100% - var(--fade)), transparent); user-select: none; -webkit-user-select: none; cursor: grab; }
 .reel:active { cursor: grabbing; }
-.reel-card { position: absolute; top: 24px; left: 0; width: var(--card); aspect-ratio: 1 / 1.18; overflow: hidden; border-radius: 18px; background: #DFE6EF; transform: translateX(calc(var(--i) * (var(--card) + 22px))); box-shadow: 0 0 0 1px rgba(7,35,75,.08); transition: box-shadow .9s ease; will-change: transform; -webkit-touch-callout: none; }
-.reel-card img { width: 100%; height: 100%; object-fit: cover; object-position: top; display: block; filter: grayscale(1); transition: filter .9s ease, transform .9s ease; }
-.reel-card.on { z-index: 1; box-shadow: 0 22px 44px rgba(7,35,75,.24); }
-.reel-card.on img { filter: none; transform: scale(1.05); }
-.reel-card:focus-visible { outline: 3px solid var(--ys-orange); outline-offset: 2px; }
-.reel-cap { position: absolute; inset: auto 0 0; padding: 64px 16px 14px; background: linear-gradient(to top, rgba(7,35,75,.96) 0%, rgba(7,35,75,.86) 34%, rgba(7,35,75,.5) 64%, rgba(7,35,75,.16) 86%, rgba(7,35,75,0) 100%); color: #fff; text-align: start; }
-.reel-cap b, .reel-cap small { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.reel-cap b { font-size: 15px; font-weight: 600; line-height: 1.5; }
-.reel-cap small { font-size: 13px; line-height: 1.5; color: rgba(255,255,255,.88); }
-@media (max-width: 760px) {
-  .why-team { margin-top: 44px; }
-  .why-team-head h3 { font-size: 25px; }
-  .why-team-head p { font-size: 15px; }
-  .reel { --card: 170px; --gap: 14; height: calc(var(--card) * 1.18 + 84px); }
+.reel-card { position: absolute; top: 4px; left: 0; width: var(--card); color: #fff; transform: translateX(calc(var(--i) * (var(--card) + 26px))); will-change: transform; -webkit-touch-callout: none; }
+.reel-pic { display: block; aspect-ratio: 1 / 1.2; overflow: hidden; border-radius: 20px; background: rgba(255,255,255,.08); }
+.reel-pic img { width: 100%; height: 100%; object-fit: cover; object-position: top; display: block; transition: transform .9s ease; }
+.reel-card:hover .reel-pic img { transform: scale(1.04); }
+.reel-card:focus-visible { outline: none; }
+.reel-card:focus-visible .reel-pic { outline: 3px solid var(--ys-orange); outline-offset: -3px; }
+.reel-cap { display: block; padding: 12px 4px 0; text-align: start; }
+.reel-cap b { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 17px; font-weight: 600; line-height: 1.5; }
+.reel-cap small { font-size: 14px; line-height: 1.45; color: rgba(255,255,255,.7); display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden; }
+@media (max-width: 1100px) { .crew-in { gap: 32px; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); } .reel { --card: 190px; --gap: 20; } }
+@media (max-width: 820px) {
+  .crew-in { grid-template-columns: minmax(0, 1fr); gap: 30px; }
+  .crew-text { order: 0; }
+  .crew-text p { margin: 10px 0 20px; font-size: 16px; }
+  .reel { --card: 180px; --gap: 16; margin-inline: -24px; }
 }
-.reel-cap small { white-space: normal; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; }
 
 /* unit page: monthly payment + price vs. area average (2027-01-02) */
 .u-monthly { margin: 6px 0 10px; color: #656565; font-size: 14px; }

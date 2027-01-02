@@ -127,7 +127,7 @@ const ar = {
   about: {
     title: 'من نحن', metaDesc: 'تعرّف على جسركس العقارية في دبي: فريقنا وطريقة عملنا وترخيصنا العقاري.',
     intro: 'شركة وساطة عقارية في دبي، نساعدك على الشراء والبيع والتأجير والاستثمار بثقة ووضوح.',
-    story: 'قصتنا', values: 'كيف نعمل', team: 'فريق العمل', teamSub: 'نرافقك من أول سؤال حتى استلام المفتاح.', teamAll: 'كل الفريق', speaks: 'يتحدث', licensed: 'شركة مرخّصة', rera: 'رقم التسجيل (RERA / ORN)',
+    story: 'قصتنا', values: 'كيف نعمل', team: 'فريق العمل', teamSub: 'نرافقك من أول سؤال حتى استلام المفتاح.', teamAll: 'عرض الكل', teamMeet: 'تعرّف على فريقنا', teamLead: 'يرافقك فريقنا من أول سؤال حتى استلام المفتاح، ويساعدك على اختيار البيت أو الاستثمار المناسب لك.', speaks: 'يتحدث', licensed: 'شركة مرخّصة', rera: 'رقم التسجيل (RERA / ORN)',
     reraSub: 'مسجّلون لدى مؤسسة التنظيم العقاري في دبي.', cta: 'تريد التحدث مع أحد أعضاء الفريق؟', ctaSub: 'راسلنا على واتساب وسنرد عليك في أسرع وقت.', ctaBtn: 'تواصل عبر واتساب',
   },
   prop: {
@@ -263,7 +263,7 @@ const en: Dict = {
   about: {
     title: 'About us', metaDesc: 'Meet Jisrix Real Estate in Dubai: our team, how we work and our license.',
     intro: 'A real estate agency in Dubai. We help you buy, sell, rent and invest with clarity and confidence.',
-    story: 'Our story', values: 'How we work', team: 'Our team', teamSub: 'With you from your first question to your keys.', teamAll: 'Meet everyone', speaks: 'Speaks', licensed: 'Licensed agency', rera: 'Registration (RERA / ORN)',
+    story: 'Our story', values: 'How we work', team: 'Our team', teamSub: 'With you from your first question to your keys.', teamAll: 'View all', teamMeet: 'Meet our team', teamLead: 'Our team stays with you from your first question to your keys, and helps you choose the right home or investment.', speaks: 'Speaks', licensed: 'Licensed agency', rera: 'Registration (RERA / ORN)',
     reraSub: 'Registered with the Dubai Real Estate Regulatory Agency.', cta: 'Want to talk to our team?', ctaSub: 'Message us on WhatsApp and we will reply soon.', ctaBtn: 'Chat on WhatsApp',
   },
   prop: {

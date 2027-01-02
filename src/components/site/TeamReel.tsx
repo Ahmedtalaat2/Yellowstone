@@ -9,7 +9,7 @@ const EASE = 420 // ms the strip takes to gather or lose speed, so it never star
 const FLING = 1800 // px a second, the most a throw can give
 
 /**
- * The team on a slow endless arc (Ahmed 2027-01-01): faces in grey, the one passing the middle rises and turns to colour.
+ * The team in a slow endless row (Ahmed 2027-01-02): photos with the name and job under each one.
  * Each card wraps round on its own, so there is no seam. A throw carries on and eases back to the slow walk. It rests under the mouse, a finger or keyboard focus, and off screen.
  */
 export function TeamReel({ people, href, rtl, label }: { people: ReelPerson[]; href: string; rtl: boolean; label: string }) {
@@ -36,12 +36,10 @@ export function TeamReel({ people, href, rtl, label }: { people: ReelPerson[]; h
       for (let i = 0; i < els.length; i++) {
         // distance of the card's middle from the middle of the strip, always within half a round either way
         const d = ((((i * step + off + total / 2) % total) + total) % total) - total / 2
-        const u = d / step
         const shown = Math.abs(d) < w / 2 + step
         els[i].style.visibility = shown ? 'visible' : 'hidden'
         if (!shown) continue
-        els[i].style.transform = `translate3d(${(w / 2 + d - card / 2).toFixed(2)}px, ${(11 * (Math.sqrt(u * u + 0.2) - 0.447)).toFixed(2)}px, 0)`
-        els[i].classList.toggle('on', Math.abs(u) <= 0.5)
+        els[i].style.transform = `translate3d(${(w / 2 + d - card / 2).toFixed(2)}px, 0, 0)`
       }
     }
     const tick = (now: number) => {
@@ -125,7 +123,7 @@ export function TeamReel({ people, href, rtl, label }: { people: ReelPerson[]; h
     <div className="reel" ref={box} role="group" aria-label={label}>
       {cards.map((p, i) => (
         <Link key={i} href={href} prefetch={false} className="reel-card" style={{ '--i': i } as React.CSSProperties} aria-hidden={i >= people.length || undefined} tabIndex={i >= people.length ? -1 : undefined}>
-          <img src={p.img} alt="" loading="lazy" draggable={false} />
+          <span className="reel-pic"><img src={p.img} alt="" loading="lazy" draggable={false} /></span>
           <span className="reel-cap" dir={rtl ? 'rtl' : 'ltr'}><b>{p.name}</b>{p.role && <small>{p.role}</small>}</span>
         </Link>
       ))}
