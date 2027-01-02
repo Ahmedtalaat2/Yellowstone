@@ -21,6 +21,7 @@ import * as migration_20261230_034640_chat_memory from './20261230_034640_chat_m
 import * as migration_20261230_191615_team_cards from './20261230_191615_team_cards';
 import * as migration_20261231_194530_deal_history_oauth from './20261231_194530_deal_history_oauth';
 import * as migration_20270102_061822_unit_page_fields from './20270102_061822_unit_page_fields';
+import * as migration_20270102_064732_unit_form_en from './20270102_064732_unit_form_en';
 
 export const migrations = [
   {
@@ -136,6 +137,11 @@ export const migrations = [
   {
     up: migration_20270102_061822_unit_page_fields.up,
     down: migration_20270102_061822_unit_page_fields.down,
-    name: '20270102_061822_unit_page_fields'
+    name: '20270102_061822_unit_page_fields',
+  },
+  {
+    up: migration_20270102_064732_unit_form_en.up,
+    down: migration_20270102_064732_unit_form_en.down,
+    name: '20270102_064732_unit_form_en'
   },
 ];

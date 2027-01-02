@@ -20,7 +20,8 @@ const idOf = (v: unknown) => (v && typeof v === 'object' ? (v as Doc).id : v)
  */
 export const listingBeforeChange =
   (kind: Kind): CollectionBeforeChangeHook =>
-  async ({ data, originalDoc, operation, req }) => {
+  async ({ data, originalDoc, operation, req, context }) => {
+    if (context?.enSync) return data
     if (data) await devListingGuard(kind, data, originalDoc, operation, req)
     const merged: Doc = { ...(originalDoc || {}), ...(data || {}) }
     // the rules are for people in the dashboard; imports and seed scripts (no user) pass through
