@@ -7,7 +7,7 @@ export const SiteSettings: GlobalConfig = {
   slug: 'site-settings',
   hooks: refreshSiteGlobal,
   label: { ar: 'إعدادات الموقع', en: 'Site settings' },
-  admin: { hidden: hiddenUnless('settings'), group: { ar: 'الإعدادات', en: 'Settings' } },
+  admin: { components: { elements: { beforeDocumentControls: ['/components/admin/DocName#DocName'] } }, hidden: hiddenUnless('settings'), group: { ar: 'الإعدادات', en: 'Settings' } },
   access: { read: () => true, update: canSection('settings') },
   fields: [
     {

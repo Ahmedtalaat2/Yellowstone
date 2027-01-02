@@ -131,7 +131,6 @@ export const Projects: CollectionConfig = {
     read: listingRead,
   },
   fields: [
-    kit('PublishBar', { priceField: 'startingPrice' }),
     {
       type: 'tabs',
       tabs: [
@@ -148,12 +147,12 @@ export const Projects: CollectionConfig = {
                 { name: 'area', type: 'relationship', relationTo: 'areas', label: { ar: 'المنطقة', en: 'Area' } },
               ],
             },
-            quick({ name: 'status', type: 'select', enumName: 'enum_projects_build_status', required: true, defaultValue: 'offplan', options: statusOptions, label: { ar: 'الحالة', en: 'Status' } }, 'ChoiceChips'),
+            quick({ name: 'status', type: 'select', enumName: 'enum_projects_build_status', required: true, defaultValue: 'offplan', options: statusOptions, label: { ar: 'الحالة', en: 'Status' } }, 'PickField'),
             quick({ name: 'handover', type: 'text', localized: true, label: { ar: 'التسليم', en: 'Handover' } }, 'HandoverField'),
             { name: 'handoverEn', type: 'text', admin: { hidden: true } },
-            quick({ name: 'propertyTypes', type: 'select', hasMany: true, options: propertyTypeOptions, label: { ar: 'أنواع الوحدات', en: 'Property types' } }, 'ChoiceChips'),
-            quick({ name: 'bedroomsMin', type: 'number', min: 0, label: { ar: 'غرف من', en: 'Beds from' } }, 'CountChips', { from: 0 }),
-            quick({ name: 'bedroomsMax', type: 'number', min: 0, label: { ar: 'غرف إلى', en: 'Beds to' } }, 'CountChips', { from: 0 }),
+            { name: 'propertyTypes', type: 'select', hasMany: true, options: propertyTypeOptions, label: { ar: 'أنواع الوحدات', en: 'Property types' }, admin: { className: 'ys-wide' } },
+            quick({ name: 'bedroomsMin', type: 'number', min: 0, label: { ar: 'غرف من', en: 'Beds from' } }, 'CountField', { studio: true }),
+            quick({ name: 'bedroomsMax', type: 'number', min: 0, label: { ar: 'غرف إلى', en: 'Beds to' } }, 'CountField', { studio: true }),
             {
               type: 'row',
               fields: [
@@ -292,7 +291,7 @@ export const Projects: CollectionConfig = {
                 { name: 'likes', type: 'number', defaultValue: 0, min: 0, label: { ar: 'عدد الإعجابات ❤', en: 'Likes' }, access: { create: () => false, update: () => false }, admin: { readOnly: true } },
                 { name: 'featured', type: 'checkbox', label: { ar: 'مشروع مميز', en: 'Featured' } },
               ] },
-              quick({ name: 'features', type: 'select', hasMany: true, options: featureOptions, label: { ar: 'مميزات للفلترة', en: 'Filter features' } }, 'ChoiceChips'),
+              { name: 'features', type: 'select', hasMany: true, options: featureOptions, label: { ar: 'مميزات للفلترة', en: 'Filter features' }, admin: { className: 'ys-wide' } },
             ]),
             more('SEO', [{ ...slugField('title'), admin: {} } as any, seoFieldsEn]),
           ],

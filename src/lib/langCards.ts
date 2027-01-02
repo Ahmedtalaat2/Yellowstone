@@ -7,7 +7,7 @@ export const enCard = (fields: Field[]): Field => ({ type: 'collapsible', label:
 export const enText = (name: string, placeholder?: string): Field => ({ name, type: 'text', label: 'English', admin: { className: 'ys-ltr', ...(placeholder ? { placeholder } : {}) } })
 
 const KIT = '/components/admin/FormKit#'
-/** quick inputs (components/admin/FormKit.tsx): `quick(field, 'ChoiceChips')` swaps the look of a field, `kit('PlanQuick')` adds a helper */
+/** quick inputs (components/admin/FormKit.tsx): `quick(field, 'PickField')` swaps the look of a field, `kit('PlanQuick')` adds a helper */
 export const quick = (field: any, name: string, clientProps?: Record<string, unknown>): Field => ({ ...field, admin: { ...field.admin, components: { ...field.admin?.components, Field: { path: KIT + name, clientProps } } } })
 export const kit = (name: string, clientProps?: Record<string, unknown>): Field => ({ name: `kit${name}`, type: 'ui', admin: { components: { Field: { path: KIT + name, clientProps } } } })
 export const priceHint = { components: { afterInput: [KIT + 'PriceHint'] } }

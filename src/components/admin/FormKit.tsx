@@ -27,35 +27,25 @@ const Chip = ({ on, onClick, children }: { on: boolean; onClick: () => void; chi
   <button type="button" className="ys-chip" aria-pressed={on} onClick={onClick}>{children}</button>
 )
 
-/** a select shown as buttons (one or many) */
-export const ChoiceChips = withCondition(function ChoiceChips({ path, field }: P) {
-  const { value, setValue } = useField<string | string[] | null>({ path })
+/** one choice from a list, same dropdown as everywhere in the dashboard */
+export const PickField = withCondition(function PickField({ path, field }: P) {
+  const { value, setValue } = useField<string | null>({ path })
   const { lang } = useT()
-  const many = Boolean(field.hasMany)
-  const on = many ? (Array.isArray(value) ? value : []) : [value as string]
-  const pick = (v: string) => {
-    if (many) setValue(on.includes(v) ? on.filter((x) => x !== v) : [...on, v])
-    else if (v !== value) setValue(v)
-  }
   return (
-    <Box path={path} label={field.label} required={field.required} wide={many || field.options.length > 4}>
-      <div className="ys-chips">{field.options.map((o: Any) => <Chip key={o.value} on={on.includes(o.value)} onClick={() => pick(o.value)}>{text(o.label, lang)}</Chip>)}</div>
+    <Box path={path} label={field.label} required={field.required} wide={false}>
+      <AdminSelect value={value || ''} options={field.options.map((o: Any) => ({ v: o.value, l: text(o.label, lang) }))} label={text(field.label, lang)} onChange={setValue} />
     </Box>
   )
 })
 
-/** 1 2 3 4 5 6, and a small box for more */
-export const CountChips = withCondition(function CountChips({ path, field, from = 1 }: P & { from?: number }) {
+/** rooms: studio, 1 … 10 */
+export const CountField = withCondition(function CountField({ path, field, studio = false }: P & { studio?: boolean }) {
   const { value, setValue } = useField<number | null>({ path })
-  const { T } = useT()
-  const list = Array.from({ length: 7 - from }, (_, i) => i + from)
-  const more = value != null && !list.includes(value)
+  const { T, lang } = useT()
+  const options = [{ v: '', l: T('اختار') }, ...(studio || value === 0 ? [{ v: '0', l: studio ? T('استوديو') : '0' }] : []), ...Array.from({ length: Math.max(10, Number(value) || 0) }, (_, i) => ({ v: String(i + 1), l: String(i + 1) }))]
   return (
     <Box path={path} label={field.label} wide={false}>
-      <div className="ys-chips">
-        {list.map((n) => <Chip key={n} on={value === n} onClick={() => setValue(value === n ? null : n)}>{n === 0 ? T('استوديو') : n}</Chip>)}
-        <input className="ys-more" type="number" min={0} inputMode="numeric" aria-label={T('أكتر')} placeholder="7+" value={more ? value : ''} onChange={(e) => setValue(e.target.value === '' ? null : Number(e.target.value))} />
-      </div>
+      <AdminSelect value={value == null ? '' : String(value)} options={options} label={text(field.label, lang)} onChange={(v) => setValue(v === '' ? null : Number(v))} />
     </Box>
   )
 })
@@ -78,7 +68,7 @@ export const HandoverField = withCondition(function HandoverField({ path, field 
   const options = useMemo(() => {
     const now = new Date()
     const q0 = now.getFullYear() * 4 + Math.floor(now.getMonth() / 3)
-    const list = [{ v: '', l: '—' }, { v: ready, l: T(ready) }, ...Array.from({ length: 24 }, (_, i) => { const q = q0 + i; const s = `Q${(q % 4) + 1} ${Math.floor(q / 4)}`; return { v: s, l: s } })]
+    const list = [{ v: '', l: T('اختار') }, { v: ready, l: T(ready) }, ...Array.from({ length: 24 }, (_, i) => { const q = q0 + i; const s = `Q${(q % 4) + 1} ${Math.floor(q / 4)}`; return { v: s, l: s } })]
     return value && !list.some((o) => o.v === value) ? [{ v: value, l: value }, ...list] : list
   }, [value, lang]) // eslint-disable-line react-hooks/exhaustive-deps
   return (
@@ -343,27 +333,4 @@ export function UnitAuto() {
     return () => { on = false; clearTimeout(wait) }
   }, [f]) // eslint-disable-line react-hooks/exhaustive-deps
   return null
-}
-
-const NEED: [string, string, number][] = [['price', 'السعر', 0], ['title', 'الاسم', 0], ['permitNumber', 'رقم التصريح', 0], ['mapsLink', 'لينك الخريطة', 0], ['heroImage', 'الصور', 1]]
-/** what is still missing before publishing; a tap goes to it */
-export function PublishBar({ priceField = 'price' }: { priceField?: string }) {
-  const { T } = useT()
-  const need = NEED.map(([k, l, t]) => [k === 'price' ? priceField : k, l, t] as [string, string, number])
-  const s = useFormFields(([f]) => need.filter(([k]) => { const v = f[k]?.value; return v == null || (typeof v === 'string' && !v.trim()) }).map(([k]) => k).join(','))
-  const left = need.filter(([k]) => s.split(',').includes(k))
-  const go = (k: string, tab: number) => {
-    document.querySelectorAll<HTMLButtonElement>('.document-fields .tabs-field__tab-button')[tab]?.click()
-    setTimeout(() => {
-      const el = document.getElementById(`field-${k}`)
-      el?.scrollIntoView({ behavior: 'smooth', block: 'center' })
-      el?.focus({ preventScroll: true })
-    }, 150)
-  }
-  return (
-    <div className={`field-type ys-kit ys-wide ys-need ${left.length ? '' : 'ok'}`}>
-      <div className="ys-need-line"><i style={{ width: `${((need.length - left.length) / need.length) * 100}%` }} /></div>
-      {left.length ? <><b>{T('ناقص للنشر')}</b>{left.map(([k, l, t]) => <button key={k} type="button" onClick={() => go(k, t)}>{T(l)}</button>)}</> : <b>{T('جاهز للنشر')}</b>}
-    </div>
-  )
 }
