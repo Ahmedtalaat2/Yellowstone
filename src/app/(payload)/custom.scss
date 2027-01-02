@@ -1551,3 +1551,28 @@ body.ys-dev .ys-feat, body.ys-dev .ys-plist .danger, body.ys-dev .ys-units .dang
 .document-fields__fields > .tabs-field { margin-top: 0 !important; scroll-margin-top: calc(var(--ys-bar-h, 0px) - 1px); }
 .document-fields__fields:has(> .tabs-field) { padding-top: 0; }
 .document-fields__fields .field-type { scroll-margin-top: calc(var(--ys-bar-h, 0px) + 76px); }
+
+/* ── Sidebar on computers fills the screen with no scroll: logo, cards, language and account all scale with the screen height (2027-01-02) ── */
+@media (min-width: 769px) {
+  .nav { --nv-h: clamp(20px, 5.6vh, 54px); --nv-gap: clamp(3px, .9vh, 10px); height: 100vh; height: 100dvh; }
+  .nav .nav__scroll { padding-top: 1.6vh; padding-bottom: 1.6vh !important; overflow-y: auto; }
+  .nav .ys-nav-brand { flex: none; margin: 0; padding: .6vh 6px 1.8vh !important; font-size: clamp(8px, 1.75vh, 15px); }
+  .nav .nav__link { flex: none; height: var(--nv-h); min-height: 0; margin-bottom: var(--nv-gap); }
+  .nav .nav__link-label { font-size: clamp(11.5px, 2.1vh, 15px); line-height: 1.4; }
+  .nav .nav__link:has(.nav__link-indicator), .nav .nav__link.is-active { margin-inline-end: calc(var(--nv-h) + 6px); }
+  .nav .nav__link:has(.nav__link-indicator)::after, .nav .nav__link.is-active::after { width: var(--nv-h); height: var(--nv-h); inset-inline-end: calc(-6px - var(--nv-h)); }
+  .nav .ys-navfoot { flex: none; gap: var(--nv-gap); padding-top: 0; }
+  .nav .ys-lang, .nav .ys-me { box-sizing: border-box; height: var(--nv-h); border-radius: 999px; }
+  .nav .ys-lang button { padding: 0; font-size: clamp(11px, 1.8vh, 13px); line-height: 1; }
+  .nav .ys-me { padding: 0 4px; }
+  .nav .ys-me-av, .nav .ys-me-out { flex-basis: calc(var(--nv-h) - 8px); height: calc(var(--nv-h) - 8px); font-size: clamp(10px, 1.8vh, 14px); }
+  .nav .ys-me-txt { line-height: 1.15; }
+  .nav .ys-me-txt b { font-size: clamp(11px, 1.8vh, 14px); }
+  .nav .ys-me-txt small { font-size: clamp(9.5px, 1.45vh, 12px); }
+}
+/* same when the menu is folded to icons */
+@media (min-width: 769px) {
+  .template-default:not(.template-default--nav-open) .nav .nav__scroll { padding-top: 1.6vh; }
+  .template-default:not(.template-default--nav-open) .nav .nav__link { width: var(--nv-h) !important; height: var(--nv-h); min-height: 0; margin-bottom: var(--nv-gap); align-self: center; }
+  .template-default:not(.template-default--nav-open) .nav .ys-me { height: auto; border-radius: 22px; }
+}
