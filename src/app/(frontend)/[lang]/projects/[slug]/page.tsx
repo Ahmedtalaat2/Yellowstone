@@ -1,3 +1,4 @@
+import { EagerImg } from '@/components/site/EagerImg'
 import { safeJson } from '@/lib/security'
 import type { Metadata } from 'next'
 import Link from 'next/link'
@@ -121,11 +122,11 @@ export default async function ProjectPage({ params }: { params: Params }) {
         </div>
         <div className="gallery">
           {imgs.slice(0, 5).map((src, i) => (
-            <a key={i} href={src} target="_blank" rel="noopener"><img src={src} srcSet={mediaSrcSet(gal[i])} sizes={i ? '(max-width: 760px) 50vw, 25vw' : '(max-width: 760px) 100vw, 50vw'} alt={tp.photo(p.title, i + 1)} loading={i ? 'lazy' : 'eager'} fetchPriority={i ? undefined : 'high'} decoding={i ? 'async' : undefined} /></a>
+            <a key={i} href={src} target="_blank" rel="noopener">{i ? <img src={src} srcSet={mediaSrcSet(gal[i])} sizes={i ? '(max-width: 760px) 50vw, 25vw' : '(max-width: 760px) 100vw, 50vw'} alt={tp.photo(p.title, i + 1)} loading="lazy" decoding="async" /> : <EagerImg src={src} srcSet={mediaSrcSet(gal[i])} sizes={i ? '(max-width: 760px) 50vw, 25vw' : '(max-width: 760px) 100vw, 50vw'} alt={tp.photo(p.title, i + 1)} />}</a>
           ))}
         </div>
 
-        <div className="p-body" style={imgs[0] ? ({ '--p-img': `url(${imgs[0]})` } as React.CSSProperties) : undefined}>
+        <div className="p-body" style={imgs[0] ? ({ '--p-img': `url(${mediaUrl(gal[0], 'card')})` } as React.CSSProperties) : undefined}>
           <div>
             {p.status !== 'ready' && p.completionPercent != null && (
               <div className="pf-progress" role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={p.completionPercent} aria-label={x2.dev.avgDone}>

@@ -6,7 +6,7 @@ import { lp, t, type Lang } from '@/lib/i18n'
 
 /** Blog card in the same overlay style as the featured project cards. */
 export function PostCard({ post, lang = 'ar' }: { post: Post; lang?: Lang }) {
-  const img = mediaUrl(post.cover, 'hero') || mediaUrl(post.cover, 'card')
+  const img = mediaUrl(post.cover, 'card')
   return (
     <article className="ocard pcard">
       {img && <img className="ocard-img" src={img} alt={post.title} loading="lazy" />}

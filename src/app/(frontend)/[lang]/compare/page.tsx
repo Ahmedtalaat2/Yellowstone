@@ -8,7 +8,7 @@ type LP = Promise<{ lang: string }>
 
 export async function generateMetadata({ params }: { params: LP }): Promise<Metadata> {
   const lang = asLang((await params).lang)
-  return { title: tp2(lang).compare.title, robots: { index: false }, alternates: { canonical: lp(lang, '/compare') } }
+  return { title: tp2(lang).compare.title, robots: { index: false }, alternates: { canonical: lp(lang, '/compare'), languages: { ar: '/compare', en: '/en/compare' } } }
 }
 
 export default async function ComparePage({ params }: { params: LP }) {

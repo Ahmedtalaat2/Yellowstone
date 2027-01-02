@@ -1,5 +1,6 @@
 import { allow, clientIp } from '../lib/security'
-import type { CollectionConfig } from 'payload'
+import { APIError, type CollectionConfig } from 'payload'
+import { latinDigits } from '../lib/contact'
 import { adminOnly, adminOnlyField, hiddenUnless, leadsScope, staffReq } from '../access'
 
 export const leadServiceOptions = [
@@ -70,6 +71,8 @@ export const Leads: CollectionConfig = {
         const clean: Record<string, unknown> = {}
         const text = (v: unknown, n: number) => (typeof v === 'string' ? v.slice(0, n) : undefined)
         for (const k of ['name', 'phone', 'email', 'budget', 'preferredArea', 'preferredTime', 'pageUrl', 'utmSource', 'utmCampaign'] as const) clean[k] = text(data?.[k], 200)
+        // '—' is the site's own record of a WhatsApp tap, which has no number
+        if (clean.phone !== '—' && latinDigits(String(clean.phone || '')).replace(/\D/g, '').length < 7) throw new APIError('phone', 400, undefined, true)
         clean.message = text(data?.message, 2000)
         for (const k of ['service', 'source', 'project', 'property'] as const) if (data?.[k] != null) clean[k] = data[k]
         clean.leadStatus = 'new'

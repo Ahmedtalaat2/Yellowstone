@@ -20,7 +20,7 @@ type LP = Promise<{ lang: string }>
 export async function generateMetadata({ params }: { params: LP }): Promise<Metadata> {
   const lang = asLang((await params).lang)
   const l = t(lang).list
-  return { title: l.metaTitle, description: l.metaDesc, alternates: { canonical: lp(lang, '/projects') } }
+  return { title: l.metaTitle, description: l.metaDesc, alternates: { canonical: lp(lang, '/projects'), languages: { ar: '/projects', en: '/en/projects' } } }
 }
 
 type SP = Promise<Record<string, string | undefined>>
@@ -103,7 +103,7 @@ export default async function ProjectsPage({ searchParams, params }: { searchPar
             </div>
           </div>
           {res.docs.length ? (
-            <div className="grid">{res.docs.map((p) => <ProjectCard key={p.id} p={p} whatsapp={s.whatsapp} phone={s.phone} lang={lang} />)}</div>
+            <div className="grid">{res.docs.map((p, i) => <ProjectCard key={p.id} first={!i} p={p} whatsapp={s.whatsapp} phone={s.phone} lang={lang} />)}</div>
           ) : (
             <div className="empty">
               <p style={{ fontSize: 18, color: '#111', marginBottom: 6 }}>{l.none}</p>

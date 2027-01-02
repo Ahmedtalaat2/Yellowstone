@@ -11,7 +11,7 @@ type LP = Promise<{ lang: string }>
 export async function generateMetadata({ params }: { params: LP }): Promise<Metadata> {
   const lang = asLang((await params).lang)
   const a = t(lang).areas
-  return { title: a.metaTitle, description: a.metaDesc, alternates: { canonical: lp(lang, '/areas') } }
+  return { title: a.metaTitle, description: a.metaDesc, alternates: { canonical: lp(lang, '/areas'), languages: { ar: '/areas', en: '/en/areas' } } }
 }
 export const revalidate = 60
 

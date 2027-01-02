@@ -21,7 +21,7 @@ export async function generateMetadata({ params, searchParams }: { params: LP; s
   const lang = asLang((await params).lang)
   const x = tp2(lang).market
   const sp = await searchParams
-  return { title: x.title, description: x.sub, alternates: { canonical: lp(lang, '/market') }, robots: sp.sort || sp.kind || sp.q || sp.page || sp.cmp ? { index: false, follow: true } : undefined }
+  return { title: x.title, description: x.sub, alternates: { canonical: lp(lang, '/market'), languages: { ar: '/market', en: '/en/market' } }, robots: sp.sort || sp.kind || sp.q || sp.page || sp.cmp ? { index: false, follow: true } : undefined }
 }
 
 const SORTS = ['volume', 'up', 'down', 'yield'] as const

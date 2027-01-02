@@ -33,7 +33,7 @@ const text = {
 
 export async function generateMetadata({ params }: { params: LP }): Promise<Metadata> {
   const lang = asLang((await params).lang)
-  return { title: text[lang].title, alternates: { canonical: lp(lang, '/privacy') } }
+  return { title: text[lang].title, alternates: { canonical: lp(lang, '/privacy'), languages: { ar: '/privacy', en: '/en/privacy' } } }
 }
 
 export default async function PrivacyPage({ params }: { params: LP }) {

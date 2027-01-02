@@ -9,8 +9,10 @@ import { isLang, langs, t } from '@/lib/i18n'
 import '@fortawesome/fontawesome-svg-core/styles.css'
 import '../styles.css'
 
-const ar = IBM_Plex_Sans_Arabic({ subsets: ['arabic', 'latin'], weight: ['300', '400', '500', '600', '700'], variable: '--font-ar', display: 'swap' })
-const latin = Cormorant_Garamond({ subsets: ['latin'], weight: ['500', '600'], variable: '--font-latin', display: 'swap' })
+const ar = IBM_Plex_Sans_Arabic({ subsets: ['arabic', 'latin'], weight: ['400', '500', '600', '700'], variable: '--font-ar', display: 'swap' })
+// only the thin line of the home title uses this weight, and the serif face sits low on the page: loaded when used, not before the page
+const arLight = IBM_Plex_Sans_Arabic({ subsets: ['arabic', 'latin'], weight: ['300'], variable: '--font-ar-light', display: 'swap', preload: false })
+const latin = Cormorant_Garamond({ subsets: ['latin'], weight: ['500', '600'], variable: '--font-latin', display: 'swap', preload: false })
 
 // logo word mark (modern geometric, Ahmed 2026-12-20)
 const logoFont = Outfit({ subsets: ['latin'], weight: ['600', '700'], variable: '--font-logo', display: 'swap' })
@@ -52,7 +54,7 @@ export default async function RootLayout({ children, params }: { children: React
     sameAs: [s.instagram, s.facebook, s.linkedin, s.youtube].map(safeUrl).filter(Boolean),
   }
   return (
-    <html lang={lang} dir={lang === 'en' ? 'ltr' : 'rtl'} className={`${ar.variable} ${latin.variable} ${logoFont.variable}${lang === 'en' ? ' en' : ''}`}>
+    <html lang={lang} dir={lang === 'en' ? 'ltr' : 'rtl'} className={`${ar.variable} ${arLight.variable} ${latin.variable} ${logoFont.variable}${lang === 'en' ? ' en' : ''}`}>
       <body>
         {children}
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: safeJson(org) }} />
