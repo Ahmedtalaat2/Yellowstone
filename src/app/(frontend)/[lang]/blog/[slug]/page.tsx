@@ -54,7 +54,6 @@ export default async function PostPage({ params }: { params: Params }) {
   return (
     <Shell lang={lang}>
       <div className="container">
-        <div className="crumbs"><Link href={L('/')}>{t(lang).nav.home}</Link> › <Link href={L('/blog')}>{b.title}</Link> › {categoryLabel(post.category, lang)}</div>
         <article className="article">
           <Link href={L(`/blog?cat=${post.category}`)} className="tag gold">{categoryLabel(post.category, lang)}</Link>
           <h1 style={{ marginTop: 16 }}>{post.title}</h1>

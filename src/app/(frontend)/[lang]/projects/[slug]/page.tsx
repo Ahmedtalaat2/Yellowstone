@@ -102,13 +102,12 @@ export default async function ProjectPage({ params }: { params: Params }) {
     <Shell lang={lang}>
       <div className="container">
         <div className="p-top">
-        <div className="crumbs"><Link href={L('/')}>{t(lang).nav.home}</Link> › <Link href={L('/projects')}>{t(lang).nav.projects}</Link>{area && <> › <Link href={L(`/areas/${area.slug}`)}>{area.name}</Link></>} › {p.title}</div>
         <div className="p-head">
           <div>
             <h1>{p.title}</h1>
             <div className="p-sub">
               {dev && <>{tp.by} <Link href={L(`/developers/${dev.slug}`)}><b>{dev.name}</b></Link></>}
-              {area && <> · <IcPin style={{ width: 15, height: 15, verticalAlign: -2 }} /> {area.name}</>}
+              {area && <> · <IcPin style={{ width: 15, height: 15, verticalAlign: -2 }} /> <Link href={L(`/areas/${area.slug}`)}>{area.name}</Link></>}
             </div>
             <div className="tags">
               <span className="tag gold">{statusLabel(p.status, lang)}</span>

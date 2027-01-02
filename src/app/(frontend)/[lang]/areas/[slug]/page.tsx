@@ -83,7 +83,6 @@ export default async function AreaPage({ params }: { params: Params }) {
   return (
     <Shell lang={lang}>
       <CoverHero img={img} imgSmall={imgS}>
-        <div className="crumbs" style={{ paddingTop: 0, marginBottom: 10 }}><Link href={lp(lang, '/areas')}>{x.title}</Link> › {a.name}</div>
         <h1>{x.in(a.name)}</h1>
         {a.shortDescription ? <p>{a.shortDescription}</p> : <p>{x.count(projects.totalDocs)}</p>}
         <div className="cover-actions"><FollowButton kind="area" id={a.id} name={a.name} /></div>

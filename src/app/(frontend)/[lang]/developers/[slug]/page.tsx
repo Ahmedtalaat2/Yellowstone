@@ -79,7 +79,6 @@ export default async function DevPage({ params }: { params: Params }) {
   return (
     <Shell lang={lang}>
       <CoverHero img={cover} imgSmall={coverS}>
-        <div className="crumbs" style={{ paddingTop: 0, marginBottom: 10 }}><Link href={lp(lang, '/developers')}>{t(lang).nav.developers}</Link> › {d.name}</div>
         <div className="pf-dev-head">
           {logo && <img src={logo} alt={d.name} className="pf-dev-logo" />}
           <div>
