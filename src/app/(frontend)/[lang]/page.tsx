@@ -159,16 +159,20 @@ export default async function Home({ params }: { params: Promise<{ lang: string 
             ))}
           </div>
         </div>
-        {team.length > 0 && (
-          <div className="why-team">
-            <div className="container why-team-head">
-              <h3>{t(lang).about.team}</h3>
-              <p>{t(lang).about.teamSub}</p>
+      </section>
+
+      {team.length > 0 && (
+        <section className="section crew">
+          <div className="container crew-in">
+            <div className="crew-text">
+              <h2>{t(lang).about.teamMeet}</h2>
+              <p>{t(lang).about.teamLead}</p>
+              <Link className="crew-btn" href={L('/about#team')}>{t(lang).about.teamAll}</Link>
             </div>
             <TeamReel people={team.map((m) => ({ id: m.id, name: m.name, role: m.role || '', img: portrait(m.photo) }))} href={L('/about#team')} rtl={lang !== 'en'} label={t(lang).about.team} />
           </div>
-        )}
-      </section>
+        </section>
+      )}
 
       {onlyTranslated(lang, posts.docs).length > 0 && (
         <section className="section">
