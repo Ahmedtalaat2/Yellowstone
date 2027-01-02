@@ -7,7 +7,7 @@ import { seoFieldsEn, slugField } from '../lib/slug'
 import { listingAfterChange, listingBeforeChange } from '../lib/listingRules'
 import { devListingAfterChange } from '../lib/devRequests'
 import { englishSync } from '../lib/enSync'
-import { arCard, enCard, enText } from '../lib/langCards'
+import { arCard, enCard, enText, kit, more, priceHint, quick } from '../lib/langCards'
 
 export { propertyTypeOptions }
 
@@ -131,207 +131,172 @@ export const Projects: CollectionConfig = {
     read: listingRead,
   },
   fields: [
+    kit('PublishBar', { priceField: 'startingPrice' }),
     {
       type: 'tabs',
       tabs: [
         {
-          label: { ar: 'الأساسيات', en: 'Basics' },
+          label: { ar: 'البيانات', en: 'Details' },
           fields: [
             { name: 'aiNotice', type: 'ui', admin: { condition: (d) => Array.isArray(d?.aiFilled) && d.aiFilled.length > 0 && !d?.aiReviewed, components: { Field: '/components/admin/AiNotice#AiNotice' } } },
             {
               type: 'row',
               fields: [
+                { name: 'title', type: 'text', required: true, localized: true, label: { ar: 'اسم المشروع', en: 'Project name (Arabic)' } },
+                { name: 'titleEn', type: 'text', label: 'Project name (English)', admin: { className: 'ys-ltr' } },
                 { name: 'developer', type: 'relationship', relationTo: 'developers', filterOptions: ({ req }) => (devOf(req.user) ? { id: { equals: devOf(req.user) } } : true), label: { ar: 'المطوّر', en: 'Developer' } },
                 { name: 'area', type: 'relationship', relationTo: 'areas', label: { ar: 'المنطقة', en: 'Area' } },
-                { name: 'status', type: 'select', enumName: 'enum_projects_build_status', required: true, defaultValue: 'offplan', options: statusOptions, label: { ar: 'الحالة', en: 'Status' } },
-                { name: 'category', type: 'select', defaultValue: 'residential', options: categoryOptions, label: { ar: 'سكني أو تجاري', en: 'Category' } },
+              ],
+            },
+            quick({ name: 'status', type: 'select', enumName: 'enum_projects_build_status', required: true, defaultValue: 'offplan', options: statusOptions, label: { ar: 'الحالة', en: 'Status' } }, 'ChoiceChips'),
+            quick({ name: 'handover', type: 'text', localized: true, label: { ar: 'التسليم', en: 'Handover' } }, 'HandoverField'),
+            { name: 'handoverEn', type: 'text', admin: { hidden: true } },
+            quick({ name: 'propertyTypes', type: 'select', hasMany: true, options: propertyTypeOptions, label: { ar: 'أنواع الوحدات', en: 'Property types' } }, 'ChoiceChips'),
+            quick({ name: 'bedroomsMin', type: 'number', min: 0, label: { ar: 'غرف من', en: 'Beds from' } }, 'CountChips', { from: 0 }),
+            quick({ name: 'bedroomsMax', type: 'number', min: 0, label: { ar: 'غرف إلى', en: 'Beds to' } }, 'CountChips', { from: 0 }),
+            {
+              type: 'row',
+              fields: [
+                { name: 'startingPrice', type: 'number', min: 0, label: { ar: 'السعر يبدأ من (درهم)', en: 'Starting price (AED)' }, admin: priceHint },
                 permitField as any,
-                { name: 'sortOrder', type: 'number', defaultValue: 0, label: { ar: 'الترتيب', en: 'Sort order' } },
               ],
             },
-            { name: 'propertyTypes', type: 'select', hasMany: true, options: propertyTypeOptions, label: { ar: 'أنواع الوحدات', en: 'Property types' }, admin: { className: 'ys-wide' } },
-            { name: 'features', type: 'select', hasMany: true, options: featureOptions, label: { ar: 'مميزات للفلترة', en: 'Filter features' }, admin: { className: 'ys-wide' } },
-            {
-              type: 'row',
-              fields: [
-                { name: 'rating', type: 'number', min: 1, max: 5, label: { ar: 'تقييم المشروع (من 5)', en: 'Rating (out of 5)' }, admin: { step: 0.5 } },
-                { name: 'likes', type: 'number', defaultValue: 0, min: 0, label: { ar: 'عدد الإعجابات ❤', en: 'Likes' }, access: { create: () => false, update: () => false }, admin: { readOnly: true } },
-              ],
-            },
-            { name: 'featured', type: 'checkbox', label: { ar: 'مشروع مميز', en: 'Featured' } },
-            { name: 'aiReviewed', type: 'checkbox', defaultValue: false, label: { ar: 'راجعت البيانات اللي ملاها الذكاء الاصطناعي', en: 'I reviewed the AI-filled data' }, admin: { condition: (d) => Array.isArray(d?.aiFilled) && d.aiFilled.length > 0 } },
-            { name: 'aiFilled', type: 'json', admin: { hidden: true } },
-            { name: 'devDelete', type: 'ui', admin: { components: { Field: '/components/admin/DevDeleteRequest#DevDeleteRequest' } } },
-          ],
-        },
-        {
-          label: { ar: 'السعر والتسليم', en: 'Price & handover' },
-          fields: [
-            {
-              type: 'row',
-              fields: [
-                { name: 'startingPrice', type: 'number', min: 0, label: { ar: 'السعر يبدأ من (درهم)', en: 'Starting price (AED)' } },
-                { name: 'handover', type: 'text', localized: true, label: { ar: 'التسليم بالعربي', en: 'Handover (Arabic)' }, admin: { placeholder: 'Q4 2027' } },
-                { name: 'handoverEn', type: 'text', label: { ar: 'التسليم بالإنجليزي', en: 'Handover (English)' }, admin: { className: 'ys-ltr', placeholder: 'Q4 2027' } },
-                { name: 'completionPercent', type: 'number', min: 0, max: 100, label: { ar: 'نسبة الإنجاز %', en: 'Completion %' }, admin: { condition: (d) => d?.status !== 'ready' } },
-              ],
-            },
-            {
-              type: 'row',
-              fields: [
-                { name: 'bedroomsMin', type: 'number', min: 0, label: { ar: 'غرف من', en: 'Beds from' } },
-                { name: 'bedroomsMax', type: 'number', min: 0, label: { ar: 'غرف إلى', en: 'Beds to' } },
-                { name: 'sizeFrom', type: 'number', min: 0, label: { ar: 'مساحة من (قدم²)', en: 'Size from (sqft)' } },
-                { name: 'sizeTo', type: 'number', min: 0, label: { ar: 'مساحة إلى (قدم²)', en: 'Size to (sqft)' } },
-              ],
-            },
+            { ...(mapsLinkField as any), admin: { className: 'ys-wide' } },
+            ...(pinFields as any),
+            kit('PlanQuick'),
             {
               name: 'paymentPlan',
               type: 'array',
               label: { ar: 'خطة الدفع', en: 'Payment plan' },
               labels: { singular: { ar: 'مرحلة', en: 'Milestone' }, plural: { ar: 'مراحل', en: 'Milestones' } },
               admin: { className: 'ys-pairs ys-three' },
-              fields: [
-                {
-                  type: 'row',
-                  fields: [
-                    { name: 'label', type: 'text', localized: true, required: true, label: { ar: 'المرحلة بالعربي', en: 'Milestone (Arabic)' }, admin: { placeholder: 'مثلاً: عند الحجز' } },
-                    enText('labelEn', 'e.g. On booking'),
-                    { name: 'percent', type: 'number', min: 0, max: 100, required: true, label: { ar: 'النسبة %', en: 'Percent' } },
-                  ],
-                },
-              ],
-            },
-            {
-              name: 'units',
-              type: 'array',
-              label: { ar: 'الوحدات المتاحة', en: 'Units' },
-              labels: { singular: { ar: 'وحدة', en: 'Unit' }, plural: { ar: 'وحدات', en: 'Units' } },
-              admin: { className: 'ys-pairs ys-four' },
-              fields: [
-                {
-                  type: 'row',
-                  fields: [
-                    { name: 'type', type: 'select', options: propertyTypeOptions, label: { ar: 'النوع', en: 'Type' } },
-                    { name: 'bedrooms', type: 'number', min: 0, label: { ar: 'الغرف', en: 'Beds' } },
-                    { name: 'size', type: 'number', label: { ar: 'المساحة قدم²', en: 'Size sqft' } },
-                    { name: 'price', type: 'number', label: { ar: 'السعر يبدأ من', en: 'Price from' } },
-                  ],
-                },
-              ],
-            },
-          ],
-        },
-        {
-          label: { ar: 'العنوان والوصف', en: 'Title & description' },
-          fields: [
-            arCard([
-              { name: 'title', type: 'text', required: true, localized: true, label: { ar: 'اسم المشروع', en: 'Project name (Arabic)' } },
-              { name: 'summary', type: 'textarea', localized: true, maxLength: 220, label: { ar: 'وصف قصير (بيظهر في الكارت)', en: 'Short summary (Arabic)' } },
-              { name: 'description', type: 'richText', localized: true, label: { ar: 'الشرح المفصل', en: 'Full description (Arabic)' } },
-            ]),
-            enCard([
-              { name: 'titleEn', type: 'text', label: 'Project name' },
-              { name: 'summaryEn', type: 'textarea', maxLength: 220, label: 'Short summary' },
-              { name: 'descriptionEn', type: 'richText', label: 'Full description' },
-            ]),
-            {
-              name: 'highlights',
-              type: 'array',
-              label: { ar: 'نقاط مميزة', en: 'Highlights' },
-              labels: { singular: { ar: 'نقطة', en: 'Highlight' }, plural: { ar: 'نقاط', en: 'Highlights' } },
-              maxRows: 6,
-              admin: { className: 'ys-pairs' },
-              fields: [
-                {
-                  type: 'row',
-                  fields: [
-                    { name: 'title', type: 'text', localized: true, required: true, label: { ar: 'العنوان بالعربي', en: 'Title (Arabic)' } },
-                    { ...(enText('titleEn') as any), label: 'Title' },
-                    { name: 'text', type: 'text', localized: true, label: { ar: 'التفاصيل بالعربي', en: 'Text (Arabic)' } },
-                    { ...(enText('textEn') as any), label: 'Text' },
-                  ],
-                },
-              ],
-            },
-          ],
-        },
-        {
-          label: { ar: 'الصور والملفات', en: 'Media' },
-          fields: [
-            { name: 'heroImage', type: 'upload', relationTo: 'media', required: true, label: { ar: 'الصورة الرئيسية', en: 'Main image' } },
-            {
-              name: 'gallery',
-              type: 'array',
-              label: { ar: 'معرض الصور', en: 'Gallery' },
-              labels: { singular: { ar: 'صورة', en: 'Image' }, plural: { ar: 'صور', en: 'Images' } },
-              fields: [{ name: 'image', type: 'upload', relationTo: 'media', required: true, label: { ar: 'الصورة', en: 'Image' } }],
-            },
-            {
-              name: 'floorPlans',
-              type: 'array',
-              label: { ar: 'المساقط', en: 'Floor plans' },
-              labels: { singular: { ar: 'مسقط', en: 'Floor plan' }, plural: { ar: 'مساقط', en: 'Floor plans' } },
-              admin: { className: 'ys-pairs' },
-              fields: [
-                {
-                  type: 'row',
-                  fields: [
-                    { name: 'label', type: 'text', localized: true, label: { ar: 'الاسم بالعربي (مثلاً: غرفتين نوم)', en: 'Label (Arabic)' } },
-                    enText('labelEn', 'e.g. 2 bedrooms'),
-                  ],
-                },
-                { name: 'image', type: 'upload', relationTo: 'media', required: true, label: { ar: 'الصورة', en: 'Image' } },
-              ],
-            },
-            { name: 'brochure', type: 'upload', relationTo: 'media', label: { ar: 'البروشور PDF', en: 'Brochure PDF' } },
-            { name: 'videoUrl', type: 'text', label: { ar: 'لينك فيديو (يوتيوب / فيميو / إنستجرام)', en: 'Video URL' }, admin: { className: 'ys-wide' } },
-          ],
-        },
-        {
-          label: { ar: 'المرافق والمكان', en: 'Amenities & location' },
-          fields: [
-            {
-              name: 'amenities',
-              type: 'array',
-              label: { ar: 'المرافق', en: 'Amenities' },
-              labels: { singular: { ar: 'مرفق', en: 'Amenity' }, plural: { ar: 'مرافق', en: 'Amenities' } },
-              admin: { className: 'ys-pairs' },
               fields: [{ type: 'row', fields: [
-                { name: 'name', type: 'text', localized: true, required: true, label: { ar: 'بالعربي', en: 'Arabic' }, admin: { placeholder: 'مثلاً: حمام سباحة' } },
-                enText('nameEn', 'e.g. Swimming pool'),
+                { name: 'label', type: 'text', localized: true, required: true, label: { ar: 'المرحلة بالعربي', en: 'Milestone (Arabic)' }, admin: { placeholder: 'مثلاً: عند الحجز' } },
+                enText('labelEn', 'e.g. On booking'),
+                { name: 'percent', type: 'number', min: 0, max: 100, required: true, label: { ar: 'النسبة %', en: 'Percent' } },
               ] }],
             },
-            { ...(mapsLinkField as any), admin: { className: 'ys-wide' } },
-            ...(pinFields as any),
-            {
-              type: 'row',
-              fields: [
-                { name: 'address', type: 'text', localized: true, label: { ar: 'العنوان بالعربي', en: 'Address (Arabic)' } },
-                { name: 'addressEn', type: 'text', label: { ar: 'العنوان بالإنجليزي', en: 'Address (English)' }, admin: { className: 'ys-ltr' } },
-              ],
-            },
-            { name: 'mapEmbedUrl', type: 'text', label: { ar: 'لينك خريطة جوجل (Embed)', en: 'Google Maps embed URL' }, admin: { className: 'ys-wide' } },
-            {
-              name: 'nearby',
-              type: 'array',
-              label: { ar: 'أماكن قريبة', en: 'Nearby' },
-              labels: { singular: { ar: 'مكان', en: 'Place' }, plural: { ar: 'أماكن', en: 'Places' } },
-              admin: { className: 'ys-pairs ys-three' },
-              fields: [
-                {
-                  type: 'row',
-                  fields: [
-                    { name: 'place', type: 'text', localized: true, required: true, label: { ar: 'بالعربي', en: 'Arabic' } },
-                    enText('placeEn'),
-                    { name: 'minutes', type: 'number', label: { ar: 'دقايق بالعربية', en: 'Minutes by car' } },
-                  ],
-                },
-              ],
-            },
+            { name: 'aiReviewed', type: 'checkbox', defaultValue: false, label: { ar: 'راجعت البيانات اللي ملاها الذكاء الاصطناعي', en: 'I reviewed the AI-filled data' }, admin: { condition: (d) => Array.isArray(d?.aiFilled) && d.aiFilled.length > 0 } },
+            { name: 'aiFilled', type: 'json', admin: { hidden: true } },
+            { name: 'devDelete', type: 'ui', admin: { components: { Field: '/components/admin/DevDeleteRequest#DevDeleteRequest' } } },
           ],
         },
-        { label: 'SEO', fields: [{ ...slugField('title'), admin: {} } as any, seoFieldsEn] },
+        {
+          label: { ar: 'الصور والمرافق', en: 'Photos & amenities' },
+          fields: [
+            { name: 'heroImage', type: 'upload', relationTo: 'media', required: true, label: { ar: 'الصورة الرئيسية', en: 'Main image' }, admin: { hidden: true } },
+            quick({
+              name: 'gallery', type: 'array', label: { ar: 'معرض الصور', en: 'Gallery' },
+              labels: { singular: { ar: 'صورة', en: 'Image' }, plural: { ar: 'صور', en: 'Images' } },
+              fields: [{ name: 'image', type: 'upload', relationTo: 'media', required: true, label: { ar: 'الصورة', en: 'Image' } }],
+            }, 'PhotoBoard'),
+            quick({
+              name: 'amenities', type: 'array', label: { ar: 'المرافق', en: 'Amenities' },
+              labels: { singular: { ar: 'مرفق', en: 'Amenity' }, plural: { ar: 'مرافق', en: 'Amenities' } },
+              fields: [{ name: 'name', type: 'text', localized: true, required: true, label: { ar: 'بالعربي', en: 'Arabic' } }, enText('nameEn')],
+            }, 'TagList', { preset: 'amenities' }),
+            { name: 'brochure', type: 'upload', relationTo: 'media', label: { ar: 'البروشور PDF', en: 'Brochure PDF' } },
+          ],
+        },
+        {
+          label: { ar: 'الوصف', en: 'Description' },
+          fields: [
+            arCard([
+              { name: 'summary', type: 'textarea', localized: true, maxLength: 220, label: { ar: 'وصف قصير', en: 'Short summary (Arabic)' } },
+              { name: 'description', type: 'richText', localized: true, label: { ar: 'الوصف التفصيلي', en: 'Description (Arabic)' } },
+            ]),
+            enCard([
+              { name: 'summaryEn', type: 'textarea', maxLength: 220, label: 'Short summary' },
+              { name: 'descriptionEn', type: 'richText', label: 'Description' },
+            ]),
+          ],
+        },
+        {
+          label: { ar: 'تفاصيل أكتر', en: 'More details' },
+          fields: [
+            more({ ar: 'المساحات والوحدات المتاحة', en: 'Sizes & available units' }, [
+              { type: 'row', fields: [
+                { name: 'sizeFrom', type: 'number', min: 0, label: { ar: 'مساحة من (قدم²)', en: 'Size from (sqft)' } },
+                { name: 'sizeTo', type: 'number', min: 0, label: { ar: 'مساحة إلى (قدم²)', en: 'Size to (sqft)' } },
+              ] },
+              {
+                name: 'units',
+                type: 'array',
+                label: { ar: 'الوحدات المتاحة', en: 'Units' },
+                labels: { singular: { ar: 'وحدة', en: 'Unit' }, plural: { ar: 'وحدات', en: 'Units' } },
+                admin: { className: 'ys-pairs ys-four' },
+                fields: [{ type: 'row', fields: [
+                  { name: 'type', type: 'select', options: propertyTypeOptions, label: { ar: 'النوع', en: 'Type' } },
+                  { name: 'bedrooms', type: 'number', min: 0, label: { ar: 'الغرف', en: 'Beds' } },
+                  { name: 'size', type: 'number', label: { ar: 'المساحة قدم²', en: 'Size sqft' } },
+                  { name: 'price', type: 'number', label: { ar: 'السعر يبدأ من', en: 'Price from' } },
+                ] }],
+              },
+            ]),
+            more({ ar: 'المساقط والفيديو', en: 'Floor plans & video' }, [
+              {
+                name: 'floorPlans',
+                type: 'array',
+                label: { ar: 'المساقط', en: 'Floor plans' },
+                labels: { singular: { ar: 'مسقط', en: 'Floor plan' }, plural: { ar: 'مساقط', en: 'Floor plans' } },
+                admin: { className: 'ys-pairs' },
+                fields: [
+                  { type: 'row', fields: [
+                    { name: 'label', type: 'text', localized: true, label: { ar: 'الاسم بالعربي (مثلاً: غرفتين نوم)', en: 'Label (Arabic)' } },
+                    enText('labelEn', 'e.g. 2 bedrooms'),
+                  ] },
+                  { name: 'image', type: 'upload', relationTo: 'media', required: true, label: { ar: 'الصورة', en: 'Image' } },
+                ],
+              },
+              { name: 'videoUrl', type: 'text', label: { ar: 'لينك فيديو (يوتيوب / فيميو / إنستجرام)', en: 'Video URL' }, admin: { className: 'ys-wide' } },
+            ]),
+            more({ ar: 'العنوان والأماكن القريبة', en: 'Address & nearby' }, [
+              { type: 'row', fields: [
+                { name: 'address', type: 'text', localized: true, label: { ar: 'العنوان بالعربي', en: 'Address (Arabic)' } },
+                { name: 'addressEn', type: 'text', label: { ar: 'العنوان بالإنجليزي', en: 'Address (English)' }, admin: { className: 'ys-ltr' } },
+              ] },
+              { name: 'mapEmbedUrl', type: 'text', label: { ar: 'لينك خريطة جوجل (Embed)', en: 'Google Maps embed URL' }, admin: { className: 'ys-wide' } },
+              kit('NearbyQuick'),
+              {
+                name: 'nearby', type: 'array', admin: { className: 'ys-pairs ys-three' }, label: { ar: 'أماكن قريبة', en: 'Nearby' },
+                labels: { singular: { ar: 'مكان', en: 'Place' }, plural: { ar: 'أماكن', en: 'Places' } },
+                fields: [{ type: 'row', fields: [
+                  { name: 'place', type: 'text', localized: true, required: true, label: { ar: 'بالعربي', en: 'Arabic' } },
+                  enText('placeEn'),
+                  { name: 'minutes', type: 'number', min: 0, label: { ar: 'دقايق بالعربية', en: 'Minutes by car' } },
+                ] }],
+              },
+            ]),
+            more({ ar: 'نقاط مميزة', en: 'Highlights' }, [
+              {
+                name: 'highlights',
+                type: 'array',
+                label: { ar: 'نقاط مميزة', en: 'Highlights' },
+                labels: { singular: { ar: 'نقطة', en: 'Highlight' }, plural: { ar: 'نقاط', en: 'Highlights' } },
+                maxRows: 6,
+                admin: { className: 'ys-pairs' },
+                fields: [{ type: 'row', fields: [
+                  { name: 'title', type: 'text', localized: true, required: true, label: { ar: 'العنوان بالعربي', en: 'Title (Arabic)' } },
+                  { ...(enText('titleEn') as any), label: 'Title' },
+                  { name: 'text', type: 'text', localized: true, label: { ar: 'التفاصيل بالعربي', en: 'Text (Arabic)' } },
+                  { ...(enText('textEn') as any), label: 'Text' },
+                ] }],
+              },
+            ]),
+            more({ ar: 'الظهور في الموقع', en: 'On the site' }, [
+              { type: 'row', fields: [
+                { name: 'category', type: 'select', defaultValue: 'residential', options: categoryOptions, label: { ar: 'سكني أو تجاري', en: 'Category' } },
+                { name: 'completionPercent', type: 'number', min: 0, max: 100, label: { ar: 'نسبة الإنجاز %', en: 'Completion %' }, admin: { condition: (d) => d?.status !== 'ready' } },
+                { name: 'sortOrder', type: 'number', defaultValue: 0, label: { ar: 'الترتيب', en: 'Sort order' } },
+                { name: 'rating', type: 'number', min: 1, max: 5, label: { ar: 'تقييم المشروع (من 5)', en: 'Rating (out of 5)' }, admin: { step: 0.5 } },
+                { name: 'likes', type: 'number', defaultValue: 0, min: 0, label: { ar: 'عدد الإعجابات ❤', en: 'Likes' }, access: { create: () => false, update: () => false }, admin: { readOnly: true } },
+                { name: 'featured', type: 'checkbox', label: { ar: 'مشروع مميز', en: 'Featured' } },
+              ] },
+              quick({ name: 'features', type: 'select', hasMany: true, options: featureOptions, label: { ar: 'مميزات للفلترة', en: 'Filter features' } }, 'ChoiceChips'),
+            ]),
+            more('SEO', [{ ...slugField('title'), admin: {} } as any, seoFieldsEn]),
+          ],
+        },
       ],
     },
   ],

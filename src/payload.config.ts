@@ -90,7 +90,7 @@ export default buildConfig({
     fallback: true,
   },
   collections: [
-    ...[Projects, Properties, Posts, Brokers, Areas, Developers].map((c) => adminLayout(c)),
+    ...[Projects, Properties, Posts, Brokers, Areas, Developers].map((c) => adminLayout(c, { keep: c !== Posts && c !== Brokers })),
     // a client's status and owner come first
     ...[Leads, Consultations].map((c) => adminLayout(c, { first: true })),
     ...[Members, Media, Users].map((c) => adminLayout(c, { keep: true })),

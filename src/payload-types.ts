@@ -200,12 +200,13 @@ export interface UserAuthOperations {
  */
 export interface Project {
   id: number;
+  title: string;
+  titleEn?: string | null;
   developer?: (number | null) | Developer;
   area?: (number | null) | Area;
   status: 'offplan' | 'ready' | 'upcoming' | 'rent';
-  category?: ('residential' | 'commercial') | null;
-  permitNumber?: string | null;
-  sortOrder?: number | null;
+  handover?: string | null;
+  handoverEn?: string | null;
   propertyTypes?:
     | (
         | 'apartment'
@@ -221,10 +222,21 @@ export interface Project {
         | 'land'
       )[]
     | null;
-  features?: ('post-handover' | 'golden-visa' | 'waterfront' | 'luxury' | 'furnished' | 'freehold')[] | null;
-  rating?: number | null;
-  likes?: number | null;
-  featured?: boolean | null;
+  bedroomsMin?: number | null;
+  bedroomsMax?: number | null;
+  startingPrice?: number | null;
+  permitNumber?: string | null;
+  mapsLink?: string | null;
+  lat?: number | null;
+  lng?: number | null;
+  paymentPlan?:
+    | {
+        label: string;
+        labelEn?: string | null;
+        percent: number;
+        id?: string | null;
+      }[]
+    | null;
   aiReviewed?: boolean | null;
   aiFilled?:
     | {
@@ -235,22 +247,55 @@ export interface Project {
     | number
     | boolean
     | null;
-  startingPrice?: number | null;
-  handover?: string | null;
-  handoverEn?: string | null;
-  completionPercent?: number | null;
-  bedroomsMin?: number | null;
-  bedroomsMax?: number | null;
-  sizeFrom?: number | null;
-  sizeTo?: number | null;
-  paymentPlan?:
+  heroImage: number | Media;
+  gallery?:
     | {
-        label: string;
-        labelEn?: string | null;
-        percent: number;
+        image: number | Media;
         id?: string | null;
       }[]
     | null;
+  amenities?:
+    | {
+        name: string;
+        nameEn?: string | null;
+        id?: string | null;
+      }[]
+    | null;
+  brochure?: (number | null) | Media;
+  summary?: string | null;
+  description?: {
+    root: {
+      type: string;
+      children: {
+        type: any;
+        version: number;
+        [k: string]: unknown;
+      }[];
+      direction: ('ltr' | 'rtl') | null;
+      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+      indent: number;
+      version: number;
+    };
+    [k: string]: unknown;
+  } | null;
+  summaryEn?: string | null;
+  descriptionEn?: {
+    root: {
+      type: string;
+      children: {
+        type: any;
+        version: number;
+        [k: string]: unknown;
+      }[];
+      direction: ('ltr' | 'rtl') | null;
+      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+      indent: number;
+      version: number;
+    };
+    [k: string]: unknown;
+  } | null;
+  sizeFrom?: number | null;
+  sizeTo?: number | null;
   units?:
     | {
         type?:
@@ -274,56 +319,6 @@ export interface Project {
         id?: string | null;
       }[]
     | null;
-  title: string;
-  summary?: string | null;
-  description?: {
-    root: {
-      type: string;
-      children: {
-        type: any;
-        version: number;
-        [k: string]: unknown;
-      }[];
-      direction: ('ltr' | 'rtl') | null;
-      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
-      indent: number;
-      version: number;
-    };
-    [k: string]: unknown;
-  } | null;
-  titleEn?: string | null;
-  summaryEn?: string | null;
-  descriptionEn?: {
-    root: {
-      type: string;
-      children: {
-        type: any;
-        version: number;
-        [k: string]: unknown;
-      }[];
-      direction: ('ltr' | 'rtl') | null;
-      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
-      indent: number;
-      version: number;
-    };
-    [k: string]: unknown;
-  } | null;
-  highlights?:
-    | {
-        title: string;
-        titleEn?: string | null;
-        text?: string | null;
-        textEn?: string | null;
-        id?: string | null;
-      }[]
-    | null;
-  heroImage: number | Media;
-  gallery?:
-    | {
-        image: number | Media;
-        id?: string | null;
-      }[]
-    | null;
   floorPlans?:
     | {
         label?: string | null;
@@ -332,18 +327,7 @@ export interface Project {
         id?: string | null;
       }[]
     | null;
-  brochure?: (number | null) | Media;
   videoUrl?: string | null;
-  amenities?:
-    | {
-        name: string;
-        nameEn?: string | null;
-        id?: string | null;
-      }[]
-    | null;
-  mapsLink?: string | null;
-  lat?: number | null;
-  lng?: number | null;
   address?: string | null;
   addressEn?: string | null;
   mapEmbedUrl?: string | null;
@@ -355,6 +339,22 @@ export interface Project {
         id?: string | null;
       }[]
     | null;
+  highlights?:
+    | {
+        title: string;
+        titleEn?: string | null;
+        text?: string | null;
+        textEn?: string | null;
+        id?: string | null;
+      }[]
+    | null;
+  category?: ('residential' | 'commercial') | null;
+  completionPercent?: number | null;
+  sortOrder?: number | null;
+  rating?: number | null;
+  likes?: number | null;
+  featured?: boolean | null;
+  features?: ('post-handover' | 'golden-visa' | 'waterfront' | 'luxury' | 'furnished' | 'freehold')[] | null;
   slug?: string | null;
   seo?: {
     metaTitle?: string | null;
@@ -373,14 +373,16 @@ export interface Project {
  */
 export interface Developer {
   id: number;
+  name: string;
+  nameEn?: string | null;
   foundedYear?: number | null;
   dldNumber?: string | null;
-  website?: string | null;
   logo?: (number | null) | Media;
   cover?: (number | null) | Media;
-  name: string;
-  headquarters?: string | null;
   shortDescription?: string | null;
+  shortDescriptionEn?: string | null;
+  website?: string | null;
+  headquarters?: string | null;
   description?: {
     root: {
       type: string;
@@ -396,9 +398,7 @@ export interface Developer {
     };
     [k: string]: unknown;
   } | null;
-  nameEn?: string | null;
   headquartersEn?: string | null;
-  shortDescriptionEn?: string | null;
   descriptionEn?: {
     root: {
       type: string;
@@ -484,15 +484,33 @@ export interface Media {
  */
 export interface Area {
   id: number;
+  name: string;
+  nameEn?: string | null;
   emirate?: ('dubai' | 'abu-dhabi' | 'sharjah' | 'rak' | 'ajman') | null;
   dldName?: string | null;
   mapsLink?: string | null;
   lat?: number | null;
   lng?: number | null;
-  featured?: boolean | null;
   image?: (number | null) | Media;
-  name: string;
   shortDescription?: string | null;
+  shortDescriptionEn?: string | null;
+  features?:
+    | {
+        name: string;
+        nameEn?: string | null;
+        id?: string | null;
+      }[]
+    | null;
+  featured?: boolean | null;
+  services?:
+    | {
+        kind: 'school' | 'university' | 'mosque' | 'hospital' | 'park' | 'mall' | 'metro' | 'beach';
+        minutes?: number | null;
+        name: string;
+        nameEn?: string | null;
+        id?: string | null;
+      }[]
+    | null;
   description?: {
     root: {
       type: string;
@@ -508,8 +526,6 @@ export interface Area {
     };
     [k: string]: unknown;
   } | null;
-  nameEn?: string | null;
-  shortDescriptionEn?: string | null;
   descriptionEn?: {
     root: {
       type: string;
@@ -525,22 +541,6 @@ export interface Area {
     };
     [k: string]: unknown;
   } | null;
-  features?:
-    | {
-        name: string;
-        nameEn?: string | null;
-        id?: string | null;
-      }[]
-    | null;
-  services?:
-    | {
-        kind: 'school' | 'university' | 'mosque' | 'hospital' | 'park' | 'mall' | 'metro' | 'beach';
-        minutes?: number | null;
-        name: string;
-        nameEn?: string | null;
-        id?: string | null;
-      }[]
-    | null;
   slug?: string | null;
   seo?: {
     metaTitle?: string | null;
@@ -572,32 +572,35 @@ export interface Property {
     | 'warehouse'
     | 'factory'
     | 'land';
-  category?: ('residential' | 'commercial') | null;
-  area?: (number | null) | Area;
-  project?: (number | null) | Project;
-  developer?: (number | null) | Developer;
-  availability?: ('available' | 'reserved' | 'sold' | 'rented') | null;
-  permitNumber?: string | null;
-  refNo?: string | null;
-  featured?: boolean | null;
-  price?: number | null;
-  size?: number | null;
   bedrooms?: number | null;
   bathrooms?: number | null;
-  serviceCharge?: number | null;
+  price?: number | null;
+  size?: number | null;
+  project?: (number | null) | Project;
+  area?: (number | null) | Area;
   cheques?: number | null;
   availableFrom?: string | null;
-  furnished?: boolean | null;
-  showMonthly?: boolean | null;
-  showPsf?: boolean | null;
-  showAreaCompare?: boolean | null;
-  zone?: ('freezone' | 'mainland') | null;
-  allowedUse?: string | null;
-  allowedUseEn?: string | null;
-  powerKw?: number | null;
-  ceilingHeight?: number | null;
-  loadingBays?: number | null;
+  permitNumber?: string | null;
+  mapsLink?: string | null;
+  lat?: number | null;
+  lng?: number | null;
   title: string;
+  titleEn?: string | null;
+  heroImage: number | Media;
+  gallery?:
+    | {
+        image: number | Media;
+        id?: string | null;
+      }[]
+    | null;
+  features?:
+    | {
+        name: string;
+        nameEn?: string | null;
+        id?: string | null;
+      }[]
+    | null;
+  furnished?: boolean | null;
   summary?: string | null;
   description?: {
     root: {
@@ -614,7 +617,6 @@ export interface Property {
     };
     [k: string]: unknown;
   } | null;
-  titleEn?: string | null;
   summaryEn?: string | null;
   descriptionEn?: {
     root: {
@@ -631,22 +633,21 @@ export interface Property {
     };
     [k: string]: unknown;
   } | null;
-  heroImage: number | Media;
-  gallery?:
-    | {
-        image: number | Media;
-        id?: string | null;
-      }[]
-    | null;
-  floorPlan?: (number | null) | Media;
-  videoUrl?: string | null;
-  features?:
-    | {
-        name: string;
-        nameEn?: string | null;
-        id?: string | null;
-      }[]
-    | null;
+  availability?: ('available' | 'reserved' | 'sold' | 'rented') | null;
+  serviceCharge?: number | null;
+  developer?: (number | null) | Developer;
+  refNo?: string | null;
+  category?: ('residential' | 'commercial') | null;
+  featured?: boolean | null;
+  showMonthly?: boolean | null;
+  showPsf?: boolean | null;
+  showAreaCompare?: boolean | null;
+  zone?: ('freezone' | 'mainland') | null;
+  allowedUse?: string | null;
+  allowedUseEn?: string | null;
+  powerKw?: number | null;
+  ceilingHeight?: number | null;
+  loadingBays?: number | null;
   amenities?:
     | {
         name: string;
@@ -654,9 +655,6 @@ export interface Property {
         id?: string | null;
       }[]
     | null;
-  mapsLink?: string | null;
-  lat?: number | null;
-  lng?: number | null;
   address?: string | null;
   addressEn?: string | null;
   nearby?:
@@ -667,6 +665,8 @@ export interface Property {
         id?: string | null;
       }[]
     | null;
+  floorPlan?: (number | null) | Media;
+  videoUrl?: string | null;
   slug?: string | null;
   seo?: {
     metaTitle?: string | null;
@@ -1354,27 +1354,21 @@ export interface PayloadMigration {
  * via the `definition` "projects_select".
  */
 export interface ProjectsSelect<T extends boolean = true> {
+  title?: T;
+  titleEn?: T;
   developer?: T;
   area?: T;
   status?: T;
-  category?: T;
-  permitNumber?: T;
-  sortOrder?: T;
-  propertyTypes?: T;
-  features?: T;
-  rating?: T;
-  likes?: T;
-  featured?: T;
-  aiReviewed?: T;
-  aiFilled?: T;
-  startingPrice?: T;
   handover?: T;
   handoverEn?: T;
-  completionPercent?: T;
+  propertyTypes?: T;
   bedroomsMin?: T;
   bedroomsMax?: T;
-  sizeFrom?: T;
-  sizeTo?: T;
+  startingPrice?: T;
+  permitNumber?: T;
+  mapsLink?: T;
+  lat?: T;
+  lng?: T;
   paymentPlan?:
     | T
     | {
@@ -1383,6 +1377,29 @@ export interface ProjectsSelect<T extends boolean = true> {
         percent?: T;
         id?: T;
       };
+  aiReviewed?: T;
+  aiFilled?: T;
+  heroImage?: T;
+  gallery?:
+    | T
+    | {
+        image?: T;
+        id?: T;
+      };
+  amenities?:
+    | T
+    | {
+        name?: T;
+        nameEn?: T;
+        id?: T;
+      };
+  brochure?: T;
+  summary?: T;
+  description?: T;
+  summaryEn?: T;
+  descriptionEn?: T;
+  sizeFrom?: T;
+  sizeTo?: T;
   units?:
     | T
     | {
@@ -1390,28 +1407,6 @@ export interface ProjectsSelect<T extends boolean = true> {
         bedrooms?: T;
         size?: T;
         price?: T;
-        id?: T;
-      };
-  title?: T;
-  summary?: T;
-  description?: T;
-  titleEn?: T;
-  summaryEn?: T;
-  descriptionEn?: T;
-  highlights?:
-    | T
-    | {
-        title?: T;
-        titleEn?: T;
-        text?: T;
-        textEn?: T;
-        id?: T;
-      };
-  heroImage?: T;
-  gallery?:
-    | T
-    | {
-        image?: T;
         id?: T;
       };
   floorPlans?:
@@ -1422,18 +1417,7 @@ export interface ProjectsSelect<T extends boolean = true> {
         image?: T;
         id?: T;
       };
-  brochure?: T;
   videoUrl?: T;
-  amenities?:
-    | T
-    | {
-        name?: T;
-        nameEn?: T;
-        id?: T;
-      };
-  mapsLink?: T;
-  lat?: T;
-  lng?: T;
   address?: T;
   addressEn?: T;
   mapEmbedUrl?: T;
@@ -1445,6 +1429,22 @@ export interface ProjectsSelect<T extends boolean = true> {
         minutes?: T;
         id?: T;
       };
+  highlights?:
+    | T
+    | {
+        title?: T;
+        titleEn?: T;
+        text?: T;
+        textEn?: T;
+        id?: T;
+      };
+  category?: T;
+  completionPercent?: T;
+  sortOrder?: T;
+  rating?: T;
+  likes?: T;
+  featured?: T;
+  features?: T;
   slug?: T;
   seo?:
     | T
@@ -1467,22 +1467,45 @@ export interface PropertiesSelect<T extends boolean = true> {
   purpose?: T;
   completion?: T;
   type?: T;
-  category?: T;
-  area?: T;
-  project?: T;
-  developer?: T;
-  availability?: T;
-  permitNumber?: T;
-  refNo?: T;
-  featured?: T;
-  price?: T;
-  size?: T;
   bedrooms?: T;
   bathrooms?: T;
-  serviceCharge?: T;
+  price?: T;
+  size?: T;
+  project?: T;
+  area?: T;
   cheques?: T;
   availableFrom?: T;
+  permitNumber?: T;
+  mapsLink?: T;
+  lat?: T;
+  lng?: T;
+  title?: T;
+  titleEn?: T;
+  heroImage?: T;
+  gallery?:
+    | T
+    | {
+        image?: T;
+        id?: T;
+      };
+  features?:
+    | T
+    | {
+        name?: T;
+        nameEn?: T;
+        id?: T;
+      };
   furnished?: T;
+  summary?: T;
+  description?: T;
+  summaryEn?: T;
+  descriptionEn?: T;
+  availability?: T;
+  serviceCharge?: T;
+  developer?: T;
+  refNo?: T;
+  category?: T;
+  featured?: T;
   showMonthly?: T;
   showPsf?: T;
   showAreaCompare?: T;
@@ -1492,28 +1515,6 @@ export interface PropertiesSelect<T extends boolean = true> {
   powerKw?: T;
   ceilingHeight?: T;
   loadingBays?: T;
-  title?: T;
-  summary?: T;
-  description?: T;
-  titleEn?: T;
-  summaryEn?: T;
-  descriptionEn?: T;
-  heroImage?: T;
-  gallery?:
-    | T
-    | {
-        image?: T;
-        id?: T;
-      };
-  floorPlan?: T;
-  videoUrl?: T;
-  features?:
-    | T
-    | {
-        name?: T;
-        nameEn?: T;
-        id?: T;
-      };
   amenities?:
     | T
     | {
@@ -1521,9 +1522,6 @@ export interface PropertiesSelect<T extends boolean = true> {
         nameEn?: T;
         id?: T;
       };
-  mapsLink?: T;
-  lat?: T;
-  lng?: T;
   address?: T;
   addressEn?: T;
   nearby?:
@@ -1534,6 +1532,8 @@ export interface PropertiesSelect<T extends boolean = true> {
         minutes?: T;
         id?: T;
       };
+  floorPlan?: T;
+  videoUrl?: T;
   slug?: T;
   seo?:
     | T
@@ -1596,19 +1596,16 @@ export interface BrokersSelect<T extends boolean = true> {
  * via the `definition` "areas_select".
  */
 export interface AreasSelect<T extends boolean = true> {
+  name?: T;
+  nameEn?: T;
   emirate?: T;
   dldName?: T;
   mapsLink?: T;
   lat?: T;
   lng?: T;
-  featured?: T;
   image?: T;
-  name?: T;
   shortDescription?: T;
-  description?: T;
-  nameEn?: T;
   shortDescriptionEn?: T;
-  descriptionEn?: T;
   features?:
     | T
     | {
@@ -1616,6 +1613,7 @@ export interface AreasSelect<T extends boolean = true> {
         nameEn?: T;
         id?: T;
       };
+  featured?: T;
   services?:
     | T
     | {
@@ -1625,6 +1623,8 @@ export interface AreasSelect<T extends boolean = true> {
         nameEn?: T;
         id?: T;
       };
+  description?: T;
+  descriptionEn?: T;
   slug?: T;
   seo?:
     | T
@@ -1643,18 +1643,18 @@ export interface AreasSelect<T extends boolean = true> {
  * via the `definition` "developers_select".
  */
 export interface DevelopersSelect<T extends boolean = true> {
+  name?: T;
+  nameEn?: T;
   foundedYear?: T;
   dldNumber?: T;
-  website?: T;
   logo?: T;
   cover?: T;
-  name?: T;
-  headquarters?: T;
   shortDescription?: T;
-  description?: T;
-  nameEn?: T;
-  headquartersEn?: T;
   shortDescriptionEn?: T;
+  website?: T;
+  headquarters?: T;
+  description?: T;
+  headquartersEn?: T;
   descriptionEn?: T;
   slug?: T;
   seo?:
